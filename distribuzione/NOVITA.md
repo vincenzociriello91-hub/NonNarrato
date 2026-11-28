@@ -1,5 +1,14 @@
 # Novità di NonNarrato
 
+## 0.1 — Leva, trappole e arredi da cripta medievale
+
+- **Leva rifatta**: braccio di legno con fasce di ferro e impugnatura a T, su un plinto di pietra scura. Una catena di ferro sale fino alla carrucola sopra la grata: si vede cosa apre. Prima era un bastoncino con una pallina rossa su un blocco grigio.
+- **Trappole rifatte**: gli spuntoni sono pali di ferro battuto arrugginiti, di altezze diverse; da rientrati non spuntano più sotto il pavimento. Il pendolo è una lama a mezzaluna appesa a una catena di ferro con un gancio murato (prima una lama circolare e un'asta chiara). La balestra murata è una feritoia nella pietra con la punta del dardo. La piastra è una lastra di pietra incisa.
+- **Niente più sovrapposizioni**: la statua della cripta non sta più dietro la piattaforma, lo scudo è al centro dello stendardo, gli stendardi non coprono più archi e muri rotti, l'edera del sotterraneo non sta più sull'arco di roccia.
+- **Muro rotto** con crepe e mattoni mancanti, non più una macchia nera. **Statua** di pietra chiara: non si scambia più per un nemico.
+- **Blocchi di pietra** (pavimenti, arco di roccia, muri pieni) con le stesse pietre irregolari dei muri: niente più toppe di mattoncini nel sotterraneo. **Legno** di casse e barili di nuovo marrone.
+- Controlli automatici nuovi: oggetti mezzi nascosti da piattaforme o pietra, stendardi ed edera davanti ad aperture del muro.
+
 ## 0.1 — Tutto nello stesso stile (armonia grafica)
 
 - **Stessa definizione per tutto**: con le figure dettagliate (qualità alta e ultra) anche muri, pavimenti, casse, barili, forzieri, arredi, trappole e pozioni hanno il doppio dei pixel, come personaggio e nemici. Prima gli oggetti erano più "a quadretti" delle figure accanto.

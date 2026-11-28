@@ -21,7 +21,7 @@ func _ready() -> void:
 	sprite = SpriteAnimato.new()
 	sprite.carica("spuntoni")
 	sprite.light_mask = Effetti.L_DAVANTI
-	sprite.z_index = -10              # dietro le lastre del pavimento: rientrate non si vedono
+	sprite.z_index = -11              # dietro lastre e fondamenta (-10): rientrate non spuntano sotto il pavimento
 	sprite.position = Vector2(0, -4)
 	add_child(sprite)
 	sprite.riproduci("dentro")

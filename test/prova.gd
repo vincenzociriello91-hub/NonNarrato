@@ -2069,6 +2069,42 @@ func _rett_pieno(s: Sprite2D) -> Rect2:
 	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
 
 
+var _aperture_fogli := {}
+
+
+func _apertura(s: Sprite2D) -> Rect2:
+	# Riquadro (nel mondo) dei pixel in cui un muro con apertura differisce dal muro pieno dello stesso foglio.
+	var nome := str(s.get("_nome"))
+	var tex := (s.texture as CanvasTexture).diffuse_texture
+	var chiave := "%s:%d" % [nome, tex.get_width()]
+	if not _aperture_fogli.has(chiave):
+		var img := tex.get_image()
+		var pieno_tex := (SpriteAnimato.foglio("muro" + (SpriteAnimato.SUFFISSO_DOPPIA if tex.get_width() > 120 else ""))["texture"] as CanvasTexture).diffuse_texture
+		var pieno := pieno_tex.get_image()
+		for i: Image in [img, pieno]:
+			if i.is_compressed():
+				i.decompress()
+		var minimo := Vector2i(1 << 20, 1 << 20)
+		var massimo := Vector2i(-1, -1)
+		for y in mini(img.get_height(), pieno.get_height()):
+			for x in mini(img.get_width(), pieno.get_width()):
+				var a := img.get_pixel(x, y)
+				var b := pieno.get_pixel(x, y)
+				if absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.25:
+					minimo = Vector2i(mini(minimo.x, x), mini(minimo.y, y))
+					massimo = Vector2i(maxi(massimo.x, x), maxi(massimo.y, y))
+		_aperture_fogli[chiave] = Rect2(minimo, massimo - minimo + Vector2i.ONE) if massimo.x >= 0 else Rect2()
+	var u: Rect2 = _aperture_fogli[chiave]
+	if u.size == Vector2.ZERO:
+		return Rect2()
+	var r := s.get_rect()
+	var k := r.size / Vector2(tex.get_size())
+	var t := s.get_global_transform()
+	var a := t * (r.position + u.position * k)
+	var b := t * (r.position + u.end * k)
+	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
+
+
 func _rett_globale(s: Sprite2D) -> Rect2:
 	var r := s.get_rect()
 	var t := s.get_global_transform()
@@ -2159,9 +2195,10 @@ func _prova_disposizione() -> void:
 	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
 		var s := n as Sprite2D
 		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
-		# Sul muro di fondo (edera) e pilastri che reggono una piattaforma stanno dietro per davvero.
+		# I pilastri reggono una piattaforma: la loro cima sta dietro per davvero. Edera e stendardi sul muro di fondo
+		# contano (Vincenzo, 0.1.46: edera attaccata alla piattaforma sospesa).
 		if nome == "" or not s.is_visible_in_tree() or s.get_parent() is Parallax2D or nome == "pilastro" \
-				or s.light_mask == Effetti.L_SFONDO or NON_OGGETTI.any(func(e: String) -> bool: return nome.begins_with(e)):
+				or NON_OGGETTI.any(func(e: String) -> bool: return nome.begins_with(e)):
 			continue
 		var r := _rett_pieno(s)
 		for tela: Node in tele:
@@ -2174,6 +2211,27 @@ func _prova_disposizione() -> void:
 				coperti.append("%s@%d,%d dietro %s@%d,%d per %d px" % [nome, r.position.x, r.end.y, c.get_meta("tela")[0], _rett_globale(c).position.x, _rett_globale(c).position.y, x.size.y])
 				break
 	_verifica("disposizione: nessun oggetto mezzo nascosto da piattaforme, pietra o assi", coperti.is_empty(), str(coperti))
+	# Decorazioni del muro (stendardi, edera, torce) davanti ad archi, finestre, porte, cancelli e muri rotti
+	# (Vincenzo, 0.1.46: stendardo appeso davanti a un arco). L'apertura è dove il riquadro differisce dal muro pieno.
+	var aperture: Array = []
+	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
+		var s := n as Sprite2D
+		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
+		if nome.begins_with("muro_") and not nome in ["muro_colonna", "muro_crepe"] and s.is_visible_in_tree():
+			aperture.append([nome, _apertura(s)])
+	var davanti: Array = []
+	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
+		var s := n as Sprite2D
+		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
+		if not (nome.begins_with("stendardo") or nome.begins_with("rampicante") or nome == "torcia") or not s.is_visible_in_tree() \
+				or s.get_parent() is Parallax2D or s.is_in_group(Stanza.GRUPPO_SAGOME):
+			continue
+		var r := _rett_pieno(s)
+		for ap: Array in aperture:
+			var x := r.intersection(ap[1])
+			if x.size.x > 3.0 and x.size.y > 3.0:
+				davanti.append("%s@%d,%d davanti a %s@%d,%d" % [nome, r.position.x, r.position.y, ap[0], (ap[1] as Rect2).position.x, (ap[1] as Rect2).position.y])
+	_verifica("disposizione: stendardi, edera e torce non coprono archi, finestre e porte", davanti.is_empty(), str(davanti))
 	var spazio := stanza.get_world_2d().direct_space_state
 	var sospesi: Array = []
 	for v: Array in voci:

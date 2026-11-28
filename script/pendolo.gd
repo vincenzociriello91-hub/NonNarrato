@@ -20,16 +20,21 @@ var _colpiti := {}
 
 
 func _ready() -> void:
+	# Catena di ferro scuro (anelli alternati) appesa a un gancio murato (0.1.47: prima un'asta chiara e un
+	# triangolo grigio, fuori stile in una cripta). Senza luce: una linea non ha normali e sotto la torcia schiariva.
 	_catena = Line2D.new()
-	_catena.width = 2.0
-	_catena.default_color = Color(0.3, 0.3, 0.36)
-	_catena.light_mask = Effetti.L_DAVANTI
+	_catena.width = 3.0
+	_catena.default_color = Color(0.12, 0.11, 0.14)
+	_catena.texture = _anelli()
+	_catena.texture_mode = Line2D.LINE_TEXTURE_TILE
+	_catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_catena.light_mask = 0
 	_catena.points = PackedVector2Array([Vector2.ZERO, Vector2(0, LUNGHEZZA)])
 	add_child(_catena)
 	var attacco := Polygon2D.new()
-	attacco.polygon = PackedVector2Array([Vector2(-7, -4), Vector2(7, -4), Vector2(4, 3), Vector2(-4, 3)])
-	attacco.color = Color(0.25, 0.24, 0.3)
-	attacco.light_mask = Effetti.L_DAVANTI
+	attacco.polygon = PackedVector2Array([Vector2(-5, -6), Vector2(5, -6), Vector2(5, -2), Vector2(2, 2), Vector2(-2, 2), Vector2(-5, -2)])
+	attacco.color = Color(0.11, 0.1, 0.13)
+	attacco.light_mask = 0
 	add_child(attacco)
 	_sega = SpriteAnimato.new()
 	_sega.carica("sega")
@@ -50,6 +55,23 @@ func _ready() -> void:
 	_t = fase
 	_aggiorna()
 	add_to_group("trappole")
+
+
+static var _texture_anelli: ImageTexture
+
+
+static func _anelli() -> ImageTexture:
+	# Una maglia ogni 6 pixel: anello di faccia (pieno ai lati, vuoto al centro) e anello di taglio (pieno al centro).
+	if _texture_anelli == null:
+		var img := Image.create(6, 3, false, Image.FORMAT_RGBA8)
+		var chiaro := Color(1.6, 1.5, 1.7)
+		var scuro := Color(0.7, 0.68, 0.75)
+		for x in 6:
+			for y in 3:
+				var pieno := (y != 1) if x < 4 else (y == 1)
+				img.set_pixel(x, y, (chiaro if x % 4 < 2 else scuro) if pieno else Color(0, 0, 0, 0))
+		_texture_anelli = ImageTexture.create_from_image(img)
+	return _texture_anelli
 
 
 func angolo_a(t: float) -> float:

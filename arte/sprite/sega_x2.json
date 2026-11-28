@@ -4,21 +4,18 @@
 			"ciclo": true,
 			"fps": 20.0,
 			"frame": [
-				0,
-				1,
-				2,
-				3
+				0
 			]
 		}
 	},
 	"cella": [
-		74,
-		74
+		70,
+		56
 	],
-	"colonne": 4,
+	"colonne": 1,
 	"densita": 2,
 	"piedi": [
-		37,
-		80
+		35,
+		50
 	]
 }

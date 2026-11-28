@@ -222,6 +222,8 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
   statua, stendardi e ossa nella stessa famiglia, prova automatica): stessa palette, stessa luce, stesso dettaglio, stessi contorni, stessa densità di pixel per tutto; a
   ogni versione grafica una tavola di confronto di ciò che è stato toccato accanto al resto, e si corregge ciò che stona
   (la voce è nel controllo da giocatore di `CLAUDE.md`).
+- Difetti visti da Vincenzo con la 0.1.46 (Odin) — CORRETTI nella 0.1.47: leva e trappole fuori stile, sovrapposizioni di
+  statua, scudo, stendardi ed edera, muro rotto a macchia, toppe di mattoncini nel sotterraneo.
 - Fase 11.4, revisione completa dell'HUD (issue #8, comando di Vincenzo del 28/11/2026), nello stile della guida
   (nero, argento consumato, un solo accento, scritte sobrie) e leggibile su ogni schermo: vita, stamina e respiro coerenti
   fra loro (stessa zona, stesso stile, perdita ben visibile); icone col numero al posto dei testi in alto a sinistra

@@ -636,3 +636,24 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   nemici abbastanza chiari da leggersi. Tavola di confronto e misure: script nello scratchpad (`armonia/tavola.py`,
   `armonia/croma.py`), fuori dal repository.
 
+## Leva, trappole e arredi medievali (0.1.47)
+
+- Vincenzo (28/11/2026, foto dalla Odin con la 0.1.46): "leva e trappole sembrano moderne in una cripta medievale",
+  sovrapposizioni rimaste. Errore da non ripetere: dire "a posto" guardando foto rimpicciolite. Ogni foto si ingrandisce
+  e si guarda zona per zona, e ogni cosa toccata o nominata da Vincenzo si fotografa da vicino nel gioco vero.
+- Meccanismi in `strumenti/render_sprite.json` con materiali da cripta: leva (braccio di legno #7d5e45, fasce e presa di
+  ferro, staffe chiodate, plinto mattone1 scuro, catena), spuntoni (pali di ferro arrugginito a 4 lati, altezze e
+  inclinazioni diverse, traverse), sega del pendolo = lama a mezzaluna ferma (posa "gira" senza rotazione), balestra =
+  feritoia nella pietra con la punta del dardo, piastra di pietra. Mai forme lisce e colori puri (pallina rossa, disco).
+- `Leva._catena`: anelli scuri dal plinto alla carrucola sopra la porta (`CATENA_ALTA`), senza luce (`light_mask` 0: i
+  poligoni senza normali sotto la torcia diventano chiari). Pendolo: catena `Line2D` con texture ad anelli e gancio scuro.
+- Spuntoni a z -11 (sotto le fondamenta -10): a -10 le punte rientrate si vedevano davanti alla pietra sotto il pavimento.
+- `fondamenta` usa `pavimento_mattoni` (le pietre irregolari dei muri, luminosità 0,72): `pavimento_pietra` dava
+  mattoncini regolari da muro moderno. Legno a saturazione 0,64 (a 0,55 le casse sembravano di pietra).
+- Prove nuove in `_prova_disposizione`: nessun oggetto o arredo (anche edera e stendardi del muro di fondo; non i
+  pilastri, non le stanze segrete coperte dai `veli` di `Struttura`) coperto per più di 12 px da pietra o assi disegnate
+  davanti e più alte dei suoi piedi di 12 px (`_rett_pieno` = solo pixel pieni); stendardi, edera e torce lontani dalle
+  aperture dei muri (`_apertura` = dove il riquadro differisce dal muro pieno). Leva fino a 1,8 m in `MISURE_VERE`.
+- Lambda su più righe dentro una chiamata (`filter(func ... \n ...)`) non si legge in GDScript: errore di lettura e prova
+  ferma per sempre. Usare un ciclo.
+
