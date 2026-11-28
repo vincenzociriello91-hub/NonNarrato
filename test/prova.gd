@@ -314,6 +314,7 @@ func _esegui() -> void:
 	await _prova_figure()
 	await _prova_sensazioni()
 	await _prova_colpi()
+	await _prova_disposizione()
 	_prova_quaternius()
 	await _prova_titolo_e_salvataggi()
 	await _prova_sotterraneo()
@@ -2015,6 +2016,197 @@ func _prova_colpi() -> void:
 			and Memoria.stato() == memoria and is_equal_approx(Engine.time_scale, 1.0) and is_equal_approx(Effetti.fattore_regia, 1.0))
 	_principale.ricomincia_stanza()
 	await _fotogrammi(20)
+
+
+const POGGIANO := ["forziere", "forziere_oro", "barile", "barile_grande", "cassa", "braciere", "ossa", "sarcofago", "statua",
+		"libri", "catena", "monete", "monete_mucchio", "rocce", "ossa_mucchio", "libreria", "libri_fila", "candele"]
+const NON_OGGETTI := ["muro", "fondamenta", "lastra", "grata", "protagonista", "scheletro", "mago", "arciere", "bestione",
+		"saltatore", "pipistrello", "mimic", "dardo", "freccia", "sega", "spuntoni", "montacarichi", "piastra"]
+
+
+func _oggetti_della_stanza(stanza: Stanza) -> Array:
+	# Oggetti e arredi disegnati (non muri, non personaggi): [foglio, rettangolo nel mondo, piedi].
+	var voci: Array = []
+	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
+		var s := n as Sprite2D
+		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
+		if nome == "" or not s.is_visible_in_tree() or s.get_parent() is Parallax2D:
+			continue
+		if NON_OGGETTI.any(func(e: String) -> bool: return nome.begins_with(e)):
+			continue
+		var r := s.get_rect()
+		var t := s.get_global_transform()
+		var a := t * r.position
+		var b := t * r.end
+		voci.append([nome, Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs()), s.global_position.y])
+	return voci
+
+
+func _rettangoli_neri(immagine: Image) -> Array:
+	# Rettangoli neri pieni sullo schermo (issue #7): zone quasi nere, piene per più del 90% del loro riquadro.
+	# Le sagome vere (rocce, edera, archi bui) sono irregolari e restano sotto. Tarata sulle foto della 0.1.43.
+	var img := immagine.duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGB8)
+	var w := maxi(1, img.get_width() / 4)
+	var h := maxi(1, img.get_height() / 4)
+	img.resize(w, h, Image.INTERPOLATE_BILINEAR)
+	var scuro := PackedByteArray()
+	scuro.resize(w * h)
+	for y in h:
+		for x in w:
+			var c := img.get_pixel(x, y)
+			scuro[y * w + x] = 1 if (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) * 255.0 < 6.0 else 0
+	var trovati: Array = []
+	for i in w * h:
+		if scuro[i] != 1:
+			continue
+		var pila := PackedInt32Array([i])
+		scuro[i] = 2
+		var quanti := 0
+		var x0 := w
+		var x1 := 0
+		var y0 := h
+		var y1 := 0
+		while not pila.is_empty():
+			var k := pila[pila.size() - 1]
+			pila.resize(pila.size() - 1)
+			quanti += 1
+			var px := k % w
+			var py := k / w
+			x0 = mini(x0, px)
+			x1 = maxi(x1, px)
+			y0 = mini(y0, py)
+			y1 = maxi(y1, py)
+			for v: int in [k - 1 if px > 0 else -1, k + 1 if px < w - 1 else -1, k - w, k + w]:
+				if v >= 0 and v < w * h and scuro[v] == 1:
+					scuro[v] = 2
+					pila.append(v)
+		var bw := x1 - x0 + 1
+		var bh := y1 - y0 + 1
+		if quanti >= 20 and bw >= 6 and bh >= 5 and float(quanti) / (bw * bh) >= 0.9:
+			trovati.append(Rect2(x0 * 4, y0 * 4, bw * 4, bh * 4))
+	return trovati
+
+
+func _prova_disposizione() -> void:
+	# Issue #7: oggetti e arredi senza sovrapposizioni e appoggiati, sagome in primo piano irregolari, scritte dei
+	# tasti intere, nessun nemico nascosto sotto un tasto, niente rettangoli neri sullo schermo.
+	_principale.ricomincia_stanza()
+	await _fotogrammi(20)
+	var stanza: Stanza = _principale.stanza
+	var voci := _oggetti_della_stanza(stanza)
+	var sopra: Array = []
+	for i in voci.size():
+		for j in range(i + 1, voci.size()):
+			var x: Rect2 = (voci[i][1] as Rect2).intersection(voci[j][1])
+			if x.size.x > 3.0 and x.size.y > 3.0:
+				sopra.append("%s@%d / %s@%d" % [voci[i][0], voci[i][1].position.x, voci[j][0], voci[j][1].position.x])
+	_verifica("disposizione: nessun oggetto o arredo dentro un altro", sopra.is_empty() and voci.size() > 40,
+			"%d oggetti %s" % [voci.size(), str(sopra)])
+	var spazio := stanza.get_world_2d().direct_space_state
+	var sospesi: Array = []
+	for v: Array in voci:
+		if not (v[0] as String) in POGGIANO:
+			continue
+		var r: Rect2 = v[1]
+		for frazione: float in [0.2, 0.8]:
+			var x := r.position.x + r.size.x * frazione
+			var q := PhysicsRayQueryParameters2D.create(Vector2(x, float(v[2]) - 6.0), Vector2(x, float(v[2]) + 8.0),
+					Effetti.S_MONDO | Effetti.S_PIATTAFORME)
+			if spazio.intersect_ray(q).is_empty():
+				sospesi.append("%s@%d" % [v[0], x])
+	_verifica("disposizione: ogni oggetto poggia su qualcosa di solido", sospesi.is_empty(), str(sospesi))
+	var sagome_dritte: Array = []
+	for n: Node in get_tree().get_nodes_in_group(Stanza.GRUPPO_SAGOME):
+		if n is Polygon2D:
+			var cime := {}
+			for p: Vector2 in (n as Polygon2D).polygon:
+				if p.y < 0.0:
+					cime[roundi(p.y)] = true
+			if cime.size() < 6:
+				sagome_dritte.append("roccia con %d altezze" % cime.size())
+		elif n is Sprite2D and _riempimento(n as Sprite2D) > 0.8:
+			sagome_dritte.append(str((n as Sprite2D).get("_nome")))
+	_verifica("disposizione: le sagome in primo piano sono irregolari (niente blocchi neri)",
+			sagome_dritte.is_empty() and get_tree().get_nodes_in_group(Stanza.GRUPPO_SAGOME).size() >= 10, str(sagome_dritte))
+
+	# Tasti a schermo: scritte intere con ogni arma e ogni oggetto vicino, e trasparenti sopra un nemico.
+	var hud: Hud = _principale.hud
+	var touch_prima := Controlli.touch
+	Controlli.touch = true
+	hud.call("_aggiorna_touch")
+	var g := _g()
+	var arma_prima := g.arma_distanza
+	var tagliati: Array = []
+	for arma: String in Giocatore.ORDINE_ARMI:
+		g.arma_distanza = arma
+		hud.call("_su_armi")
+		tagliati.append_array(hud.tasti_tagliati())
+	for scritta: String in ["Apri", "Leva", "Afferra"]:
+		hud.call("_scrivi_tasto", "afferra", scritta)
+		tagliati.append_array(hud.tasti_tagliati())
+	g.arma_distanza = arma_prima
+	hud.call("_su_armi")
+	_verifica("tasti a schermo: nessuna scritta tagliata (anche \"Frecce\")", tagliati.is_empty()
+			and hud.testo_tasto("cambia_arma") == Giocatore.ARMI_DISTANZA[arma_prima]["nome"], str(tagliati))
+	var centro := hud.centro_tasto("salta")
+	_verifica("tasti a schermo: la regola del nemico sotto il tasto", hud.tasto_sopra("salta", centro)
+			and not hud.tasto_sopra("salta", centro + Vector2(400, 0)))
+	if DisplayServer.get_name() != "headless":
+		# Con lo schermo vero: un nemico portato sotto un tasto lo rende trasparente, poi il tasto torna pieno.
+		await _sposta(Vector2(560, Stanza.PAVIMENTO))
+		Controlli.touch = true   # spostandosi coi tasti simulati il gioco era tornato alla tastiera
+		hud.call("_aggiorna_touch")
+		var nascosto := _bersaglio_colpi("scheletro", 1.0)
+		await _fotogrammi(1)
+		for giro in 20:   # la telecamera si muove ancora: si corregge il posto del nemico finché il suo centro è sotto il tasto
+			var scarto: Vector2 = centro - _principale.schermo_da_mondo(nascosto.centro())
+			var in_gioco: Vector2 = scarto * (_principale._filtro.size / _principale._vista.size)
+			nascosto.global_position += _principale.mondo.get_canvas_transform().basis_xform_inv(in_gioco)
+			await _fotogrammi(4)
+		var sbiadito := hud.tasto_trasparenza("salta") < 0.5 and hud.qualcuno_sotto_i_tasti() >= 1
+		var dove: Vector2 = _principale.schermo_da_mondo(nascosto.centro())
+		nascosto.global_position += Vector2(4000, 0)
+		await _fotogrammi(20)
+		var tornato := is_equal_approx(hud.tasto_trasparenza("salta"), 1.0)
+		_verifica("tasti a schermo: un nemico sotto un tasto lo rende trasparente, poi torna pieno", sbiadito and tornato,
+				"tasto %s, nemico %s, sbiadito %s, tornato %s" % [centro, dove, sbiadito, tornato])
+		nascosto.queue_free()
+	Controlli.touch = touch_prima
+	hud.call("_aggiorna_touch")
+
+	# Niente rettangoli neri pieni sullo schermo in nessuna zona (solo con lo schermo vero).
+	if DisplayServer.get_name() != "headless":
+		var neri: Array = []
+		for z: Array in Stanza.ZONE_FOTO:
+			await _sposta(z[1])
+			await _fotogrammi(60)
+			await RenderingServer.frame_post_draw
+			for r: Rect2 in _rettangoli_neri(get_viewport().get_texture().get_image()):
+				neri.append("%s %s" % [z[0], r])
+		_verifica("schermo: nessun rettangolo nero pieno in nessuna zona", neri.is_empty(), str(neri))
+	_principale.ricomincia_stanza()
+	await _fotogrammi(20)
+
+
+func _riempimento(s: Sprite2D) -> float:
+	var tex := s.texture
+	if tex is CanvasTexture:
+		tex = (tex as CanvasTexture).diffuse_texture
+	if tex == null:
+		return 0.0
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var r := Rect2i(s.region_rect) if s.region_enabled else Rect2i(Vector2i.ZERO, img.get_size())
+	var pieni := 0
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if img.get_pixel(x, y).a > 0.5:
+				pieni += 1
+	return float(pieni) / maxf(1.0, float(r.size.x * r.size.y))
 
 
 func _prova_figure() -> void:

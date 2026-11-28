@@ -50,19 +50,19 @@ const PIATTAFORME := [[300, 412, 96], [430, 344, 96], [580, 290, 192], [840, 356
 const TORCE := [
 	Vector2(268, 420), Vector2(560, 250), Vector2(884, 420), Vector2(1180, 330),
 	Vector2(1420, 350), Vector2(1700, 410), Vector2(1960, 360), Vector2(2160, 300), Vector2(2420, 420),
-	Vector2(2560, 300), Vector2(2770, 452), Vector2(2366, 70), Vector2(2730, 84), Vector2(2690, -84),
+	Vector2(2560, 300), Vector2(2752, 420), Vector2(2366, 70), Vector2(2712, 80), Vector2(2604, -84),
 	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(620, 990),
 ]
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
 	["ossa", Vector2(520, 480), Effetti.L_DAVANTI, -22], ["sarcofago", Vector2(640, 480), Effetti.L_DAVANTI, -24],
-	["statua", Vector2(985, 480), Effetti.L_DAVANTI, -24], ["libri", Vector2(186, 392), Effetti.L_DAVANTI, -22],
+	["statua", Vector2(985, 480), Effetti.L_DAVANTI, -24], ["libri", Vector2(284, 480), Effetti.L_DAVANTI, -22],
 	["gabbia", Vector2(810, 250), Effetti.L_DAVANTI, -30], ["lampadario", Vector2(480, 210), Effetti.L_DAVANTI, -30],
-	["rampicante", Vector2(400, 330), Effetti.L_SFONDO, -44], ["rampicante_corto", Vector2(1150, 250), Effetti.L_SFONDO, -44],
+	["rampicante", Vector2(432, 330), Effetti.L_SFONDO, -44], ["rampicante_corto", Vector2(1150, 250), Effetti.L_SFONDO, -44],
 	["catena", Vector2(1620, 480), Effetti.L_DAVANTI, -22], ["statua", Vector2(1770, 480), Effetti.L_DAVANTI, -24],
-	["rampicante", Vector2(2050, 470), Effetti.L_SFONDO, -44], ["libreria", Vector2(2460, 120), Effetti.L_DAVANTI, -24],
+	["rampicante", Vector2(2050, 470), Effetti.L_SFONDO, -44], ["libreria", Vector2(2620, 120), Effetti.L_DAVANTI, -24],
 	["libri_fila", Vector2(2800, 120), Effetti.L_DAVANTI, -22], ["gabbia", Vector2(2290, 40), Effetti.L_DAVANTI, -30],
-	["monete_mucchio", Vector2(2712, 480), Effetti.L_DAVANTI, -22], ["monete", Vector2(2808, 480), Effetti.L_DAVANTI, -22],
+	["monete_mucchio", Vector2(2712, 480), Effetti.L_DAVANTI, -22], ["monete", Vector2(2856, 480), Effetti.L_DAVANTI, -22],
 	["rocce", Vector2(470, 1040), Effetti.L_DAVANTI, -22], ["ossa_mucchio", Vector2(380, 1120), Effetti.L_DAVANTI, -22],
 	["sarcofago", Vector2(1170, 1040), Effetti.L_DAVANTI, -24], ["rocce", Vector2(100, 1040), Effetti.L_DAVANTI, -22],
 	["rampicante_corto", Vector2(860, 760), Effetti.L_SFONDO, -44],
@@ -108,6 +108,18 @@ var meccanismi := {}               # nome -> porta, leva, piastra, forziere, las
 # di più. La torre (lastre che crollano, montacarichi, forziere in cima) e il salone (balconata con arciere e
 # bestione, mago in alto, bracieri e nicchia segreta) sono alti 770 px: a zoom 1 se ne vede un terzo. La cripta
 # e il corridoio della galleria (alti solo 480 e stretti) restano a zoom normale.
+const GRANDEZZE_SAGOME := [1.0, 1.3, 0.85]   # rocce in primo piano sul bordo basso, di grandezze diverse
+# Un punto per ogni zona della mappa: foto del controllo da giocatore (strumenti/foto_zone.gd) e prova dello schermo.
+const ZONE_FOTO := [
+	["cripta_ingresso", Vector2(250, 480)], ["cripta_sala", Vector2(560, 480)], ["cripta_mensole", Vector2(186, 392)],
+	["cripta_terrazza", Vector2(1130, 384)], ["cripta_balconata", Vector2(640, 289)], ["alcova", Vector2(1260, 480)],
+	["galleria", Vector2(1450, 480)], ["galleria_trappole", Vector2(1760, 480)], ["torre", Vector2(2050, 312)],
+	["torre_cima", Vector2(2160, 136)], ["salone", Vector2(2440, 480)], ["salone_balconata", Vector2(2520, 120)],
+	["salone_tesoro", Vector2(2760, 480)], ["sotterraneo_pozzo", Vector2(116, 1040)], ["sotterraneo_sala", Vector2(400, 1040)],
+	["sotterraneo_acqua", Vector2(620, 1040)], ["sott_acqua", Vector2(820, 1150)], ["sotterraneo_est", Vector2(1200, 1040)],
+]
+const GRUPPO_SAGOME := "sagome_primo_piano"
+const ALFA_SAGOME := 0.94
 const ZONE_LARGHE := [Rect2(1900, CIELO, 440, PAVIMENTO - CIELO + 24), Rect2(2340, CIELO, 540, PAVIMENTO - CIELO + 24)]
 const ONDATE := 4                  # in ogni sogno i caduti si rialzano tre volte, ogni volta più esperti
 const ATTESA_ONDATA := 4.0
@@ -620,10 +632,10 @@ func _cassa(dove: Vector2) -> RigidBody2D:
 
 func _galleria() -> void:
 	# Decorazioni.
-	for x: float in [1530.0, 2350.0]:
+	for x: float in [1495.0, 2350.0]:   # 1495: prima a 1530 la colonna passava dentro il forziere della galleria
 		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
 		Effetti.occlusore(self, Rect2(x - 11.0, PAVIMENTO - 98.0, 22.0, 98.0))
-	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 60)], ["stendardo", Vector2(2420, 330)]]:
+	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 15)], ["stendardo", Vector2(2420, 330)]]:
 		var s := _sprite(voce[0], voce[1], Effetti.L_SFONDO, -45)
 		s.modulate = Color(0.8, 0.8, 0.86)
 
@@ -688,7 +700,7 @@ func _galleria() -> void:
 			Rapporto.conta("enigmi_risolti")
 			Rapporto.evento("enigma", {"nome": "cassa"})
 			get_tree().call_group("hud", "messaggio", "La grata resta alzata.", 2.0))
-	_forziere("forziere_tesoro", Vector2(2780, PAVIMENTO), false)
+	_forziere("forziere_tesoro", Vector2(2810, PAVIMENTO), false)
 
 	# Il salone: tre bracieri da accendere nell'ordine della tavoletta; si alza un gradino verso la nicchia
 	# segreta, dove c'è il forziere d'oro.
@@ -1043,27 +1055,58 @@ func _primo_piano() -> void:
 	strato.z_index = 60
 	strato.name = "PrimoPiano"
 	add_child(strato)
-	# Stanno solo ai margini (drappi in alto, capitelli spezzati in basso): non coprono mai l'azione.
-	for dove: Vector2 in [Vector2(300, 112), Vector2(820, 112), Vector2(1330, 112), Vector2(1760, 112)]:
-		var drappo := _sprite("stendardo", dove, 0, 0, strato)
-		drappo.material = Effetti.materiale_piatto()
-		drappo.modulate = Color(0.03, 0.03, 0.05)
-		drappo.scale = Vector2(1.7, 1.6)
-	# I capitelli in basso della stanza cadono in mezzo al sotterraneo: quando la telecamera scende
-	# spariscono e compaiono quelli in fondo al sotterraneo (prima due colonne nere coprivano la vista).
+	# Stanno solo ai margini (edera che pende in alto, rocce in basso): non coprono mai l'azione.
+	# Forme irregolari: dalla 0.1.41 "pilastro" e "stendardo" erano una colonna dritta e un drappo col braccio di legno,
+	# e in controluce diventavano rettangoli neri pieni sul bordo dello schermo (issue #7).
+	for i in 5:
+		var edera := _sagoma(["rampicante", "rampicante_corto"][i % 2], Vector2(300.0 + i * 560.0, CIELO + 30.0), 2.0, strato)
+		edera.flip_h = i % 2 == 1
+	# Le sagome in basso della stanza cadono in mezzo al sotterraneo: quando la telecamera scende
+	# spariscono e compaiono quelle in fondo al sotterraneo.
+	var i := 0
 	for x: float in [140.0, 640.0, 1180.0, 1600.0, 2150.0, 2700.0, 3250.0, 3800.0]:
-		var sagoma := _sprite("pilastro", Vector2(x, FONDO + 152), 0, 0, strato)
-		sagoma.material = Effetti.materiale_piatto()
-		sagoma.modulate = Color(0.03, 0.03, 0.05)
-		sagoma.scale = Vector2(1.6, 1.7)
-		_sagome_sopra.append(sagoma)
+		_sagome_sopra.append(_roccia_sagoma(Vector2(x, FONDO), GRANDEZZE_SAGOME[i % 3], i, strato))
+		i += 1
 	for x: float in [140.0, 760.0, 1380.0]:
-		var sagoma := _sprite("pilastro", Vector2(x, FONDO_SOTTO + 152), 0, 0, strato)
-		sagoma.material = Effetti.materiale_piatto()
-		sagoma.modulate = Color(0.03, 0.03, 0.05, 0.0)
-		sagoma.scale = Vector2(1.6, 1.7)
+		var sagoma := _roccia_sagoma(Vector2(x, FONDO_SOTTO), GRANDEZZE_SAGOME[i % 3], i, strato)
+		sagoma.modulate.a = 0.0
 		sagoma.visible = false
 		_sagome_sotto.append(sagoma)
+		i += 1
+
+
+func _roccia_sagoma(base: Vector2, grandezza: float, seme: int, strato: Node) -> Polygon2D:
+	# Cumulo di rocce frastagliato disegnato a punti (sempre irregolare: niente cime piatte né spigoli dritti).
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 7919 * (seme + 1)
+	var largo := 150.0 * grandezza
+	var alto := 30.0 * grandezza
+	var punti := PackedVector2Array([Vector2(-largo * 0.5, 60.0)])
+	var passi := 11
+	for k in passi + 1:
+		var t := float(k) / passi
+		var picco := sin(t * PI) * (0.55 + 0.45 * caso.randf())   # più alto al centro, a sbalzi
+		var x := -largo * 0.5 + largo * t + caso.randf_range(-6.0, 6.0) * grandezza
+		punti.append(Vector2(x, -alto * picco))
+	punti.append(Vector2(largo * 0.5, 60.0))
+	var roccia := Polygon2D.new()
+	roccia.polygon = punti
+	roccia.position = base
+	roccia.color = Color(0.03, 0.03, 0.05, ALFA_SAGOME)
+	roccia.material = Effetti.materiale_piatto()
+	roccia.add_to_group(GRUPPO_SAGOME)
+	strato.add_child(roccia)
+	return roccia
+
+
+func _sagoma(foglio: String, dove: Vector2, grandezza: float, strato: Node, girata: bool = false) -> SpriteAnimato:
+	var sagoma := _sprite(foglio, dove, 0, 0, strato)
+	sagoma.material = Effetti.materiale_piatto()
+	sagoma.modulate = Color(0.03, 0.03, 0.05, ALFA_SAGOME)
+	sagoma.scale = Vector2.ONE * grandezza
+	sagoma.flip_h = girata
+	sagoma.add_to_group(GRUPPO_SAGOME)
+	return sagoma
 
 
 func tensione_musicale() -> int:
@@ -1093,7 +1136,7 @@ func _sagome_per_zona(sotto: bool) -> void:
 			if mostra:
 				sagoma.visible = true
 			var tw := sagoma.create_tween()
-			tw.tween_property(sagoma, "modulate:a", 1.0 if mostra else 0.0, 0.35)
+			tw.tween_property(sagoma, "modulate:a", ALFA_SAGOME if mostra else 0.0, 0.35)
 			if not mostra:
 				tw.tween_callback(sagoma.hide)
 

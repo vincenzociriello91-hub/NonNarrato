@@ -70,6 +70,8 @@ class Pozioni extends Control:
 			x += 30.0
 
 
+const TASTO_SOPRA_QUALCUNO := 0.25   # trasparenza di un tasto con un nemico o chi gioca sotto
+const SCRITTA_MASSIMA := 112.0   # larghezza utile della scritta in un tasto (il cerchio è 128)
 const PULSANTI := [
 	["attacca", "Colpo", 46.0], ["salta", "Salto", 42.0], ["rotola", "Rotola", 36.0],
 	["schiva", "Schiva", 36.0], ["afferra", "Afferra", 34.0], ["tira", "Tira", 34.0],
@@ -77,6 +79,7 @@ const PULSANTI := [
 ]
 
 var _centri := {}
+var _coperti := 0
 var _stanza: Stanza
 var _sogno := 1
 var _radice: Control
@@ -356,6 +359,32 @@ func testo_tasto(azione: String) -> String:
 	return ((_pulsanti[azione]["nodo"] as TouchScreenButton).get_child(0) as Label).text
 
 
+func _scrivi_tasto(azione: String, testo: String) -> void:
+	# La scritta entra sempre nel cerchio: se è lunga il carattere si rimpicciolisce invece di tagliarla.
+	var scritta := (_pulsanti[azione]["nodo"] as TouchScreenButton).get_child(0) as Label
+	if scritta.text == testo:
+		return
+	scritta.text = testo
+	var grandezza := 30
+	while grandezza > 16 and _larghezza_scritta(testo, grandezza) > SCRITTA_MASSIMA:
+		grandezza -= 2
+	scritta.add_theme_font_size_override("font_size", grandezza)
+
+
+func _larghezza_scritta(testo: String, grandezza: int) -> float:
+	return ThemeDB.fallback_font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, grandezza).x
+
+
+func tasti_tagliati() -> Array:
+	# Per le prove: tasti la cui scritta non entra nel cerchio.
+	var tagliati: Array = []
+	for azione: String in _pulsanti:
+		var scritta := (_pulsanti[azione]["nodo"] as TouchScreenButton).get_child(0) as Label
+		if _larghezza_scritta(scritta.text, scritta.get_theme_font_size("font_size")) > SCRITTA_MASSIMA:
+			tagliati.append(azione + ": " + scritta.text)
+	return tagliati
+
+
 func tasti_a_schermo_visibili() -> bool:
 	return _touch.visible
 
@@ -385,7 +414,7 @@ func _su_armi() -> void:
 	_armi.text = "   ".join(parti)
 	if _pulsanti.has("cambia_arma"):
 		var nome: String = Giocatore.ARMI_DISTANZA[g.arma_distanza]["nome"]
-		((_pulsanti["cambia_arma"]["nodo"] as TouchScreenButton).get_child(0) as Label).text = nome.left(5)
+		_scrivi_tasto("cambia_arma", nome)   # nome intero (prima .left(5) tagliava "Frecce" in "Frecc")
 	if not g.puo_tirare():
 		_armi.modulate = Color(1.0, 0.45, 0.45)
 		var tw := create_tween()
@@ -462,7 +491,53 @@ func fiato_visibile() -> bool:
 	return _fiato != null and (_fiato.stamina < 0.999 or _fiato.respiro < 0.999)
 
 
+func _scopri_sotto_i_tasti() -> void:
+	# Un nemico (o chi gioca) sotto un tasto a schermo non deve restare nascosto: quel tasto si fa quasi trasparente
+	# finché c'è qualcuno sotto (issue #7: "Salto" copriva un nemico in basso a destra).
+	_coperti = 0
+	var principale := get_parent()
+	if not _touch.visible or not is_instance_valid(_stanza) or not principale.has_method("schermo_da_mondo"):
+		return
+	var sotto: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var e := n as Nemico
+		if e != null and e.stato != Nemico.Stato.MORTO and e.is_visible_in_tree():
+			sotto.append(principale.schermo_da_mondo(e.centro()))
+	if is_instance_valid(_stanza.giocatore):
+		sotto.append(principale.schermo_da_mondo(_stanza.giocatore.global_position + Vector2(0, -24)))
+	for azione: String in _pulsanti:
+		var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton
+		if not nodo.visible:
+			continue
+		var coperto := false
+		for punto: Vector2 in sotto:
+			if tasto_sopra(azione, punto):
+				coperto = true
+				break
+		var alfa := TASTO_SOPRA_QUALCUNO if coperto else 1.0
+		if not is_equal_approx(nodo.modulate.a, alfa):
+			nodo.modulate.a = move_toward(nodo.modulate.a, alfa, 0.12)
+		if coperto:
+			_coperti += 1
+
+
+func tasto_sopra(azione: String, punto: Vector2) -> bool:
+	# Il tasto copre quel punto dello schermo (con mezzo corpo di margine)?
+	var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton
+	return punto.distance_to(nodo.position + Vector2(64, 64) * nodo.scale) < 64.0 * nodo.scale.x + 18.0
+
+
+func qualcuno_sotto_i_tasti() -> int:
+	# Per le prove: quanti tasti hanno sotto un nemico o chi gioca (e quindi sono quasi trasparenti).
+	return _coperti
+
+
+func tasto_trasparenza(azione: String) -> float:
+	return (_pulsanti[azione]["nodo"] as TouchScreenButton).modulate.a if _pulsanti.has(azione) else 1.0
+
+
 func _process(delta: float) -> void:
+	_scopri_sotto_i_tasti()
 	if is_instance_valid(_stanza) and is_instance_valid(_stanza.giocatore):
 		var g := _stanza.giocatore
 		var st := g.stamina / Giocatore.STAMINA_MASSIMA
@@ -490,7 +565,7 @@ func _process(delta: float) -> void:
 		var tasto := _pulsanti["afferra"]["nodo"] as TouchScreenButton
 		tasto.visible = cosa != ""
 		if cosa != "":
-			(tasto.get_child(0) as Label).text = cosa
+			_scrivi_tasto("afferra", cosa)
 	if not _debug.visible:
 		return
 	_t_debug -= delta

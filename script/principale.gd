@@ -362,6 +362,12 @@ func _applica_testo() -> void:
 		get_window().content_scale_factor = clampf(Impostazioni.leggi("acc/testo"), 0.8, 1.5)
 
 
+func schermo_da_mondo(punto: Vector2) -> Vector2:
+	# Un punto del mondo in unità dell'interfaccia (dove cade sullo schermo): serve ai tasti a schermo.
+	var nel_mondo := mondo.get_canvas_transform() * punto   # in pixel di gioco ("dimensione")
+	return _vista.position + nel_mondo * (_vista.size / _filtro.size)
+
+
 func _ridimensiona() -> void:
 	var finestra := get_window().size
 	if finestra.x <= 0 or finestra.y <= 0:
