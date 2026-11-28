@@ -313,6 +313,22 @@ Prova a distanza sulla Odin (solo se la batteria non è bassa; poi chiudere il g
     importanti.
 - Quello che si trova va corretto nella stessa versione o, se è grosso, proposto subito a Vincenzo.
 
+## Revisione da critico prima di ogni pubblicazione (Vincenzo, 28/11/2026: "queste cose non te lo devo dire io")
+
+- Vincenzo non deve mai essere il primo a vedere un difetto. Il controllo di chi ha fatto il lavoro non basta: guarda solo
+  ciò che ha toccato e già pensa che vada bene. Errori da non ripetere (0.1.45-0.1.47): foto rimpicciolite sei per
+  immagine, giudizio solo su ciò che era stato cambiato, prove automatiche solo sui difetti già immaginati.
+- Prima di ogni push su `main` con qualcosa di visibile: foto di tutte le zone (`strumenti/foto_zone.gd`, 1496x672),
+  ritagli a grandezza piena (`python3 strumenti/ritagli_zone.py FOTO RITAGLI`) e tavola di tutti i fogli; poi la
+  revisione la fanno aiutanti separati (Opus, impegno alto, due o più in parallelo sulle zone) che non hanno fatto il
+  lavoro e non sanno cosa è stato corretto: ricevono solo le immagini, la guida di stile (ROADMAP punto 10) e l'elenco
+  del controllo da giocatore, e devono elencare ogni difetto con posto, motivo e correzione.
+- Ogni difetto trovato si corregge o si scrive nella nota della versione perché resta; poi foto e revisione si rifanno
+  finché un giro non trova più niente di grave. Nel messaggio a Vincenzo: quanti difetti ha trovato la revisione e
+  quanti sono stati corretti.
+- Ogni difetto visto da un revisore o da Vincenzo diventa, se si può, un controllo automatico in `test/prova.gd`.
+- Lo stesso vale per mondi, livelli e stanze nuove: nessuna zona nuova si pubblica senza questo giro.
+
 ## Controllo da giocatore (0.1.23)
 
 - Foto a intervalli durante il bot: `-- --prova --schermate=DIR --foto-ogni=200` (`Bot.foto_ogni`). Il giro completo con foto dura più di 40 minuti: per controllare poche cose usare `--fasi=`. I nomi dei file vanno ordinati per numero (`100_` viene prima di `11_` in ordine alfabetico).
