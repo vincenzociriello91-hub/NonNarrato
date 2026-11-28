@@ -2853,8 +2853,9 @@ func _avversario_da_mischia() -> Nemico:
 	var punti := INF
 	for n: Nemico in _nemici_vivi():
 		if n.tipo not in ["scheletro", "bestione"] or n.has_meta("sotterraneo") or _ignorato(n) \
-				or n.global_position.distance_to(g.global_position) > 420.0:
-			continue   # lontano no: per strada ci sono gli altri nemici svegli
+				or n.global_position.distance_to(g.global_position) > 700.0:
+			continue   # lontano no: per strada ci sono gli altri nemici svegli (a 420 lo scheletro in fondo alla cripta,
+			# l'unico rimasto dopo la sicurezza, restava fuori e la prova "colpi" non trovava nessuno)
 		var sup := _nav.superficie_per(n.global_position)
 		if sup == "" or (_nav.superficie_di(g.global_position) != "" and not _raggiungibile(sup)):
 			continue   # sopra una cassa il navigatore non sa dove si è: si scende verso di lui e basta
