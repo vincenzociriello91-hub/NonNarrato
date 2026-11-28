@@ -2149,9 +2149,13 @@ func _prova_disposizione() -> void:
 	for m: Variant in stanza.meccanismi.values():
 		if m is Struttura:
 			veli.append_array((m as Struttura).veli)
-	var tele := stanza.get_tree().get_nodes_in_group(SpriteAnimato.GRUPPO_TELE).filter(
-			func(n: Node) -> bool: return stanza.is_ancestor_of(n) and (n as CanvasItem).is_visible_in_tree()
-					and not veli.any(func(v: Node) -> bool: return v == n or v.is_ancestor_of(n)))
+	var tele: Array = []
+	for n: Node in stanza.get_tree().get_nodes_in_group(SpriteAnimato.GRUPPO_TELE):
+		if not stanza.is_ancestor_of(n) or not (n as CanvasItem).is_visible_in_tree():
+			continue
+		if veli.any(func(v: Node) -> bool: return v == n or v.is_ancestor_of(n)):
+			continue
+		tele.append(n)
 	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
 		var s := n as Sprite2D
 		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
