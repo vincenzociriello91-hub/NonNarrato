@@ -37,11 +37,11 @@ func _ready() -> void:
 	for x in [-26.0, 26.0]:
 		var catena := Line2D.new()
 		catena.width = 2.0          # corda di canapa intrecciata, non un filo d'acciaio (0.1.48, revisione)
-		catena.default_color = Color(0.3, 0.27, 0.24)
+		catena.default_color = Color(0.3, 0.26, 0.21)   # canapa senza luci, colore già dello schermo (revisione 0.1.48: sotto la torcia sembrava un cavo arancione)
 		catena.texture = _corda()
 		catena.texture_mode = Line2D.LINE_TEXTURE_TILE
 		catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		catena.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
+		catena.material = Catena.materiale()
 		catena.points = PackedVector2Array([Vector2(x, 0), Vector2(x, -10)])
 		catena.z_index = -1
 		add_child(catena)

@@ -16,7 +16,7 @@ func _ready() -> void:
 	_sprite.light_mask = Effetti.L_DAVANTI
 	_sprite.set_process(false)
 	_sprite.flip_h = verso > 0
-	_sprite.position = Vector2(0, 7)
+	_sprite.position = Vector2(0, 11)   # centro della feritoia all'altezza del dardo (foglio a 30 px per unità)
 	add_child(_sprite)
 	z_index = 3
 

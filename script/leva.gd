@@ -38,6 +38,11 @@ func _catena(fino_a: float) -> void:
 		percorso.append(su.lerp(la, f) + Vector2(0, sin(f * PI) * 5.0))
 	percorso.append(la)
 	Catena.disegna(self, percorso)
+	# Dalla carrucola giù fino alla cima della grata: si vede cosa tira la leva (revisione 0.1.48).
+	if bersaglio is Porta:
+		var cima := (bersaglio as Porta).global_position.y - (bersaglio as Porta).misura.y - global_position.y
+		if cima > la.y + 4.0:
+			Catena.disegna(self, PackedVector2Array([la, Vector2(la.x, cima + 1.0)]))
 	for dove: Vector2 in [su, la]:
 		Catena.carrucola(self, dove)
 

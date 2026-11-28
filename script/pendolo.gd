@@ -26,11 +26,11 @@ func _ready() -> void:
 	# triangolo grigio, fuori stile in una cripta). Senza luce: una linea non ha normali e sotto la torcia schiariva.
 	_catena = Line2D.new()
 	_catena.width = 3.0
-	_catena.default_color = Color(0.3, 0.285, 0.32)   # come le catene della leva (Catena)
+	_catena.default_color = Catena.FACCIA   # come le catene della leva: grigio ferro con o senza torcia vicino
+	_catena.material = Catena.materiale()
 	_catena.texture = _anelli()
 	_catena.texture_mode = Line2D.LINE_TEXTURE_TILE
 	_catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_catena.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
 	_catena.points = PackedVector2Array([Vector2.ZERO, Vector2(0, LUNGHEZZA)])
 	add_child(_catena)
 	# Trave di legno murata con una piastra di ferro: la catena pende da qualcosa che la regge.

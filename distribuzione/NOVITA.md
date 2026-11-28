@@ -2,17 +2,21 @@
 
 ## 0.1 — Meccanismi veri, tutto attaccato a qualcosa (revisione da critico, primo gruppo)
 
-- **Prima di questa versione due revisori separati hanno guardato ogni zona a grandezza piena**: hanno trovato 76 difetti, poi altri 34 al secondo giro. Questa versione corregge quelli di oggetti, meccanismi e posizioni.
-- **Leva**: la catena di ferro, maglia per maglia, sale a una carrucola e passa lungo il muro fino alla carrucola sopra la grata. Prima la catena era così scura da non vedersi.
+- **Prima di questa versione due revisori separati hanno guardato ogni zona a grandezza piena**: hanno trovato 76 difetti, poi altri 34 al secondo giro e altri ancora al terzo, quarto e quinto. Questa versione corregge quelli di oggetti, meccanismi e posizioni, e a ogni giro aggiunge controlli automatici per non rifarli.
+- **Leva**: base di mattoni e braccio di legno con fasce di ferro. La catena, maglia per maglia, sale a una carrucola, passa lungo il muro e scende fino alla grata: si vede cosa muove. Tutte le catene ora sono grigio ferro sia al buio sia vicino alle torce (prima sparivano al buio e sotto la torcia sembravano perline).
 - **Grate dentro un arco di pietra** con il passaggio buio dietro: prima erano appoggiate al muro pieno. Sbarre quadre di ferro battuto.
-- **Pendolo**: una scure bipenne di ferro appesa per il manico a una catena, che pende da una trave di legno e ruota con l'oscillazione.
-- **Balestra murata**: una balestra vera che sporge da una nicchia nella pietra. **Piastre**: lastre di pietra incassate con una runa incisa.
+- **Pendolo**: una scure bipenne di ferro più grande, appesa per il manico a una catena che pende da un mozzo di ferro su una trave murata con staffe.
+- **Balestra murata**: una nicchia di pietre con dentro la balestra vista di fianco, arco, corda e dardo pronto. Prima sembrava una scatola nera. **Piastre**: lastre di pietra incassate con una runa incisa.
+- **Gabbia e lampadario** appesi al soffitto con una catena e un gancio; la gabbia ha cupola e fondo.
+- **Tavoletta dei bracieri**: tre fiammelle incise sopra tre coppe, non più gocce colorate che sembravano pozioni.
 - **Statue di pietra scura su un piedistallo**, lontane dalle trappole: non si scambiano più per nemici.
 - **Montacarichi**: trave di legno con due carrucole di ferro e corde di canapa; gabbia e stendardo spostati dalla sua strada.
-- **Niente più cose attaccate a niente**: l'edera pende sempre da un bordo di pietra o da una piattaforma e sta lontana dalle torce; archi, finestre e porte dei muri non sono più tagliati da sporgenze; la torcia del sotterraneo non sta più sopra una finestra.
-- **Sotterraneo**: le assi sono alla stessa altezza della pietra accanto, la mensola poggia su due mensoloni.
+- **Niente più cose attaccate a niente**: l'edera, verde e presa dalle luci, pende sempre da un bordo di pietra o da una piattaforma, non arriva fino a terra e sta lontana dalle torce (tolta quella disegnata a metà muro dentro i mattoni crepati); archi, finestre e porte dei muri non sono più tagliati da sporgenze; la torcia del sotterraneo non sta più sopra una finestra né tagliata a metà dalla roccia.
+- **Sotterraneo**: legno vecchio e grigio con bordo scuro e chiodi (prima lastre arancioni, le cose più accese del sotterraneo); le assi sono alla stessa altezza della pietra accanto, la mensola poggia su due mensoloni.
+- **Montacarichi**: corde di canapa scura, non più cavi arancioni.
 - **Oggetti**: forzieri meno girati, libreria con i libri, braciere di ferro annerito, sarcofago di pietra grigia più lungo, monete dorate, pozioni dai colori smorzati, pipistrello e scudo del boia meno chiari, lastra che crolla piena e non solo un contorno, dardi conficcati invece che incrociati.
-- Controlli automatici nuovi: edera appesa e lontana dalle fiamme, torce e stendardi lontani da archi e finestre, aperture dei muri non tagliate.
+- Controlli automatici nuovi: edera appesa, mai a terra e lontana dalle fiamme, nessuna edera dentro i riquadri del muro, torce lontane dalla pietra piena, torce e stendardi lontani da archi e finestre, aperture dei muri non tagliate, oggetti coperti contati con la profondità vera.
+- **Restano per le prossime versioni** (segnalati dai revisori come minori): sarcofago ancora liscio, porte di legno senza cornice di pietra, piattaforma del montacarichi che in basso entra nel pavimento, trave del montacarichi senza mensole, staffe degli stendardi troppo chiare, libreria e forziere d'oro troppo nuovi, punte delle trappole poco visibili al buio, mattoni crepati da rifare nella texture del muro.
 
 ## 0.1 — Leva, trappole e arredi da cripta medievale
 

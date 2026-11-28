@@ -108,7 +108,7 @@ func _disegna_legno() -> void:
 		if nome.begins_with("ripiano"):
 			for x: float in [12.0, misura.x - 12.0]:   # mensoloni di pietra: la mensola poggia su qualcosa
 				var mensolone := Polygon2D.new()
-				mensolone.polygon = PackedVector2Array([Vector2(-6, misura.y), Vector2(6, misura.y), Vector2(3, misura.y + 10), Vector2(-2, misura.y + 10)])
+				mensolone.polygon = PackedVector2Array([Vector2(-7, misura.y), Vector2(7, misura.y), Vector2(4, misura.y + 13), Vector2(-3, misura.y + 13)])
 				mensolone.texture = SpriteAnimato.foglio("fondamenta")["texture"]
 				mensolone.uv = mensolone.polygon
 				mensolone.position = Vector2(x, 0)
@@ -132,6 +132,26 @@ func _disegna_legno() -> void:
 	chiodi.points = PackedVector2Array([Vector2(0, 1), Vector2(misura.x, 1)])
 	chiodi.light_mask = Effetti.L_DAVANTI
 	_disegno.add_child(chiodi)
+	# Bordo scuro sotto e chiodi di ferro a ogni asse: legno vecchio, inchiodato, con uno spessore (revisione 0.1.48:
+	# lastre arancioni piatte, le cose più accese del sotterraneo).
+	var bordo := Line2D.new()
+	bordo.width = 2.0
+	bordo.default_color = COLORE_LEGNO_SCURO
+	bordo.points = PackedVector2Array([Vector2(0, misura.y - 1.0), Vector2(misura.x, misura.y - 1.0)])
+	bordo.light_mask = Effetti.L_DAVANTI
+	_disegno.add_child(bordo)
+	if orizzontali:
+		for i in assi:
+			var mezzo := (misura.x / assi) * (i + 0.5)
+			for y: float in [3.0, misura.y - 4.0]:
+				var chiodo := Polygon2D.new()
+				chiodo.polygon = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+				chiodo.color = Color(0.36, 0.34, 0.38)
+				chiodo.position = Vector2(roundf(mezzo), y)
+				chiodo.light_mask = Effetti.L_DAVANTI
+				_disegno.add_child(chiodo)
+	# Legno vecchio e grigio come la pietra del sotterraneo intorno (i muri lì sono velati di blu).
+	_disegno.modulate = Color(0.6, 0.58, 0.66)
 
 
 func _aggiorna_crepe() -> void:

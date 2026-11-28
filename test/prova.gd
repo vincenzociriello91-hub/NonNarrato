@@ -2291,6 +2291,13 @@ func _prova_disposizione() -> void:
 			if r.intersects(f.grow(24.0)):
 				edera_male.append("%s@%d,%d sopra una fiamma" % [s._nome, s.position.x, s.position.y])
 	_verifica("disposizione: l'edera pende da un bordo e sta lontana dalle fiamme", edera_male.is_empty(), str(edera_male))
+	# Niente edera disegnata dentro i riquadri del muro: a metà muro non pende da niente (revisione 0.1.48).
+	var muri_edera: Array = []
+	var conf: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/render_sprite.json"))
+	for v: Dictionary in (conf as Dictionary)["voci"]:
+		if str(v["nome"]).begins_with("muro") and JSON.stringify(v.get("pezzi", [])).contains("rampicante"):
+			muri_edera.append(v["nome"])
+	_verifica("disposizione: nessun riquadro di muro ha edera disegnata dentro", muri_edera.is_empty(), str(muri_edera))
 	# Il montacarichi corre fra la trave e il pavimento: niente arredi nel suo pozzo (revisione: stendardo sulla corsa).
 	var monta: Node2D = stanza.meccanismi["montacarichi"]
 	var pozzo := Rect2(monta.global_position.x - 40.0, 20.0, 80.0, float(monta.get("basso")) - 20.0)

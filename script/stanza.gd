@@ -533,9 +533,9 @@ func _catena_al_soffitto(s: SpriteAnimato, sostegni: Array[Rect2]) -> void:
 	Catena.disegna(self, PackedVector2Array([Vector2(s.position.x, soffitto + 4.0), Vector2(s.position.x, cima)]), s.z_index + 1)
 	var gancio := Polygon2D.new()
 	gancio.polygon = PackedVector2Array([Vector2(-5, 0), Vector2(5, 0), Vector2(3, 5), Vector2(-3, 5)])
-	gancio.color = Color(0.15, 0.145, 0.17)
+	gancio.color = Catena.STAFFA
 	gancio.position = Vector2(s.position.x, soffitto)
-	gancio.light_mask = Effetti.L_DAVANTI
+	gancio.material = Catena.materiale()
 	gancio.z_index = s.z_index + 1
 	add_child(gancio)
 
