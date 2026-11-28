@@ -2044,6 +2044,39 @@ func _oggetti_della_stanza(stanza: Stanza) -> Array:
 	return voci
 
 
+var _pieni := {}
+
+
+func _rett_pieno(s: Sprite2D) -> Rect2:
+	# Rettangolo dei soli pixel pieni del fotogramma mostrato, nel mondo (le celle hanno margini vuoti).
+	var tex := s.texture
+	if tex is CanvasTexture:
+		tex = (tex as CanvasTexture).diffuse_texture
+	var reg := Rect2i(s.region_rect) if s.region_enabled else Rect2i(Vector2i.ZERO, tex.get_size())
+	var chiave := "%d:%s" % [tex.get_instance_id(), reg]
+	if not _pieni.has(chiave):
+		var img := tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var usato := img.get_region(reg).get_used_rect()
+		_pieni[chiave] = Rect2(usato.position, usato.size)
+	var r := s.get_rect()
+	var u: Rect2 = _pieni[chiave]
+	var locale := Rect2(r.position + u.position * (r.size / Vector2(reg.size)), u.size * (r.size / Vector2(reg.size)))
+	var t := s.get_global_transform()
+	var a := t * locale.position
+	var b := t * locale.end
+	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
+
+
+func _rett_globale(s: Sprite2D) -> Rect2:
+	var r := s.get_rect()
+	var t := s.get_global_transform()
+	var a := t * r.position
+	var b := t * r.end
+	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
+
+
 func _rettangoli_neri(immagine: Image) -> Array:
 	# Rettangoli neri pieni sullo schermo (issue #7): zone quasi nere, piene per più del 90% del loro riquadro.
 	# Le sagome vere (rocce, edera, archi bui) sono irregolari e restano sotto. Tarata sulle foto della 0.1.43.
@@ -2107,6 +2140,36 @@ func _prova_disposizione() -> void:
 				sopra.append("%s@%d / %s@%d" % [voci[i][0], voci[i][1].position.x, voci[j][0], voci[j][1].position.x])
 	_verifica("disposizione: nessun oggetto o arredo dentro un altro", sopra.is_empty() and voci.size() > 40,
 			"%d oggetti %s" % [voci.size(), str(sopra)])
+	# Oggetti e arredi mezzi nascosti da piattaforme, pietra o assi disegnate davanti (Odin, 0.1.46: la statua della
+	# cripta era per metà dietro la piattaforma). Poggiare sul bordo di una lastra copre i piedi di qualche pixel: si
+	# conta solo una parte coperta più alta di 12 pixel.
+	var coperti: Array = []
+	# I veli delle stanze segrete coprono apposta quello che c'è dentro finché non si rompe il muro.
+	var veli: Array = []
+	for m: Variant in stanza.meccanismi.values():
+		if m is Struttura:
+			veli.append_array((m as Struttura).veli)
+	var tele := stanza.get_tree().get_nodes_in_group(SpriteAnimato.GRUPPO_TELE).filter(
+			func(n: Node) -> bool: return stanza.is_ancestor_of(n) and (n as CanvasItem).is_visible_in_tree()
+					and not veli.any(func(v: Node) -> bool: return v == n or v.is_ancestor_of(n)))
+	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
+		var s := n as Sprite2D
+		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
+		# Sul muro di fondo (edera) e pilastri che reggono una piattaforma stanno dietro per davvero.
+		if nome == "" or not s.is_visible_in_tree() or s.get_parent() is Parallax2D or nome == "pilastro" \
+				or s.light_mask == Effetti.L_SFONDO or NON_OGGETTI.any(func(e: String) -> bool: return nome.begins_with(e)):
+			continue
+		var r := _rett_pieno(s)
+		for tela: Node in tele:
+			var c := tela as Sprite2D
+			if c.z_index <= s.z_index and c.z_as_relative == s.z_as_relative:
+				continue   # disegnata dietro
+			var x := r.intersection(_rett_globale(c))
+			# Il bordo del pavimento su cui poggia sta 9 pixel sopra i piedi: conta solo pietra che sale più in alto.
+			if x.size.x > 3.0 and x.size.y > 12.0 and _rett_globale(c).position.y < s.global_position.y - 12.0:
+				coperti.append("%s@%d,%d dietro %s@%d,%d per %d px" % [nome, r.position.x, r.end.y, c.get_meta("tela")[0], _rett_globale(c).position.x, _rett_globale(c).position.y, x.size.y])
+				break
+	_verifica("disposizione: nessun oggetto mezzo nascosto da piattaforme, pietra o assi", coperti.is_empty(), str(coperti))
 	var spazio := stanza.get_world_2d().direct_space_state
 	var sospesi: Array = []
 	for v: Array in voci:
