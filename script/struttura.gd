@@ -109,7 +109,8 @@ func _disegna_legno() -> void:
 			for x: float in [12.0, misura.x - 12.0]:   # mensoloni di pietra: la mensola poggia su qualcosa
 				var mensolone := Polygon2D.new()
 				mensolone.polygon = PackedVector2Array([Vector2(-6, misura.y), Vector2(6, misura.y), Vector2(3, misura.y + 10), Vector2(-2, misura.y + 10)])
-				mensolone.color = Color(0.3, 0.29, 0.33)
+				mensolone.texture = SpriteAnimato.foglio("fondamenta")["texture"]
+				mensolone.uv = mensolone.polygon
 				mensolone.position = Vector2(x, 0)
 				mensolone.light_mask = Effetti.L_DAVANTI
 				_disegno.add_child(mensolone)

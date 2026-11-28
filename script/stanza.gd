@@ -59,7 +59,7 @@ const ARREDI := [
 	["piedistallo", Vector2(935, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(935, 468), Effetti.L_DAVANTI, -24], ["libri", Vector2(284, 480), Effetti.L_DAVANTI, -22],
 	["gabbia", Vector2(810, 250), Effetti.L_DAVANTI, -30], ["lampadario", Vector2(480, 210), Effetti.L_DAVANTI, -30],
 	["rampicante", Vector2(470, 420), Effetti.L_SFONDO, -44], ["rampicante_corto", Vector2(1004, 480), Effetti.L_SFONDO, -44],
-	["catena", Vector2(1620, 480), Effetti.L_DAVANTI, -22], ["piedistallo", Vector2(1900, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(1900, 468), Effetti.L_DAVANTI, -24],
+	["catena", Vector2(1620, 480), Effetti.L_DAVANTI, -22], ["piedistallo", Vector2(1945, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(1945, 468), Effetti.L_DAVANTI, -24],
 	["rampicante", Vector2(2050, 380), Effetti.L_SFONDO, -44], ["libreria", Vector2(2620, 120), Effetti.L_DAVANTI, -24],
 	["libri_fila", Vector2(2800, 120), Effetti.L_DAVANTI, -22], ["gabbia", Vector2(2210, 60), Effetti.L_DAVANTI, -30],
 	["monete_mucchio", Vector2(2712, 480), Effetti.L_DAVANTI, -22], ["monete", Vector2(2856, 480), Effetti.L_DAVANTI, -22],
@@ -522,12 +522,33 @@ func _sostegni() -> Array[Rect2]:
 	return r
 
 
+func _catena_al_soffitto(s: SpriteAnimato, sostegni: Array[Rect2]) -> void:
+	# Gabbia e lampadario pendono da una catena che arriva al primo sostegno sopra o al soffitto, con un gancio
+	# murato (0.1.48, revisione: prima un'asta che finiva a metà muro).
+	var cima := s.position.y - s.piedi().y + 2.0
+	var soffitto := 0.0 if s.position.x < CRIPTA else float(CIELO)
+	for b: Rect2 in sostegni:
+		if b.end.y <= cima and b.position.x < s.position.x and b.end.x > s.position.x:
+			soffitto = maxf(soffitto, b.end.y)
+	Catena.disegna(self, PackedVector2Array([Vector2(s.position.x, soffitto + 4.0), Vector2(s.position.x, cima)]), s.z_index + 1)
+	var gancio := Polygon2D.new()
+	gancio.polygon = PackedVector2Array([Vector2(-5, 0), Vector2(5, 0), Vector2(3, 5), Vector2(-3, 5)])
+	gancio.color = Color(0.15, 0.145, 0.17)
+	gancio.position = Vector2(s.position.x, soffitto)
+	gancio.light_mask = Effetti.L_DAVANTI
+	gancio.z_index = s.z_index + 1
+	add_child(gancio)
+
+
 func _appendi_edera() -> void:
 	# L'edera pende da un bordo di pietra o da una piattaforma (0.1.48, revisione: ciuffi a metà muro, attaccati a
 	# niente). Si alza fino al primo sostegno sopra (al massimo 160 px); le sagome in primo piano restano dove sono.
 	var sostegni := _sostegni()
 	for n: Node in get_children():
 		var s := n as SpriteAnimato
+		if s != null and str(s._nome) in ["gabbia", "lampadario"]:
+			_catena_al_soffitto(s, sostegni)
+			continue
 		if s == null or not str(s._nome).begins_with("rampicante") or s.is_in_group(GRUPPO_SAGOME):
 			continue
 		var cima := s.position.y - s.piedi().y
@@ -665,10 +686,10 @@ func _cassa(dove: Vector2) -> RigidBody2D:
 
 func _galleria() -> void:
 	# Decorazioni.
-	for x: float in [1495.0, 2350.0]:   # 1495: prima a 1530 la colonna passava dentro il forziere della galleria
+	for x: float in [1495.0, 2382.0]:   # 1495: prima a 1530 dentro il forziere; 2382: fuori dal pozzo del montacarichi
 		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
 		Effetti.occlusore(self, Rect2(x - 11.0, PAVIMENTO - 98.0, 22.0, 98.0))
-	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 15)], ["stendardo", Vector2(2240, 330)]]:
+	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 15)], ["stendardo", Vector2(2196, 330)]]:
 		var s := _sprite(voce[0], voce[1], Effetti.L_SFONDO, -45)
 		s.modulate = Color(0.8, 0.8, 0.86)
 
@@ -724,22 +745,16 @@ func _galleria() -> void:
 	trave.position = Vector2(2320 - 38, 22)
 	trave.light_mask = Effetti.L_DAVANTI
 	add_child(trave)
+	for lato: float in [-1.0, 1.0]:   # mensoloni di pietra che reggono la trave
+		var mensolone := Polygon2D.new()
+		mensolone.polygon = PackedVector2Array([Vector2(-7, 0), Vector2(7, 0), Vector2(4, 12), Vector2(-3, 12)])
+		mensolone.texture = SpriteAnimato.foglio("fondamenta")["texture"]
+		mensolone.uv = mensolone.polygon
+		mensolone.position = Vector2(2320 + lato * 34.0, 30)
+		mensolone.light_mask = Effetti.L_DAVANTI
+		add_child(mensolone)
 	for x: float in [2320.0 - 26.0, 2320.0 + 26.0]:
-		var ruota := Polygon2D.new()
-		var cerchio := PackedVector2Array()
-		for k in 12:
-			cerchio.append(Vector2(5, 0).rotated(TAU * k / 12.0))
-		ruota.polygon = cerchio
-		ruota.color = Color(0.2, 0.19, 0.23)
-		ruota.position = Vector2(x, 31)
-		ruota.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
-		add_child(ruota)
-		var mozzo := Polygon2D.new()
-		mozzo.polygon = PackedVector2Array([Vector2(-1.5, -1.5), Vector2(1.5, -1.5), Vector2(1.5, 1.5), Vector2(-1.5, 1.5)])
-		mozzo.color = Color(0.09, 0.085, 0.1)
-		mozzo.position = Vector2(x, 31)
-		mozzo.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
-		add_child(mozzo)
+		Catena.carrucola(self, Vector2(x, 31), 5.0)
 
 	# La sala: la cassa sulla balconata va spinta giù e poi sulla piastra, che tiene aperta la grata del tesoro.
 	meccanismi["cassa_enigma"] = _cassa(Vector2(2566, 352))
@@ -821,24 +836,25 @@ func _cornice_grata(dove: Vector2, misura: Vector2) -> void:
 		stipite.light_mask = Effetti.L_DAVANTI
 		stipite.z_index = -10
 		add_child(stipite)
-	var arco := Line2D.new()
-	arco.width = 5.0
-	arco.default_color = Color(0.24, 0.235, 0.28)
-	arco.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
-	arco.z_index = -10
-	for k in 13:
-		var a := PI + PI * k / 12.0
-		arco.add_point(dove + centro + Vector2(cos(a), sin(a)) * (meta + 2.5))
-	add_child(arco)
-	for k in range(1, 12, 2):   # giunti fra i conci
-		var a := PI + PI * k / 12.0
-		var giunto := Line2D.new()
-		giunto.width = 1.0
-		giunto.default_color = Color(0.14, 0.13, 0.16)
-		giunto.z_index = -9
-		giunto.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
-		giunto.points = PackedVector2Array([dove + centro + Vector2(cos(a), sin(a)) * meta, dove + centro + Vector2(cos(a), sin(a)) * (meta + 5.0)])
-		add_child(giunto)
+	# Conci di pietra con la texture delle fondamenta, separati da giunti (prima una fascia piatta color pesca).
+	var pietra: Texture2D = SpriteAnimato.foglio("fondamenta")["texture"]
+	var conci := 7
+	for k in conci:
+		var a0 := PI + PI * k / conci + 0.03
+		var a1 := PI + PI * (k + 1) / conci - 0.03
+		var punti_concio := PackedVector2Array()
+		for a: float in [a0, a1]:
+			punti_concio.append(centro + Vector2(cos(a), sin(a)) * meta)
+		for a: float in [a1, a0]:
+			punti_concio.append(centro + Vector2(cos(a), sin(a)) * (meta + 6.0))
+		var concio := Polygon2D.new()
+		concio.polygon = punti_concio
+		concio.texture = pietra
+		concio.uv = punti_concio
+		concio.position = dove
+		concio.z_index = -10
+		concio.light_mask = Effetti.L_DAVANTI
+		add_child(concio)
 
 
 func _piastra(nome: String, dove: Vector2, modo: String, bersaglio: Node) -> Piastra:
@@ -966,7 +982,14 @@ func _sotterraneo() -> void:
 	# Muro di fondo del sotterraneo, più scuro, e il fondo dei buchi nel pavimento.
 	for r in MURO_SOTTO.size():
 		for c in MURO_SOTTO[r].length():
-			var t := _sprite(SIGLE[MURO_SOTTO[r][c]], Vector2(c * RIQUADRO + RIQUADRO * 0.5, SOTTO + (r + 1) * RIQUADRO), Effetti.L_SFONDO, -50)
+			var sigla: String = MURO_SOTTO[r][c]
+			var riquadro := Rect2(c * RIQUADRO, SOTTO + r * RIQUADRO, RIQUADRO, RIQUADRO)
+			# Niente aperture sopra o dentro l'acqua: erano porte con le sbarre su cui non si arriva (revisione 0.1.47).
+			if sigla in ["g", "k", "a", "p"] and ACQUE.any(func(q: Dictionary) -> bool:
+					return riquadro.end.x > (q["rett"] as Rect2).position.x and riquadro.position.x < (q["rett"] as Rect2).end.x \
+							and riquadro.end.y > float(q["superficie"]) - 110.0):
+				sigla = "m"
+			var t := _sprite(SIGLE[sigla], Vector2(c * RIQUADRO + RIQUADRO * 0.5, SOTTO + (r + 1) * RIQUADRO), Effetti.L_SFONDO, -50)
 			t.modulate = Color(0.46, 0.48, 0.6)
 	for buco: Rect2 in [Rect2(84, PAVIMENTO, 64, SOTTO - PAVIMENTO), Rect2(1236, PAVIMENTO + 8, 64, SOTTO - PAVIMENTO - 8)]:
 		_fondo_scuro(buco, -45, 0.45)

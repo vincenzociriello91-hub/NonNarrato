@@ -2224,7 +2224,7 @@ func _prova_disposizione() -> void:
 	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
 		var s := n as Sprite2D
 		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
-		if not (nome.begins_with("stendardo") or nome.begins_with("rampicante") or nome == "torcia") or not s.is_visible_in_tree() \
+		if not (nome.begins_with("stendardo") or nome.begins_with("rampicante") or nome in ["torcia", "statua"]) or not s.is_visible_in_tree() \
 				or s.get_parent() is Parallax2D or s.is_in_group(Stanza.GRUPPO_SAGOME):
 			continue
 		var r := _rett_pieno(s)
@@ -2266,6 +2266,14 @@ func _prova_disposizione() -> void:
 			if r.intersects(f.grow(24.0)):
 				edera_male.append("%s@%d,%d sopra una fiamma" % [s._nome, s.position.x, s.position.y])
 	_verifica("disposizione: l'edera pende da un bordo e sta lontana dalle fiamme", edera_male.is_empty(), str(edera_male))
+	# Il montacarichi corre fra la trave e il pavimento: niente arredi nel suo pozzo (revisione: stendardo sulla corsa).
+	var monta: Node2D = stanza.meccanismi["montacarichi"]
+	var pozzo := Rect2(monta.global_position.x - 40.0, 20.0, 80.0, float(monta.get("basso")) - 20.0)
+	var nel_pozzo: Array = []
+	for v: Array in voci:
+		if (v[1] as Rect2).intersects(pozzo) and not (v[0] as String).begins_with("montacarichi"):
+			nel_pozzo.append("%s@%d" % [v[0], (v[1] as Rect2).position.x])
+	_verifica("disposizione: niente arredi nel pozzo del montacarichi", nel_pozzo.is_empty(), str(nel_pozzo))
 	var spazio := stanza.get_world_2d().direct_space_state
 	var sospesi: Array = []
 	for v: Array in voci:

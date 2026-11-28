@@ -37,7 +37,7 @@ func _ready() -> void:
 	for x in [-26.0, 26.0]:
 		var catena := Line2D.new()
 		catena.width = 2.0          # corda di canapa intrecciata, non un filo d'acciaio (0.1.48, revisione)
-		catena.default_color = Color(0.36, 0.29, 0.22)
+		catena.default_color = Color(0.3, 0.27, 0.24)
 		catena.texture = _corda()
 		catena.texture_mode = Line2D.LINE_TEXTURE_TILE
 		catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED

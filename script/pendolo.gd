@@ -42,6 +42,13 @@ func _ready() -> void:
 	trave.modulate = Color(0.85, 0.85, 0.85)
 	trave.light_mask = Effetti.L_DAVANTI
 	add_child(trave)
+	for lato: float in [-1.0, 1.0]:   # staffe di ferro che murano la trave
+		var staffa := Line2D.new()
+		staffa.width = 2.0
+		staffa.default_color = Color(0.17, 0.16, 0.19)
+		staffa.points = PackedVector2Array([Vector2(lato * 15.0, -3), Vector2(lato * 8.0, 8)])
+		staffa.light_mask = Effetti.L_DAVANTI
+		add_child(staffa)
 	var piastra := Polygon2D.new()
 	piastra.polygon = PackedVector2Array([Vector2(-4, -9), Vector2(4, -9), Vector2(4, 1), Vector2(-4, 1)])
 	piastra.color = Color(0.16, 0.155, 0.18)
