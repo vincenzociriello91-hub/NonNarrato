@@ -3,8 +3,8 @@ class_name Catena
 # Le usano la leva (fino alla carrucola sopra la porta), la gabbia e il lampadario (fino al soffitto).
 
 const PASSO := 3.0
-const FACCIA := Color(0.2, 0.19, 0.22)
-const TAGLIO := Color(0.12, 0.115, 0.135)
+const FACCIA := Color(0.3, 0.285, 0.32)
+const TAGLIO := Color(0.19, 0.18, 0.205)
 
 
 static func disegna(genitore: Node, punti: PackedVector2Array, z: int = -1) -> int:

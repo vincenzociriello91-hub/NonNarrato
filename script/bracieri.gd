@@ -142,13 +142,23 @@ func _crea_tavoletta() -> void:
 	for i in 3:
 		var c: Color = COLORI[ordine[i]][1]
 		var segno := Polygon2D.new()
-		segno.polygon = PackedVector2Array([Vector2(0, -6), Vector2(3, -1), Vector2(2, 3), Vector2(-2, 3), Vector2(-3, -1)])
-		segno.color = c
+		segno.polygon = PackedVector2Array([Vector2(0, -7), Vector2(1, -3), Vector2(3, -5), Vector2(3, -1), Vector2(2, 2), Vector2(-2, 2),
+				Vector2(-3, -1), Vector2(-3, -4), Vector2(-1, -3)])   # tre lingue: una fiamma, non una goccia
+		segno.color = c.darkened(0.25)   # fiammella incisa e dipinta: niente più gocce luminose (revisione 0.1.48)
 		segno.material = Effetti.materiale_luminoso()
 		segno.light_mask = 0
 		segno.position = tavoletta + Vector2(-11.0 + 11.0 * i, -14.0)
 		segno.z_index = -39
 		add_child(segno)
+		# Sotto la fiammella il braciere inciso nella pietra: si legge come un segno, non come una pozione.
+		var coppa := Polygon2D.new()
+		coppa.polygon = PackedVector2Array([Vector2(-4, 0), Vector2(4, 0), Vector2(2, 3), Vector2(1, 3), Vector2(1, 5),
+				Vector2(3, 6), Vector2(-3, 6), Vector2(-1, 5), Vector2(-1, 3), Vector2(-2, 3)])
+		coppa.color = Color(0.3, 0.285, 0.32)
+		coppa.light_mask = Effetti.L_DAVANTI
+		coppa.position = tavoletta + Vector2(-11.0 + 11.0 * i, -12.0)
+		coppa.z_index = -39
+		add_child(coppa)
 
 
 func accendi(b: Braciere) -> bool:

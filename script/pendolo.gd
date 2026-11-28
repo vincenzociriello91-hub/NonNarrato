@@ -26,7 +26,7 @@ func _ready() -> void:
 	# triangolo grigio, fuori stile in una cripta). Senza luce: una linea non ha normali e sotto la torcia schiariva.
 	_catena = Line2D.new()
 	_catena.width = 3.0
-	_catena.default_color = Color(0.32, 0.3, 0.35)
+	_catena.default_color = Color(0.3, 0.285, 0.32)   # come le catene della leva (Catena)
 	_catena.texture = _anelli()
 	_catena.texture_mode = Line2D.LINE_TEXTURE_TILE
 	_catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -49,11 +49,17 @@ func _ready() -> void:
 		staffa.points = PackedVector2Array([Vector2(lato * 15.0, -3), Vector2(lato * 8.0, 8)])
 		staffa.light_mask = Effetti.L_DAVANTI
 		add_child(staffa)
-	var piastra := Polygon2D.new()
-	piastra.polygon = PackedVector2Array([Vector2(-4, -9), Vector2(4, -9), Vector2(4, 1), Vector2(-4, 1)])
-	piastra.color = Color(0.16, 0.155, 0.18)
-	piastra.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
-	add_child(piastra)
+	# Mozzo di ferro col perno (revisione 0.1.48: prima un quadrato grigio che sembrava un segnaposto).
+	for cerchio: Array in [[5.0, Color(0.15, 0.145, 0.17)], [2.0, Color(0.3, 0.285, 0.32)]]:
+		var disco := Polygon2D.new()
+		var punti := PackedVector2Array()
+		for k in 10:
+			punti.append(Vector2(cerchio[0], 0).rotated(TAU * k / 10.0))
+		disco.polygon = punti
+		disco.color = cerchio[1]
+		disco.position = Vector2(0, -3)
+		disco.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
+		add_child(disco)
 	_braccio = Node2D.new()
 	add_child(_braccio)
 	_sega = SpriteAnimato.new()
@@ -85,8 +91,8 @@ static func _anelli() -> ImageTexture:
 	# Una maglia ogni 6 pixel: anello di faccia (pieno ai lati, vuoto al centro) e anello di taglio (pieno al centro).
 	if _texture_anelli == null:
 		var img := Image.create(6, 3, false, Image.FORMAT_RGBA8)
-		var chiaro := Color(1.6, 1.5, 1.7)
-		var scuro := Color(0.7, 0.68, 0.75)
+		var chiaro := Color(1.0, 0.97, 1.03)   # a 1,6 sotto la torcia la catena diventava beige (revisione 0.1.48)
+		var scuro := Color(0.6, 0.58, 0.64)
 		for x in 6:
 			for y in 3:
 				var pieno := (y != 1) if x < 4 else (y == 1)

@@ -51,21 +51,21 @@ const TORCE := [
 	Vector2(268, 420), Vector2(560, 250), Vector2(884, 420), Vector2(1180, 330),
 	Vector2(1420, 350), Vector2(1700, 410), Vector2(1960, 360), Vector2(2160, 300), Vector2(2420, 420),
 	Vector2(2560, 300), Vector2(2752, 420), Vector2(2366, 70), Vector2(2712, 80), Vector2(2604, -84),
-	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(700, 990),
+	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(560, 990),
 ]
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
 	["ossa", Vector2(520, 480), Effetti.L_DAVANTI, -22], ["sarcofago", Vector2(640, 480), Effetti.L_DAVANTI, -24],
 	["piedistallo", Vector2(935, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(935, 468), Effetti.L_DAVANTI, -24], ["libri", Vector2(284, 480), Effetti.L_DAVANTI, -22],
 	["gabbia", Vector2(810, 250), Effetti.L_DAVANTI, -30], ["lampadario", Vector2(480, 210), Effetti.L_DAVANTI, -30],
-	["rampicante", Vector2(470, 420), Effetti.L_SFONDO, -44], ["rampicante_corto", Vector2(1004, 480), Effetti.L_SFONDO, -44],
+	["rampicante", Vector2(470, 420), Effetti.L_DAVANTI, -44], ["rampicante_corto", Vector2(700, 380), Effetti.L_DAVANTI, -44],
 	["catena", Vector2(1620, 480), Effetti.L_DAVANTI, -22], ["piedistallo", Vector2(1945, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(1945, 468), Effetti.L_DAVANTI, -24],
-	["rampicante", Vector2(2050, 380), Effetti.L_SFONDO, -44], ["libreria", Vector2(2620, 120), Effetti.L_DAVANTI, -24],
+	["rampicante", Vector2(2050, 380), Effetti.L_DAVANTI, -44], ["libreria", Vector2(2620, 120), Effetti.L_DAVANTI, -24],
 	["libri_fila", Vector2(2800, 120), Effetti.L_DAVANTI, -22], ["gabbia", Vector2(2210, 60), Effetti.L_DAVANTI, -30],
 	["monete_mucchio", Vector2(2712, 480), Effetti.L_DAVANTI, -22], ["monete", Vector2(2856, 480), Effetti.L_DAVANTI, -22],
 	["rocce", Vector2(470, 1040), Effetti.L_DAVANTI, -22], ["ossa_mucchio", Vector2(380, 1120), Effetti.L_DAVANTI, -22],
 	["sarcofago", Vector2(1170, 1040), Effetti.L_DAVANTI, -24], ["rocce", Vector2(100, 1040), Effetti.L_DAVANTI, -22],
-	["rampicante_corto", Vector2(1030, 700), Effetti.L_SFONDO, -44],
+	["rampicante_corto", Vector2(1030, 700), Effetti.L_DAVANTI, -44],
 ]
 # Galleria: piattaforme attraversabili (x, y, larghezza) e lastre che crollano (nome, x sinistra, y).
 const PIATTAFORME_GALLERIA := [[2016, 312, 64]]

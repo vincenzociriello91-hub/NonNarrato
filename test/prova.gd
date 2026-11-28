@@ -2047,6 +2047,17 @@ func _oggetti_della_stanza(stanza: Stanza) -> Array:
 var _pieni := {}
 
 
+func _z_assoluto(n: CanvasItem) -> int:
+	var z := 0
+	var c: Node = n
+	while c is CanvasItem:
+		z += (c as CanvasItem).z_index
+		if not (c as CanvasItem).z_as_relative:
+			break
+		c = c.get_parent()
+	return z
+
+
 func _rett_pieno(s: Sprite2D) -> Rect2:
 	# Rettangolo dei soli pixel pieni del fotogramma mostrato, nel mondo (le celle hanno margini vuoti).
 	var tex := s.texture
@@ -2204,8 +2215,8 @@ func _prova_disposizione() -> void:
 		var r := _rett_pieno(s)
 		for tela: Node in tele:
 			var c := tela as Sprite2D
-			if c.z_index <= s.z_index and c.z_as_relative == s.z_as_relative:
-				continue   # disegnata dietro
+			if _z_assoluto(c) <= _z_assoluto(s):
+				continue   # disegnata dietro (z assoluto: la torcia sta in un nodo a -30, revisione 0.1.48)
 			var x := r.intersection(_rett_globale(c))
 			# Il bordo del pavimento su cui poggia sta 9 pixel sopra i piedi: conta solo pietra che sale più in alto.
 			if x.size.x > 3.0 and x.size.y > 12.0 and _rett_globale(c).position.y < s.global_position.y - 12.0:
@@ -2252,6 +2263,14 @@ func _prova_disposizione() -> void:
 	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
 		if str(n.get("_nome")) == "torcia":
 			torce.append(_rett_pieno(n as Sprite2D))
+	# Torce lontane dalla pietra piena: una torcia sul bordo di un blocco era tagliata a metà con la sua luce
+	# (revisione 0.1.48, sotterraneo).
+	var torce_male: Array = []
+	for f: Rect2 in torce:
+		for b: Rect2 in stanza._rett_solidi:
+			if f.grow(8.0).intersects(b):
+				torce_male.append("torcia@%d,%d contro la pietra@%d,%d" % [f.position.x, f.end.y, b.position.x, b.position.y])
+	_verifica("disposizione: nessuna torcia tocca la pietra piena", torce_male.is_empty(), str(torce_male))
 	var edera_male: Array = []
 	for n: Node in stanza.get_children():
 		var s := n as SpriteAnimato
@@ -2262,6 +2281,12 @@ func _prova_disposizione() -> void:
 			return absf(b.end.y - (s.position.y - s.piedi().y)) <= 4.0 and b.position.x < r.end.x and b.end.x > r.position.x)
 		if not appesa:
 			edera_male.append("%s@%d,%d appesa a niente" % [s._nome, s.position.x, s.position.y])
+		# Pende e non tocca terra (revisione 0.1.48: arrivata al pavimento sembrava un mucchio di sassi).
+		var sotto := Rect2(r.position.x, r.end.y, r.size.x, 10.0)
+		for b: Rect2 in sostegni:
+			if sotto.intersects(b):
+				edera_male.append("%s@%d,%d tocca terra" % [s._nome, s.position.x, s.position.y])
+				break
 		for f: Rect2 in torce:
 			if r.intersects(f.grow(24.0)):
 				edera_male.append("%s@%d,%d sopra una fiamma" % [s._nome, s.position.x, s.position.y])
