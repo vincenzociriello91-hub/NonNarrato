@@ -100,6 +100,13 @@ medi (peggiore 27 ms), stato termico 0, nessun errore del motore. Unico controll
 consigliati" (il controllo voleva la vista senza materiale, ma in "alta" i colori del film lo tengono): corretto nella 0.1.37.
 I picchi da 140 ms (uno o due per fase) sono probabilmente i cambi di stanza: da verificare.
 
+Pixel 8 Pro, 28/11/2026, versioni 0.1.41 e 0.1.42 (quattro rapporti da Drive): "alta", tela 748x336 ×4, figure a densità 2,
+61 FPS medi, stato termico 0. 0.1.41: 6-7 errori del motore per giro ("Attempted to free invalid ID": corretto nella
+0.1.44), picchi di 130-150 ms a ogni cambio di stanza e all'avvio (avvio e fase qualità a 47 FPS medi: da correggere),
+bot ucciso più volte fra x 740 e 760 da scheletro@640,480 veterano e dal mago, 25 trappole subite nella galleria (pendolo
+e spuntoni), punto di stacco di pavimento>p4 e pavimento>terrazza che oscilla di ±18 px (lezioni contraddittorie del
+navigatore), "il forziere ridà le frecce finite" falso nella partita libera. 0.1.42: solo rapporti brevi, senza errori.
+
 Prova a distanza sulla Odin (solo se la batteria non è bassa; poi chiudere il gioco e rispegnere lo schermo):
 `curl` dell'APK in `/data/local/tmp`, `pm install -r`, `am start -n com.vincenzo.nonnarrato/com.godot.game.GodotApp`,
 `input keyevent`/`input tap`/`input swipe` per i comandi, foto con `odin_schermo`, rapporto in Download,
@@ -123,7 +130,7 @@ Prova a distanza sulla Odin (solo se la batteria non è bassa; poi chiudere il g
 - Profilo "bassa": niente foto delle normali (`figura_normali`).
 - Mosse d'ambiente (Vincenzo 25/11/2026): scavalcare da terra (su + direzione, ostacoli fino a 40 px), aggrapparsi in aria (bordi fino a 62 px sopra i piedi, solo scendendo), scatti e rotoli avanti/indietro (direzione opposta allo sguardo, o girati da meno di 0,2 s = all'indietro senza girarsi), afferrare e tirare le casse (azione `afferra`: LB, E, tasto a schermo che compare solo vicino a una cassa). Stati `SCAVALCO` e `PRESA` in `giocatore.gd`; durante la presa la cassa non urta il personaggio (eccezione di collisione).
 - Gruppi di mosse (decisione di Vincenzo 25/11/2026: "altri move set per provare posizioni e azioni"): `mosse` in `arte/figure/protagonista.json` cambia solo le clip, mai il numero di fotogrammi delle azioni di gioco (= durata). Scelta automatica in `Equipaggiamento.mosse_automatiche()` (arma, poi mano sinistra), oppure a mano. `prove` = azioni extra solo per l'anteprima del menu.
-- Con Vulkan una CanvasTexture che punta a un viewport va sganciata prima di liberarla (vedi `FiguraViva._notification`), altrimenti "Attempted to free invalid ID". Vulkan in locale: `apt-get install mesa-vulkan-drivers`, poi `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json godot --rendering-driver vulkan --rendering-method mobile ...`.
+- Con Vulkan una CanvasTexture che punta a un viewport va sganciata prima di liberarla (vedi `FiguraViva._notification`), altrimenti "Attempted to free invalid ID". Lo stesso prima di ridimensionare il viewport (`FiguraViva._imposta_densita`, 0.1.44): dalla 0.1.37 il cambio di densità lasciava la texture agganciata e ogni cambio di profilo dava l'errore (6-7 per giro del bot nei rapporti del Pixel). Questi errori si vedono solo con Vulkan: prima di pubblicare un cambio a viewport o texture, un giro `--fasi=avvio,qualita` con lavapipe. Vulkan in locale: `apt-get install mesa-vulkan-drivers`, poi `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json godot --rendering-driver vulkan --rendering-method mobile ...`.
 
 ## Nemici e memoria (nemesi)
 

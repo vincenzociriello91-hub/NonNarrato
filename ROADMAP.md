@@ -221,4 +221,7 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
   cosa ha visto, usato, saltato e perché, blocchi, errori, FPS, tempo totale. Ciò che non raggiunge o non usa è un difetto
   da correggere. Restano le regole: nemici mai in pausa, memoria mai cancellata.
 - Rapporti letti a ogni versione: regola scritta in `CLAUDE.md` (fatto il 28/11/2026).
-
+- Dai rapporti del Pixel del 28/11/2026 (0.1.41), ancora da correggere: scatti di 130-150 ms a ogni cambio di stanza e
+  all'avvio; navigatore del bot che corregge avanti e indietro lo stesso salto; trappole della galleria prese troppo spesso
+  dal bot (verificare che pendolo e spuntoni siano leggibili per chi gioca); "il forziere ridà le frecce finite" non
+  riuscito nella partita libera. Corretto nella 0.1.44: errore Vulkan "Attempted to free invalid ID".

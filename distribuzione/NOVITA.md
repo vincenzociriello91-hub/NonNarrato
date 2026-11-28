@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — Errore grafico sul Pixel corretto
+
+- Dai rapporti del Pixel: durante il giro del bot il motore grafico segnava 6-7 errori ("Attempted to free invalid ID") ogni volta che cambiava la qualità. Venivano dalla figura del protagonista quando passa alle figure dettagliate. Corretto: ora zero errori, provato sul computer con lo stesso motore grafico del telefono (Vulkan).
+- Nessun cambiamento per chi gioca: stessi colpi caricati, parate a tempo ed esecuzioni della versione di prima.
+
 ## 0.1 — Colpi che si sentono (combattimento, fase 5.2)
 
 - **Colpo caricato**: tieni premuto Attacca. Una luce cresce sull'arma; quando lampeggia la carica è piena. Lasciando parte un colpo pesante: a carica piena fa più male, stordisce e sfonda le parate. Con le armi rapide la carica è più corta.
