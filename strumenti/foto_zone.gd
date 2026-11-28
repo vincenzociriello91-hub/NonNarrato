@@ -35,7 +35,9 @@ func _vai() -> void:
 	p.call("_entra", false)
 	await _attendi(120)
 	var solo := _arg("solo", "")
-	for z: Array in Stanza.ZONE_FOTO:
+	# Dalla stanza già creata: nominare Stanza qui la compilerebbe prima che il gioco sia pronto.
+	var zone: Array = (p.get("stanza").get_script() as GDScript).get_script_constant_map()["ZONE_FOTO"]
+	for z: Array in zone:
 		if solo != "" and not (z[0] as String) in solo.split(","):
 			continue
 		var g: Node2D = p.get("stanza").get("giocatore")
