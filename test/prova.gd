@@ -2229,10 +2229,43 @@ func _prova_disposizione() -> void:
 			continue
 		var r := _rett_pieno(s)
 		for ap: Array in aperture:
-			var x := r.intersection(ap[1])
-			if x.size.x > 3.0 and x.size.y > 3.0:
+			var x := r.intersection((ap[1] as Rect2).grow(8.0))   # neanche appoggiati sopra l'architrave
+			if x.size.x > 1.0 and x.size.y > 1.0:
 				davanti.append("%s@%d,%d davanti a %s@%d,%d" % [nome, r.position.x, r.position.y, ap[0], (ap[1] as Rect2).position.x, (ap[1] as Rect2).position.y])
 	_verifica("disposizione: stendardi, edera e torce non coprono archi, finestre e porte", davanti.is_empty(), str(davanti))
+	# Archi, finestre e porte dei muri non finiscono dietro una sporgenza di pietra (revisione: arco tagliato a metà).
+	var tagliate: Array = []
+	for ap: Array in aperture:
+		var r: Rect2 = ap[1]
+		for tela: Node in tele:
+			var c := tela as Sprite2D
+			var x := r.intersection(_rett_globale(c))
+			# Il pavimento davanti alla soglia di una porta o di un arco (fino a 14 px) è giusto: la porta poggia a terra.
+			var soglia := r.end.y - _rett_globale(c).position.y <= 14.0
+			if x.size.x > 4.0 and x.size.y > 6.0 and x.size.y < r.size.y - 2.0 and not soglia:
+				tagliate.append("%s@%d,%d dietro %s@%d,%d" % [ap[0], r.position.x, r.position.y, c.get_meta("tela")[0], _rett_globale(c).position.x, _rett_globale(c).position.y])
+				break
+	_verifica("disposizione: archi, finestre e porte dei muri non sono tagliati da sporgenze", tagliate.is_empty(), str(tagliate))
+	# Edera: pende da un bordo o da una piattaforma e sta lontana dalle fiamme (revisione della 0.1.47).
+	var sostegni: Array[Rect2] = stanza._sostegni()
+	var torce: Array = []
+	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
+		if str(n.get("_nome")) == "torcia":
+			torce.append(_rett_pieno(n as Sprite2D))
+	var edera_male: Array = []
+	for n: Node in stanza.get_children():
+		var s := n as SpriteAnimato
+		if s == null or not str(s._nome).begins_with("rampicante") or s.is_in_group(Stanza.GRUPPO_SAGOME):
+			continue
+		var r := _rett_pieno(s)
+		var appesa := sostegni.any(func(b: Rect2) -> bool:
+			return absf(b.end.y - (s.position.y - s.piedi().y)) <= 4.0 and b.position.x < r.end.x and b.end.x > r.position.x)
+		if not appesa:
+			edera_male.append("%s@%d,%d appesa a niente" % [s._nome, s.position.x, s.position.y])
+		for f: Rect2 in torce:
+			if r.intersects(f.grow(24.0)):
+				edera_male.append("%s@%d,%d sopra una fiamma" % [s._nome, s.position.x, s.position.y])
+	_verifica("disposizione: l'edera pende da un bordo e sta lontana dalle fiamme", edera_male.is_empty(), str(edera_male))
 	var spazio := stanza.get_world_2d().direct_space_state
 	var sospesi: Array = []
 	for v: Array in voci:
@@ -2428,7 +2461,7 @@ func _prova_armonia() -> void:
 			# parti più sottili di mezzo pixel spariscono). Dardo e arco della balestra sono aste sottili: lì conta la densità.
 			var largo := absf(float(due["cella"][0]) * 0.5 - float(uno["cella"][0])) / float(uno["cella"][0])
 			var alto := absf(float(due["cella"][1]) * 0.5 - float(uno["cella"][1])) / float(uno["cella"][1])
-			if int(due.get("densita", 1)) != 2 or (not nome in ["dardo", "balestra"] and (largo > 0.15 or alto > 0.15)):
+			if int(due.get("densita", 1)) != 2 or (not nome in ["dardo", "balestra", "freccia"] and (largo > 0.15 or alto > 0.15)):
 				senza_doppia.append(nome + " (doppia sbagliata)")
 		if nome in ARMONIA_ACCENTI or nome.begins_with("muro") or nome in ["fondamenta", "lastra", "lastra_crepata"]:
 			continue

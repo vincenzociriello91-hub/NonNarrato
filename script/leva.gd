@@ -32,7 +32,7 @@ func _catena(fino_a: float) -> void:
 	var la := Vector2(fino_a, CATENA_ALTA)
 	var linea := Line2D.new()
 	linea.width = 3.0
-	linea.default_color = Color(0.13, 0.12, 0.15)
+	linea.default_color = Color(0.34, 0.32, 0.37)   # ferro: scuro (0.13) spariva sul muro e restavano solo i monconi
 	linea.texture = Pendolo._anelli()
 	linea.texture_mode = Line2D.LINE_TEXTURE_TILE
 	linea.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -48,7 +48,7 @@ func _catena(fino_a: float) -> void:
 	for dove: Vector2 in [su, la]:
 		var staffa := Polygon2D.new()
 		staffa.polygon = PackedVector2Array([Vector2(-2, -9), Vector2(2, -9), Vector2(2, 0), Vector2(-2, 0)])
-		staffa.color = Color(0.1, 0.095, 0.11)
+		staffa.color = Color(0.2, 0.19, 0.22)
 		staffa.position = dove
 		staffa.light_mask = 0
 		add_child(staffa)
@@ -57,7 +57,7 @@ func _catena(fino_a: float) -> void:
 		for k in 12:
 			cerchio.append(Vector2(4.5, 0).rotated(TAU * k / 12.0))
 		ruota.polygon = cerchio
-		ruota.color = Color(0.22, 0.2, 0.24)
+		ruota.color = Color(0.36, 0.34, 0.39)
 		ruota.position = dove
 		ruota.light_mask = 0
 		add_child(ruota)

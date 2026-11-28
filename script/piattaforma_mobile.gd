@@ -36,9 +36,12 @@ func _ready() -> void:
 	add_child(s)
 	for x in [-26.0, 26.0]:
 		var catena := Line2D.new()
-		catena.width = 1.0
-		catena.default_color = Color(0.32, 0.32, 0.38)
-		catena.light_mask = Effetti.L_DAVANTI
+		catena.width = 2.0          # corda di canapa intrecciata, non un filo d'acciaio (0.1.48, revisione)
+		catena.default_color = Color(0.36, 0.29, 0.22)
+		catena.texture = _corda()
+		catena.texture_mode = Line2D.LINE_TEXTURE_TILE
+		catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		catena.light_mask = 0
 		catena.points = PackedVector2Array([Vector2(x, 0), Vector2(x, -10)])
 		catena.z_index = -1
 		add_child(catena)
@@ -48,6 +51,21 @@ func _ready() -> void:
 	position.y = quota_a(_t)
 	_catene_a_posto()
 	add_to_group("montacarichi")
+
+
+static var _texture_corda: ImageTexture
+
+
+static func _corda() -> ImageTexture:
+	# Trefoli in diagonale: chiaro, medio, scuro ogni 4 pixel.
+	if _texture_corda == null:
+		var img := Image.create(4, 2, false, Image.FORMAT_RGBA8)
+		for x in 4:
+			for y in 2:
+				var k := (x + y * 2) % 4
+				img.set_pixel(x, y, Color(1, 1, 1) if k == 0 else (Color(0.8, 0.8, 0.8) if k < 3 else Color(0.55, 0.55, 0.55)))
+		_texture_corda = ImageTexture.create_from_image(img)
+	return _texture_corda
 
 
 func _ciclo() -> float:

@@ -28,7 +28,7 @@ const MURO: Array[String] = [
 	"mmgmommrmomgmm",
 	"cmmmomammomkmm",
 	"mmcmomgmcommmc",
-	"mpmmomcmmomamm",
+	"mmmmomcmmommmm",
 ]
 # Muro di fondo della galleria (da x 1344, righe da y -288 a 480).
 const MURO_GALLERIA: Array[String] = [
@@ -36,7 +36,7 @@ const MURO_GALLERIA: Array[String] = [
 	"cmomgmmomammommc",
 	"mmomcmgomcmmommm",
 	"mgommmcommmgomcm",
-	"mmocmamommcmomkm",
+	"mmocmamommcmommm",
 	"cmommmgomcmmomma",
 	"mmomrmcommmaommm",
 	"mcommgmmopmmocmm",
@@ -51,21 +51,21 @@ const TORCE := [
 	Vector2(268, 420), Vector2(560, 250), Vector2(884, 420), Vector2(1180, 330),
 	Vector2(1420, 350), Vector2(1700, 410), Vector2(1960, 360), Vector2(2160, 300), Vector2(2420, 420),
 	Vector2(2560, 300), Vector2(2752, 420), Vector2(2366, 70), Vector2(2712, 80), Vector2(2604, -84),
-	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(620, 990),
+	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(700, 990),
 ]
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
 	["ossa", Vector2(520, 480), Effetti.L_DAVANTI, -22], ["sarcofago", Vector2(640, 480), Effetti.L_DAVANTI, -24],
 	["piedistallo", Vector2(935, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(935, 468), Effetti.L_DAVANTI, -24], ["libri", Vector2(284, 480), Effetti.L_DAVANTI, -22],
 	["gabbia", Vector2(810, 250), Effetti.L_DAVANTI, -30], ["lampadario", Vector2(480, 210), Effetti.L_DAVANTI, -30],
-	["rampicante", Vector2(432, 330), Effetti.L_SFONDO, -44], ["rampicante_corto", Vector2(1150, 250), Effetti.L_SFONDO, -44],
+	["rampicante", Vector2(470, 420), Effetti.L_SFONDO, -44], ["rampicante_corto", Vector2(1004, 480), Effetti.L_SFONDO, -44],
 	["catena", Vector2(1620, 480), Effetti.L_DAVANTI, -22], ["piedistallo", Vector2(1900, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(1900, 468), Effetti.L_DAVANTI, -24],
 	["rampicante", Vector2(2050, 380), Effetti.L_SFONDO, -44], ["libreria", Vector2(2620, 120), Effetti.L_DAVANTI, -24],
-	["libri_fila", Vector2(2800, 120), Effetti.L_DAVANTI, -22], ["gabbia", Vector2(2290, 40), Effetti.L_DAVANTI, -30],
+	["libri_fila", Vector2(2800, 120), Effetti.L_DAVANTI, -22], ["gabbia", Vector2(2210, 60), Effetti.L_DAVANTI, -30],
 	["monete_mucchio", Vector2(2712, 480), Effetti.L_DAVANTI, -22], ["monete", Vector2(2856, 480), Effetti.L_DAVANTI, -22],
 	["rocce", Vector2(470, 1040), Effetti.L_DAVANTI, -22], ["ossa_mucchio", Vector2(380, 1120), Effetti.L_DAVANTI, -22],
 	["sarcofago", Vector2(1170, 1040), Effetti.L_DAVANTI, -24], ["rocce", Vector2(100, 1040), Effetti.L_DAVANTI, -22],
-	["rampicante_corto", Vector2(1030, 820), Effetti.L_SFONDO, -44],
+	["rampicante_corto", Vector2(1030, 700), Effetti.L_SFONDO, -44],
 ]
 # Galleria: piattaforme attraversabili (x, y, larghezza) e lastre che crollano (nome, x sinistra, y).
 const PIATTAFORME_GALLERIA := [[2016, 312, 64]]
@@ -97,10 +97,10 @@ const MURO_SOTTO: Array[String] = [
 	"cmmgmommmomgmm",
 	"mmmmomammomkmc",
 	"mgmmomcmmommmm",
-	"mmcmomgmcomamm",
+	"mmcmomgmcommmm",
 	"cmmmommmmomgmm",
 	"mmgmomcmmommcm",
-	"mmmcommgmommmm",
+	"mmmcommmmommmm",
 ]
 
 var giocatore: Giocatore
@@ -175,6 +175,7 @@ func _ready() -> void:
 	_oggetti()
 	_galleria()
 	_sotterraneo()
+	_appendi_edera()
 	_forzieri_a_caso()
 	_nemici()
 	_crea_giocatore()
@@ -513,6 +514,32 @@ func _riempi(nome: String, rett: Rect2, maschera: int, z: int) -> void:
 	add_child(s)
 
 
+func _sostegni() -> Array[Rect2]:
+	# Ciò da cui può pendere qualcosa: blocchi di pietra e piattaforme.
+	var r: Array[Rect2] = _rett_solidi.duplicate()
+	for p: Array in PIATTAFORME + PIATTAFORME_GALLERIA:
+		r.append(Rect2(p[0], p[1], p[2], 12))
+	return r
+
+
+func _appendi_edera() -> void:
+	# L'edera pende da un bordo di pietra o da una piattaforma (0.1.48, revisione: ciuffi a metà muro, attaccati a
+	# niente). Si alza fino al primo sostegno sopra (al massimo 160 px); le sagome in primo piano restano dove sono.
+	var sostegni := _sostegni()
+	for n: Node in get_children():
+		var s := n as SpriteAnimato
+		if s == null or not str(s._nome).begins_with("rampicante") or s.is_in_group(GRUPPO_SAGOME):
+			continue
+		var cima := s.position.y - s.piedi().y
+		var mezzo := float(s.dimensione().x) * 0.25
+		var meglio := -INF
+		for b: Rect2 in sostegni:
+			if b.end.y <= cima + 2.0 and b.end.y >= cima - 160.0 and b.position.x < s.position.x + mezzo and b.end.x > s.position.x - mezzo:
+				meglio = maxf(meglio, b.end.y)
+		if meglio > -INF:
+			s.position.y += meglio - cima
+
+
 func _decorazioni() -> void:
 	# Arredi (0.1.41): solo aspetto, niente corpi. Davanti al muro, dietro a personaggi e oggetti.
 	for a: Array in ARREDI:
@@ -641,7 +668,7 @@ func _galleria() -> void:
 	for x: float in [1495.0, 2350.0]:   # 1495: prima a 1530 la colonna passava dentro il forziere della galleria
 		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
 		Effetti.occlusore(self, Rect2(x - 11.0, PAVIMENTO - 98.0, 22.0, 98.0))
-	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 15)], ["stendardo", Vector2(2340, 330)]]:
+	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 15)], ["stendardo", Vector2(2240, 330)]]:
 		var s := _sprite(voce[0], voce[1], Effetti.L_SFONDO, -45)
 		s.modulate = Color(0.8, 0.8, 0.86)
 
@@ -689,12 +716,30 @@ func _galleria() -> void:
 	montacarichi.carrucola = 30.0
 	add_child(montacarichi)
 	meccanismi["montacarichi"] = montacarichi
-	var carrucola := Polygon2D.new()
-	carrucola.polygon = PackedVector2Array([Vector2(-34, -4), Vector2(34, -4), Vector2(34, 4), Vector2(-34, 4)])
-	carrucola.color = Color(0.22, 0.21, 0.27)
-	carrucola.light_mask = Effetti.L_DAVANTI
-	carrucola.position = Vector2(2320, 28)
-	add_child(carrucola)
+	# Trave di legno con due carrucole di ferro, una per corda (0.1.48, revisione: prima una barra grigia liscia).
+	var trave := Sprite2D.new()
+	trave.centered = false
+	trave.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	SpriteAnimato.tela(trave, "assi", Rect2(0, 0, 76, 8))
+	trave.position = Vector2(2320 - 38, 22)
+	trave.light_mask = Effetti.L_DAVANTI
+	add_child(trave)
+	for x: float in [2320.0 - 26.0, 2320.0 + 26.0]:
+		var ruota := Polygon2D.new()
+		var cerchio := PackedVector2Array()
+		for k in 12:
+			cerchio.append(Vector2(5, 0).rotated(TAU * k / 12.0))
+		ruota.polygon = cerchio
+		ruota.color = Color(0.24, 0.22, 0.26)
+		ruota.position = Vector2(x, 31)
+		ruota.light_mask = 0
+		add_child(ruota)
+		var mozzo := Polygon2D.new()
+		mozzo.polygon = PackedVector2Array([Vector2(-1.5, -1.5), Vector2(1.5, -1.5), Vector2(1.5, 1.5), Vector2(-1.5, 1.5)])
+		mozzo.color = Color(0.09, 0.085, 0.1)
+		mozzo.position = Vector2(x, 31)
+		mozzo.light_mask = 0
+		add_child(mozzo)
 
 	# La sala: la cassa sulla balconata va spinta giù e poi sulla piastra, che tiene aperta la grata del tesoro.
 	meccanismi["cassa_enigma"] = _cassa(Vector2(2566, 352))
@@ -778,8 +823,8 @@ func _cornice_grata(dove: Vector2, misura: Vector2) -> void:
 		add_child(stipite)
 	var arco := Line2D.new()
 	arco.width = 5.0
-	arco.default_color = Color(0.33, 0.32, 0.37)
-	arco.light_mask = Effetti.L_DAVANTI
+	arco.default_color = Color(0.24, 0.235, 0.28)
+	arco.light_mask = 0   # una linea non ha normali: sotto la torcia diventava color pesca
 	arco.z_index = -10
 	for k in 13:
 		var a := PI + PI * k / 12.0

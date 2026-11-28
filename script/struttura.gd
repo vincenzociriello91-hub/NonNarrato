@@ -94,6 +94,25 @@ func _disegna_legno() -> void:
 	SpriteAnimato.tela(s, "assi", Rect2(Vector2.ZERO, misura))
 	s.light_mask = Effetti.L_DAVANTI
 	_disegno.add_child(s)
+	if orizzontali:
+		# Faccia di sopra come quella delle lastre di pietra (9 px sopra il piano su cui si cammina): senza, le assi
+		# sembravano 9-17 px più basse della pietra accanto (revisione della 0.1.47).
+		var sopra := Sprite2D.new()
+		sopra.centered = false
+		sopra.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(sopra, "assi", Rect2(0, 0, misura.x, 9))
+		sopra.position = Vector2(0, -9)
+		sopra.modulate = Color(1.18, 1.14, 1.1)
+		sopra.light_mask = Effetti.L_DAVANTI
+		_disegno.add_child(sopra)
+		if nome.begins_with("ripiano"):
+			for x: float in [12.0, misura.x - 12.0]:   # mensoloni di pietra: la mensola poggia su qualcosa
+				var mensolone := Polygon2D.new()
+				mensolone.polygon = PackedVector2Array([Vector2(-6, misura.y), Vector2(6, misura.y), Vector2(3, misura.y + 10), Vector2(-2, misura.y + 10)])
+				mensolone.color = Color(0.3, 0.29, 0.33)
+				mensolone.position = Vector2(x, 0)
+				mensolone.light_mask = Effetti.L_DAVANTI
+				_disegno.add_child(mensolone)
 	for i in range(1, assi):
 		var fessura := Line2D.new()
 		fessura.width = 1.0

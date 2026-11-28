@@ -26,7 +26,7 @@ func _ready() -> void:
 	# triangolo grigio, fuori stile in una cripta). Senza luce: una linea non ha normali e sotto la torcia schiariva.
 	_catena = Line2D.new()
 	_catena.width = 3.0
-	_catena.default_color = Color(0.12, 0.11, 0.14)
+	_catena.default_color = Color(0.32, 0.3, 0.35)
 	_catena.texture = _anelli()
 	_catena.texture_mode = Line2D.LINE_TEXTURE_TILE
 	_catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -36,12 +36,12 @@ func _ready() -> void:
 	# Trave di legno murata con una piastra di ferro: la catena pende da qualcosa che la regge.
 	var trave := Polygon2D.new()
 	trave.polygon = PackedVector2Array([Vector2(-18, -9), Vector2(18, -9), Vector2(18, -3), Vector2(-18, -3)])
-	trave.color = Color(0.27, 0.21, 0.16)
+	trave.color = Color(0.4, 0.31, 0.23)
 	trave.light_mask = 0
 	add_child(trave)
 	var piastra := Polygon2D.new()
 	piastra.polygon = PackedVector2Array([Vector2(-4, -9), Vector2(4, -9), Vector2(4, 1), Vector2(-4, 1)])
-	piastra.color = Color(0.12, 0.11, 0.14)
+	piastra.color = Color(0.22, 0.21, 0.24)
 	piastra.light_mask = 0
 	add_child(piastra)
 	_braccio = Node2D.new()
