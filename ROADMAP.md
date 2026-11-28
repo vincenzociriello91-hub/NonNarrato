@@ -90,7 +90,8 @@ Prima di ogni fase: impegno, modello, Ricerca (dieci giri quando servono fonti n
 - Fase 6.1, quaderno di regole: dal bot di Minecraft le regole scritte dopo ogni scontro ("contro questo giocatore la
   schivata a sinistra fallisce"), rilette e usate la volta dopo; dal Nemesis System memoria personale, rancori, cicatrici,
   crescita. Un quaderno per ogni personaggio (protagonista, nemici semplici, più avanti mid boss, boss, NPC), mai
-  cancellato, unito alla `Memoria` di adesso.
+  cancellato, unito alla `Memoria` di adesso. Senza eccezioni (issue #4): nemici semplici, mid boss, boss, boss segreti,
+  il Sogno, il Dormiente e più avanti gli NPC, ognuno col suo quaderno e la sua storia con chi gioca.
 - Fase 6.2, nemici che si comportano da gruppo: arciere indietro mentre lo scheletro blocca, mago che cura i feriti, paura
   (i deboli soli o feriti scappano e tornano con rinforzi), osservatori che scappano a "riferire", rivalità (chi è stato
   abbandonato non protegge il compagno).
@@ -113,10 +114,17 @@ Obiettivo: nemici intelligenti e duri, il gioco non si finisce alla prima partit
 - Fase 7.3, oggetti: armi e armature migliorate coi materiali dei nemici, effetti (fuoco, sanguinamento, veleno), magie
   trovate che crescono con l'uso, reliquie a scelta che cambiano le regole del sogno (Hades), altari del patto (vita
   massima in cambio di un potere forte).
+- Ognuno lascia qualcosa (issue #4): nemici deboli sempre un po' di essenza (pozioni, munizioni e oggetti restano ai
+  nemici forti, come dalla 0.1.19); mid boss essenza, materiali per armi e armature e una reliquia del suo tema (le Sirene:
+  amuleto che confonde i nemici); boss del mondo tanta essenza, un'arma o armatura unica della sua leggenda, una magia nuova
+  e il sigillo rotto; boss segreti un oggetto leggendario unico, più forte di tutto il resto, e una pagina segreta del diario
+  sul Dormiente; il Sogno e il Dormiente il finale (il Dormiente anche qualcosa per la partita dopo: modalità più difficile o
+  aspetto speciale); le nemesi più della loro versione normale, e meglio quanto più tornano e crescono.
 - Equilibrio: più si cresce, più i nemici si adattano; il gioco non diventa mai facile, ma la crescita si sente.
 
 ## 8. Il livello di prova completo
-- Fase 8.1, mid boss alla fine della quarta ondata.
+- Fase 8.1, mid boss alla fine della quarta ondata: **La Penitenza** (issue #4), un cavaliere in ginocchio che non ha mai
+  finito la sua leggenda, riflesso del Non Narrato. Nella stanza di prova c'è solo lui.
 - Fase 8.2, segreti: un esempio del sistema dei boss segreti (un frammento di sigillo nascosto con il suo indizio e una
   porta segreta che si accende), mappa dei segreti che si disegna esplorando e segna i muri sospetti, stanze sfida (a
   tempo, senza danni, solo con l'arco) con ricompense rare.
@@ -125,14 +133,43 @@ Obiettivo: nemici intelligenti e duri, il gioco non si finisce alla prima partit
   (più resti, più il mondo trema e arrivano nemici strani), bot spettatore (replica accelerata con le scritte delle sue
   decisioni).
 
-## 9. Dopo la base: mondi, boss, NPC
-- Mondi veri, ognuno col suo boss e un boss segreto. Boss segreti stile Final Fantasy X: tre frammenti di sigillo per mondo
-  in tre stanze segrete diverse (dietro un muro da rompere, in un passaggio sommerso, dopo una stanza sfida), ognuno con un
-  indizio (filastrocca o leggenda); porta sigillata visibile subito, un simbolo si accende a ogni frammento; il boss segreto
-  è la leggenda del mondo "riscritta" dal Dormiente, più forte di tutto il resto; ricompensa: arma o reliquia unica e una
-  pagina segreta del diario sul Dormiente.
-- Final boss (finale normale) e secret final boss (finale vero), due boss diversi: il secondo si apre battendo tutti i boss
-  segreti.
+## 9. Dopo la base: mondi, boss, NPC (issue #4 del 28/11/2026: precisa e sostituisce l'issue #1 su boss e mondi)
+- Struttura: **6 mondi**, ognuno con un ambiente diverso; ambiente, nemici, suoni e colori rispecchiano il suo boss. Ogni
+  mondo ha **3 livelli e un livello del boss**; ogni livello finisce con un **mid boss** (3 per mondo, 18 in tutto). Ogni
+  boss sconfitto rompe un **sigillo** (6). Più avanti si possono aggiungere livelli (Vincenzo aveva pensato a 6 per mondo:
+  36 mid boss diversi sarebbero troppi da curare bene e la partita di un roguelike deve restare corta).
+- Boss e mid boss sono leggende e folklore, italiani e stranieri, corrotti dal Dormiente: ognuno passa da una **virtù** a un
+  **vizio** e si presenta anche col nome del concetto ("Colapesce, la Schiavitù"). Aspetto e combattimento: guida di stile
+  (punto 10).
+- Mondi, mid boss e boss (virtù → vizio):
+  1. **Lo Stretto sommerso** (acqua, nuoto, relitti): Le Sirene (Consolazione → Inganno), Fata Morgana (Speranza →
+     Illusione), Scilla (Protezione → Ferocia); boss **Colapesce** (Dovere → Schiavitù).
+  2. **Il Bosco che non finisce** (alberi, nebbia, sentieri che cambiano): Il Linchetto (Gioco → Tormento), Il Leshy
+     (Custodia → Smarrimento), Il Lupo Mannaro (Forza → Furia); boss **Baba Jaga** (Saggezza → Fame).
+  3. **La Città dei vicoli** (case, tetti, sotterranei di Napoli): La Bella 'Mbriana (Protezione → Gelosia), La Befana
+     (Generosità → Rapina), Krampus (Giustizia → Crudeltà); boss **Il Munaciello** (Fortuna → Inganno).
+  4. **I Castelli caduti** (rovine, sale vuote, fantasmi): Azzurrina (Innocenza → Rancore), La Banshee (Avvertimento →
+     Silenzio), Il Dullahan (Messaggero → Condanna); boss **La Dama Bianca** (Fedeltà → Rimpianto).
+  5. **La Notte delle streghe** (Benevento, noce delle janare, buio): La Janara (Guarigione → Maleficio), Il Babau (Monito →
+     Paura), La Lamia (Bellezza → Invidia); boss **La Llorona** (Amore materno → Vendetta).
+  6. **Le Miniere d'oro** (caverne, cristalli, tesori): Il Salvanel (Insegnamento → Beffa), I Coboldi (Lavoro → Avarizia),
+     Pietro Barliario (Conoscenza → Ego); boss **Fáfnir** (Custodia → Avidità).
+- Fuori dai mondi: final boss **Il Sogno** (il Dormiente visto attraverso i suoi incubi: finale normale); secret final boss
+  **Il Dormiente**, sveglio (finale vero), che si apre battendo tutti e 6 i boss segreti.
+- Modello di boss completo, **Colapesce, la Schiavitù**: regge per sempre la colonna della Sicilia, e il Dormiente l'ha
+  riscritto (non per amore ma perché non sa più fare altro). Aspetto: altissimo, nero e consumato dal sale, colonna spezzata
+  legata alla schiena, maschera di corallo spaccata, un solo accento azzurro abisso. Arena: cripta allagata a metà, acqua
+  che sale e scende (nuoto, respiro, pilastri da scalare). Fasi: "Il ritmo" (attacchi a tempi perfetti), "Il peso" (posa la
+  colonna e il soffitto crolla), "L'abisso" (arena allagata, si combatte sott'acqua). Nemesi: se schivi sempre uguale cambia
+  il ritmo proprio lì; se l'hai battuto in acqua, alla rivincita tiene l'acqua bassa. Ricompensa: "la Colonna" (arma
+  pesantissima che spezza le difese) e una pagina del diario.
+- Boss segreti, uno per mondo: in ognuno dei 3 livelli una stanza segreta con un **frammento di sigillo** (livello 1 dietro
+  un muro da rompere, livello 2 in un passaggio sommerso o in cima a una parete da scalare, livello 3 in fondo a una stanza
+  sfida), ognuno con un indizio scritto (filastrocca o leggenda). La porta del boss segreto sta nell'arena del boss del
+  mondo, sigillata e visibile dal primo scontro; a ogni frammento si accende un simbolo; con 3 frammenti, battuto il boss
+  del mondo, porta a un'area segreta in fondo al mondo. Sono leggende più oscure del boss del loro mondo:
+  L'Olandese Volante (Ritorno → Ossessione), Il Re degli Elfi (Richiamo → Rapimento), Il Golem (Difesa → Distruzione),
+  Il Re Pescatore (Custodia → Rovina), La Masca (Saggezza → Malocchio), Re Laurino (Bellezza → Rancore), nell'ordine dei mondi.
 - Boss preparati (leggono le regole imparate dai nemici del loro mondo), alleanze fra boss (un boss segreto lasciato in vita
   compare nello scontro del mondo dopo).
 - NPC con memoria: mercanti (prezzi che cambiano se torni spesso), missioni (sanno se li hai traditi), NPC salvati che
@@ -167,3 +204,21 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
 - Fase 10.2, figure: posa in ginocchio (rinascita, titolo), nemici che muoiono dissolvendosi in cenere, luce di taglio più
   marcata sui bordi delle armature. Le figure dei boss e degli NPC vanno con i punti 8 e 9.
 - Controllo: a ogni versione grafica, foto confrontate con questa guida (vedi CLAUDE.md, controllo da giocatore).
+
+## 11. Proporzioni, coerenza, partita completa del bot (issue #3, comando di Vincenzo del 28/11/2026)
+- Fase 11.1, proporzioni (**PRIORITÀ: è il prossimo lavoro**): una scala di riferimento unica (per esempio l'altezza del
+  protagonista in pixel) scritta in `CLAUDE.md`; controllo di tutto ciò che esiste (protagonista, nemici, armi, armature,
+  casse, barili, forzieri, pozioni, porte, leve, piattaforme, pareti, arredi) con foto affiancate alla stessa scala e foto
+  nella stanza vera; prova automatica in `test/prova.gd` con tolleranze dichiarate per tipo. Il comportamento non cambia:
+  se una misura tocca il gioco (collisioni, salti, scavalchi, navigatore del bot) si corregge anche quello e si riprova tutto.
+- Fase 11.2, armonia: stessa palette, stessa luce, stesso dettaglio, stessi contorni, stessa densità di pixel per tutto; a
+  ogni versione grafica una tavola di confronto di ciò che è stato toccato accanto al resto, e si corregge ciò che stona
+  (la voce è nel controllo da giocatore di `CLAUDE.md`).
+- Fase 11.3, partita reale completa del bot, dopo le prove tecniche: dal titolo e da un sogno nuovo, senza scorciatoie né
+  aiuti che un giocatore non ha; tutti i nemici di tutte le ondate (e il mid boss quando ci sarà); esplora tutto (zone,
+  sotterraneo, acqua, pareti, segreti, strutture da rompere) e usa tutto (leve, piastre, forzieri e mimic, casse, bracieri,
+  porte, pozioni, armi); finisce a sogno completato o alla morte vera (e ricomincia come un giocatore); il rapporto dice
+  cosa ha visto, usato, saltato e perché, blocchi, errori, FPS, tempo totale. Ciò che non raggiunge o non usa è un difetto
+  da correggere. Restano le regole: nemici mai in pausa, memoria mai cancellata.
+- Rapporti letti a ogni versione: regola scritta in `CLAUDE.md` (fatto il 28/11/2026).
+
