@@ -673,3 +673,22 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Lambda su più righe dentro una chiamata (`filter(func ... \n ...)`) non si legge in GDScript: errore di lettura e prova
   ferma per sempre. Usare un ciclo.
 
+## Revisione da critico, gruppo 1: oggetti e meccanismi (0.1.48)
+
+- Prima revisione separata sulla 0.1.47: 76 difetti (due revisori Opus), divisi in tre gruppi: oggetti e meccanismi
+  (0.1.48), muri, luce, acqua e composizione (0.1.49), HUD e tasti (0.1.50, con l'issue #8). Secondo giro sugli oggetti: 34.
+- `light_mask = 0` su un poligono o una linea NON lo lascia del suo colore: la penombra della stanza (CanvasModulate) lo
+  rende quasi nero. Catena della leva invisibile, gancio del pendolo "blocco nero": tutto ciò che deve vedersi va sotto le
+  luci (`Effetti.L_DAVANTI`) con colori medi. Senza luce restano solo il buio voluto (varco dietro le grate, sagome).
+- Una `Line2D` con texture a ripetizione non disegnava il tratto orizzontale della catena: catene della leva a maglie
+  (`Polygon2D` una per una, `Leva._catena`). Pendolo (catena obliqua) e corde del montacarichi (verticali) restano `Line2D`.
+- Meccanismi coi modelli veri: scure = `bipenne.glb` appesa per il manico (testa sul punto che colpisce, `_braccio` ruota
+  di -angolo), balestra murata = `balestra.glb` con rot [0, 90, 90] (calcolata: stock lungo x, arco verticale), grate in
+  `Stanza._cornice_grata` (varco ad arco, stipiti, conci), statue su `piedistallo`, montacarichi con trave `assi` e
+  carrucole, `Struttura` di legno con faccia di sopra a -9 px e mensoloni per i "ripiano".
+- Edera: `Stanza._appendi_edera()` la alza fino al primo sostegno sopra (`_sostegni()`: blocchi e piattaforme, 160 px).
+- Prove nuove in `_prova_disposizione`: edera appesa (cima entro 4 px da un sostegno) e a 24 px dalle fiamme; torce,
+  stendardi ed edera a 8 px dalle aperture dei muri; aperture non tagliate da pietra davanti (soglia a terra fino a 14 px).
+- I revisori sbagliano anche: il "mimic diverso dal forziere" era la posa da sveglio (chiuso è il forziere vero). Ogni
+  segnalazione si controlla nel gioco prima di correggere.
+

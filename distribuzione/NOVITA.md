@@ -1,5 +1,19 @@
 # Novità di NonNarrato
 
+## 0.1 — Meccanismi veri, tutto attaccato a qualcosa (revisione da critico, primo gruppo)
+
+- **Prima di questa versione due revisori separati hanno guardato ogni zona a grandezza piena**: hanno trovato 76 difetti, poi altri 34 al secondo giro. Questa versione corregge quelli di oggetti, meccanismi e posizioni.
+- **Leva**: la catena di ferro, maglia per maglia, sale a una carrucola e passa lungo il muro fino alla carrucola sopra la grata. Prima la catena era così scura da non vedersi.
+- **Grate dentro un arco di pietra** con il passaggio buio dietro: prima erano appoggiate al muro pieno. Sbarre quadre di ferro battuto.
+- **Pendolo**: una scure bipenne di ferro appesa per il manico a una catena, che pende da una trave di legno e ruota con l'oscillazione.
+- **Balestra murata**: una balestra vera che sporge da una nicchia nella pietra. **Piastre**: lastre di pietra incassate con una runa incisa.
+- **Statue di pietra scura su un piedistallo**, lontane dalle trappole: non si scambiano più per nemici.
+- **Montacarichi**: trave di legno con due carrucole di ferro e corde di canapa; gabbia e stendardo spostati dalla sua strada.
+- **Niente più cose attaccate a niente**: l'edera pende sempre da un bordo di pietra o da una piattaforma e sta lontana dalle torce; archi, finestre e porte dei muri non sono più tagliati da sporgenze; la torcia del sotterraneo non sta più sopra una finestra.
+- **Sotterraneo**: le assi sono alla stessa altezza della pietra accanto, la mensola poggia su due mensoloni.
+- **Oggetti**: forzieri meno girati, libreria con i libri, braciere di ferro annerito, sarcofago di pietra grigia più lungo, monete dorate, pozioni dai colori smorzati, pipistrello e scudo del boia meno chiari, lastra che crolla piena e non solo un contorno, dardi conficcati invece che incrociati.
+- Controlli automatici nuovi: edera appesa e lontana dalle fiamme, torce e stendardi lontani da archi e finestre, aperture dei muri non tagliate.
+
 ## 0.1 — Leva, trappole e arredi da cripta medievale
 
 - **Leva rifatta**: braccio di legno con fasce di ferro e impugnatura a T, su un plinto di pietra scura. Una catena di ferro sale fino alla carrucola sopra la grata: si vede cosa apre. Prima era un bastoncino con una pallina rossa su un blocco grigio.
