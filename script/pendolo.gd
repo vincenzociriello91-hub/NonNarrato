@@ -30,19 +30,22 @@ func _ready() -> void:
 	_catena.texture = _anelli()
 	_catena.texture_mode = Line2D.LINE_TEXTURE_TILE
 	_catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_catena.light_mask = 0
+	_catena.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
 	_catena.points = PackedVector2Array([Vector2.ZERO, Vector2(0, LUNGHEZZA)])
 	add_child(_catena)
 	# Trave di legno murata con una piastra di ferro: la catena pende da qualcosa che la regge.
-	var trave := Polygon2D.new()
-	trave.polygon = PackedVector2Array([Vector2(-18, -9), Vector2(18, -9), Vector2(18, -3), Vector2(-18, -3)])
-	trave.color = Color(0.4, 0.31, 0.23)
-	trave.light_mask = 0
+	var trave := Sprite2D.new()
+	trave.centered = false
+	trave.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	SpriteAnimato.tela(trave, "assi", Rect2(0, 0, 36, 6))
+	trave.position = Vector2(-18, -9)
+	trave.modulate = Color(0.85, 0.85, 0.85)
+	trave.light_mask = Effetti.L_DAVANTI
 	add_child(trave)
 	var piastra := Polygon2D.new()
 	piastra.polygon = PackedVector2Array([Vector2(-4, -9), Vector2(4, -9), Vector2(4, 1), Vector2(-4, 1)])
-	piastra.color = Color(0.22, 0.21, 0.24)
-	piastra.light_mask = 0
+	piastra.color = Color(0.16, 0.155, 0.18)
+	piastra.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
 	add_child(piastra)
 	_braccio = Node2D.new()
 	add_child(_braccio)

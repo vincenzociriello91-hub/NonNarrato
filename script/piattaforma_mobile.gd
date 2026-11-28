@@ -41,7 +41,7 @@ func _ready() -> void:
 		catena.texture = _corda()
 		catena.texture_mode = Line2D.LINE_TEXTURE_TILE
 		catena.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		catena.light_mask = 0
+		catena.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
 		catena.points = PackedVector2Array([Vector2(x, 0), Vector2(x, -10)])
 		catena.z_index = -1
 		add_child(catena)

@@ -730,15 +730,15 @@ func _galleria() -> void:
 		for k in 12:
 			cerchio.append(Vector2(5, 0).rotated(TAU * k / 12.0))
 		ruota.polygon = cerchio
-		ruota.color = Color(0.24, 0.22, 0.26)
+		ruota.color = Color(0.2, 0.19, 0.23)
 		ruota.position = Vector2(x, 31)
-		ruota.light_mask = 0
+		ruota.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
 		add_child(ruota)
 		var mozzo := Polygon2D.new()
 		mozzo.polygon = PackedVector2Array([Vector2(-1.5, -1.5), Vector2(1.5, -1.5), Vector2(1.5, 1.5), Vector2(-1.5, 1.5)])
 		mozzo.color = Color(0.09, 0.085, 0.1)
 		mozzo.position = Vector2(x, 31)
-		mozzo.light_mask = 0
+		mozzo.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
 		add_child(mozzo)
 
 	# La sala: la cassa sulla balconata va spinta giù e poi sulla piastra, che tiene aperta la grata del tesoro.
@@ -824,7 +824,7 @@ func _cornice_grata(dove: Vector2, misura: Vector2) -> void:
 	var arco := Line2D.new()
 	arco.width = 5.0
 	arco.default_color = Color(0.24, 0.235, 0.28)
-	arco.light_mask = 0   # una linea non ha normali: sotto la torcia diventava color pesca
+	arco.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
 	arco.z_index = -10
 	for k in 13:
 		var a := PI + PI * k / 12.0
@@ -836,7 +836,7 @@ func _cornice_grata(dove: Vector2, misura: Vector2) -> void:
 		giunto.width = 1.0
 		giunto.default_color = Color(0.14, 0.13, 0.16)
 		giunto.z_index = -9
-		giunto.light_mask = 0
+		giunto.light_mask = Effetti.L_DAVANTI   # con 0 la penombra generale le rende nere
 		giunto.points = PackedVector2Array([dove + centro + Vector2(cos(a), sin(a)) * meta, dove + centro + Vector2(cos(a), sin(a)) * (meta + 5.0)])
 		add_child(giunto)
 
