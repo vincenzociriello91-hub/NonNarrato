@@ -2443,7 +2443,15 @@ func _sotterraneo() -> void:
 		return
 	_verifica("sotterraneo: un tiro verso l'alto rompe il ripiano di legno", rotto and not ripiano.integra)
 	await _fotogrammi(30)
+	# Prima chi viene ad attaccare (come farebbe chiunque), poi i dardi: prima un nemico del sotterraneo rovinava
+	# la raccolta a ogni tentativo (stessa cosa sulla 0.1.44, col seme fisso del computer).
+	await _sicurezza()
+	if _interrotta(stanza_fase):
+		return
 	var dardi: int = _g().munizioni["dardi"]
+	await _vai_a(Vector2(460, Stanza.PAVIMENTO_SOTTO), 6.0)
+	if _interrotta(stanza_fase):
+		return
 	await _cammina_verso(492.0, 4.0, 120)
 	await _fotogrammi(20)
 	_verifica("sotterraneo: i dardi del ripiano cadono e si raccolgono", int(_g().munizioni["dardi"]) > dardi,
