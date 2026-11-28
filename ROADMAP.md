@@ -112,7 +112,7 @@ Obiettivo: nemici intelligenti e duri, il gioco non si finisce alla prima partit
 - Fase 7.2, albero delle abilità: rami guerriero, cacciatore con l'arco, mistico, acrobata, mescolabili; armi che si
   evolvono con l'uso (mosse nuove).
 - Fase 7.3, oggetti: armi e armature migliorate coi materiali dei nemici, effetti (fuoco, sanguinamento, veleno), magie
-  trovate che crescono con l'uso, reliquie a scelta che cambiano le regole del sogno (Hades), altari del patto (vita
+  trovate o imparate dagli NPC (issue #8) che crescono con l'uso, reliquie a scelta che cambiano le regole del sogno (Hades), altari del patto (vita
   massima in cambio di un potere forte).
 - Ognuno lascia qualcosa (issue #4): nemici deboli sempre un po' di essenza (pozioni, munizioni e oggetti restano ai
   nemici forti, come dalla 0.1.19); mid boss essenza, materiali per armi e armature e una reliquia del suo tema (le Sirene:
@@ -221,6 +221,15 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
 - Fase 11.2, armonia: stessa palette, stessa luce, stesso dettaglio, stessi contorni, stessa densità di pixel per tutto; a
   ogni versione grafica una tavola di confronto di ciò che è stato toccato accanto al resto, e si corregge ciò che stona
   (la voce è nel controllo da giocatore di `CLAUDE.md`).
+- Fase 11.4, revisione completa dell'HUD (issue #8, comando di Vincenzo del 28/11/2026), nello stile della guida
+  (nero, argento consumato, un solo accento, scritte sobrie) e leggibile su ogni schermo: vita, stamina e respiro coerenti
+  fra loro (stessa zona, stesso stile, perdita ben visibile); icone col numero al posto dei testi in alto a sinistra
+  ("Sogno", munizioni) e arma scelta evidenziata con eleganza; tasti a schermo rivisti (dimensioni, posizioni, icone al
+  posto delle scritte se restano leggibili; scritte intere e trasparenza sopra i nemici già fatte nella 0.1.45); scritta
+  del bot meno invadente; messaggi, didascalie e scritte del forziere nello stesso stile e senza sovrapposizioni;
+  leggibile al buio, sott'acqua, nella nebbia, con luci forti e a 1496x672; impostazioni per dimensione e trasparenza di
+  HUD e tasti, col ritorno ai valori consigliati; foto di tutto l'HUD in ogni situazione e prova automatica (testi non
+  tagliati, niente sovrapposizioni, tasti dentro lo schermo). Nessuna informazione di oggi va tolta.
 - Fase 11.3, partita reale completa del bot, dopo le prove tecniche: dal titolo e da un sogno nuovo, senza scorciatoie né
   aiuti che un giocatore non ha; tutti i nemici di tutte le ondate (e il mid boss quando ci sarà); esplora tutto (zone,
   sotterraneo, acqua, pareti, segreti, strutture da rompere) e usa tutto (leve, piastre, forzieri e mimic, casse, bracieri,
