@@ -1,0 +1,28 @@
+{
+	"animazioni": {
+		"giu": {
+			"ciclo": false,
+			"fps": 12.0,
+			"frame": [
+				1
+			]
+		},
+		"su": {
+			"ciclo": false,
+			"fps": 12.0,
+			"frame": [
+				0
+			]
+		}
+	},
+	"cella": [
+		76,
+		19
+	],
+	"colonne": 2,
+	"densita": 2,
+	"piedi": [
+		38,
+		12
+	]
+}

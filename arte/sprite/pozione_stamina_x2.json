@@ -1,0 +1,35 @@
+{
+	"animazioni": {
+		"grande": {
+			"ciclo": false,
+			"fps": 12.0,
+			"frame": [
+				2
+			]
+		},
+		"media": {
+			"ciclo": false,
+			"fps": 12.0,
+			"frame": [
+				1
+			]
+		},
+		"piccola": {
+			"ciclo": false,
+			"fps": 12.0,
+			"frame": [
+				0
+			]
+		}
+	},
+	"cella": [
+		29,
+		40
+	],
+	"colonne": 3,
+	"densita": 2,
+	"piedi": [
+		14,
+		37
+	]
+}

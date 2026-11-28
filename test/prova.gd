@@ -316,6 +316,7 @@ func _esegui() -> void:
 	await _prova_colpi()
 	await _prova_disposizione()
 	_prova_proporzioni()
+	_prova_armonia()
 	_prova_quaternius()
 	await _prova_titolo_e_salvataggi()
 	await _prova_sotterraneo()
@@ -2194,6 +2195,23 @@ func _prova_disposizione() -> void:
 
 func _altezza_foglio(nome: String) -> float:
 	# Altezza visibile (pixel pieni) in pixel di gioco, nel primo fotogramma della posa da fermo (o del primo).
+	var posa := _posa_foglio(nome)
+	var img: Image = posa[0]
+	var rett: Rect2i = posa[1]
+	var alto := -1
+	var basso := -1
+	for y in range(rett.position.y, rett.end.y):
+		for x in range(rett.position.x, rett.end.x):
+			if img.get_pixel(x, y).a > 0.4:
+				if alto < 0:
+					alto = y
+				basso = y
+				break
+	return float(basso - alto + 1) / float(posa[2]) if alto >= 0 else 0.0
+
+
+func _posa_foglio(nome: String) -> Array:
+	# [immagine, rettangolo del primo fotogramma della posa da fermo (o del primo), densità del foglio].
 	var voce := SpriteAnimato.foglio(nome)
 	var dati: Dictionary = voce["dati"]
 	var img := ((voce["texture"] as CanvasTexture).diffuse_texture as Texture2D).get_image()
@@ -2213,16 +2231,7 @@ func _altezza_foglio(nome: String) -> float:
 		var cella := Vector2i(int(dati["cella"][0]), int(dati["cella"][1]))
 		var colonne := maxi(1, img.get_width() / cella.x)
 		rett = Rect2i(Vector2i(indice % colonne, indice / colonne) * cella, cella)
-	var alto := -1
-	var basso := -1
-	for y in range(rett.position.y, rett.end.y):
-		for x in range(rett.position.x, rett.end.x):
-			if img.get_pixel(x, y).a > 0.4:
-				if alto < 0:
-					alto = y
-				basso = y
-				break
-	return float(basso - alto + 1) / float(dati.get("densita", 1)) if alto >= 0 else 0.0
+	return [img, rett, int(dati.get("densita", 1))]
 
 
 func _prova_proporzioni() -> void:
@@ -2245,6 +2254,73 @@ func _prova_proporzioni() -> void:
 	_verifica("proporzioni: cassa alta come il suo corpo, mimic come il forziere", absf(cassa - 32.0) <= 7.0
 			and absf(_altezza_foglio("mimic") - forziere) <= 2.0, "cassa %.0f px, forziere %.0f, mimic %.0f" % [cassa, forziere,
 			_altezza_foglio("mimic")])
+
+
+# Armonia (ROADMAP 11.2, 0.1.46): stessa densità di pixel per tutto e colori nella stessa famiglia (base grigia e
+# spenta, un solo accento). Gli accenti voluti (pozioni, oro) sono le sole eccezioni ai colori.
+const ARMONIA_ACCENTI := ["pozione_salute", "pozione_stamina", "pozione_mana", "pozione_velocita", "forziere_oro"]
+const ARMONIA_CROMA_MAX := 0.16      # colore medio (massimo - minimo dei canali) dei pixel pieni
+const ARMONIA_LUCE := [0.10, 0.45]   # luminosità media dei pixel pieni: né sparire al buio né brillare
+const ARMONIA_FIGURE := ["scheletro", "mago", "arciere", "bestione", "saltatore", "pipistrello", "mimic"]
+
+
+func _colori_posa(nome: String) -> Vector2:
+	# (luminosità media, colore medio) dei pixel pieni del primo fotogramma della posa da fermo.
+	var posa := _posa_foglio(nome)
+	var img: Image = posa[0]
+	var rett: Rect2i = posa[1]
+	var luce := 0.0
+	var croma := 0.0
+	var pieni := 0
+	for y in range(rett.position.y, rett.end.y):
+		for x in range(rett.position.x, rett.end.x):
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5:
+				luce += 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+				croma += maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
+				pieni += 1
+	return Vector2(luce, croma) / float(maxi(1, pieni))
+
+
+func _prova_armonia() -> void:
+	var senza_doppia: Array = []
+	var stonati: Array = []
+	var nomi: Array = []
+	for file: String in DirAccess.get_files_at("res://arte/sprite"):
+		if not file.ends_with(".json") or file.ends_with(SpriteAnimato.SUFFISSO_DOPPIA + ".json"):
+			continue
+		var nome := file.get_basename()
+		if nome == "protagonista":   # figura viva: la doppia definizione la fa FiguraViva
+			continue
+		nomi.append(nome)
+		if not SpriteAnimato.ha_doppia(nome):
+			senza_doppia.append(nome)
+		else:
+			var uno: Dictionary = SpriteAnimato.foglio(nome)["dati"]
+			var due: Dictionary = SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["dati"]
+			# Stessa grandezza nel gioco, entro il 15% (il ritaglio segue i pixel pieni: nella definizione normale le
+			# parti più sottili di mezzo pixel spariscono). Il dardo è quasi solo un'asta sottile: lì conta la densità.
+			var largo := absf(float(due["cella"][0]) * 0.5 - float(uno["cella"][0])) / float(uno["cella"][0])
+			var alto := absf(float(due["cella"][1]) * 0.5 - float(uno["cella"][1])) / float(uno["cella"][1])
+			if int(due.get("densita", 1)) != 2 or (nome != "dardo" and (largo > 0.15 or alto > 0.15)):
+				senza_doppia.append(nome + " (doppia sbagliata)")
+		if nome in ARMONIA_ACCENTI or nome.begins_with("muro") or nome in ["fondamenta", "lastra", "lastra_crepata"]:
+			continue
+		var m := _colori_posa(nome)
+		if m.y > ARMONIA_CROMA_MAX or m.x < float(ARMONIA_LUCE[0]) or m.x > float(ARMONIA_LUCE[1]):
+			stonati.append("%s luce %.2f colore %.2f" % [nome, m.x, m.y])
+	_verifica("armonia: ogni foglio ha la doppia definizione (stessa densità di pixel per tutto)",
+			senza_doppia.is_empty() and nomi.size() >= 50, str(senza_doppia) if not senza_doppia.is_empty() else "%d fogli" % nomi.size())
+	_verifica("armonia: colori nella stessa famiglia (base spenta, accenti solo dove voluti)", stonati.is_empty(),
+			str(stonati) if not stonati.is_empty() else "ok")
+	# I colori dei nemici fatti col manichino valgono davvero (dalla 0.1.40 alla 0.1.45 non valevano: balestriere
+	# scuro la metà, sepolti senza la pelle chiara).
+	var scuri: Array = []
+	for nome: String in ARMONIA_FIGURE:
+		var l := _colori_posa(nome).x
+		if l < float(ARMONIA_LUCE[0]) + 0.02:
+			scuri.append("%s %.2f" % [nome, l])
+	_verifica("armonia: i nemici si leggono al buio (colori del manichino applicati)", scuri.is_empty(), str(scuri))
 
 
 func _riempimento(s: Sprite2D) -> float:

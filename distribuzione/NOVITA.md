@@ -1,5 +1,14 @@
 # Novità di NonNarrato
 
+## 0.1 — Tutto nello stesso stile (armonia grafica)
+
+- **Stessa definizione per tutto**: con le figure dettagliate (qualità alta e ultra) anche muri, pavimenti, casse, barili, forzieri, arredi, trappole e pozioni hanno il doppio dei pixel, come personaggio e nemici. Prima gli oggetti erano più "a quadretti" delle figure accanto.
+- **Nemici di nuovo coi loro colori**: dalla 0.1.40 i colori dei nemici non venivano più applicati (il balestriere era scuro la metà, i sepolti senza la pelle pallida, il mago senza la veste lilla). Ora si leggono meglio al buio.
+- **Colori della stessa famiglia**: legno di casse, barili, libreria, forzieri e porte meno arancione; edera spenta invece che verde acceso; statua di pietra scura invece che dorata e chiara; stendardi cremisi scuro; ossa meno bianche. Restano accesi solo gli accenti voluti: pozioni, oro e fuoco.
+- **Assi di legno del sotterraneo** con le venature del legno vero, non più strisce arancioni piatte.
+- **Aperture nei muri** (archi, finestre con le sbarre, cancello) con un fondo che si legge, non un buco nero.
+- Controllo automatico nuovo: ogni immagine deve avere la doppia definizione e colori dentro la famiglia del gioco.
+
 ## 0.1 — Niente più quadrati neri, oggetti al loro posto, tutto in scala
 
 - **Quadrati neri sullo schermo corretti**: erano le sagome in primo piano (colonne e drappi in controluce) che dalla grafica nuova sembravano blocchi pieni. Ora sono cumuli di rocce frastagliati in basso ed edera che pende in alto. Anche il muro sfondato e le aperture ad arco hanno bordi e profondità, invece di buchi neri piatti.

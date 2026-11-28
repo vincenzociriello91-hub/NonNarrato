@@ -322,8 +322,9 @@ func _render_voce(voce: Dictionary, uscita: String) -> bool:
 
 	var piedi := Vector2i(cella.x / 2, cella.y - piedi_da_sotto)
 	var fotogrammi: Array = []
-	if voce.get("doppia", false) or voce.has("densita"):
-		# Personaggi e nemici: un rettangolo per fotogramma (0.1.37), il foglio pesa molto meno.
+	if (voce.get("doppia", false) or voce.has("densita")) and voce.has("fps_minimo"):
+		# Personaggi e nemici: un rettangolo per fotogramma (0.1.37), il foglio pesa molto meno. Oggetti, muri e
+		# pietra in doppia definizione (0.1.46) restano a celle intere: la pietra si ripete e i barili si rompono a pezzi.
 		var pacco := impacchetta(foglio_c, foglio_n, cella, colonne, scatti.size(), piedi)
 		foglio_c = pacco["colore"]
 		foglio_n = pacco["normali"]
@@ -368,7 +369,8 @@ func _render_voce(voce: Dictionary, uscita: String) -> bool:
 	}
 	if not fotogrammi.is_empty():
 		dati["fotogrammi"] = fotogrammi
-		dati["densita"] = int(voce.get("densita", 1))
+	if not fotogrammi.is_empty() or voce.has("densita"):
+		dati["densita"] = int(voce.get("densita", 1))   # anche i fogli a celle intere in doppia definizione (0.1.46)
 	var f := FileAccess.open(percorso + ".json", FileAccess.WRITE)
 	# Con i rettangoli dei fotogrammi il file in righe sarebbe lunghissimo: senza a capo.
 	f.store_string(JSON.stringify(dati, "" if dati.has("fotogrammi") else "\t"))
@@ -699,7 +701,9 @@ func _materiali(modello: Node3D, voce: Dictionary, normali: bool) -> void:
 				mat.set_shader_parameter("forma", voce.get("forma", 0.4))
 				for r: Dictionary in regole:
 					var nome_mat := String(orig.resource_name) if orig != null else ""
-					if String(mi.name).matchn(r.get("mesh", "*")) and nome_mat.matchn(r.get("materiale", "*")):
+					# Il materiale si confronta solo se la regola lo chiede: i materiali del manichino non hanno nome e
+					# "".matchn("*") è falso (fino alla 0.1.45 i colori dei nemici fatti col manichino non valevano).
+					if String(mi.name).matchn(r.get("mesh", "*")) and (not r.has("materiale") or nome_mat.matchn(r["materiale"])):
 						if r.has("tinta"):
 							mat.set_shader_parameter("tinta", Color(String(r["tinta"])))
 						if r.has("saturazione"):

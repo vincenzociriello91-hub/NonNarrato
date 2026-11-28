@@ -7,8 +7,8 @@ extends StaticBody2D
 
 signal rotta
 
-const COLORE_LEGNO := Color(0.42, 0.29, 0.19)
-const COLORE_LEGNO_SCURO := Color(0.24, 0.16, 0.11)
+const COLORE_LEGNO := Color(0.33, 0.27, 0.22)   # come il legno dei fogli (armonia 0.1.46)
+const COLORE_LEGNO_SCURO := Color(0.13, 0.1, 0.08)
 
 var nome := ""
 var tipo := "muro"                 # "muro" (pietra) o "legno"
@@ -68,13 +68,10 @@ func _ready() -> void:
 
 func _disegna_muro() -> void:
 	# Pietra come le fondamenta, un po' più chiara, con un bordo che la stacca dal resto.
-	var voce := SpriteAnimato.foglio("fondamenta")
 	var s := Sprite2D.new()
-	s.texture = voce["texture"]
 	s.centered = false
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.region_enabled = true
-	s.region_rect = Rect2(Vector2(7, 3), misura)
+	SpriteAnimato.tela(s, "fondamenta", Rect2(Vector2(7, 3), misura))
 	s.light_mask = Effetti.L_DAVANTI
 	s.modulate = Color(1.08, 1.04, 1.0)
 	_disegno.add_child(s)
@@ -87,22 +84,28 @@ func _disegna_muro() -> void:
 
 
 func _disegna_legno() -> void:
-	# Assi in fila, con le fessure scure: si capisce subito che sono di legno.
+	# Assi in fila, con le fessure scure: si capisce subito che sono di legno. Il legno è il foglio "assi"
+	# (stesso modello e stessi colori del montacarichi; prima era un colore piatto arancione, fuori stile).
 	var orizzontali := misura.x >= misura.y
 	var assi := maxi(1, int((misura.x if orizzontali else misura.y) / 16.0))
-	for i in assi:
-		var p := Polygon2D.new()
-		var r := Rect2()
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	SpriteAnimato.tela(s, "assi", Rect2(Vector2.ZERO, misura))
+	s.light_mask = Effetti.L_DAVANTI
+	_disegno.add_child(s)
+	for i in range(1, assi):
+		var fessura := Line2D.new()
+		fessura.width = 1.0
+		fessura.default_color = COLORE_LEGNO_SCURO
 		if orizzontali:
-			var w := misura.x / assi
-			r = Rect2(i * w, 0, w - 1.0, misura.y)
+			var x := roundf(misura.x / assi * i) - 0.5
+			fessura.points = PackedVector2Array([Vector2(x, 0), Vector2(x, misura.y)])
 		else:
-			var h := misura.y / assi
-			r = Rect2(0, i * h, misura.x, h - 1.0)
-		p.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
-		p.color = COLORE_LEGNO.lerp(COLORE_LEGNO_SCURO, 0.15 * (i % 3))
-		p.light_mask = Effetti.L_DAVANTI
-		_disegno.add_child(p)
+			var y := roundf(misura.y / assi * i) - 0.5
+			fessura.points = PackedVector2Array([Vector2(0, y), Vector2(misura.x, y)])
+		fessura.light_mask = Effetti.L_DAVANTI
+		_disegno.add_child(fessura)
 	var chiodi := Line2D.new()
 	chiodi.width = 1.0
 	chiodi.default_color = COLORE_LEGNO_SCURO

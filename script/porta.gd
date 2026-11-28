@@ -43,22 +43,16 @@ func _ready() -> void:
 
 
 func _disegna_pietra() -> void:
-	var voce := SpriteAnimato.foglio("fondamenta")
 	var s := Sprite2D.new()
-	s.texture = voce["texture"]
 	s.centered = false
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.region_enabled = true
-	s.region_rect = Rect2(Vector2.ZERO, misura)
+	SpriteAnimato.tela(s, "fondamenta", Rect2(Vector2.ZERO, misura))
 	s.position = Vector2(-misura.x * 0.5, -misura.y)
 	s.light_mask = Effetti.L_DAVANTI
 	add_child(s)
-	var lastra := SpriteAnimato.foglio("lastra")
 	var sopra := Sprite2D.new()
-	sopra.texture = lastra["texture"]
 	sopra.centered = false
-	sopra.region_enabled = true
-	sopra.region_rect = Rect2(0, 0, misura.x + 2.0, 23.0)
+	SpriteAnimato.tela(sopra, "lastra", Rect2(0, 0, misura.x + 2.0, 23.0))
 	sopra.position = Vector2(-misura.x * 0.5 - 1.0, -misura.y - 9.0)
 	sopra.light_mask = Effetti.L_DAVANTI
 	add_child(sopra)

@@ -218,7 +218,8 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
   casse, barili, forzieri, pozioni, porte, leve, piattaforme, pareti, arredi) con foto affiancate alla stessa scala e foto
   nella stanza vera; prova automatica in `test/prova.gd` con tolleranze dichiarate per tipo. Il comportamento non cambia:
   se una misura tocca il gioco (collisioni, salti, scavalchi, navigatore del bot) si corregge anche quello e si riprova tutto.
-- Fase 11.2, armonia: stessa palette, stessa luce, stesso dettaglio, stessi contorni, stessa densità di pixel per tutto; a
+- Fase 11.2, armonia — FATTA nella 0.1.46 (doppia definizione per tutto, colori dei nemici di nuovo applicati, legno, edera,
+  statua, stendardi e ossa nella stessa famiglia, prova automatica): stessa palette, stessa luce, stesso dettaglio, stessi contorni, stessa densità di pixel per tutto; a
   ogni versione grafica una tavola di confronto di ciò che è stato toccato accanto al resto, e si corregge ciò che stona
   (la voce è nel controllo da giocatore di `CLAUDE.md`).
 - Fase 11.4, revisione completa dell'HUD (issue #8, comando di Vincenzo del 28/11/2026), nello stile della guida

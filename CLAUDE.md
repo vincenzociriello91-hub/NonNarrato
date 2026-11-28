@@ -34,7 +34,7 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 6. Forzieri con oggetti a caso; alcuni sono mimic che, sconfitti, lasciano pozioni migliori; pozioni piccole, medie e grandi. (0.1.19)
 - Regola di lavoro: prima di ogni lavoro grosso Claude dice impegno, modello e Ricerca, poi aspetta la parola "via".
 - "Via per tutta la coda" (Vincenzo, 28/11/2026): Claude fa i punti della coda in ordine, una versione per punto, senza
-  chiedere il via a ogni punto. Ordine: difetti del Pixel e proporzioni (issue #7 parte A, ROADMAP 11.1; fatti nella 0.1.45), armonia (11.2),
+  chiedere il via a ogni punto. Ordine: difetti del Pixel e proporzioni (issue #7 parte A, ROADMAP 11.1; fatti nella 0.1.45), armonia (11.2; fatta nella 0.1.46),
   revisione dell'HUD (issue #8, 11.4), partita completa del bot (11.3), difetti dei rapporti, Mondo 1 (issue #7 parte B, ROADMAP 12), poi il resto della
   roadmap come è scritta. Si ferma solo per: dominio bloccato (vedi sotto), scelta di Vincenzo non scritta da nessuna
   parte, fonti non sicure dopo la Ricerca, correzione che toglierebbe qualcosa che funziona. A ogni uscita poche righe a
@@ -612,4 +612,27 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   1 m), cassa (1,45: alta quanto il corpo di 32 px), braciere (`px_per_unita` 19,2: è fatto di pezzi), libreria, torcia,
   candelabro, botte grande. Toccati di conseguenza: `Stanza.FIAMMA_TORCIA`, fiamma del candelabro, luce del forziere,
   `Nemico.FORZIERE_MEZZO` 17, `SPAZIO` del mimic 15. La botte grande ha il corpo dal foglio (`Rompibile`): è più piccola anche lei.
+
+## Armonia grafica (0.1.46, ROADMAP 11.2)
+
+- Stessa densità di pixel per tutto: ogni voce di `strumenti/render_sprite.json` ha `"doppia": true` (anche muri, pietra,
+  oggetti, arredi, trappole, pozioni). Si ritagliano fotogramma per fotogramma solo le figure animate (voci con
+  `fps_minimo`); le altre restano a celle intere (la pietra si ripete, i barili si rompono a pezzi). Il JSON del foglio
+  `_x2` ha sempre `densita` 2 (prima la scriveva solo coi fotogrammi ritagliati: l'oggetto sarebbe uscito grande il doppio).
+- Pietra e legno a ripetizione (fondamenta, lastre, assi) si disegnano con `SpriteAnimato.tela(sprite, nome, regione)`
+  (regione in pixel di gioco), che usa il foglio `_x2` a metà grandezza; `Principale._ridimensiona` chiama
+  `SpriteAnimato.aggiorna_tele` quando cambia la densità. Mai più `SpriteAnimato.foglio()` diretto per disegnare.
+  Pezzi di un barile rotto: regione × `densita_px`, scala 1/densità. Scala fissata a mano su uno SpriteAnimato: sempre
+  `scala_base * ...` (colonne dello sfondo, sagome).
+- Colori: `render_sprite.gd` confronta il nome del materiale solo se la regola ha `"materiale"`. I materiali del manichino
+  non hanno nome e `"".matchn("*")` è falso: dalla 0.1.40 alla 0.1.45 nessuna regola `colori` dei nemici fatti col
+  manichino valeva (balestriere scuro la metà). Legno: regole `*Furniture*` e `*Wood*` con saturazione 0,55.
+- Assi di legno di `Struttura`: foglio `assi` (pavimento_legno, come il montacarichi) con fessure scure, non più poligoni
+  di colore piatto.
+- Aperture dei muri (`buior`/`buioc` di arco, grata, cancello) a #2c2636/#241f2e: con la doppia definizione il buco
+  liscio al buio del sotterraneo diventava un rettangolo nero pieno.
+- Prova `_prova_armonia` in `test/prova.gd`: ogni foglio ha `_x2` con densità 2 e stessa grandezza (±15%), colore medio
+  dei pixel pieni ≤ 0,16 e luminosità 0,10-0,45 (esclusi muri, pietra e gli accenti `ARMONIA_ACCENTI`: pozioni e oro),
+  nemici abbastanza chiari da leggersi. Tavola di confronto e misure: script nello scratchpad (`armonia/tavola.py`,
+  `armonia/croma.py`), fuori dal repository.
 

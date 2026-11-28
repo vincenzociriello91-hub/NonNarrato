@@ -382,6 +382,7 @@ func _ridimensiona() -> void:
 	if densita != SpriteAnimato.densita_figure:
 		SpriteAnimato.densita_figure = densita
 		get_tree().call_group(SpriteAnimato.GRUPPO_DENSE, "aggiorna_densita")
+		SpriteAnimato.aggiorna_tele(get_tree())
 	# Il mondo si disegna a "resa" ma mostra sempre "dimensione" pixel di gioco
 	# (risoluzione interna più bassa = meno pixel da calcolare, poi il filtro lo ingrandisce).
 	mondo.size = resa

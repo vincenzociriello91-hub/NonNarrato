@@ -1,0 +1,21 @@
+{
+	"animazioni": {
+		"base": {
+			"ciclo": false,
+			"fps": 1.0,
+			"frame": [
+				0
+			]
+		}
+	},
+	"cella": [
+		104,
+		32
+	],
+	"colonne": 1,
+	"densita": 2,
+	"piedi": [
+		52,
+		16
+	]
+}

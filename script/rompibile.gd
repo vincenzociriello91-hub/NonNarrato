@@ -89,7 +89,10 @@ func _rompi(da: Vector2) -> void:
 			var figura := Sprite2D.new()
 			figura.texture = sprite.texture
 			figura.region_enabled = true
-			figura.region_rect = regione
+			# Regione in pixel del foglio: col foglio in doppia definizione il doppio, disegnato a metà (0.1.46).
+			var d := float(sprite.densita_px)
+			figura.region_rect = Rect2(regione.position * d, regione.size * d)
+			figura.scale = Vector2.ONE / d
 			figura.light_mask = Effetti.L_DAVANTI
 			pezzo.add_child(figura)
 			var cerchio := CircleShape2D.new()

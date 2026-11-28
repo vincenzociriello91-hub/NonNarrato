@@ -54,6 +54,27 @@ static func foglio(nome: String) -> Dictionary:
 
 
 static var _doppie := {}
+const GRUPPO_TELE := "tele_dense"
+
+
+static func tela(s: Sprite2D, nome: String, regione: Rect2) -> void:
+	# Pietra a ripetizione (fondamenta, lastre; armonia 0.1.46): con le figure in doppia definizione anche lei
+	# usa il foglio "_x2" a metà grandezza, così tutto il mondo ha la stessa densità di pixel.
+	# La regione è in pixel di gioco; aggiorna_tele la rifà quando cambia la densità.
+	s.set_meta("tela", [nome, regione])
+	if not s.is_in_group(GRUPPO_TELE):
+		s.add_to_group(GRUPPO_TELE)
+	var d := 2 if densita_figure >= 2 and ha_doppia(nome) else 1
+	s.texture = foglio(nome + SUFFISSO_DOPPIA if d == 2 else nome)["texture"]
+	s.region_enabled = true
+	s.region_rect = Rect2(regione.position * d, regione.size * d)
+	s.scale = Vector2.ONE / float(d)
+
+
+static func aggiorna_tele(albero: SceneTree) -> void:
+	for n: Node in albero.get_nodes_in_group(GRUPPO_TELE):
+		var m: Array = n.get_meta("tela")
+		tela(n as Sprite2D, m[0], m[1])
 
 
 static func ha_doppia(nome: String) -> bool:

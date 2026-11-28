@@ -307,7 +307,7 @@ func _lontano() -> void:
 		var colonna := _sprite("pilastro", Vector2(40 + i * 150, FONDO - 30 + (i % 3) * 14), 0, 0, strato)
 		colonna.material = Effetti.materiale_piatto()
 		colonna.modulate = Color(0.09, 0.12, 0.2)
-		colonna.scale = Vector2(1.0, 1.25)
+		colonna.scale = colonna.scala_base * Vector2(1.0, 1.25)
 
 
 func _muro_di_fondo() -> void:
@@ -490,14 +490,11 @@ func _piattaforma(x: float, y: float, larghezza: float) -> void:
 
 func _lastre(x0: float, x1: float, y: float, z: int) -> void:
 	# Lastre di pietra in fila: sono il piano su cui si cammina.
-	var voce := SpriteAnimato.foglio("lastra")
 	var x := x0
 	while x < x1 - 1.0:
 		var s := Sprite2D.new()
-		s.texture = voce["texture"]
 		s.centered = false
-		s.region_enabled = true
-		s.region_rect = Rect2(0.0, 0.0, minf(98.0, x1 - x + 2.0), 23.0)
+		SpriteAnimato.tela(s, "lastra", Rect2(0.0, 0.0, minf(98.0, x1 - x + 2.0), 23.0))
 		s.position = Vector2(x - 1.0, y - 9.0)
 		s.light_mask = Effetti.L_DAVANTI
 		s.z_index = z
@@ -506,13 +503,10 @@ func _lastre(x0: float, x1: float, y: float, z: int) -> void:
 
 
 func _riempi(nome: String, rett: Rect2, maschera: int, z: int) -> void:
-	var voce := SpriteAnimato.foglio(nome)
 	var s := Sprite2D.new()
-	s.texture = voce["texture"]
 	s.centered = false
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.region_enabled = true
-	s.region_rect = Rect2(Vector2.ZERO, rett.size)
+	SpriteAnimato.tela(s, nome, Rect2(Vector2.ZERO, rett.size))
 	s.position = rett.position
 	s.light_mask = maschera
 	s.z_index = z
@@ -913,13 +907,10 @@ func _sotterraneo() -> void:
 
 func _fondo_scuro(rett: Rect2, z: int, luce: float) -> Sprite2D:
 	# Roccia scura (fondamenta) per riempire un buco o coprire una stanza segreta.
-	var voce := SpriteAnimato.foglio("fondamenta")
 	var s := Sprite2D.new()
-	s.texture = voce["texture"]
 	s.centered = false
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.region_enabled = true
-	s.region_rect = Rect2(Vector2.ZERO, rett.size)
+	SpriteAnimato.tela(s, "fondamenta", Rect2(Vector2.ZERO, rett.size))
 	s.position = rett.position
 	s.light_mask = Effetti.L_SFONDO if z < 0 else Effetti.L_DAVANTI
 	if z < 0:
@@ -1115,7 +1106,7 @@ func _sagoma(foglio: String, dove: Vector2, grandezza: float, strato: Node, gira
 	var sagoma := _sprite(foglio, dove, 0, 0, strato)
 	sagoma.material = Effetti.materiale_piatto()
 	sagoma.modulate = Color(0.03, 0.03, 0.05, ALFA_SAGOME)
-	sagoma.scale = Vector2.ONE * grandezza
+	sagoma.scale = sagoma.scala_base * grandezza
 	sagoma.flip_h = girata
 	sagoma.add_to_group(GRUPPO_SAGOME)
 	return sagoma

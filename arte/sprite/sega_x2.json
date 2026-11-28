@@ -1,0 +1,24 @@
+{
+	"animazioni": {
+		"gira": {
+			"ciclo": true,
+			"fps": 20.0,
+			"frame": [
+				0,
+				1,
+				2,
+				3
+			]
+		}
+	},
+	"cella": [
+		74,
+		74
+	],
+	"colonne": 4,
+	"densita": 2,
+	"piedi": [
+		37,
+		80
+	]
+}
