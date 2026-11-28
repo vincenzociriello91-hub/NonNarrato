@@ -206,6 +206,13 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
 - Controllo: a ogni versione grafica, foto confrontate con questa guida (vedi CLAUDE.md, controllo da giocatore).
 
 ## 11. Proporzioni, coerenza, partita completa del bot (issue #3, comando di Vincenzo del 28/11/2026)
+- Fase 11.0, difetti visti da Vincenzo sul Pixel con la 0.1.43 (issue #7 parte A, **PRIORITÀ**, insieme alla 11.1):
+  rettangoli neri pieni sullo schermo (sotterraneo, acqua, bordo sinistro della sala sopra: trovare la causa vera, le
+  sagome in primo piano non si tolgono); oggetti sovrapposti o sospesi (sala del montacarichi: forziere aperto nel vuoto,
+  due bracieri sopra lo stendardo, mensola delle pozioni attaccata alla porta; sala con le mensole: cespuglio sullo
+  stendardo, barili e candelabro ammassati, forziere tagliato dal bordo); tasto del cambio d'arma "Frecc" tagliato; tasti
+  a schermo sopra nemici e oggetti importanti. Controllo fisso: foto di ogni zona anche a 1496x672 e prova automatica in
+  `test/prova.gd` per oggetti sovrapposti o sospesi, rettangoli neri, testi dei tasti tagliati, nemici sotto i tasti.
 - Fase 11.1, proporzioni (**PRIORITÀ: è il prossimo lavoro**): una scala di riferimento unica (per esempio l'altezza del
   protagonista in pixel) scritta in `CLAUDE.md`; controllo di tutto ciò che esiste (protagonista, nemici, armi, armature,
   casse, barili, forzieri, pozioni, porte, leve, piattaforme, pareti, arredi) con foto affiancate alla stessa scala e foto
@@ -225,3 +232,35 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
   all'avvio; navigatore del bot che corregge avanti e indietro lo stesso salto; trappole della galleria prese troppo spesso
   dal bot (verificare che pendolo e spuntoni siano leggibili per chi gioca); "il forziere ridà le frecce finite" non
   riuscito nella partita libera. Corretto nella 0.1.44: errore Vulkan "Attempted to free invalid ID".
+
+## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
+Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo i punti 11 e i difetti
+dei rapporti. Progetto completo nell'issue #7 (parte B): va letto prima di ogni fase. Testi scritti da zero; protetti e da
+non copiare né citare per nome: Calvino, D'Arrigo, Maria Costa, registrazioni di Lomax e Carpitella, Pirati dei Caraibi,
+One Piece. Il terremoto del 1908 solo come atmosfera di lutto, niente vittime riconoscibili.
+- Fase 12.1, base del mondo: Cariddi come motore dell'acqua (tre respiri per ciclo che alzano e abbassano l'acqua in tutto
+  il mondo, con avviso chiaro e sacche d'aria), accento azzurro abisso, nemici deboli (annegati con le reti, mirmidoni-pesce
+  spada, rais e tonnaroti spettrali, Marabbecca delle cisterne, pesci abissali con la lanterna, granchi di ossa, meduse,
+  marinai fantasma), essenza dai nemici deboli. Grafica dai pacchi CC0 Kenney Pirate/Watercraft Kit e Quaternius Pirate Kit
+  (licenze ricontrollate prima di usarli).
+- Fase 12.2, livello 1 "Messina delle 5:20" (la terra trema, poi l'onda: "quando trema, salgo"; frammento della colonna sana
+  dietro un muro da rompere) e mid boss **Le Sirene** (tre sorelle donne-uccello velate, entrata scaglionata, resistere alla
+  trazione le stordisce; reliquia "La Cera di Ulisse").
+- Fase 12.3, livello 2 "La riva del miraggio" (piattaforme vere e finte: solo le vere si specchiano; frammento nel passaggio
+  sommerso sotto un palazzo-miraggio) e mid boss **Fata Morgana** (tre sassi che segnano le piattaforme vere, solo la vera ha
+  il riflesso, "il rifiuto di Ruggero"; reliquia "Il Sasso di Morgana").
+- Fase 12.4, livello 3 "Chianalea e la Rupe" (marea nei vicoli, faro a intervalli; frammento nella "Camera della Morte",
+  stanza sfida della tonnara) e mid boss **Scilla** (Innocenza → Ferocia, grotta verticale, teste che ringhiano prima del
+  morso e mai fuori schermo; Glauco NPC).
+- Fase 12.5, livello del boss "Sotto Capo Peloro" (colonna sana, scheggiata, rotta che brucia) e boss **Colapesce** (il
+  ritmo: coppa, corona, anello; il peso: cambio di spalla; l'abisso: fuoco rosso e sacche d'aria; il colpo finale lo libera;
+  lascia "La Coppa di Federico" o "La Spalla di Cola", una magia d'acqua e il primo sigillo).
+- Fase 12.6, area segreta "Il gorgo di Cariddi" e boss segreto **L'Olandese Volante** (ponte che beccheggia a ritmo
+  regolare, il giuramento che ferma il tempo, duello sull'albero maestro; lascia "Il Giuramento del Capo").
+- Suoni e musica originali (idee: cialoma della tonnara, marranzano, bordone di zampogna, cantilena dei pescatori di pesce
+  spada da Pitrè); suoni CC0 verificati uno per uno (elenco nell'issue #7); mai Sonniss né solo CC-BY.
+- Regole di combattimento per il telefono (valgono per ogni boss): ogni attacco con segnale visivo e suono propri, segnali
+  lunghi (circa mezzo secondo) al centro o in alto lontano dai pollici, mai più di due minacce attive, niente colpi
+  impossibili da evitare né fasi lunghe senza poter colpire, acqua che sale sempre avvisata con una sacca d'aria, solo
+  azioni a un tocco, punti di ripresa fra le fasi lunghe, la nemesi anticipa la schivata preferita sempre con un segnale.
+

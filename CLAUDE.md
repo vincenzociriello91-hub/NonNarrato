@@ -33,6 +33,21 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 5. Bottino: i mob deboli non lasciano niente, quelli forti lasciano consumabili secondo l'arma usata (dardi/frecce per balestra e arco, pozioni di mana per la magia) e sempre possibili pozioni di salute e stamina; pozioni di velocità; le pozioni danno un effetto di qualche secondo che si somma (più ne prendi insieme, più forte e più lungo). (0.1.19)
 6. Forzieri con oggetti a caso; alcuni sono mimic che, sconfitti, lasciano pozioni migliori; pozioni piccole, medie e grandi. (0.1.19)
 - Regola di lavoro: prima di ogni lavoro grosso Claude dice impegno, modello e Ricerca, poi aspetta la parola "via".
+- "Via per tutta la coda" (Vincenzo, 28/11/2026): Claude fa i punti della coda in ordine, una versione per punto, senza
+  chiedere il via a ogni punto. Ordine: difetti del Pixel e proporzioni (issue #7 parte A, ROADMAP 11.1), armonia (11.2),
+  partita completa del bot (11.3), difetti dei rapporti, Mondo 1 (issue #7 parte B, ROADMAP 12), poi il resto della
+  roadmap come è scritta. Si ferma solo per: dominio bloccato (vedi sotto), scelta di Vincenzo non scritta da nessuna
+  parte, fonti non sicure dopo la Ricerca, correzione che toglierebbe qualcosa che funziona. A ogni uscita poche righe a
+  Vincenzo (cosa è uscito, cosa non è verificato, modelli usati). Le issue nuove entrano in coda in ordine di numero.
+- Regola di Vincenzo (28/11/2026, issue #7): prima di progettare o rifare un livello, un mondo o una stanza Claude raccoglie
+  da internet riferimenti per proporzioni e composizione (dati, foto, video, piantine, misure reali di architetture e
+  paesaggi, come Dead Cells, Blasphemous e Hollow Knight riempiono le stanze). Obiettivo: nessuna zona troppo vuota né
+  troppo piena (densità di oggetti, spazi per muoversi e combattere, punti di interesse a distanze giuste). I riferimenti
+  servono solo per studiare e non entrano nel repository; nel gioco solo materiale CC0 o fatto da Claude. Nel resoconto
+  della versione si scrive quali riferimenti sono stati usati e per cosa.
+- Regola di Vincenzo (28/11/2026, issue #7): se un sito utile non si apre perché il dominio non è consentito, Claude si
+  ferma su quella parte e scrive a Vincenzo il nome esatto del dominio da aggiungere, dicendo che vale solo nelle sessioni
+  aperte dopo la modifica. Non si salta il riferimento e non si va avanti senza.
 - Regola di Vincenzo (28/11/2026): il modello lo sceglie Claude fra tutti quelli disponibili nell'app (oggi Fable 5.2,
   Opus 5.5, Sonnet 5.5, Haiku 5.5 e l'impegno), secondo il lavoro: Fable 5.2 per i lavori lunghi con tante scelte visive,
   Opus 5.5 per i lavori complessi normali, Sonnet 5.5 per correzioni precise, Haiku 5.5 per risposte rapide. Claude dice
@@ -291,6 +306,11 @@ Prova a distanza sulla Odin (solo se la batteria non è bassa; poi chiudere il g
     sagome leggibili anche sul Pixel.
   - elementi fuori stile o fuori scala (issue #3): a ogni versione grafica una tavola di confronto di ciò che è stato
     toccato accanto al resto del gioco; si corregge ciò che stona.
+  - quadrati neri o sagome rotte (issue #7): rettangoli neri pieni sullo schermo, sagome in primo piano disegnate male;
+  - oggetti e arredi sovrapposti o sospesi nel vuoto (issue #7): ognuno ha il suo spazio e poggia su qualcosa di solido;
+  - foto di ogni zona della mappa (cripta, galleria, torre, salone, montacarichi, alcova, sotterraneo, acqua) a ogni
+    versione, anche nel formato del Pixel (1496x672), con i tasti a schermo: testi tagliati, tasti sopra nemici o cose
+    importanti.
 - Quello che si trova va corretto nella stessa versione o, se è grosso, proposto subito a Vincenzo.
 
 ## Controllo da giocatore (0.1.23)
