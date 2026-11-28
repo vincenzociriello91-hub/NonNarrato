@@ -2337,6 +2337,8 @@ func _ambiente() -> void:
 	await _vai_a(Vector2(cassa.position.x - 25.0, Stanza.PAVIMENTO), 3.0)
 	await _guarda(1)
 	await _fotogrammi(10)
+	if _sparita(cassa):
+		return
 	var tasto_ok := true
 	if Controlli.touch:
 		tasto_ok = _principale.hud.tasto_visibile("afferra")
@@ -2347,14 +2349,20 @@ func _ambiente() -> void:
 	var presa := _g().stato == Giocatore.Stato.PRESA
 	await _tieni("sinistra", 45)
 	await _scatta("tirare")
+	if _sparita(cassa):
+		return
 	_verifica("tirare una cassa", presa and cassa.position.x < cx - 20.0 and Rapporto.contatore("tirate") == tirate + 1 and _g().verso == 1,
 			"presa %s, cassa %.0f -> %.0f" % [presa, cx, cassa.position.x])
 	cx = cassa.position.x
 	await _tieni("destra", 30)
+	if _sparita(cassa):
+		return
 	_verifica("spingere una cassa afferrata", cassa.position.x > cx + 12.0, "%.0f -> %.0f" % [cx, cassa.position.x])
 	Input.action_release("afferra")
 	await _fotogrammi(5)
 	_verifica("lasciando il tasto si molla la cassa", _g().stato == Giocatore.Stato.NORMALE and tasto_ok)
+	if _sparita(cassa):
+		return
 
 	# Scavalcare la cassa da terra (su + direzione) e aggrapparsi al ripiano alto saltando.
 	await _vai_a(Vector2(cassa.position.x - 30.0, Stanza.PAVIMENTO), 3.0)
@@ -2366,6 +2374,8 @@ func _ambiente() -> void:
 	Input.action_release("su")
 	await _fotogrammi(10)
 	await _scatta("scavalco")
+	if _sparita(cassa):
+		return
 	var g := _g()
 	_verifica("scavalcare un ostacolo basso", Rapporto.contatore("scavalchi") == scavalchi + 1 and g.is_on_floor()
 			and absf(g.position.y - (cassa.position.y - 32.0)) < 3.0, "y %.0f, cassa %.0f" % [g.position.y, cassa.position.y])
@@ -3615,6 +3625,16 @@ func _salva_cervello() -> void:
 
 
 # ------------------------------------------------------------------ galleria
+
+func _sparita(cosa: Variant) -> bool:
+	# Morto a metà prova: la stanza è ricominciata e l'oggetto di prima non c'è più. Un controllo fallito ferma la
+	# prova senza toccarlo; con la morte di mezzo _prova_tecnica la rifà (prima: errore "previously freed").
+	if is_instance_valid(cosa):
+		return false
+	_rilascia_tutto()
+	_verifica("%s: la stanza resta la stessa per tutta la prova" % fase_nome, false, "morto a metà")
+	return true
+
 
 func _interrotta(stanza_fase: Variant) -> bool:
 	# Morto davvero a metà fase: la stanza è ricominciata e i meccanismi di prima non ci sono più.
