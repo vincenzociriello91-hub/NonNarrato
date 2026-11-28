@@ -243,8 +243,19 @@ func aggiorna_densita() -> void:
 func _imposta_densita(k: int) -> void:
 	# Doppia definizione (0.1.37): stessa inquadratura, foto col doppio dei pixel, disegnata a metà grandezza.
 	var cella := _cella_base * k
+	# Con Vulkan un viewport ridimensionato rifà la sua texture: se la CanvasTexture ci resta agganciata, al cambio
+	# dopo (profilo, uscita) il motore libera una risorsa già sparita ("Attempted to free invalid ID": 6-7 per giro
+	# del bot nei rapporti del Pixel dalla 0.1.37). La sgancio prima e la riaggancio dopo.
+	var tex := texture as CanvasTexture
+	var cambia := tex != null and _vp_colore.size != cella
+	if cambia:
+		tex.diffuse_texture = null
+		tex.normal_texture = null
 	_vp_colore.size = cella
 	_vp_normali.size = cella
+	if cambia:
+		tex.diffuse_texture = _vp_colore.get_texture()
+		tex.normal_texture = _vp_normali.get_texture() if _con_normali else null
 	_dati["cella"] = [cella.x, cella.y]
 	@warning_ignore("integer_division")
 	_dati["piedi"] = [cella.x / 2, cella.y - _piedi_da_sotto * k]
@@ -611,8 +622,6 @@ func _applica_profilo() -> void:
 	_con_normali = usa_normali and bool(Dispositivo.profilo.get("figura_normali", true))
 	var tex := texture as CanvasTexture
 	if tex != null:
-		# Solo se cambia: con Vulkan riassegnare la stessa texture del viewport a ogni cambio di profilo faceva
-		# liberare al motore una risorsa già liberata ("Attempted to free invalid ID", rapporti del Pixel 0.1.41).
 		var normali: Texture2D = _vp_normali.get_texture() if _con_normali else null
 		if tex.normal_texture != normali:
 			tex.normal_texture = normali
