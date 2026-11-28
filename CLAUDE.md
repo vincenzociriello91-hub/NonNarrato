@@ -586,3 +586,30 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Prove: `_prova_sensazioni` e `_prova_colpi` in `test/prova.gd`.
 - Lezione: gli aiutanti non devono rimettere indietro la cartella `user://` dopo le foto (cancella la memoria cresciuta):
   scriverlo nel compito.
+
+## Quadrati neri, oggetti al loro posto, scala unica (0.1.45, issue #7 parte A e ROADMAP 11.0-11.1)
+
+- Rettangoli neri visti da Vincenzo sul Pixel: le sagome in primo piano (`Stanza._primo_piano`) usavano i fogli "pilastro" e
+  "stendardo", dalla 0.1.41 una colonna dritta e un drappo col braccio di legno: in controluce erano blocchi neri. Ora
+  `_roccia_sagoma` (Polygon2D frastagliato, gruppo `Stanza.GRUPPO_SAGOME`, `ALFA_SAGOME`) in basso ed edera in alto. Anche
+  `muro_rotto` e `muro_arco` avevano buchi piatti: ora bordi spezzati, stipiti, pavimento (pezzi "box" in `render_sprite.json`;
+  i colori dei box escono più scuri di circa un terzo: si sceglie più chiaro).
+- Oggetti e arredi: nessuno dentro un altro, tutti appoggiati (prova `_prova_disposizione`, che usa `_oggetti_della_stanza`:
+  ogni Sprite2D con `_nome` che non sia muro, personaggio o trappola). Bracieri e trappole non si spostano (bot e prove li
+  usano): si spostano gli arredi intorno.
+- `strumenti/foto_zone.gd`: foto di ogni zona (`Stanza.ZONE_FOTO`) col formato del telefono e i tasti a schermo
+  (`--resolution 1496x672`, `--solo=`); rimette qualità e modo dei comandi. La prova con lo schermo vero (non `--headless`)
+  cerca rettangoli neri pieni in ogni zona (`_rettangoli_neri`: sotto 6 di luminosità, pieni per più del 90% del riquadro,
+  tarata sulle foto della 0.1.43: 10 trovati prima, 0 dopo).
+- Tasti a schermo: `Hud._scrivi_tasto` (scritta intera, carattere più piccolo se serve; prima `.left(5)` dava "Frecc"),
+  `tasti_tagliati()`, `_scopri_sotto_i_tasti` (tasto a `TASTO_SOPRA_QUALCUNO` 0,25 con un nemico o chi gioca sotto, con
+  `Principale.schermo_da_mondo`), `tasto_sopra(azione, punto)`. Nella prova senza schermo la finestra è minuscola e i tasti
+  cadono fuori dal mondo: lì si prova solo la regola, la prova intera solo con lo schermo vero. I tasti simulati della prova
+  riportano il gioco alla tastiera: rimettere `Controlli.touch = true` dopo ogni spostamento.
+- Scala unica: `Stanza.PIXEL_PER_METRO` 25 (umano di 1,8 m = 45 px, coerente coi 24 px per unità dei modelli Quaternius) e
+  `Stanza.MISURE_VERE` (altezza ammessa in metri per foglio; una cosa nuova = una riga). Prova `_prova_proporzioni` (altezza
+  dei pixel pieni nella posa da fermo, diviso la densità). Ridimensionati: forziere, forziere d'oro e mimic (scala 0,9, circa
+  1 m), cassa (1,45: alta quanto il corpo di 32 px), braciere (`px_per_unita` 19,2: è fatto di pezzi), libreria, torcia,
+  candelabro, botte grande. Toccati di conseguenza: `Stanza.FIAMMA_TORCIA`, fiamma del candelabro, luce del forziere,
+  `Nemico.FORZIERE_MEZZO` 17, `SPAZIO` del mimic 15. La botte grande ha il corpo dal foglio (`Rompibile`): è più piccola anche lei.
+

@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Niente più quadrati neri, oggetti al loro posto, tutto in scala
+
+- **Quadrati neri sullo schermo corretti**: erano le sagome in primo piano (colonne e drappi in controluce) che dalla grafica nuova sembravano blocchi pieni. Ora sono cumuli di rocce frastagliati in basso ed edera che pende in alto. Anche il muro sfondato e le aperture ad arco hanno bordi e profondità, invece di buchi neri piatti.
+- **Ogni oggetto al suo posto**: niente più bracieri sopra lo stendardo, libreria attaccata alla tavoletta dei bracieri, edera sopra lo stendardo, forziere del tesoro schiacciato fra torcia, monete e barile, forziere dentro una colonna. Meno roba ammassata sulla mensola della cripta.
+- **Tutto in scala**: forziere e mimic ora sono alti circa un metro (prima quanto un uomo). Torce, candelabri, bracieri, libreria e botte grande hanno misure vere. La cassa è alta quanto il suo corpo: salendoci sopra non ci si affonda più dentro.
+- **Tasti a schermo**: il tasto dell'arma scrive "Frecce" per intero (prima "Frecc"). Un tasto con sotto un nemico o il personaggio diventa quasi trasparente, così non si perde mai di vista niente.
+- Controlli automatici nuovi: oggetti sovrapposti o sospesi nel vuoto, rettangoli neri in ogni zona, scritte dei tasti tagliate, nemici sotto i tasti, misure di ogni oggetto.
+
 ## 0.1 — Errore grafico sul Pixel corretto
 
 - Dai rapporti del Pixel: durante il giro del bot il motore grafico segnava 6-7 errori ("Attempted to free invalid ID") ogni volta che cambiava la qualità. Venivano dalla figura del protagonista quando passa alle figure dettagliate. Corretto: ora zero errori, provato sul computer con lo stesso motore grafico del telefono (Vulkan).

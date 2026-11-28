@@ -206,14 +206,14 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
 - Controllo: a ogni versione grafica, foto confrontate con questa guida (vedi CLAUDE.md, controllo da giocatore).
 
 ## 11. Proporzioni, coerenza, partita completa del bot (issue #3, comando di Vincenzo del 28/11/2026)
-- Fase 11.0, difetti visti da Vincenzo sul Pixel con la 0.1.43 (issue #7 parte A, **PRIORITÀ**, insieme alla 11.1):
+- Fase 11.0, difetti visti da Vincenzo sul Pixel con la 0.1.43 (issue #7 parte A) — FATTA nella 0.1.45:
   rettangoli neri pieni sullo schermo (sotterraneo, acqua, bordo sinistro della sala sopra: trovare la causa vera, le
   sagome in primo piano non si tolgono); oggetti sovrapposti o sospesi (sala del montacarichi: forziere aperto nel vuoto,
   due bracieri sopra lo stendardo, mensola delle pozioni attaccata alla porta; sala con le mensole: cespuglio sullo
   stendardo, barili e candelabro ammassati, forziere tagliato dal bordo); tasto del cambio d'arma "Frecc" tagliato; tasti
   a schermo sopra nemici e oggetti importanti. Controllo fisso: foto di ogni zona anche a 1496x672 e prova automatica in
   `test/prova.gd` per oggetti sovrapposti o sospesi, rettangoli neri, testi dei tasti tagliati, nemici sotto i tasti.
-- Fase 11.1, proporzioni (**PRIORITÀ: è il prossimo lavoro**): una scala di riferimento unica (per esempio l'altezza del
+- Fase 11.1, proporzioni — FATTA nella 0.1.45 (scala unica e prova automatica; restano da guardare armi e armature in mano): una scala di riferimento unica (per esempio l'altezza del
   protagonista in pixel) scritta in `CLAUDE.md`; controllo di tutto ciò che esiste (protagonista, nemici, armi, armature,
   casse, barili, forzieri, pozioni, porte, leve, piattaforme, pareti, arredi) con foto affiancate alla stessa scala e foto
   nella stanza vera; prova automatica in `test/prova.gd` con tolleranze dichiarate per tipo. Il comportamento non cambia:

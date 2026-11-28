@@ -315,6 +315,7 @@ func _esegui() -> void:
 	await _prova_sensazioni()
 	await _prova_colpi()
 	await _prova_disposizione()
+	_prova_proporzioni()
 	_prova_quaternius()
 	await _prova_titolo_e_salvataggi()
 	await _prova_sotterraneo()
@@ -2189,6 +2190,61 @@ func _prova_disposizione() -> void:
 		_verifica("schermo: nessun rettangolo nero pieno in nessuna zona", neri.is_empty(), str(neri))
 	_principale.ricomincia_stanza()
 	await _fotogrammi(20)
+
+
+func _altezza_foglio(nome: String) -> float:
+	# Altezza visibile (pixel pieni) in pixel di gioco, nel primo fotogramma della posa da fermo (o del primo).
+	var voce := SpriteAnimato.foglio(nome)
+	var dati: Dictionary = voce["dati"]
+	var img := ((voce["texture"] as CanvasTexture).diffuse_texture as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	var indice := 0
+	var anim: Dictionary = dati.get("animazioni", {})
+	for posa: String in ["fermo", "cammina"]:
+		if anim.has(posa) and not (anim[posa]["frame"] as Array).is_empty():
+			indice = int(anim[posa]["frame"][0])
+			break
+	var rett: Rect2i
+	if dati.has("fotogrammi"):
+		var f: Array = dati["fotogrammi"][indice]
+		rett = Rect2i(int(f[0]), int(f[1]), int(f[2]), int(f[3]))
+	else:
+		var cella := Vector2i(int(dati["cella"][0]), int(dati["cella"][1]))
+		var colonne := maxi(1, img.get_width() / cella.x)
+		rett = Rect2i(Vector2i(indice % colonne, indice / colonne) * cella, cella)
+	var alto := -1
+	var basso := -1
+	for y in range(rett.position.y, rett.end.y):
+		for x in range(rett.position.x, rett.end.x):
+			if img.get_pixel(x, y).a > 0.4:
+				if alto < 0:
+					alto = y
+				basso = y
+				break
+	return float(basso - alto + 1) / float(dati.get("densita", 1)) if alto >= 0 else 0.0
+
+
+func _prova_proporzioni() -> void:
+	# Issue #3: una scala unica per tutto (Stanza.PIXEL_PER_METRO: un umano di 1,8 m è alto 45 pixel di gioco).
+	# Ogni foglio ha un'altezza ammessa in metri; chi esce dalla sua misura è fuori scala.
+	var fuori: Array = []
+	var misure := {}
+	for nome: String in Stanza.MISURE_VERE:
+		var metri: Array = Stanza.MISURE_VERE[nome]
+		var alto := _altezza_foglio(nome) / Stanza.PIXEL_PER_METRO
+		misure[nome] = snappedf(alto, 0.01)
+		if alto < float(metri[0]) or alto > float(metri[1]):
+			fuori.append("%s %.2f m (ammessi %.1f-%.1f)" % [nome, alto, metri[0], metri[1]])
+	_verifica("proporzioni: ogni cosa nella sua misura rispetto alla scala unica", fuori.is_empty()
+			and misure.size() >= 20, str(fuori) if not fuori.is_empty() else str(misure))
+	# Ciò che tocca il gioco: la cassa disegnata alta come il suo corpo (chi ci sale sopra non ci affonda dentro),
+	# il forziere largo quanto dicono i nemici che lo scansano, il mimic grande come il forziere che imita.
+	var cassa := _altezza_foglio("cassa")
+	var forziere := _altezza_foglio("forziere")
+	_verifica("proporzioni: cassa alta come il suo corpo, mimic come il forziere", absf(cassa - 32.0) <= 7.0
+			and absf(_altezza_foglio("mimic") - forziere) <= 2.0, "cassa %.0f px, forziere %.0f, mimic %.0f" % [cassa, forziere,
+			_altezza_foglio("mimic")])
 
 
 func _riempimento(s: Sprite2D) -> float:

@@ -168,7 +168,7 @@ func _bagliore() -> void:
 	Effetti.scoppio(get_parent(), global_position + Vector2(0, -20), colore, 18, 90.0, 0.7, -40.0, true, 1.0, Vector2.UP, 50.0)
 	if Dispositivo.livello != "bassa":
 		var luce := Effetti.luce(colore, 90.0, 1.6, 30.0)
-		luce.position = Vector2(0, -24)
+		luce.position = Vector2(0, -15)   # dentro il forziere aperto (0.1.45: alto 22 px, prima 36)
 		add_child(luce)
 		var tw := luce.create_tween()
 		tw.tween_property(luce, "energy", 0.35, 1.4)

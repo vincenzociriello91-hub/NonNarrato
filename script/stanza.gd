@@ -73,6 +73,7 @@ const FRAGILI := [["crollo1", 1920, 248], ["crollo2", 2024, 184]]
 const POSTI_BRACIERI := [2480, 2570, 2660]
 const COLORE_FIAMMA := Color(1.0, 0.62, 0.32)
 const RAGGIO_TORCIA := 250.0
+const FIAMMA_TORCIA := 14.0   # altezza della fiamma sopra il piede della torcia (0.1.45: torcia in scala, alta 13 px)
 const ENERGIA_TORCIA := 2.3
 const PULVISCOLO := 170
 # Sotterraneo (0.1.18): da y 600 (sotto il pavimento) a 1300, da x 0 a 1344.
@@ -118,6 +119,17 @@ const ZONE_FOTO := [
 	["salone_tesoro", Vector2(2760, 480)], ["sotterraneo_pozzo", Vector2(116, 1040)], ["sotterraneo_sala", Vector2(400, 1040)],
 	["sotterraneo_acqua", Vector2(620, 1040)], ["sott_acqua", Vector2(820, 1150)], ["sotterraneo_est", Vector2(1200, 1040)],
 ]
+# Scala unica (issue #3, 0.1.45): 25 pixel di gioco per metro; un umano (protagonista, nemici umani) è alto circa
+# 1,8 m = 45 px. Ogni foglio ha un'altezza ammessa in metri (la prova la controlla): una cosa nuova = una riga qui.
+const PIXEL_PER_METRO := 25.0
+const MISURE_VERE := {
+	"mago": [1.6, 2.0], "arciere": [1.6, 2.0], "bestione": [2.1, 2.6], "scheletro": [1.3, 2.0], "saltatore": [0.8, 1.6],
+	"mimic": [0.7, 1.1], "pipistrello": [0.4, 1.0], "forziere": [0.7, 1.1], "forziere_oro": [0.7, 1.1],
+	"cassa": [1.1, 1.6], "barile": [0.9, 1.3], "barile_grande": [1.3, 1.8], "braciere": [1.2, 1.7], "libreria": [1.9, 2.6],
+	"torcia": [0.4, 0.8], "candele": [0.5, 1.0], "statua": [2.0, 3.5], "sarcofago": [0.8, 1.5], "leva": [0.8, 1.6],
+	"tavoletta": [0.8, 1.5], "libri": [0.2, 0.6], "pozione_salute": [0.25, 0.5], "pilastro": [3.5, 4.5],
+	"grata_bassa": [2.2, 3.0], "stendardo": [1.8, 2.6], "ossa": [0.2, 0.6], "rocce": [0.4, 1.0],
+}
 const GRUPPO_SAGOME := "sagome_primo_piano"
 const ALFA_SAGOME := 0.94
 const ZONE_LARGHE := [Rect2(1900, CIELO, 440, PAVIMENTO - CIELO + 24), Rect2(2340, CIELO, 540, PAVIMENTO - CIELO + 24)]
@@ -527,9 +539,9 @@ func _decorazioni() -> void:
 	# Candele sul ripiano di sinistra, con una piccola luce.
 	_sprite("candele", Vector2(72, 393), Effetti.L_DAVANTI, 0)
 	var lume := Effetti.luce(Color(1.0, 0.72, 0.4), 90.0, 1.3, 50.0)
-	lume.position = Vector2(72, 372)
+	lume.position = Vector2(72, 376)
 	add_child(Ombra.luce(lume))
-	_fiamma(Vector2(72, 371), 0.5)
+	_fiamma(Vector2(72, 376), 0.5)   # in cima al candelabro (0.1.45: alto 18 px, prima 29)
 
 
 func _luci() -> void:
@@ -541,16 +553,16 @@ func _luci() -> void:
 		_sprite("torcia", Vector2.ZERO, Effetti.L_DAVANTI, 0, nodo)
 		# Due luci per torcia: una per il muro di fondo (con le ombre), una per ciò che sta davanti.
 		var muro := Effetti.luce(COLORE_FIAMMA, RAGGIO_TORCIA, ENERGIA_TORCIA, 90.0)
-		muro.position = Vector2(0, -22)
+		muro.position = Vector2(0, -FIAMMA_TORCIA)
 		muro.range_item_cull_mask = Effetti.L_SFONDO
 		muro.shadow_item_cull_mask = Effetti.L_SFONDO
 		Ombra.luce(muro)   # ombre corte dei corpi vicini
 		nodo.add_child(muro)
 		var davanti := Effetti.luce(COLORE_FIAMMA, RAGGIO_TORCIA, ENERGIA_TORCIA, 90.0)
-		davanti.position = Vector2(0, -22)
+		davanti.position = Vector2(0, -FIAMMA_TORCIA)
 		davanti.range_item_cull_mask = Effetti.L_DAVANTI
 		nodo.add_child(davanti)
-		_fiamma(dove + Vector2(0, -22), 1.0)
+		_fiamma(dove + Vector2(0, -FIAMMA_TORCIA), 1.0)
 		_torce.append({"nodo": nodo, "muro": muro, "davanti": davanti, "fase": randf() * 10.0, "energia": ENERGIA_TORCIA})
 
 
