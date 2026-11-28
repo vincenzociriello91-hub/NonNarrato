@@ -2493,6 +2493,8 @@ func _sotterraneo() -> void:
 	_verifica("sotterraneo: su per il pozzo fino alla stanza segreta", _nav.superficie_di(_g().global_position) == "stanza_segreta"
 			and _riposi_mensola > riposi, "%s, soste %d" % [str(_g().global_position.round()), _riposi_mensola - riposi])
 	await _vai_a(Vector2(400, Stanza.PAVIMENTO), 8.0)
+	if _interrotta(stanza_fase):   # morto all'ultimo passo: la stanza di prima non c'è più (errore "previously freed")
+		return
 	_verifica("sotterraneo: la telecamera torna in superficie", not stanza.sotto_terra
 			and _nav.superficie_di(_g().global_position) == "pavimento", str(_g().global_position.round()))
 	await _principale.ricomincia_con_velo("La stanza torna com'era")
