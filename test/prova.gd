@@ -2020,7 +2020,7 @@ func _prova_colpi() -> void:
 	await _fotogrammi(20)
 
 
-const POGGIANO := ["forziere", "forziere_oro", "barile", "barile_grande", "cassa", "braciere", "ossa", "sarcofago", "statua",
+const POGGIANO := ["forziere", "forziere_oro", "barile", "barile_grande", "cassa", "braciere", "ossa", "sarcofago", "piedistallo",
 		"libri", "catena", "monete", "monete_mucchio", "rocce", "ossa_mucchio", "libreria", "libri_fila", "candele"]
 const NON_OGGETTI := ["muro", "fondamenta", "lastra", "grata", "protagonista", "scheletro", "mago", "arciere", "bestione",
 		"saltatore", "pipistrello", "mimic", "dardo", "freccia", "sega", "spuntoni", "montacarichi", "piastra"]
@@ -2172,7 +2172,8 @@ func _prova_disposizione() -> void:
 	for i in voci.size():
 		for j in range(i + 1, voci.size()):
 			var x: Rect2 = (voci[i][1] as Rect2).intersection(voci[j][1])
-			if x.size.x > 3.0 and x.size.y > 3.0:
+			var coppia := [voci[i][0], voci[j][0]]
+			if x.size.x > 3.0 and x.size.y > 3.0 and not ("statua" in coppia and "piedistallo" in coppia):   # la statua ci sta sopra
 				sopra.append("%s@%d / %s@%d" % [voci[i][0], voci[i][1].position.x, voci[j][0], voci[j][1].position.x])
 	_verifica("disposizione: nessun oggetto o arredo dentro un altro", sopra.is_empty() and voci.size() > 40,
 			"%d oggetti %s" % [voci.size(), str(sopra)])
@@ -2424,10 +2425,10 @@ func _prova_armonia() -> void:
 			var uno: Dictionary = SpriteAnimato.foglio(nome)["dati"]
 			var due: Dictionary = SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["dati"]
 			# Stessa grandezza nel gioco, entro il 15% (il ritaglio segue i pixel pieni: nella definizione normale le
-			# parti più sottili di mezzo pixel spariscono). Il dardo è quasi solo un'asta sottile: lì conta la densità.
+			# parti più sottili di mezzo pixel spariscono). Dardo e arco della balestra sono aste sottili: lì conta la densità.
 			var largo := absf(float(due["cella"][0]) * 0.5 - float(uno["cella"][0])) / float(uno["cella"][0])
 			var alto := absf(float(due["cella"][1]) * 0.5 - float(uno["cella"][1])) / float(uno["cella"][1])
-			if int(due.get("densita", 1)) != 2 or (nome != "dardo" and (largo > 0.15 or alto > 0.15)):
+			if int(due.get("densita", 1)) != 2 or (not nome in ["dardo", "balestra"] and (largo > 0.15 or alto > 0.15)):
 				senza_doppia.append(nome + " (doppia sbagliata)")
 		if nome in ARMONIA_ACCENTI or nome.begins_with("muro") or nome in ["fondamenta", "lastra", "lastra_crepata"]:
 			continue

@@ -26,36 +26,47 @@ const CATENA_ALTA := -66.0   # quota della carrucola sopra la porta (la porta è
 
 
 func _catena(fino_a: float) -> void:
-	# Anelli di ferro dal plinto alla carrucola: la catena del foglio arriva a 30 pixel, qui prosegue su e di lato.
-	# Ferro scuro (gli anelli non hanno mappa delle normali: con la luce piena sembrerebbero perline chiare).
-	var tratti := [[Vector2(-9, -30), Vector2(-9, CATENA_ALTA)], [Vector2(-9, CATENA_ALTA), Vector2(fino_a, CATENA_ALTA)]]
-	for tratto: Array in tratti:
-		var da: Vector2 = tratto[0]
-		var a: Vector2 = tratto[1]
-		var passi := int(da.distance_to(a) / 3.0)
-		var lungo := (a - da).normalized()
-		var largo := Vector2(-lungo.y, lungo.x)
-		for i in passi:
-			var anello := Polygon2D.new()
-			# Anello di faccia (ovale lungo 4, largo 2) e anello di taglio (sottile), alternati.
-			var mezzo_l := 2.0
-			var mezzo_w := 1.0 if i % 2 == 0 else 0.5
-			anello.polygon = PackedVector2Array([lungo * mezzo_l, largo * mezzo_w, -lungo * mezzo_l, -largo * mezzo_w])
-			anello.color = Color(0.13, 0.12, 0.15) if i % 2 == 0 else Color(0.09, 0.085, 0.1)
-			anello.position = da.lerp(a, (i + 0.5) / passi)
-			anello.light_mask = 0
-			anello.z_index = -1
-			add_child(anello)
-	for dove: Vector2 in [Vector2(-9, CATENA_ALTA), Vector2(fino_a, CATENA_ALTA)]:
-		var carrucola := Polygon2D.new()
-		var punti := PackedVector2Array()
-		for k in 8:
-			punti.append(Vector2(2.5, 0).rotated(TAU * k / 8.0))
-		carrucola.polygon = punti
-		carrucola.color = Color(0.1, 0.095, 0.11)
-		carrucola.position = dove
-		carrucola.light_mask = 0
-		add_child(carrucola)
+	# Catena di ferro (le stesse maglie del pendolo) dal plinto alla carrucola sopra la leva, poi lungo il muro fino
+	# alla carrucola sopra la porta, un po' lenta in mezzo (0.1.48, revisione: prima una linea di puntini).
+	var su := Vector2(-9, CATENA_ALTA)
+	var la := Vector2(fino_a, CATENA_ALTA)
+	var linea := Line2D.new()
+	linea.width = 3.0
+	linea.default_color = Color(0.13, 0.12, 0.15)
+	linea.texture = Pendolo._anelli()
+	linea.texture_mode = Line2D.LINE_TEXTURE_TILE
+	linea.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	linea.light_mask = 0
+	linea.z_index = -1
+	linea.add_point(Vector2(-9, -30))
+	linea.add_point(su)
+	for k in range(1, 12):
+		var f := k / 12.0
+		linea.add_point(su.lerp(la, f) + Vector2(0, sin(f * PI) * 5.0))
+	linea.add_point(la)
+	add_child(linea)
+	for dove: Vector2 in [su, la]:
+		var staffa := Polygon2D.new()
+		staffa.polygon = PackedVector2Array([Vector2(-2, -9), Vector2(2, -9), Vector2(2, 0), Vector2(-2, 0)])
+		staffa.color = Color(0.1, 0.095, 0.11)
+		staffa.position = dove
+		staffa.light_mask = 0
+		add_child(staffa)
+		var ruota := Polygon2D.new()
+		var cerchio := PackedVector2Array()
+		for k in 12:
+			cerchio.append(Vector2(4.5, 0).rotated(TAU * k / 12.0))
+		ruota.polygon = cerchio
+		ruota.color = Color(0.22, 0.2, 0.24)
+		ruota.position = dove
+		ruota.light_mask = 0
+		add_child(ruota)
+		var mozzo := Polygon2D.new()
+		mozzo.polygon = PackedVector2Array([Vector2(-1.5, -1.5), Vector2(1.5, -1.5), Vector2(1.5, 1.5), Vector2(-1.5, 1.5)])
+		mozzo.color = Color(0.08, 0.075, 0.09)
+		mozzo.position = dove
+		mozzo.light_mask = 0
+		add_child(mozzo)
 
 
 func puo_interagire() -> bool:

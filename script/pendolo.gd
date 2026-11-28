@@ -1,6 +1,7 @@
 class_name Pendolo
 extends Node2D
-# Una sega dentata appesa a una catena che oscilla. Ferisce chi gioca e i nemici.
+# Una scure di ferro appesa per il manico a una catena che oscilla da una trave (0.1.48: prima una sega dentata,
+# fuori posto in una cripta). Ferisce chi gioca e i nemici.
 # Rotolando ci si passa sotto; in piedi bisogna aspettare che sia lontana (il bot usa sicura_per()).
 # La posizione del nodo è il perno in alto.
 
@@ -15,6 +16,7 @@ var pavimento := 480.0             # quota dei piedi sotto il pendolo (per zona 
 var _t := 0.0
 var _catena: Line2D
 var _sega: SpriteAnimato
+var _braccio: Node2D               # segue la catena: la scure ruota con l'oscillazione
 var _colpo: Area2D
 var _colpiti := {}
 
@@ -31,15 +33,24 @@ func _ready() -> void:
 	_catena.light_mask = 0
 	_catena.points = PackedVector2Array([Vector2.ZERO, Vector2(0, LUNGHEZZA)])
 	add_child(_catena)
-	var attacco := Polygon2D.new()
-	attacco.polygon = PackedVector2Array([Vector2(-5, -6), Vector2(5, -6), Vector2(5, -2), Vector2(2, 2), Vector2(-2, 2), Vector2(-5, -2)])
-	attacco.color = Color(0.11, 0.1, 0.13)
-	attacco.light_mask = 0
-	add_child(attacco)
+	# Trave di legno murata con una piastra di ferro: la catena pende da qualcosa che la regge.
+	var trave := Polygon2D.new()
+	trave.polygon = PackedVector2Array([Vector2(-18, -9), Vector2(18, -9), Vector2(18, -3), Vector2(-18, -3)])
+	trave.color = Color(0.27, 0.21, 0.16)
+	trave.light_mask = 0
+	add_child(trave)
+	var piastra := Polygon2D.new()
+	piastra.polygon = PackedVector2Array([Vector2(-4, -9), Vector2(4, -9), Vector2(4, 1), Vector2(-4, 1)])
+	piastra.color = Color(0.12, 0.11, 0.14)
+	piastra.light_mask = 0
+	add_child(piastra)
+	_braccio = Node2D.new()
+	add_child(_braccio)
 	_sega = SpriteAnimato.new()
 	_sega.carica("sega")
 	_sega.light_mask = Effetti.L_DAVANTI
-	add_child(_sega)
+	_sega.position = Vector2(0, 21.6)   # nel foglio la testa della scure sta 0,9 unità (21,6 px) sopra i piedi
+	_braccio.add_child(_sega)
 	_sega.riproduci("gira")
 	_colpo = Area2D.new()
 	_colpo.collision_layer = 0
@@ -96,8 +107,8 @@ func _aggiorna() -> void:
 	var punta := _punta(angolo_a(_t))
 	_catena.set_point_position(1, punta)
 	_colpo.position = punta
-	# Nel modello il centro della ruota sta 0,9 unità (21,6 px) sopra i piedi dello sprite.
-	_sega.position = punta + Vector2(0, 21.6)
+	_braccio.position = punta
+	_braccio.rotation = -angolo_a(_t)   # il manico punta sempre al perno
 
 
 func _bassa(t: float) -> bool:

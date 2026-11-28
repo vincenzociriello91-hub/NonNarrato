@@ -56,11 +56,11 @@ const TORCE := [
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
 	["ossa", Vector2(520, 480), Effetti.L_DAVANTI, -22], ["sarcofago", Vector2(640, 480), Effetti.L_DAVANTI, -24],
-	["statua", Vector2(935, 480), Effetti.L_DAVANTI, -24], ["libri", Vector2(284, 480), Effetti.L_DAVANTI, -22],
+	["piedistallo", Vector2(935, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(935, 468), Effetti.L_DAVANTI, -24], ["libri", Vector2(284, 480), Effetti.L_DAVANTI, -22],
 	["gabbia", Vector2(810, 250), Effetti.L_DAVANTI, -30], ["lampadario", Vector2(480, 210), Effetti.L_DAVANTI, -30],
 	["rampicante", Vector2(432, 330), Effetti.L_SFONDO, -44], ["rampicante_corto", Vector2(1150, 250), Effetti.L_SFONDO, -44],
-	["catena", Vector2(1620, 480), Effetti.L_DAVANTI, -22], ["statua", Vector2(1770, 480), Effetti.L_DAVANTI, -24],
-	["rampicante", Vector2(2050, 470), Effetti.L_SFONDO, -44], ["libreria", Vector2(2620, 120), Effetti.L_DAVANTI, -24],
+	["catena", Vector2(1620, 480), Effetti.L_DAVANTI, -22], ["piedistallo", Vector2(1900, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(1900, 468), Effetti.L_DAVANTI, -24],
+	["rampicante", Vector2(2050, 380), Effetti.L_SFONDO, -44], ["libreria", Vector2(2620, 120), Effetti.L_DAVANTI, -24],
 	["libri_fila", Vector2(2800, 120), Effetti.L_DAVANTI, -22], ["gabbia", Vector2(2290, 40), Effetti.L_DAVANTI, -30],
 	["monete_mucchio", Vector2(2712, 480), Effetti.L_DAVANTI, -22], ["monete", Vector2(2856, 480), Effetti.L_DAVANTI, -22],
 	["rocce", Vector2(470, 1040), Effetti.L_DAVANTI, -22], ["ossa_mucchio", Vector2(380, 1120), Effetti.L_DAVANTI, -22],
@@ -126,7 +126,7 @@ const MISURE_VERE := {
 	"mago": [1.6, 2.0], "arciere": [1.6, 2.0], "bestione": [2.1, 2.6], "scheletro": [1.3, 2.0], "saltatore": [0.8, 1.6],
 	"mimic": [0.7, 1.1], "pipistrello": [0.4, 1.0], "forziere": [0.7, 1.1], "forziere_oro": [0.7, 1.1],
 	"cassa": [1.1, 1.6], "barile": [0.9, 1.3], "barile_grande": [1.3, 1.8], "braciere": [1.2, 1.7], "libreria": [1.9, 2.6],
-	"torcia": [0.4, 0.8], "candele": [0.5, 1.0], "statua": [2.0, 3.5], "sarcofago": [0.8, 1.5], "leva": [0.8, 1.8],
+	"torcia": [0.4, 0.8], "candele": [0.5, 1.0], "statua": [2.0, 3.5], "piedistallo": [0.3, 0.8], "sarcofago": [0.8, 1.5], "leva": [0.8, 1.8],
 	"tavoletta": [0.8, 1.5], "libri": [0.2, 0.6], "pozione_salute": [0.25, 0.5], "pilastro": [3.5, 4.5],
 	"grata_bassa": [2.2, 3.0], "stendardo": [1.8, 2.6], "ossa": [0.2, 0.6], "rocce": [0.4, 1.0],
 }
@@ -742,7 +742,58 @@ func _porta(nome: String, dove: Vector2, misura: Vector2, spostamento: Vector2, 
 	p.z_index = -11              # scorre dietro la pietra (nel pavimento o nel muro)
 	add_child(p)
 	meccanismi[nome] = p
+	if foglio.begins_with("grata"):
+		_cornice_grata(dove, misura)
 	return p
+
+
+func _cornice_grata(dove: Vector2, misura: Vector2) -> void:
+	# Una grata chiude un passaggio (0.1.48, revisione: prima era incollata al muro pieno): dietro c'è un
+	# varco ad arco buio, ai lati stipiti di pietra, sopra un arco di conci. La grata scorre fra gli stipiti.
+	var meta := misura.x * 0.5 + 7.0
+	var alto := misura.y + 4.0
+	var centro := Vector2(0, -alto + meta)
+	var punti := PackedVector2Array([Vector2(meta, 0), Vector2(-meta, 0)])
+	var colori := PackedColorArray([Color(0.16, 0.15, 0.19), Color(0.16, 0.15, 0.19)])
+	for k in 13:
+		var a := PI + PI * k / 12.0
+		var p := centro + Vector2(cos(a), sin(a)) * meta
+		punti.append(p)
+		colori.append(Color(0.05, 0.045, 0.06))
+	var varco := Polygon2D.new()
+	varco.polygon = punti
+	varco.vertex_colors = colori
+	varco.position = dove
+	varco.z_index = -13
+	varco.light_mask = 0
+	add_child(varco)
+	for lato: float in [-1.0, 1.0]:
+		var stipite := Sprite2D.new()
+		stipite.centered = false
+		stipite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(stipite, "fondamenta", Rect2(0, 0, 6, alto - meta + 2.0))
+		stipite.position = dove + Vector2(lato * meta - (6.0 if lato < 0 else 0.0), -alto + meta - 2.0)
+		stipite.light_mask = Effetti.L_DAVANTI
+		stipite.z_index = -10
+		add_child(stipite)
+	var arco := Line2D.new()
+	arco.width = 5.0
+	arco.default_color = Color(0.33, 0.32, 0.37)
+	arco.light_mask = Effetti.L_DAVANTI
+	arco.z_index = -10
+	for k in 13:
+		var a := PI + PI * k / 12.0
+		arco.add_point(dove + centro + Vector2(cos(a), sin(a)) * (meta + 2.5))
+	add_child(arco)
+	for k in range(1, 12, 2):   # giunti fra i conci
+		var a := PI + PI * k / 12.0
+		var giunto := Line2D.new()
+		giunto.width = 1.0
+		giunto.default_color = Color(0.14, 0.13, 0.16)
+		giunto.z_index = -9
+		giunto.light_mask = 0
+		giunto.points = PackedVector2Array([dove + centro + Vector2(cos(a), sin(a)) * meta, dove + centro + Vector2(cos(a), sin(a)) * (meta + 5.0)])
+		add_child(giunto)
 
 
 func _piastra(nome: String, dove: Vector2, modo: String, bersaglio: Node) -> Piastra:
