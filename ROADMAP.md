@@ -81,9 +81,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    0.1.55, tranne i controlli sulla Odin (rapporto non ancora su Drive: si fanno appena arriva, fase 11.5).
 6. [x] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1). Fatta nella 0.1.56 (i
    difetti minori rimasti di armi e armature sono nella fase 10.2; quelli di arredi e composizione nella fase 10.1).
-7. [ ] 11.8 Bot sulla Odin: solo la partita vera, senza le prove tecniche (issue #13, decisione di Vincenzo:
+7. [x] 11.8 Bot sulla Odin: solo la partita vera, senza le prove tecniche (issue #13, decisione di Vincenzo:
    prossimo punto). Avvio con argomenti da `am start` e tasto "Fai giocare il bot: solo partita"; comando esatto in
    `CLAUDE.md`; controllo in `test/prova.gd`. Insieme, i punti dei rapporti della Odin (issue #12 e #14, fase 11.5).
+   Fatta nella 0.1.57 (provata sul computer; sulla Odin da provare quando è accesa: `--es nonnarrato_bot partita`).
 8. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
    telecamera per stanza.
 9. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
