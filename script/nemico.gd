@@ -101,8 +101,8 @@ var _t_cassa_davanti := 0.0       # ha appena urtato una cassa nella direzione i
 var _verso_cassa := 0
 var _blocchi_di_fila := 0
 var _t_salto_cassa := 0.0
-var _x_ronda := 0.0                # dove stava la ronda all'ultimo spostamento vero (camminare sul posto)
-var _t_ronda_ferma := 0           # fotogrammi della ronda senza spostarsi di 6 px
+var _x_lungo := 0.0                # dove stava all'ultimo spostamento vero di 6 px (camminare sul posto, ogni stato)
+var _f_lungo := 0                  # fotogrammi di camminata senza quello spostamento
 var _giri_ronda: Array = []        # fotogrammi degli ultimi giri della ronda (ronda chiusa in pochi pixel)
 var _ultimo_incastro := -100000   # fotogramma dell'ultimo incastro (ronda chiusa da due parti: 1,5 s = 90)
 var _t_ultimo_blocco := -99.0
@@ -796,19 +796,6 @@ func _pattuglia(allerta: bool) -> void:
 			velocity.x = 0.0
 			chiuso = true
 			_t_pausa = 1.0   # chiuso da due parti: resta fermo davvero, poi riprova
-	# Ultima difesa della ronda (prova completa 0.1.58: saltatore spinto dal mago sul bordo della balconata, che
-	# camminava sul posto per secondi senza che le altre regole lo vedessero): se in 0,9 s non si è spostata di 6 px,
-	# si ferma un momento, qualunque sia la causa.
-	if absf(global_position.x - _x_ronda) >= 6.0 or chiuso:
-		_x_ronda = global_position.x
-		_t_ronda_ferma = 0
-	else:
-		_t_ronda_ferma += 1   # in fotogrammi, come le altre due regole della ronda (issue #15)
-		if _t_ronda_ferma > 54:   # 0,9 s
-			_t_ronda_ferma = 0
-			velocity.x = 0.0
-			_t_pausa = 1.5
-			chiuso = true
 	sprite.riproduci("fermo" if chiuso else "cammina")
 
 
@@ -1019,6 +1006,22 @@ func _controlla_incastro(delta: float) -> void:
 	# chi insegue si ferma un attimo a guardare invece di pestare i piedi.
 	# Si misura lo spostamento su tutta la finestra: contro una cassa il corpo trema avanti e indietro
 	# (si sposta un po' a ogni fotogramma) ma in mezzo secondo non va da nessuna parte.
+	# Ultima difesa per ogni stato (prove complete 0.1.58 e 0.1.60: saltatore in ronda spinto dal mago, scheletro in
+	# "attesa" che arretrava contro chi gioca): cammina ma in 0,9 s (54 fotogrammi) non si è spostato di 6 px, anche
+	# girandosi avanti e indietro. Le regole sotto guardano finestre più corte e si azzerano quando cambia verso.
+	var in_marcia := absf(velocity.x) > 5.0 and sprite.animazione == "cammina"
+	if not in_marcia or absf(global_position.x - _x_lungo) >= 6.0:
+		_x_lungo = global_position.x
+		_f_lungo = 0
+	else:
+		_f_lungo += 1
+		if _f_lungo > 54:
+			_f_lungo = 0
+			Rapporto.conta("nemici_incastrati")
+			_t_pausa = maxf(_t_pausa, 1.5 if stato == Stato.PATTUGLIA else 0.8)
+			velocity.x = 0.0
+			sprite.riproduci("fermo")
+			return
 	var vuole := absf(velocity.x) > 5.0 and sprite.animazione == "cammina" and is_on_floor()
 	if not vuole or signf(velocity.x) != _segno_incastro:
 		# Anche quando cambia direzione: una ronda che si gira contro un muro non è incastrata
