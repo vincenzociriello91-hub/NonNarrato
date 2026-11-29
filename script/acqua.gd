@@ -46,4 +46,17 @@ func _ready() -> void:
 	luce.position = rett.get_center()
 	luce.range_item_cull_mask = Effetti.L_SFONDO | Effetti.L_DAVANTI
 	add_child(luce)
+	# Nebbia bassa sul pelo dell'acqua (revisione 0.1.49: sopra la vasca non c'era niente, tutto piatto).
+	var foschia := ColorRect.new()
+	var mf := ShaderMaterial.new()
+	mf.shader = load("res://shader/nebbia.gdshader")
+	mf.set_shader_parameter("rumore", load("res://arte/ambiente/rumore.png"))
+	mf.set_shader_parameter("densita", 0.3)
+	mf.set_shader_parameter("ripetizioni", Vector2(6, 1))
+	foschia.material = mf
+	foschia.position = rett.position - Vector2(0, 34)
+	foschia.size = Vector2(rett.size.x, 44)
+	foschia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foschia.z_index = 1   # relativo all'acqua: sopra il velo
+	add_child(foschia)
 	add_to_group("acque")

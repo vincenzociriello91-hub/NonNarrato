@@ -561,6 +561,37 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		Effetti.occlusore(self, Rect2(x - 11.0, sopra, 22.0, pil.y - sopra))
 
 
+func _chiudi_blocchi_appesi() -> void:
+	# Muri stretti e pilastri che scendono dalla volta e finiscono a mezz'aria: in fondo una mensola di pietra più
+	# larga, col bordo chiaro e l'ombra sotto (revisione 0.1.49: finivano con un taglio dritto, come una toppa).
+	for r: Rect2 in _rett_solidi:
+		if r.size.x > 64.0 or r.size.y < 60.0:
+			continue
+		var appoggiato := false
+		for altro: Rect2 in _rett_solidi:
+			if altro != r and absf(altro.position.y - r.end.y) <= 4.0 and altro.position.x < r.end.x and altro.end.x > r.position.x:
+				appoggiato = true
+				break
+		if appoggiato:
+			continue
+		var mensola := Sprite2D.new()
+		mensola.centered = false
+		mensola.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(mensola, "fondamenta", Rect2(0, 0, r.size.x + 10.0, 8))
+		mensola.position = Vector2(r.position.x - 5.0, r.end.y - 6.0)
+		mensola.modulate = Color(1.35, 1.35, 1.4)
+		mensola.light_mask = Effetti.L_DAVANTI
+		mensola.z_index = -8
+		add_child(mensola)
+		var ombra := ColorRect.new()
+		ombra.position = Vector2(r.position.x - 5.0, r.end.y + 2.0)
+		ombra.size = Vector2(r.size.x + 10.0, 3)
+		ombra.color = Color(0, 0, 0, 0.4)
+		ombra.z_index = -8
+		ombra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(ombra)
+
+
 func _bordi(r: Rect2, labbro: bool) -> void:
 	# Un blocco solido si stacca dal muro di fondo (revisione 0.1.49: a filo del muro sembrava una toppa): ombra
 	# morbida sul muro tutto intorno, contorno scuro, labbro chiaro in cima e fascia scura sotto.
@@ -624,6 +655,7 @@ func _appendi_edera() -> void:
 	# niente). Si alza fino al primo sostegno sopra (al massimo 160 px); le sagome in primo piano restano dove sono.
 	var sostegni := _sostegni()
 	_alza_pilastri(sostegni)
+	_chiudi_blocchi_appesi()
 	for n: Node in get_children():
 		var s := n as SpriteAnimato
 		if s != null and str(s._nome) in ["gabbia", "lampadario"]:
@@ -916,6 +948,13 @@ func _cornice_grata(dove: Vector2, misura: Vector2) -> void:
 	# varco ad arco buio, ai lati stipiti di pietra, sopra un arco di conci. La grata scorre fra gli stipiti.
 	var meta := misura.x * 0.5 + 7.0
 	var alto := misura.y + 4.0
+	# Se sopra la grata c'è un blocco di pietra che l'arco taglierebbe (revisione 0.1.49: tesoro del salone),
+	# il varco è dritto e il blocco stesso fa da architrave.
+	for b: Rect2 in _rett_solidi:
+		if b.position.x < dove.x + meta and b.end.x > dove.x - meta and b.end.y >= dove.y - alto - 8.0 \
+				and b.end.y <= dove.y - misura.y + 2.0:
+			_cornice_dritta(dove, meta, dove.y - b.end.y)
+			return
 	var centro := Vector2(0, -alto + meta)
 	var punti := PackedVector2Array([Vector2(meta, 0), Vector2(-meta, 0)])
 	var colori := PackedColorArray([Color(0.16, 0.15, 0.19), Color(0.16, 0.15, 0.19)])
@@ -959,6 +998,26 @@ func _cornice_grata(dove: Vector2, misura: Vector2) -> void:
 		concio.z_index = -10
 		concio.light_mask = Effetti.L_DAVANTI
 		add_child(concio)
+
+
+func _cornice_dritta(dove: Vector2, meta: float, alto: float) -> void:
+	# Varco dritto sotto un blocco di pietra: buio dietro e stipiti fino al blocco, che fa da architrave.
+	var varco := Polygon2D.new()
+	varco.polygon = PackedVector2Array([Vector2(meta, 0), Vector2(-meta, 0), Vector2(-meta, -alto), Vector2(meta, -alto)])
+	varco.vertex_colors = PackedColorArray([Color(0.16, 0.15, 0.19), Color(0.16, 0.15, 0.19), Color(0.05, 0.045, 0.06), Color(0.05, 0.045, 0.06)])
+	varco.position = dove
+	varco.z_index = -13
+	varco.light_mask = 0
+	add_child(varco)
+	for lato: float in [-1.0, 1.0]:
+		var stipite := Sprite2D.new()
+		stipite.centered = false
+		stipite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(stipite, "fondamenta", Rect2(0, 0, 6, alto))
+		stipite.position = dove + Vector2(lato * meta - (6.0 if lato < 0 else 0.0), -alto)
+		stipite.light_mask = Effetti.L_DAVANTI
+		stipite.z_index = -10
+		add_child(stipite)
 
 
 func _piastra(nome: String, dove: Vector2, modo: String, bersaglio: Node) -> Piastra:
@@ -1080,6 +1139,9 @@ func _sotterraneo() -> void:
 	# (revisione 0.1.49). Solo aspetto: sott'acqua ci si passa accanto.
 	_sprite("pilastro", Vector2(632, 1243), Effetti.L_DAVANTI, -20)
 	_pilastri.append(Vector2(632, 1240))
+	# Catene spezzate che pendono dalla volta sopra l'acqua.
+	for catena: Array in [[1010.0, 1000.0], [1050.0, 930.0]]:
+		Catena.disegna(self, PackedVector2Array([Vector2(catena[0], SOTTO), Vector2(catena[0], catena[1])]), -15)
 	_blocco(Rect2(700, SOTTO, 280, 500), false, true)                        # arco di roccia: si passa solo sott'acqua
 	_blocco(Rect2(1080, PAVIMENTO_SOTTO, 220, FONDO_SOTTO - PAVIMENTO_SOTTO), true, false)  # pavimento della camera est
 	_blocco(Rect2(1200, SOTTO, 36, 360), false, true)                        # pilastro della risalita (fino a 960)
