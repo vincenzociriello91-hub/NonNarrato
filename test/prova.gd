@@ -1006,9 +1006,9 @@ func _prova_riscaldo() -> void:
 
 func _prova_avvio_bot() -> void:
 	# Giro "solo partita" del bot (issue #13): argomenti dell'avvio da `am start` e tasto nel menu.
-	var solo := Principale.fasi_da_argomenti(PackedStringArray(["--bot-partita"]))
-	var con_fasi := Principale.fasi_da_argomenti(PackedStringArray(["--bot", "--fasi=partita"]))
-	var intero := Principale.fasi_da_argomenti(PackedStringArray(["--bot"]))
+	var solo: Array = _principale.fasi_da_argomenti(PackedStringArray(["--bot-partita"]))
+	var con_fasi: Array = _principale.fasi_da_argomenti(PackedStringArray(["--bot", "--fasi=partita"]))
+	var intero: Array = _principale.fasi_da_argomenti(PackedStringArray(["--bot"]))
 	_verifica("avvio del bot: --bot-partita e --bot --fasi=partita fanno solo la partita, --bot il giro intero",
 			solo == ["partita"] and con_fasi == ["partita"] and intero.is_empty(), "%s %s %s" % [solo, con_fasi, intero])
 	var tasto: Button = null
