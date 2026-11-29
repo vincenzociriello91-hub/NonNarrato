@@ -52,6 +52,7 @@ const TORCE := [
 	Vector2(1420, 350), Vector2(1700, 410), Vector2(1960, 360), Vector2(2160, 300), Vector2(2420, 420),
 	Vector2(2560, 300), Vector2(2752, 420), Vector2(2366, 70), Vector2(2712, 80), Vector2(2604, -84),
 	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(560, 990),
+	Vector2(2120, 100),   # il bordo del forziere della torre era al buio (revisione 0.1.49)
 ]
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
@@ -1057,10 +1058,10 @@ func _sotterraneo() -> void:
 	var lume := Effetti.luce(Color(1.0, 0.72, 0.4), 70.0, 1.1, 40.0)
 	lume.position = Vector2(66, 462)
 	add_child(Ombra.luce(lume))
-	var velo_stanza := _fondo_scuro(Rect2(48, 410, 140, 70), 12, 0.62)
+	var velo_stanza := _velo(Rect2(48, 410, 140, 70), 12, 0.62)
 	_struttura("muro_ripiano", "muro", Vector2(188, 410), Vector2(12, 70), 3, [velo_stanza])
 	# Camera ovest: assi di legno sopra la fossa (dentro, il cunicolo e lo stanzino col forziere).
-	var velo_fossa := _fondo_scuro(Rect2(150, 1050, 280, 70), 12, 0.62)
+	var velo_fossa := _velo(Rect2(150, 1050, 280, 70), 12, 0.62)
 	_struttura("assi", "legno", Vector2(330, PAVIMENTO_SOTTO), Vector2(100, 10), 2, [velo_fossa])
 	_forziere("forziere_sotto", Vector2(196, 1120), false)
 	# Ripiano di legno con dei dardi sopra: rompendolo (per esempio con un tiro verso l'alto) cadono a terra.
@@ -1080,6 +1081,35 @@ func _sotterraneo() -> void:
 		var acqua := Acqua.new()
 		acqua.rett = a["rett"]
 		add_child(acqua)
+
+
+func _velo(rett: Rect2, z: int, luce: float) -> Polygon2D:
+	# Muratura che copre una stanza segreta finché non si rompe il muro: bordo spezzato come pietra rotta
+	# (revisione 0.1.49: un rettangolo scuro a bordi netti sembrava un errore di disegno).
+	var caso := RandomNumberGenerator.new()
+	caso.seed = int(rett.position.x * 31.0 + rett.position.y)
+	var punti := PackedVector2Array()
+	var passo := 6.0
+	var lati := [[rett.position, Vector2(rett.end.x, rett.position.y)], [Vector2(rett.end.x, rett.position.y), rett.end],
+			[rett.end, Vector2(rett.position.x, rett.end.y)], [Vector2(rett.position.x, rett.end.y), rett.position]]
+	for lato: Array in lati:
+		var da: Vector2 = lato[0]
+		var a: Vector2 = lato[1]
+		var n := maxi(1, int(da.distance_to(a) / passo))
+		var dentro := (rett.get_center() - (da + a) * 0.5).normalized()
+		for k in n:
+			var p := da.lerp(a, float(k) / n)
+			punti.append(p + dentro * caso.randf_range(0.0, 5.0))
+	var v := Polygon2D.new()
+	v.polygon = punti
+	v.texture = SpriteAnimato.foglio("fondamenta")["texture"]
+	v.uv = punti
+	v.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	v.light_mask = Effetti.L_DAVANTI
+	v.z_index = z
+	v.color = Color(luce, luce, luce * 1.08)
+	add_child(v)
+	return v
 
 
 func _fondo_scuro(rett: Rect2, z: int, luce: float) -> Sprite2D:

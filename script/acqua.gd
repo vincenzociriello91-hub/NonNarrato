@@ -8,7 +8,7 @@ const SHADER := """
 shader_type canvas_item;
 render_mode unshaded;
 uniform vec4 colore_alto : source_color = vec4(0.16, 0.3, 0.4, 0.3);
-uniform vec4 colore_basso : source_color = vec4(0.05, 0.1, 0.18, 0.5);
+uniform vec4 colore_basso : source_color = vec4(0.03, 0.07, 0.13, 0.82);   // torbida in fondo: il muro dietro sparisce piano (revisione 0.1.49)
 uniform vec2 misura = vec2(100.0, 100.0);
 void fragment() {
 	vec2 p = UV * misura;
@@ -16,7 +16,7 @@ void fragment() {
 	if (p.y < onda) {
 		discard;
 	}
-	vec4 c = mix(colore_alto, colore_basso, clamp(p.y / misura.y, 0.0, 1.0));
+	vec4 c = mix(colore_alto, colore_basso, smoothstep(0.0, 1.0, clamp(p.y / misura.y, 0.0, 1.0)));
 	float bordo = 1.0 - clamp((p.y - onda) / 2.5, 0.0, 1.0);
 	c.rgb += vec3(0.32, 0.42, 0.46) * bordo;
 	c.a = max(c.a, bordo * 0.75);
@@ -42,7 +42,7 @@ func _ready() -> void:
 	velo.material = m
 	m.set_shader_parameter("misura", velo.size)
 	add_child(velo)
-	var luce := Effetti.luce(Color(0.45, 0.7, 0.85), rett.size.x * 0.6, 0.6, 30.0)
+	var luce := Effetti.luce(Color(0.45, 0.7, 0.85), rett.size.x * 0.8, 1.0, 30.0)   # più forte: intorno alla vasca era tutto buio (revisione 0.1.49)
 	luce.position = rett.get_center()
 	luce.range_item_cull_mask = Effetti.L_SFONDO | Effetti.L_DAVANTI
 	add_child(luce)
