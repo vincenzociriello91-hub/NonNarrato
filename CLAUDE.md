@@ -102,6 +102,10 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Nessun punto delle issue lasciato indietro: prima di passare oltre si controlla che ogni punto di ogni issue sia fatto o
   in roadmap prima del Mondo 1 (testi originali in `docs/comandi/`).
 - Il Mondo 1 si crea per ultimo, dopo tutte le basi; poi, uno alla volta, i mondi successivi.
+- Decisione di Vincenzo (29/11/2026): "andiamo avanti per tutta la coda fino al punto 44, non aspettiamo nessun
+  report". Le righe 6-44 si fanno di fila senza fermarsi ad aspettare rapporti del Pixel o della Odin (si leggono se ci
+  sono, ma non si aspettano). Ci si ferma comunque prima della riga 45 (Mondo 1) e per i motivi già scritti (dominio
+  bloccato, fonti non sicure, correzione che toglierebbe qualcosa che funziona, scelta di Vincenzo non scritta).
 - Regola di Vincenzo (29/11/2026): ogni volta che una riga della roadmap è finita, nel messaggio a Vincenzo si mette
   l'elenco delle righe che restano da fare (numero e titolo breve, in ordine), per rinfrescare la memoria.
 - Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 45 della roadmap) Claude si
