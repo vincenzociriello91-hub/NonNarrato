@@ -984,8 +984,8 @@ func _prova_riscaldo() -> void:
 	_verifica("rapporto: sa quando il velo nero è chiuso", Rapporto.velo_chiuso.is_valid() and not _principale.velo_chiuso())
 	# Issue #9 (revisione di Gemini): bordi, contorni e maglie delle catene disegnati da pochi nodi (prima un nodo per
 	# rettangolo e per maglia: 2176 nodi nella stanza; dalla 0.1.55 circa 1400). Il controllo tiene il margine.
-	var nodi := _principale.stanza.find_children("*", "", true, false).size()
-	var rettangoli_soli := _principale.stanza.find_children("*", "ColorRect", true, false).size()
+	var nodi: int = _principale.stanza.find_children("*", "", true, false).size()
+	var rettangoli_soli: int = _principale.stanza.find_children("*", "ColorRect", true, false).size()
 	_verifica("prestazioni: la stanza resta sotto i 1700 nodi e i bordi non sono più un nodo a pezzo", nodi < 1700 and rettangoli_soli < 40,
 			"nodi %d, ColorRect %d" % [nodi, rettangoli_soli])
 	# Issue #11 (revisione di Gemini): se la stanza cambia durante il giro, il giro si ferma, non tocca la stanza nuova,
