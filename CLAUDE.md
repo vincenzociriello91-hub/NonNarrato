@@ -957,10 +957,16 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Bot: contro chi para sceglie con `_voglia` fra colpo caricato, `_alle_spalle_contro` (rotolata e colpo alle spalle) e
   attesa; contro chi rotola aspetta e si gira. Rapporto `bot.contro_mosse_nemici`; contatori `mossa_<nome>`,
   `segnali_stoccata`, `rotolate_schivate`; copertura della partita `mosse_nemici`.
-- Animazioni scelte guardando i fotogrammi: secondo colpo `KK_Dualwield_Melee_Attack_Slice` (le clip UAL
-  Sword_Regular_A/B nel foglio del Sepolto finiscono con la lama all'indietro, KK_1H_Slice_Horizontal nasconde la lama
-  dietro il corpo), stoccata `KK_1H_Melee_Attack_Stab`, schivata `KK_Dodge_Backward`, rotolata `Roll`, parata
-  `KK_Block` solo 0-0,25 s (dopo il braccio sinistro si allunga come per uno scudo che il Sepolto non ha).
+- Animazioni: le clip pronte non bastavano (revisione da critico: lama di taglio o dentro il corpo, affondo senza passo,
+  schivata "seduta", rotolata alta con la lama nella testa). Pose su misura in `strumenti/crea_manichino.gd` (`COMPOSTE`,
+  "mirata"): Fendente, Affondo, Scatto_Basso (la "rotolata" si vede come uno scatto basso), Balzo_Lungo (schivata);
+  Guardia (parata) e Balzo_Indietro sono composte da clip KayKit. Nelle chiavi mirate: `"bacino": [x, y, z]` =
+  spostamento delle anche in frazione della loro altezza; `"hand.r": {"lama": [x, y, z]}` = verso della lama (la mano
+  segue l'avambraccio per la parte perpendicolare alla lama: la lama sta di traverso alla mano, non darle la stessa
+  direzione dell'avambraccio). `LAMA_RIPOSO` (0, 0, 1) = verso della lama a riposo, misurato sul manichino.
+- Colpo base: `"carica": 0.24` nella scheda = posa ferma della lama alzata prima del colpo (la clip `Sword_Attack` dal
+  secondo 0,3: niente più fotogrammi senza spada all'inizio né lama nella pancia alla fine). Ogni mossa con `carica`
+  parte con `sprite.posa(anim, 0)` e si anima da `_attacca` quando il tempo passa (anche più veloce nelle combinazioni).
 - Misura con 16 Sepolti che sanno tutto (headless, questo computer): fisica 7-10 ms per fotogramma, come senza mosse
   nuove. Il primo fotogramma dopo averne creati 16 insieme misura oltre un secondo: è la misura del motore rimasta
   indietro (crearne uno costa 0,2 ms), non le mosse.
