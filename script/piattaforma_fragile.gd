@@ -14,6 +14,7 @@ var _t := -1.0                      # conto alla rovescia del crollo (o del rito
 var _crollata := false
 var _forma: CollisionShape2D
 var _sprite: SpriteAnimato
+var _cornice: Node2D
 var _sopra: Area2D
 
 
@@ -34,6 +35,20 @@ func _ready() -> void:
 	_sprite.set_process(false)
 	_sprite.position = Vector2(0, 3)
 	add_child(_sprite)
+	# Spigolo chiaro, testate scure e ombra sotto come le altre piattaforme (revisione 0.1.49: sembrava un disegno
+	# trasparente sul muro). Sparisce con la lastra quando crolla.
+	_cornice = Node2D.new()
+	add_child(_cornice)
+	var m := LARGHEZZA * 0.5
+	for pezzo: Array in [[Rect2(-m, -5, LARGHEZZA, 1), Color(1, 1, 1, 0.2)], [Rect2(-m, -5, 1, 16), Color(0, 0, 0, 0.5)],
+			[Rect2(m - 1.0, -5, 1, 16), Color(0, 0, 0, 0.5)], [Rect2(-m, 9, LARGHEZZA, 3), Color(0, 0, 0, 0.45)],
+			[Rect2(-m + 2.0, 12, LARGHEZZA - 4.0, 4), Color(0, 0, 0, 0.18)]]:
+		var l := ColorRect.new()
+		l.position = (pezzo[0] as Rect2).position
+		l.size = (pezzo[0] as Rect2).size
+		l.color = pezzo[1]
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cornice.add_child(l)
 	_sopra = Area2D.new()
 	_sopra.collision_layer = 0
 	_sopra.collision_mask = Effetti.S_GIOCATORE
@@ -80,6 +95,7 @@ func _crolla() -> void:
 	var tw := _sprite.create_tween()
 	tw.tween_property(_sprite, "position:y", 48.0, 0.45).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(_sprite, "modulate:a", 0.0, 0.45)
+	tw.parallel().tween_property(_cornice, "modulate:a", 0.0, 0.45)
 
 
 func _torna() -> void:
@@ -90,3 +106,4 @@ func _torna() -> void:
 	_sprite.position = Vector2(0, 3)
 	var tw := _sprite.create_tween()
 	tw.tween_property(_sprite, "modulate:a", 1.0, 0.4)
+	tw.parallel().tween_property(_cornice, "modulate:a", 1.0, 0.4)

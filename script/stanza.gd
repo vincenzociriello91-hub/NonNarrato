@@ -548,7 +548,7 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 	# stessi conci dei blocchi solidi fino al primo bordo o piattaforma sopra, o al soffitto, con un capitello sotto.
 	for pil: Vector2 in _pilastri:
 		var x := pil.x
-		var cima := pil.y - PILASTRO_ALTO
+		var cima := pil.y   # un solo fusto dal pavimento (revisione 0.1.49: colonna sotto e fusto sopra non combaciavano)
 		var sopra := 0.0 if x < CRIPTA else float(CIELO)
 		if pil.y > SOTTO:
 			sopra = float(SOTTO)
@@ -558,7 +558,7 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		var fusto := Sprite2D.new()
 		fusto.centered = false
 		fusto.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		SpriteAnimato.tela(fusto, "fondamenta", Rect2(0, 0, 20, cima - sopra + 6.0))
+		SpriteAnimato.tela(fusto, "fondamenta", Rect2(0, 0, 20, cima - sopra))
 		fusto.position = Vector2(x - 10.0, sopra)
 		fusto.light_mask = Effetti.L_DAVANTI
 		fusto.z_index = -21
@@ -566,7 +566,7 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		for lato: float in [x - 10.0, x + 9.0]:   # contorno come la parte di sotto
 			var l := ColorRect.new()
 			l.position = Vector2(lato, sopra)
-			l.size = Vector2(1, cima - sopra + 6.0)
+			l.size = Vector2(1, cima - sopra)
 			l.color = Color(0, 0, 0, 0.5)
 			l.z_index = -20
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -580,6 +580,15 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		capitello.light_mask = Effetti.L_DAVANTI
 		capitello.z_index = -20
 		add_child(capitello)
+		var base := Sprite2D.new()   # zoccolo
+		base.centered = false
+		base.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(base, "fondamenta", Rect2(0, 0, 28, 8))
+		base.position = Vector2(x - 14.0, pil.y - 8.0)
+		base.modulate = Color(1.2, 1.2, 1.25)
+		base.light_mask = Effetti.L_DAVANTI
+		base.z_index = -20
+		add_child(base)
 		Effetti.occlusore(self, Rect2(x - 11.0, sopra, 22.0, pil.y - sopra))
 
 
@@ -654,6 +663,27 @@ func _chiudi_blocchi_appesi() -> void:
 		m.light_mask = Effetti.L_DAVANTI
 		m.z_index = -8
 		add_child(m)
+		# Sotto, il vano del passaggio attraverso il muro spesso: più buio, con gli spigoli, fino al pavimento.
+		var sotto := r.end.y + 140.0
+		for b: Rect2 in _sostegni():
+			if b.position.y >= r.end.y + 8.0 and b.position.x < r.end.x and b.end.x > r.position.x:
+				sotto = minf(sotto, b.position.y)
+		if sotto < r.end.y + 139.0:
+			var vano := ColorRect.new()
+			vano.position = Vector2(r.position.x, r.end.y + 12.0)
+			vano.size = Vector2(r.size.x, sotto - r.end.y - 12.0)
+			vano.color = Color(0, 0, 0, 0.32)
+			vano.z_index = -12
+			vano.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(vano)
+			for xl: float in [r.position.x, r.end.x - 1.0]:
+				var spigolo := ColorRect.new()
+				spigolo.position = Vector2(xl, r.end.y + 12.0)
+				spigolo.size = Vector2(1, sotto - r.end.y - 12.0)
+				spigolo.color = Color(0, 0, 0, 0.45)
+				spigolo.z_index = -12
+				spigolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				add_child(spigolo)
 		var ombra := Polygon2D.new()
 		ombra.polygon = PackedVector2Array([Vector2(r.position.x + 4.0, r.end.y + 12.0), Vector2(r.end.x - 4.0, r.end.y + 12.0),
 				Vector2(r.end.x - 6.0, r.end.y + 16.0), Vector2(r.position.x + 6.0, r.end.y + 16.0)])
@@ -761,7 +791,6 @@ func _decorazioni() -> void:
 		elif a[2] == Effetti.L_SFONDO:
 			s.modulate = Color(0.8, 0.8, 0.86)
 	for x: float in [236.0, 716.0, 1124.0]:   # 1124: a 1052 stava dietro la piattaforma (revisione 0.1.49)
-		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
 		_pilastri.append(Vector2(x, PAVIMENTO))
 	var stendardi := [["stendardo", Vector2(336, 330)], ["stendardo_scudo", Vector2(628, 150)], ["stendardo", Vector2(912, 300)]]
 	for voce: Array in stendardi:
@@ -876,7 +905,6 @@ func _cassa(dove: Vector2) -> RigidBody2D:
 func _galleria() -> void:
 	# Decorazioni.
 	for x: float in [1495.0, 2382.0]:   # 1495: prima a 1530 dentro il forziere; 2382: fuori dal pozzo del montacarichi
-		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
 		_pilastri.append(Vector2(x, PAVIMENTO))
 	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 15)], ["stendardo", Vector2(2196, 330)]]:
 		var s := _sprite(voce[0], voce[1], Effetti.L_SFONDO, -45)
@@ -1210,7 +1238,6 @@ func _sotterraneo() -> void:
 	_blocco(Rect2(560, 1240, 520, FONDO_SOTTO - 1240), false, false)        # fondo della vasca
 	# Una colonna che sale dal fondo della vasca fino alla volta: la camera sopra l'acqua era un muro vuoto
 	# (revisione 0.1.49). Solo aspetto: sott'acqua ci si passa accanto.
-	_sprite("pilastro", Vector2(632, 1243), Effetti.L_DAVANTI, -20)
 	_pilastri.append(Vector2(632, 1240))
 	# Catene spezzate che pendono dalla volta sopra l'acqua.
 	for catena: Array in [[1010.0, 1000.0], [1050.0, 930.0]]:
@@ -1272,9 +1299,12 @@ func _buco(r: Rect2) -> void:
 	# (revisione 0.1.49: era un rettangolo nero col bordo dritto). In fondo, la luce fredda che scende nel pozzo.
 	var fondo := Polygon2D.new()
 	fondo.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
-	var alto := Color(0.13, 0.12, 0.16)
-	var basso := Color(0.025, 0.022, 0.03)
+	var alto := Color(0.42, 0.4, 0.48)
+	var basso := Color(0.04, 0.035, 0.05)
 	fondo.vertex_colors = PackedColorArray([alto, alto, basso, basso])
+	fondo.texture = SpriteAnimato.foglio("fondamenta")["texture"]   # pietra delle pareti del pozzo, che si perde nel buio
+	fondo.uv = fondo.polygon
+	fondo.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	fondo.material = Catena.materiale()
 	fondo.z_index = -45
 	add_child(fondo)
