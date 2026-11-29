@@ -836,3 +836,17 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - "raccogli" scarta le munizioni già al massimo (prima 124 scelte di fila); "prova_mossa" prova scudo (dal menu) e presa
   di una cassa (non quella dell'enigma). `Rapporto.MASSIMO_EVENTI` 3000 (la partita completa dura 25 minuti).
 - `strumenti/controllo/bot_punto.gd -- --da=x,y --rompi=nome`: prova `_rompi_struttura` su una struttura.
+
+## Revisioni esterne di Gemini (0.1.55, issue #9 e #11, ROADMAP 11.7)
+
+- `Rettangoli` (`script/rettangoli.gd`): un nodo che disegna tanti rettangoli (`aggiungi`) e poligoni (`aggiungi_poligono`).
+  `Stanza._rettangolo(r, colore, z, maschera)` usa un nodo per coppia z/maschera di luce (bordi, contorni e ombre di blocchi,
+  piattaforme, pilastri); `Catena.disegna` un nodo per catena; la cornice di `PiattaformaFragile` è un `Rettangoli`. Mai più
+  un ColorRect o un Polygon2D per pezzetto: prova "la stanza resta sotto i 1700 nodi" (era 2176, ora circa 1400).
+- `Stanza.LUCI_ATMOSFERA`: luci che non vengono da una fiamma (pozzi, vasca), visibili solo con `luci_doppie`.
+- `Principale._giro_delle_zone` tiene la stanza di partenza e si ferma se cambia (`giri_interrotti`); `Hud._lampo_armi` (un
+  tween alla volta); `Navigatore.esito`: a parità di punteggio vince lo scarto meno provato (i conteggi non si azzerano).
+- La prova delle porte usa le superfici del navigatore e `Stanza.porte_murate`, non la regola di `_porte_senza_pavimento`.
+- Per misurare i nodi: script con `find_children` sulla stanza (nello scratchpad); per confrontare l'aspetto prima e dopo:
+  `foto_zone.gd` col codice di prima (`git stash -u`) e di dopo, poi differenza dei pixel (le frasi delle nemesi, il numero
+  del sogno e l'inquadratura cambiano da sole: si guardano le zone con la differenza, non il numero).

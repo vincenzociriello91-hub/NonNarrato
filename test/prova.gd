@@ -309,7 +309,7 @@ func _esegui() -> void:
 	await _prova_compenetrazioni()
 	await _prova_da_giocatore()
 	await _prova_hud()
-	_prova_riscaldo()
+	await _prova_riscaldo()
 	await _prova_trappole_bot()
 	_prova_navigatore_impara()
 	await _prova_riparo_bot()
@@ -982,6 +982,12 @@ func _prova_riscaldo() -> void:
 	_verifica("avvio: giro delle zone finito e telecamera di nuovo sul personaggio",
 			bool(_principale.get("_riscaldo_finito")) and cam == _g().camera, str(cam))
 	_verifica("rapporto: sa quando il velo nero è chiuso", Rapporto.velo_chiuso.is_valid() and not _principale.velo_chiuso())
+	# Issue #9 (revisione di Gemini): bordi, contorni e maglie delle catene disegnati da pochi nodi (prima un nodo per
+	# rettangolo e per maglia: 2176 nodi nella stanza; dalla 0.1.55 circa 1400). Il controllo tiene il margine.
+	var nodi := _principale.stanza.find_children("*", "", true, false).size()
+	var rettangoli_soli := _principale.stanza.find_children("*", "ColorRect", true, false).size()
+	_verifica("prestazioni: la stanza resta sotto i 1700 nodi e i bordi non sono più un nodo a pezzo", nodi < 1700 and rettangoli_soli < 40,
+			"nodi %d, ColorRect %d" % [nodi, rettangoli_soli])
 	# Issue #11 (revisione di Gemini): se la stanza cambia durante il giro, il giro si ferma, non tocca la stanza nuova,
 	# rimette la telecamera del personaggio e non lascia errori nel registro del motore.
 	var errori_prima: int = int((Rapporto.get("_registro") as Object).get("totale"))

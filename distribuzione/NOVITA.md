@@ -1,5 +1,14 @@
 # Novità di NonNarrato
 
+## 0.1 — Stanza più leggera e controlli più onesti (revisioni esterne)
+
+- **Stanza più leggera da disegnare**: bordi, contorni e ombre di blocchi, piattaforme e pilastri, e le maglie delle catene, ora li disegnano pochi pezzi invece di uno per ogni rettangolo o maglia. La stanza è passata da circa 2200 a circa 1400 pezzi, con lo stesso aspetto: conta per i livelli grandi che arriveranno.
+- **Luci d'atmosfera legate alla qualità grafica**: le luci fredde dei pozzi e della vasca si spengono in qualità "bassa", insieme alla luce di riempimento.
+- **Il lampo rosso delle munizioni finite non resta più acceso** se cambi arma in fretta.
+- **Avvio più sicuro**: se la stanza cambia mentre il gioco prepara le zone dietro lo schermo nero, la preparazione si ferma senza errori.
+- **Il bot impara meglio i salti**: quando due punti di stacco valgono uguale, prova quello che conosce meno invece di restare sempre sullo stesso.
+- **Controlli automatici più onesti**: la prova delle porte del muro ora usa dati indipendenti (prima ripeteva la stessa regola del gioco e non poteva mai fallire).
+
 ## 0.1 — Il bot gioca meglio: affronta i nemici prima degli enigmi e finisce il sogno
 
 - **Il bot non si fa più colpire alle spalle mentre fa altro**: prima di cominciare un enigma o di andare a prendere qualcosa affronta chi gli sta venendo incontro e chi gli tira da lontano. Prima prendeva più di un colpo per ogni nemico battuto, quasi sempre mentre camminava; ora meno di uno, e in una partita è arrivato in fondo al sogno senza morire.

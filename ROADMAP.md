@@ -8,7 +8,7 @@ fasi (5.1, 11.4, 12.2...) sono gli stessi di prima: `CLAUDE.md`, le issue e le n
 ## Testi originali
 
 Questa roadmap riassume. I comandi di Vincenzo sono copiati interi, con i commenti di chiusura, in `docs/comandi/`
-(`issue_01.md` ... `issue_10.md`); il progetto del Mondo 1 anche in `docs/mondo1_progetto.md`. **Prima di ogni fase si
+(`issue_01.md` ... `issue_11.md`); il progetto del Mondo 1 anche in `docs/mondo1_progetto.md`. **Prima di ogni fase si
 rilegge per intero il testo da cui viene, e se un dettaglio manca qui vale il testo originale.**
 
 | Fasi | Testo originale |
@@ -18,7 +18,7 @@ rilegge per intero il testo da cui viene, e se un dettaglio manca qui vale il te
 | 10.1, 10.2 e la guida di stile | issue #2 |
 | 11.3, 11.5 (rapporti), 11.6 | issue #3 |
 | 11.4 | issue #8 |
-| 11.7, regola sulla Odin | issue #9 (revisione di Gemini), issue #10 (rapporto e regola della Odin) |
+| 11.7, regola sulla Odin | issue #9 e #11 (revisioni di Gemini), issue #10 (rapporto e regola della Odin) |
 | 13.1, 13.2, 11.0, regole su riferimenti e siti bloccati | issue #7 parte A (= issue #6); note delle versioni 0.1.48 e 0.1.49 |
 | 12.1-12.6 | issue #7 parte B (= issue #5), `docs/mondo1_progetto.md` |
 
@@ -76,8 +76,9 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 4. [x] 11.6 Ciò che la partita completa del bot non raggiunge: arrivare alla quarta ondata e finire un sogno, ripiano
    in alto, armi e mosse usate solo in alcune partite. Fatta nella 0.1.54 (resto nella fase 11.5: ripiano e morti, dai
    prossimi rapporti).
-5. [ ] 11.7 Revisione esterna (issue #9) e rapporti della Odin (issue #10): prova delle porte che non può fallire,
-   troppi nodi per blocco e luci legate al profilo, colori delle munizioni nell'HUD; controlli sulla Odin.
+5. [x] 11.7 Revisione esterna (issue #9 e #11) e rapporti della Odin (issue #10): prova delle porte che non può fallire,
+   troppi nodi per blocco e luci legate al profilo, colori delle munizioni nell'HUD; controlli sulla Odin. Fatta nella
+   0.1.55, tranne i controlli sulla Odin (rapporto non ancora su Drive: si fanno appena arriva, fase 11.5).
 6. [ ] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1).
 7. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
    telecamera per stanza.
@@ -231,6 +232,11 @@ Dalle partite complete della 0.1.53 sul computer (seme 4242, memoria pulita e me
   `Dispositivo.profilo`; misurare FPS e fotogrammi peggiori prima e dopo (bot sul computer e rapporti) e scriverli nella nota.
 - `Hud._su_armi`: con l'arma scarica crea un tween nuovo senza fermare il vecchio (colore che trema o resta rosso cambiando
   arma in fretta): tenere il riferimento e fermarlo, con un controllo in `test/prova.gd` (due cambi rapidi, alla fine bianco).
+- Issue #11 (revisione di Gemini della 0.1.52): `_giro_delle_zone` senza controlli dopo gli await (stanza cambiata
+  durante il giro) e navigatore che a parità non prova mai uno scarto nuovo. Fatti nella 0.1.55 con le prove automatiche.
+- Fatto nella 0.1.55: rettangoli di bordi, contorni e ombre (`Rettangoli`, un nodo per livello di disegno) e maglie delle
+  catene (un nodo per catena): stanza da 2176 a 1413 nodi, aspetto uguale (foto delle zone confrontate prima e dopo);
+  luci dei pozzi e della vasca nel gruppo `Stanza.LUCI_ATMOSFERA`, spente con la luce di riempimento ("bassa").
 - Odin: leggere i rapporti in `Odin2_report/NonNarrato`; riverificare Vulkan, figure in doppia definizione, bagliore, raggi,
   livello "ultra", plugin e tasti fisici del controller (con l'aiuto della chat di dialogo, che ha il connettore Odin).
 
