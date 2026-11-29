@@ -1365,7 +1365,7 @@ func _stoccata(dati_m: Dictionary, tempi: Array) -> void:
 	var carica := float(dati_m.get("carica", 0.38))
 	if _t_stato < carica:
 		velocity.x = 0.0
-		if not _segnale_dato and _t_stato >= carica * 0.3:
+		if not _segnale_dato:   # dal primo fotogramma della preparazione
 			_segnale_dato = true
 			var punta := global_position + Vector2(verso * 14.0, -22.0)   # la mano che stringe la lama
 			_stella_stoccata(Vector2(verso * 16.0, -13.0), carica)   # punta della lama tenuta bassa
