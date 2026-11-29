@@ -324,6 +324,8 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
     (compilazione 48 rilanciata);
   - ricontrollare nemici che camminano sul posto (0,5 s al massimo sulla 0.1.49: dentro il limite) e corpi sovrapposti
     (0 s), perché sono stati difetti veri nelle versioni passate.
+  - le cinque foto del Pixel citate nell'issue #7 parte A non sono mai state trovate su Drive (i difetti sono stati
+    corretti dalla descrizione e ora li controllano le prove automatiche): confrontarle col gioco quando Vincenzo le manda.
   Corretto nella 0.1.44: errore Vulkan "Attempted to free invalid ID".
 
 ## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
