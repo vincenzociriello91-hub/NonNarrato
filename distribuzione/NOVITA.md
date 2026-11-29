@@ -10,6 +10,7 @@
 - **Un livello d'esempio della cripta** (9 stanze, 35 combinazioni diverse su 40 sogni): per ora lo gioca solo il bot,
   che lo attraversa dall'ingresso all'uscita combattendo. La stanza di prova resta quella di sempre.
 - **Anche il tasto pausa diventa trasparente** quando c'è un nemico sotto.
+- **Nemici in ronda spinti contro un bordo** si fermano invece di camminare sul posto.
 
 ## 0.1 — Il bot può giocare solo la partita vera
 

@@ -915,4 +915,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   nuovo e torna alla stanza di prova. Foto: `strumenti/foto_zone.gd -- --livello=cripta_prova --seme=N`.
 - Siti da aggiungere per approfondire i livelli con bivi e anelli (non servono alla traccia lineare): deepnight.net,
   www.moddb.com, ondrejnepozitek.github.io, www.boristhebrave.com.
-
+- Ronda che cammina sul posto (Odin 0.1.53 e prova completa 0.1.58: saltatore spinto dal mago sul bordo della balconata):
+  in `Nemico._pattuglia` tre giri in 1,5 s = fermo 1,5 s; e se in 0,9 s non si è spostata di 6 px, fermo 1,5 s qualunque
+  sia la causa. La prova "una ronda chiusa fra un bordo e un compagno" non riproduce il caso esatto (il mago si muove):
+  conta il controllo della partita del bot ("nessun nemico cammina sul posto", misura su un secondo).
