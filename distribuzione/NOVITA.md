@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — Correzioni dalla revisione (avvio del bot sulla Odin)
+
+- **Il bot non riparte più da solo** riaprendo il gioco dalle app recenti dopo un giro chiesto da fuori.
+- Ronda dei nemici: le tre regole contro il "camminare sul posto" ora misurano il tempo allo stesso modo.
+
 ## 0.1 — Livelli fatti di stanze che cambiano a ogni sogno
 
 - **Livelli come dati**: un livello ora è una scheda con il suo tema, la sua traccia e le sue stanze fatte a mano.

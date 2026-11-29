@@ -125,7 +125,15 @@ public class NonNarratoAndroid extends GodotPlugin {
 		if (attivita == null || attivita.getIntent() == null) {
 			return "";
 		}
-		String valore = attivita.getIntent().getStringExtra("nonnarrato_bot");
+		Intent intento = attivita.getIntent();
+		// Riaperto dalle app recenti (o ricreato da Android): l'Intent di partenza torna con gli stessi extra,
+		// ma il bot non l'ha chiesto nessuno (issue #15). E l'extra si toglie dopo la prima lettura.
+		if ((intento.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) {
+			intento.removeExtra("nonnarrato_bot");
+			return "";
+		}
+		String valore = intento.getStringExtra("nonnarrato_bot");
+		intento.removeExtra("nonnarrato_bot");
 		return valore == null ? "" : valore;
 	}
 

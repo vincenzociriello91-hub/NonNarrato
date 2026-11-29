@@ -102,7 +102,7 @@ var _verso_cassa := 0
 var _blocchi_di_fila := 0
 var _t_salto_cassa := 0.0
 var _x_ronda := 0.0                # dove stava la ronda all'ultimo spostamento vero (camminare sul posto)
-var _t_ronda_ferma := 0.0
+var _t_ronda_ferma := 0           # fotogrammi della ronda senza spostarsi di 6 px
 var _giri_ronda: Array = []        # fotogrammi degli ultimi giri della ronda (ronda chiusa in pochi pixel)
 var _ultimo_incastro := -100000   # fotogramma dell'ultimo incastro (ronda chiusa da due parti: 1,5 s = 90)
 var _t_ultimo_blocco := -99.0
@@ -801,11 +801,11 @@ func _pattuglia(allerta: bool) -> void:
 	# si ferma un momento, qualunque sia la causa.
 	if absf(global_position.x - _x_ronda) >= 6.0 or chiuso:
 		_x_ronda = global_position.x
-		_t_ronda_ferma = 0.0
+		_t_ronda_ferma = 0
 	else:
-		_t_ronda_ferma += get_physics_process_delta_time()
-		if _t_ronda_ferma > 0.9:
-			_t_ronda_ferma = 0.0
+		_t_ronda_ferma += 1   # in fotogrammi, come le altre due regole della ronda (issue #15)
+		if _t_ronda_ferma > 54:   # 0,9 s
+			_t_ronda_ferma = 0
 			velocity.x = 0.0
 			_t_pausa = 1.5
 			chiuso = true

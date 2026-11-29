@@ -1080,6 +1080,12 @@ func _prova_avvio_bot() -> void:
 	var intero: Array = _principale.fasi_da_argomenti(PackedStringArray(["--bot"]))
 	_verifica("avvio del bot: --bot-partita e --bot --fasi=partita fanno solo la partita, --bot il giro intero",
 			solo == ["partita"] and con_fasi == ["partita"] and intero.is_empty(), "%s %s %s" % [solo, con_fasi, intero])
+	# Sulla Odin l'avvio arriva dall'extra letto dal plugin all'avvio di Dispositivo, prima di Principale._ready (issue #15).
+	var avvio_prima: String = Dispositivo.avvio_bot
+	Dispositivo.avvio_bot = "partita"
+	var da_extra: Array = _principale.fasi_da_argomenti(_principale.argomenti_bot())
+	Dispositivo.avvio_bot = avvio_prima
+	_verifica("avvio del bot: l'extra nonnarrato_bot=partita del plugin fa solo la partita", da_extra == ["partita"], str(da_extra))
 	var tasto: Button = null
 	for b: Node in _principale.menu.find_children("*", "Button", true, false):
 		if (b as Button).text == "Bot: solo partita":
