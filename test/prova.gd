@@ -890,11 +890,13 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 
 func _prova_riparo_bot() -> void:
 	# 0.1.52 (rapporto del Pixel 0.1.49: due morti contro il mago della cripta): ferito, il bot si ripara da chi tira da
-	# lontano dietro un pilastro, invece di allontanarsi allo scoperto.
-	_g().global_position = Vector2(760, Stanza.PAVIMENTO)
+	# lontano dove non lo vede (qui dietro il muro della terrazza, col mago sulla balconata), invece di allontanarsi allo
+	# scoperto. I pilastri della sala sono solo disegnati e la balconata si attraversa: non fanno da riparo.
+	_g().global_position = Vector2(1060, Stanza.PAVIMENTO)
 	_g().velocity = Vector2.ZERO
 	await _fotogrammi(4)
-	var mago := _bersaglio_colpi("mago", 150.0)
+	var mago := _bersaglio_colpi("mago", -300.0)
+	mago.global_position = Vector2(640, 289)
 	await _fotogrammi(2)
 	var bot: Bot = _principale.bot
 	var riparo: float = bot.call("_riparo_da", mago)
@@ -902,7 +904,7 @@ func _prova_riparo_bot() -> void:
 	if not is_nan(riparo):
 		var raggio := PhysicsRayQueryParameters2D.create(mago.centro(), Vector2(riparo, Stanza.PAVIMENTO - 22.0), Effetti.S_MONDO)
 		nascosto = not _g().get_world_2d().direct_space_state.intersect_ray(raggio).is_empty()
-	_verifica("bot: ferito trova un riparo dal mago dietro un pilastro", nascosto, "riparo %s" % riparo)
+	_verifica("bot: ferito trova un riparo dal mago della balconata", nascosto, "riparo %s" % riparo)
 	mago.queue_free()
 	await _fotogrammi(2)
 
