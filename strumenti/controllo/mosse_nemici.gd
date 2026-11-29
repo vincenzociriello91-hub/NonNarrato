@@ -1,0 +1,118 @@
+extends SceneTree
+# Mosse dei nemici nel gioco vero, fotogramma per fotogramma (ROADMAP riga 10, issue #16):
+#   DISPLAY=:77 godot --rendering-driver opengl3 --resolution 1496x672 --path . -s res://strumenti/controllo/mosse_nemici.gd \
+#       -- --file=PATH [--tipo=scheletro] [--ogni=3]
+# Una riga per mossa (fendente in combinazione, rotolata, stoccata, schivata, parata), ritagli attorno a chi gioca.
+# Chi gioca resta fermo e non muore; i nemici della stanza sono tolti. Non tocca la memoria dei nemici.
+var p: Node
+var g: Node2D
+var nem: Node2D   # il nemico fotografato: il ritaglio sta fra lui e chi gioca
+func _initialize() -> void:
+	_vai.call_deferred()
+func _arg(nome: String, base: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % nome):
+			return a.trim_prefix("--%s=" % nome)
+	return base
+func _attendi(n: int) -> void:
+	for i in n:
+		g.set("vita", 5)
+		await physics_frame
+func _foto(strip: Array) -> void:
+	await RenderingServer.frame_post_draw
+	var im := root.get_texture().get_image()
+	var vp := root.get_visible_rect().size
+	var mondo := g.get_viewport() as SubViewport
+	var tela := Vector2(mondo.size_2d_override) if mondo.size_2d_override != Vector2i.ZERO else Vector2(mondo.size)
+	var dove := g.get_global_transform_with_canvas().origin
+	if is_instance_valid(nem):
+		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
+	var sp := dove * (vp / tela)
+	var c := Vector2i(clampi(int(sp.x), 160, int(vp.x) - 160), clampi(int(sp.y) + 30, 150, int(vp.y) - 30))
+	var pezzo := im.get_region(Rect2i(c.x - 160, c.y - 150, 320, 180))
+	pezzo.resize(640, 360, Image.INTERPOLATE_NEAREST)   # ingrandita: si guarda a grandezza piena
+	strip.append(pezzo)
+func _nemico(stanza: Node, dx: float, mosse: Array) -> Node2D:
+	var n: Node2D = load("res://script/nemico.gd").new()
+	n.set("tipo", _arg("tipo", "scheletro"))
+	n.set("evocato", true)
+	n.position = g.global_position + Vector2(dx, 0)
+	n.set("verso", -1 if dx > 0.0 else 1)
+	stanza.add_child(n)
+	nem = n
+	n.set("mosse", (n.get("mosse") as Array) + mosse)
+	return n
+func _riga(n: Node2D, quante: int, righe: Array) -> void:
+	var r: Array = []
+	var ogni := int(_arg("ogni", "3"))
+	for i in quante:
+		await _attendi(ogni)
+		await _foto(r)
+	righe.append(r)
+	n.queue_free()
+	await _attendi(20)
+func _vai() -> void:
+	root.get_node("Impostazioni").call("scrivi", "grafica/qualita", "alta")
+	root.get_node("Impostazioni").call("scrivi", "gioco/debug", false)
+	p = (load("res://scene/principale.tscn") as PackedScene).instantiate()
+	root.add_child(p)
+	for i in 60:
+		await physics_frame
+	while not p.get("titolo").visible:
+		await process_frame
+	p.call("_entra", false)
+	for i in 150:
+		await physics_frame
+	var stanza: Node = p.get("stanza")
+	stanza.set("ondate_attive", false)
+	for n in stanza.get_tree().get_nodes_in_group("nemici"):
+		n.remove_from_group("nemici")
+		n.queue_free()
+	g = stanza.get("giocatore")
+	g.position = Vector2(860, 480)   # sotto una torcia
+	g.set("velocity", Vector2.ZERO)
+	(g.get("camera") as Camera2D).reset_smoothing()
+	await _attendi(40)
+	var righe: Array = []
+	# 1) combinazione colpo + fendente + colpo
+	var n := _nemico(stanza, 34.0, ["fendente"])
+	await _attendi(2)
+	n.set("capacita", ["combo"])
+	n.set("mossa", "colpo")
+	n.call("_inizia_attacco", false, false, true)
+	n.set("_combo_rimasti", 2)
+	await _riga(n, 16, righe)
+	# 2) rotolata attraverso chi gioca
+	n = _nemico(stanza, 30.0, ["rotolata"])
+	await _attendi(2)
+	n.call("_cambia", 4)   # INSEGUE
+	n.call("_inizia_rotolata")
+	await _riga(n, 12, righe)
+	# 3) stoccata (firma) da lontano
+	n = _nemico(stanza, 95.0, ["stoccata"])
+	await _attendi(2)
+	n.call("_inizia_attacco", false, false, false, "stoccata")
+	await _riga(n, 16, righe)
+	# 4) schivata indietro
+	n = _nemico(stanza, 36.0, [])
+	await _attendi(2)
+	n.call("_cambia", 4)
+	n.call("_schiva_indietro", 150.0, -110.0, 0.3)
+	await _riga(n, 8, righe)
+	# 5) parata
+	n = _nemico(stanza, 36.0, [])
+	await _attendi(2)
+	n.set("_t_parata", 0.45)
+	(n.get("sprite") as Node).call("riproduci", "parata", true)
+	await _riga(n, 8, righe)
+	var w := 0
+	for rr: Array in righe:
+		w = maxi(w, rr.size())
+	var foglio := Image.create(w * 640, righe.size() * 360, false, Image.FORMAT_RGBA8)
+	for y in righe.size():
+		for x in (righe[y] as Array).size():
+			var im: Image = righe[y][x]
+			im.convert(Image.FORMAT_RGBA8)
+			foglio.blit_rect(im, Rect2i(0, 0, 640, 360), Vector2i(x * 640, y * 360))
+	foglio.save_png(_arg("file", "/tmp/mosse.png"))
+	quit(0)

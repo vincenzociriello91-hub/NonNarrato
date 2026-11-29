@@ -81,6 +81,14 @@ var ondata := 1                  # ondata in cui è comparso: ogni ondata in pi�
 var evocato := false             # chiamato da una nemesi con "rinforzi": niente esperienza
 var rialzato := false            # torna in un'ondata: si rialza da terra
 var capacita: Array = []
+var mosse: Array = []             # mosse che sa fare (MosseNemici: base + sbloccate crescendo, fino al tetto)
+var mossa := "colpo"              # mossa d'attacco in corso (tempi, danno e animazione dalla scheda)
+var _t_rotola := 0.0              # rotolata in corso: passa attraverso chi gioca e gli si gira alle spalle
+var _verso_rotola := 1
+var _vita_rotola := 0
+var _segnale_dato := false        # la stoccata si annuncia con un lampo sulla lama (segnale proprio)
+var _t_firma := 0.0               # attesa prima di poter ripensare alla mossa firma
+var _schivata_in_corso := false   # balzo indietro in corso: riuscito se finisce senza essere colpito
 
 var _dati := {}
 var _t_stato := 0.0
@@ -188,6 +196,7 @@ func _ready() -> void:
 		capacita.append("furia")
 	if capacita.has("pelle_dura"):
 		_dati["vita"] = int(_dati["vita"]) + 3
+	mosse = MosseNemici.attive(tipo, livello, ondata, capacita, _caso, Memoria.tattiche.get(tipo, {}))
 	vita = _dati["vita"]
 	_vita_massima = vita
 	_casa = position
@@ -312,6 +321,9 @@ func bersagliabile() -> bool:
 func tempi_attacco() -> Array:
 	# Durata, inizio e fine della parte del colpo che fa male (il bot li legge per difendersi).
 	var tempi: Array = TEMPI_BESTIONE if tipo == "bestione" else [ATTACCO_DURATA, ATTACCO_INIZIO, ATTACCO_FINE]
+	var da_scheda := MosseNemici.tempi(tipo, mossa)
+	if da_scheda.size() == 3:
+		tempi = da_scheda
 	if _veloce:
 		return tempi.map(func(t: float) -> float: return t * COMBO_VELOCE)
 	return tempi
@@ -347,7 +359,8 @@ func materiale() -> String:
 
 func solido() -> bool:
 	# Ha un corpo che non si attraversa: non chi è morto, chi dorme a terra, chi vola, chi è in tregua.
-	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and not in_tregua and is_inside_tree()
+	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and not in_tregua and is_inside_tree() \
+			and _t_rotola <= 0.0   # rotolando passa attraverso chi gioca
 
 
 const SALTA_CASSE := ["scheletro", "saltatore", "mimic"]   # il bestione è troppo pesante
@@ -575,6 +588,14 @@ func _physics_process(delta: float) -> void:
 	_t_pausa = maxf(0.0, _t_pausa - delta)
 	_t_salto_cassa = maxf(0.0, _t_salto_cassa - delta)
 	_t_balzo = maxf(0.0, _t_balzo - delta)
+	if _schivata_in_corso and _t_balzo <= 0.0:
+		_schivata_in_corso = false
+		Memoria.esito_tattica(tipo, "mossa:schivata", true)
+	_t_firma = maxf(0.0, _t_firma - delta)
+	if _t_rotola > 0.0:
+		_t_rotola -= delta
+		if _t_rotola <= 0.0:
+			_fine_rotolata()
 	_t_finestra = maxf(0.0, _t_finestra - delta)
 	_t_schiva = maxf(0.0, _t_schiva - delta)
 	_t_parata = maxf(0.0, _t_parata - delta)
@@ -811,6 +832,9 @@ func _scegli_tattica() -> void:
 
 
 func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> void:
+	if _t_rotola > 0.0:
+		_rotola()
+		return
 	if tattica == "":
 		_scegli_tattica()
 	if not visto:
@@ -866,10 +890,15 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 			and is_on_floor() and _t_ricarica <= 0.0 and _t_pausa <= 0.0:
 		var p := 0.12 + 0.12 * potere + (0.3 if nemesi.get("lezione", "") == "arretra" else 0.0)
 		if _caso.randf() < p:
-			velocity = Vector2(-verso * 150.0, -110.0)
-			_t_balzo = 0.3
-			_t_ricarica = 0.35
-			Rapporto.conta("balzi_nemici")
+			var scelta := "schivata"
+			if ha_mossa("rotolata") and _spazio_dietro(g):
+				scelta = MosseNemici.preferita(["schivata", "rotolata"], Memoria.tattiche.get(tipo, {}), _caso)
+			if scelta == "rotolata":
+				_inizia_rotolata()
+			else:
+				_schiva_indietro(150.0, -110.0, 0.3)
+				_t_ricarica = 0.35
+				Rapporto.conta("balzi_nemici")
 			return
 
 	if _t_pausa > 0.0:
@@ -884,6 +913,14 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		return
 
 	var pronto := _t_ricarica <= 0.0 and is_on_floor() and stessa_quota and _posto_per_attaccare()
+	# Mossa firma (stoccata): da un passo e mezzo, quando ha funzionato più spesso; ci ripensa ogni 2,5 s.
+	if pronto and ha_mossa("stoccata") and _t_firma <= 0.0:
+		var allungo := float(MosseNemici.mossa(tipo, "stoccata").get("portata", 30.0))
+		if distanza > portata + 10.0 and distanza < portata + allungo + 40.0:
+			_t_firma = 2.5
+			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):
+				_inizia_attacco(false, false, false, "stoccata")
+				return
 	match tattica:
 		"attesa":
 			# Resta appena fuori portata e colpisce quando sei scoperto (o dopo un po').
@@ -1080,8 +1117,19 @@ func _corpo_davanti() -> bool:
 	return false
 
 
-func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false) -> void:
+func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false, nuova_mossa: String = "colpo") -> void:
 	_veloce = concatenato
+	# Mossa: nelle combinazioni il fendente si alterna al colpo; da solo a volte il fendente al posto del colpo.
+	var prima := mossa
+	mossa = nuova_mossa
+	if mossa == "colpo" and not finta and ha_mossa("fendente"):
+		if concatenato:
+			mossa = "colpo" if prima == "fendente" else "fendente"
+		elif _caso.randf() < 0.3:
+			mossa = "fendente"
+	_segnale_dato = false
+	if mossa != "colpo":
+		Rapporto.conta("mossa_" + mossa)
 	if not concatenato:
 		# Quanti colpi aggiungerà di fila: più è esperto, più spesso; la capacità "combo" lo garantisce.
 		var massimo := 2 if tipo == "bestione" else 1
@@ -1097,9 +1145,17 @@ func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false) -> v
 	_finta = finta
 	_in_balzo = false
 	var base := float((_forma_colpo.shape as RectangleShape2D).size.x) * 0.6
-	_forma_colpo.position.x = (base + (AFFONDO_PORTATA if affondo else 0.0)) * verso
+	var dati_m := MosseNemici.mossa(tipo, mossa)
+	var allungo := float(dati_m.get("portata", 0.0))
+	_forma_colpo.position.x = (base + (AFFONDO_PORTATA if affondo else 0.0) + allungo) * verso
 	_cambia(Stato.ATTACCO)
-	sprite.riproduci("attacco", true)
+	var anim := String(dati_m.get("animazione", "attacco"))
+	if not sprite.ha(anim):
+		anim = "attacco"
+	if mossa == "stoccata":
+		sprite.posa(anim, 0.0)   # la lama tirata indietro: resta ferma finché la stoccata non parte
+	else:
+		sprite.riproduci(anim, true, 1.0 / COMBO_VELOCE if concatenato else 1.0)   # i colpi concatenati sono più rapidi: anche il disegno
 
 
 func _attacca(g: Giocatore) -> void:
@@ -1107,6 +1163,9 @@ func _attacca(g: Giocatore) -> void:
 	velocity.x = 0.0
 	if _affondo and _t_stato < float(tempi[1]) and not (is_on_wall() or _vuoto_davanti()):
 		velocity.x = verso * AFFONDO_VELOCITA  # passo in avanti mentre carica il colpo
+	var dati_m := MosseNemici.mossa(tipo, mossa)
+	if mossa == "stoccata":
+		_stoccata(dati_m, tempi)
 	if _finta and _t_stato >= FINTA_MOMENTO:
 		# Finta: interrompe, aspetta che tu reagisca, poi colpisce davvero.
 		_finta = false
@@ -1119,8 +1178,9 @@ func _attacca(g: Giocatore) -> void:
 		for area in _colpo.get_overlapping_areas():
 			if area.get_meta("bersaglio", null) == g and g != null:
 				_colpo_dato = true
-				var danno := 2 if tipo == "bestione" else 1
-				if g.subisci(danno, global_position, 240.0 if tipo == "bestione" else 190.0, self):
+				var danno := 2 if tipo == "bestione" else int(dati_m.get("danno", 1))
+				var spinta := 240.0 if tipo == "bestione" else float(dati_m.get("spinta", 190.0))
+				if g.subisci(danno, global_position, spinta, self):
 					_danno_inflitto += danno
 		if tipo == "bestione" and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
 			_scossa_ascia()
@@ -1138,6 +1198,8 @@ func _attacca(g: Giocatore) -> void:
 		_combo_rimasti = 0
 		_veloce = false
 		_t_ricarica = maxf(0.25, (0.9 if tipo == "bestione" else 0.5) - 0.06 * potere - 0.02 * _forza)
+		if mossa == "stoccata":
+			_t_ricarica += 0.4   # la firma lascia scoperti: chi la schiva ha il tempo di rispondere
 		if _furioso:
 			_t_ricarica *= 0.6
 		_cambia(Stato.INSEGUE)
@@ -1178,6 +1240,8 @@ func _verifica_attacco() -> void:
 	# Verifica e ricorda: com'è andata questa tattica?
 	var usata := "finta" if tattica == "finta_colpo" else tattica
 	Memoria.esito_tattica(tipo, usata, _colpo_dato)
+	if mossa != "colpo" and stato == Stato.ATTACCO:
+		Memoria.esito_tattica(tipo, "mossa:" + mossa, _colpo_dato)
 	if _colpo_dato:
 		_mancati = 0
 	else:
@@ -1185,6 +1249,108 @@ func _verifica_attacco() -> void:
 	if _mancati >= 2 or _caso.randf() < 0.25:
 		_scegli_tattica()
 
+
+
+# ------------------------------------------------------------------ mosse (scheda: MosseNemici)
+
+func ha_mossa(nome: String) -> bool:
+	return mosse.has(nome)
+
+
+func portata_pericolo() -> float:
+	# Fin dove arriva il colpo in corso (il bot la legge per sapere quando difendersi): la stoccata allunga.
+	var base := 92.0 if tipo == "bestione" else 72.0
+	if stato == Stato.ATTACCO and mossa == "stoccata":
+		base += 50.0
+	return base
+
+
+func rotola() -> bool:
+	return _t_rotola > 0.0
+
+
+func _correggi_esito(nome: String) -> void:
+	# La mossa era stata contata come non riuscita all'inizio (parata alzata): è andata a segno.
+	var conti: Dictionary = Memoria.tattiche.get(tipo, {})
+	var c: Array = conti.get("mossa:" + nome, [0, 0])
+	if int(c[1]) < int(c[0]):
+		conti["mossa:" + nome] = [int(c[0]), int(c[1]) + 1]
+
+
+func _schiva_indietro(velocita: float, salto: float, durata: float) -> void:
+	velocity = Vector2(-verso * velocita, salto)
+	_t_balzo = durata
+	_schivata_in_corso = true
+	if sprite.ha("schiva"):
+		sprite.riproduci("schiva", true)
+
+
+func _spazio_dietro(g: Giocatore) -> bool:
+	# Dietro chi gioca c'è pavimento e niente muro: ci si può rotolare.
+	var spazio := get_world_2d().direct_space_state
+	var arrivo := Vector2(g.global_position.x + verso * 36.0, global_position.y)
+	var muro := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -16), arrivo + Vector2(verso * 10.0, -16),
+			Effetti.S_MONDO | Effetti.S_OGGETTI)
+	muro.exclude = [get_rid()]
+	if not spazio.intersect_ray(muro).is_empty():
+		return false
+	var terra := PhysicsRayQueryParameters2D.create(arrivo + Vector2(0, -16), arrivo + Vector2(0, 24),
+			Effetti.S_MONDO | Effetti.S_PIATTAFORME)
+	return not spazio.intersect_ray(terra).is_empty()
+
+
+func _inizia_rotolata() -> void:
+	var m := MosseNemici.mossa(tipo, "rotolata")
+	_t_rotola = float(m.get("durata", 0.4))
+	_verso_rotola = verso
+	_vita_rotola = vita
+	_t_parata = 0.0
+	sprite.riproduci("rotola", true)
+	Rapporto.conta("mossa_rotolata")
+	_rotola()
+
+
+func _rotola() -> void:
+	var m := MosseNemici.mossa(tipo, "rotolata")
+	verso = _verso_rotola
+	velocity.x = 0.0 if is_on_wall() or _vuoto_davanti() else _verso_rotola * float(m.get("velocita", 190.0))
+
+
+func _fine_rotolata() -> void:
+	if stato == Stato.MORTO:
+		return
+	Memoria.esito_tattica(tipo, "mossa:rotolata", vita == _vita_rotola)
+	velocity.x = 0.0
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	if g != null:
+		verso = 1 if g.global_position.x > global_position.x else -1   # si gira: è alle spalle di chi gioca
+	_verso_mostrato = verso   # niente mezzo giro: si rialza già girato
+	_t_ricarica = 0.0         # e colpisce subito
+
+
+func _stoccata(dati_m: Dictionary, tempi: Array) -> void:
+	# Mossa firma del Sepolto: lama tirata indietro e un lampo (il suo segnale), poi un affondo lungo.
+	var carica := float(dati_m.get("carica", 0.38))
+	if _t_stato < carica:
+		velocity.x = 0.0
+		if not _segnale_dato and _t_stato >= carica * 0.3:
+			_segnale_dato = true
+			var punta := global_position + Vector2(verso * 14.0, -22.0)   # la mano che stringe la lama
+			Effetti.scoppio(get_parent(), punta, Color(1.0, 0.92, 0.75), 7, 45.0, 0.3, 0.0, true, 0.8)
+			Suoni.suona("carica", global_position, -6.0, 1.5)
+			if Dispositivo.profilo.get("luci_doppie", true):
+				var lampo := Effetti.luce(Color(1.0, 0.9, 0.7), 22.0, 1.2, 12.0)
+				lampo.position = punta - global_position
+				add_child(lampo)
+				var tw := lampo.create_tween()
+				tw.tween_property(lampo, "energy", 0.0, 0.3)
+				tw.tween_callback(lampo.queue_free)
+			Rapporto.conta("segnali_stoccata")
+		return
+	if sprite.animazione == "stoccata" and not sprite.in_corso and sprite.fotogramma == 0:
+		sprite.riproduci("stoccata", true)
+	if _t_stato < float(tempi[1]) + 0.05 and not (is_on_wall() or _vuoto_davanti() or _corpo_davanti()):
+		velocity.x = verso * float(dati_m.get("affondo", 160.0))
 
 # ------------------------------------------------------------------ saltatore
 
@@ -1542,6 +1708,8 @@ func _reagisci_al_colpo(g: Giocatore, dx: float, dy: float) -> bool:
 	if _t_parata > 0.0:
 		velocity.x = 0.0
 		return true
+	if _t_rotola > 0.0 or _t_balzo > 0.0:
+		return false
 	if stato not in [Stato.INSEGUE, Stato.FERMO, Stato.PATTUGLIA] or not g.attacco_in_carica():
 		return false
 	if absf(dy) > 40.0 or absf(dx) > 72.0 or signf(dx) != float(verso) or _t_ricarica_parata > 0.0:
@@ -1552,8 +1720,7 @@ func _reagisci_al_colpo(g: Giocatore, dx: float, dy: float) -> bool:
 	# Contro un'arma lenta: un passo indietro mentre carichi, poi si risponde subito.
 	if lezione == "punisce_lente" and Armi.LENTE.has(famiglia) and tipo in CORPO_A_CORPO and is_on_floor() \
 			and _caso.randf() < 0.3 + 0.04 * _forza:
-		velocity = Vector2(-verso * 170.0, -90.0)
-		_t_balzo = 0.25
+		_schiva_indietro(170.0, -90.0, 0.25)
 		_t_ricarica = 0.0
 		_schivate += 1
 		Rapporto.conta("letture_arma")
@@ -1568,11 +1735,15 @@ func _reagisci_al_colpo(g: Giocatore, dx: float, dy: float) -> bool:
 			velocity.x = 0.0
 			sprite.riproduci("parata" if sprite.ha("parata") else "fermo", true)
 			Rapporto.conta("parate_nemici")
+			if ha_mossa("parata"):
+				Memoria.esito_tattica(tipo, "mossa:parata", false)   # diventa riuscita se para davvero (_parato)
 			return true
 	return false
 
 
 func _parato(da: Vector2) -> void:
+	if ha_mossa("parata"):
+		_correggi_esito("parata")
 	Effetti.impatto(get_parent(), global_position + Vector2(verso * 14.0, -30.0), "metallo", signf(global_position.x - da.x), 1.0)
 	_schivate += 1
 	_t_ricarica = 0.0   # risponde subito
@@ -1603,6 +1774,9 @@ func esposto() -> bool:
 
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
 	if stato == Stato.MORTO or stato == Stato.RISVEGLIO:
+		return false
+	if _t_rotola > 0.08 and tipo_colpo != "trappola":
+		Rapporto.conta("rotolate_schivate")   # rotolando non lo si prende (tranne nell'ultimo istante)
 		return false
 	var davanti := signf(da.x - global_position.x) == float(verso)
 	var famiglia: String = dettagli.get("famiglia", "")
@@ -1657,6 +1831,12 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 	_in_balzo = false
 	_combo_rimasti = 0
 	_t_parata = 0.0
+	if _t_rotola > 0.0:
+		_t_rotola = 0.0
+		Memoria.esito_tattica(tipo, "mossa:rotolata", false)
+	if _schivata_in_corso:
+		_schivata_in_corso = false
+		Memoria.esito_tattica(tipo, "mossa:schivata", false)
 	var stordisce := float(dettagli.get("stordisce", 0.0))
 	if era_stordito:
 		# Uno stordito colpito resta stordito fino alla fine del suo tempo (non si riprende prima) e non vola via.

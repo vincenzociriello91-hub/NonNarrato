@@ -937,3 +937,32 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   rapporto (`livello_pezzi`). Prove in `_prova_livelli` ("livelli a pezzi"). Il riuso di proiettili ed effetti (pool) non c'è:
   le stanze già costruite si riaccendono invece di ricostruirsi, i nemici restano gli stessi.
 
+## Mosse dei nemici, tappa del Sepolto (0.1.61, riga 10a, issue #16)
+
+- Scheda come dati: `dati/mosse_nemici.json` (per tipo: `nome`, `tetto`, `mosse` con `base` o `sblocco` {livello, ondata,
+  capacita: basta una}, `firma`, `animazione`, `tempi` [durata, inizio, fine], `danno`, `spinta`, campi propri della mossa).
+  `MosseNemici` (`script/mosse_nemici.gd`, statica): `attive(tipo, livello, ondata, capacita, caso, conti)` = base +
+  sbloccate fino al tetto (oltre il tetto: la firma, poi le più riuscite), `preferita(candidate, conti, caso)` (la più
+  riuscita, 20% a caso), `riuscita`, `tempi`, `mossa`. I conti stanno in `Memoria.tattiche[tipo]["mossa:<nome>"]`.
+- `Nemico.mosse` (in `_ready`), `mossa` (attacco in corso: `tempi_attacco()` legge la scheda, così il bot e la deviazione
+  vedono i tempi veri), `ha_mossa`, `portata_pericolo()` (il bot la usa in `_pericolo_da`: la stoccata arriva a 122 px).
+- Sepolto: colpo, schivata (`_schiva_indietro`, animazione "schiva"), parata (animazione "parata") di base; fendente
+  (livello 2 o ondata 2: si alterna al colpo nelle combinazioni, a volte da solo), rotolata (livello 3 o ondata 3:
+  `_inizia_rotolata`, passa attraverso chi gioca, `solido()` falso, intoccabile tranne gli ultimi 0,08 s, si rialza girato
+  e risponde subito; solo se dietro chi gioca c'è pavimento e niente muro, `_spazio_dietro`), stoccata firma (livello 5,
+  ondata 4 o capacità "combo": `_stoccata`, posa ferma 0,38 s con lampo sulla mano e suono "carica" acuto = il suo segnale,
+  poi affondo a 160 px/s, danno 2, ricarica +0,4 s). Tetto 2.
+- Una mossa nuova = voce nella scheda, animazione nella voce del foglio (`strumenti/render_sprite.json`), ramo in
+  `nemico.gd`, controllo in `_prova_mosse_nemici` (animazione in tutti e due i fogli, tempi dentro l'animazione).
+- Bot: contro chi para sceglie con `_voglia` fra colpo caricato, `_alle_spalle_contro` (rotolata e colpo alle spalle) e
+  attesa; contro chi rotola aspetta e si gira. Rapporto `bot.contro_mosse_nemici`; contatori `mossa_<nome>`,
+  `segnali_stoccata`, `rotolate_schivate`; copertura della partita `mosse_nemici`.
+- Animazioni scelte guardando i fotogrammi: secondo colpo `KK_Dualwield_Melee_Attack_Slice` (le clip UAL
+  Sword_Regular_A/B nel foglio del Sepolto finiscono con la lama all'indietro, KK_1H_Slice_Horizontal nasconde la lama
+  dietro il corpo), stoccata `KK_1H_Melee_Attack_Stab`, schivata `KK_Dodge_Backward`, rotolata `Roll`, parata
+  `KK_Block` solo 0-0,25 s (dopo il braccio sinistro si allunga come per uno scudo che il Sepolto non ha).
+- Misura con 16 Sepolti che sanno tutto (headless, questo computer): fisica 7-10 ms per fotogramma, come senza mosse
+  nuove. Il primo fotogramma dopo averne creati 16 insieme misura oltre un secondo: è la misura del motore rimasta
+  indietro (crearne uno costa 0,2 ms), non le mosse.
+- Foto: `strumenti/controllo/mosse_nemici.gd`.
+

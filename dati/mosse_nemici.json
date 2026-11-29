@@ -1,0 +1,15 @@
+{
+	"nota": "Scheda delle mosse dei nemici (ROADMAP riga 10, issue #16). Per ogni tipo: le mosse di base (sempre) e quelle che si sbloccano crescendo (basta una condizione: livello da veterano, ondata, capacità della nemesi). Il tetto dice quante mosse sbloccate può avere insieme; se ne ha di più, tiene la mossa firma e quelle che hanno funzionato di più (Memoria). tempi = [durata, inizio e fine della parte che fa male] in secondi. Una mossa nuova = una voce qui, l'animazione nel foglio (strumenti/render_sprite.json) e il suo ramo in nemico.gd.",
+	"scheletro": {
+		"nome": "Sepolto",
+		"tetto": 2,
+		"mosse": {
+			"colpo": {"base": true, "animazione": "attacco", "tempi": [0.86, 0.40, 0.56], "danno": 1, "spinta": 190},
+			"schivata": {"base": true, "animazione": "schiva"},
+			"parata": {"base": true, "animazione": "parata"},
+			"fendente": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "attacco2", "tempi": [0.71, 0.32, 0.46], "danno": 1, "spinta": 170},
+			"rotolata": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "rotola", "durata": 0.4, "velocita": 190},
+			"stoccata": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "combo"}, "animazione": "stoccata", "tempi": [1.35, 0.6, 0.76], "danno": 2, "spinta": 240, "carica": 0.38, "affondo": 160, "portata": 30}
+		}
+	}
+}

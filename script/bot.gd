@@ -60,6 +60,7 @@ var _difese_in_cammino := 0      # frecce e sfere schivate mentre camminava
 var _tesori_bot := {}
 var _piastre_saltate := 0
 var _alle_spalle := 0            # volte che è passato alle spalle del bestione
+var _contro_mosse := {}          # risposte alle mosse dei nemici (parate, rotolate) per il rapporto
 var _usa_tiri := true            # spento quando una fase vuole provare il corpo a corpo
 var _stanza_segnalata: Node = null
 var _fase_interrotta := false
@@ -121,6 +122,9 @@ const NOMI_PROVE := {"movimento": "movimento", "oggetti": "casse e barili", "tas
 		"armi_da_mischia": "armi da mischia", "armi_a_distanza": "armi a distanza", "colpi": "colpi caricati e parate",
 		"livello": "livello costruito"}
 # Colpi che si sentono (0.1.43): quanto spesso il bot prova le mosse nuove (poi conta com'è andata, per tipo di nemico).
+const CONTATORI_MOSSE_NEMICI := {"schivata": "balzi_nemici", "parata": "parate_nemici", "fendente": "mossa_fendente",
+		"rotolata": "mossa_rotolata", "stoccata": "mossa_stoccata"}
+const VOGLIA_ALLE_SPALLE := 0.4       # contro chi para: rotolargli attraverso e colpirlo alle spalle
 const VOGLIA_CARICATO_PARATA := 0.5    # contro chi para (lo scheletro con lo scudo alzato): il colpo pieno rompe la guardia
 const VOGLIA_CARICATO_BESTIONE := 0.35 # contro il bestione da davanti: in alternativa alla magia e al rotolo alle spalle
 const VOGLIA_CARICATO_SCOPERTO := 0.25 # contro chi non può colpire subito (dorme, gira le spalle, ricarica)
@@ -1007,7 +1011,7 @@ func _pericolo_da(n: Nemico) -> String:
 	var d := n.global_position - g.global_position
 	var t := float(n.get("_t_stato"))
 	var tempi := n.tempi_attacco()
-	var portata := 92.0 if n.tipo == "bestione" else 72.0
+	var portata := n.portata_pericolo()   # la stoccata del Sepolto arriva più lontano
 	if n.stato == Nemico.Stato.ATTACCO and not n.get("_in_balzo") and t < float(tempi[1]) - 0.06 \
 			and absf(d.x) < portata and absf(d.y) < 40.0:
 		return "colpo"
@@ -1370,6 +1374,32 @@ func _ricorda_mossa(tipo: String, mossa: String, ok: bool) -> void:
 	_mosse[tipo][mossa] = [int(c[0]) + 1, int(c[1]) + (1 if ok else 0)]
 
 
+func _alle_spalle_contro(n: Nemico) -> void:
+	# Contro chi para da davanti: gli si rotola attraverso e lo si colpisce alle spalle prima che si giri.
+	# Riuscito se lo ferisce senza essere colpito; il conto decide quanto spesso riprovarci (_voglia).
+	var tipo := n.tipo
+	var vita_n := n.vita
+	var vita_mia := _g().vita
+	var v := 1 if n.global_position.x > _g().global_position.x else -1
+	var avanti := "destra" if v > 0 else "sinistra"
+	await _premi_insieme(avanti, "rotola")
+	Input.action_release(avanti)
+	for k in 40:
+		if _g().stato != Giocatore.Stato.ROTOLATA:
+			break
+		await _fotogrammi(1)
+	if is_instance_valid(n) and n.stato != Nemico.Stato.MORTO \
+			and signf(n.global_position.x - _g().global_position.x) == float(-v):
+		await _guarda(-v)
+		await _tocca("attacca")
+		await _fotogrammi(10)
+	var ok := (not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO or n.vita < vita_n) and _g().vita >= vita_mia
+	_contro_mosse["alle_spalle_provate"] = int(_contro_mosse.get("alle_spalle_provate", 0)) + 1
+	if ok:
+		_contro_mosse["alle_spalle_riuscite"] = int(_contro_mosse.get("alle_spalle_riuscite", 0)) + 1
+	_ricorda_mossa(tipo, "alle_spalle", ok)
+
+
 func _caricato_contro(n: Nemico, mossa: String = "caricato", pieno: bool = true) -> void:
 	# Un colpo caricato in combattimento: riuscito se ferisce o stordisce senza che il bot sia colpito.
 	var tipo := n.tipo
@@ -1548,14 +1578,27 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 				await _fotogrammi(8)
 				Input.action_release("sinistra" if v > 0 else "destra")
 				continue
+		if n.rotola():
+			# Il Sepolto rotola attraverso: colpirlo ora è a vuoto. Si aspetta e ci si gira verso dove si rialza.
+			Input.action_release(avanti)
+			_contro_mosse["rotolate_viste"] = int(_contro_mosse.get("rotolate_viste", 0)) + 1
+			await _fotogrammi(2)
+			if is_instance_valid(n):
+				await _guarda(1 if n.global_position.x > _g().global_position.x else -1)
+			continue
 		if n.sta_parando() and absf(d.x) < 70.0:
-			# Para: non si colpisce lo scudo, si aspetta (o si gira attorno); oppure un colpo caricato pieno la rompe.
+			# Para: non si colpisce lo scudo. Tre risposte, scelte secondo com'è andata contro questo tipo:
+			# un colpo caricato pieno rompe la guardia, rotolargli alle spalle (para solo da davanti), aspettare.
 			if scegli:
 				prossima_scelta = Engine.get_physics_frames() + 75
 				if _voglia(n.tipo, "caricato", VOGLIA_CARICATO_PARATA):
 					await _caricato_contro(n)
 					continue
+				if absf(d.x) < 60.0 and _voglia(n.tipo, "alle_spalle", VOGLIA_ALLE_SPALLE):
+					await _alle_spalle_contro(n)
+					continue
 			Input.action_release(avanti)
+			_contro_mosse["parate_aspettate"] = int(_contro_mosse.get("parate_aspettate", 0)) + 1
 			await _fotogrammi(4)
 			continue
 		# Il bestione para da davanti: magia da lontano, oppure gli si rotola alle spalle.
@@ -3632,6 +3675,11 @@ func _osserva_copertura() -> void:
 	_atteso("ondate", "sogno completato")
 	if stanza.sogno_completato and not _coperto("ondate", "sogno completato"):
 		_segna("ondate", "sogno completato")
+	# Mosse dei nemici viste (scheda MosseNemici): crescono con veterani e ondate, quindi alcune arrivano tardi.
+	for nome: String in CONTATORI_MOSSE_NEMICI:
+		_atteso("mosse_nemici", nome)
+		if not _coperto("mosse_nemici", nome) and Rapporto.contatore(CONTATORI_MOSSE_NEMICI[nome]) > 0:
+			_segna("mosse_nemici", nome)
 
 
 func _segna_una_volta(gruppo: String, nome: String, cosa: Node) -> void:
@@ -4934,6 +4982,7 @@ func _esito(motivo: String) -> Dictionary:
 					"frecce": Rapporto.contatore("tiri_frecce")},
 			"munizioni_raccolte": Rapporto.contatore("munizioni_raccolte"),
 			"alle_spalle_del_bestione": _alle_spalle,
+			"contro_mosse_nemici": _contro_mosse,
 			"parate_bestione": Rapporto.contatore("parate_bestione"),
 			"cariche_bestione": Rapporto.contatore("cariche_bestione"),
 			"picchiate_pipistrello": Rapporto.contatore("picchiate_pipistrello"),

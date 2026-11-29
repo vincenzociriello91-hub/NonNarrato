@@ -321,6 +321,7 @@ func _esegui() -> void:
 	await _prova_figure()
 	await _prova_sensazioni()
 	await _prova_colpi()
+	await _prova_mosse_nemici()
 	await _prova_disposizione()
 	_prova_proporzioni()
 	_prova_armonia()
@@ -2008,6 +2009,140 @@ func _bersaglio_colpi(tipo: String, dx: float) -> Nemico:
 	_principale.stanza.add_child(n)
 	n.set_physics_process(false)
 	return n
+
+
+func _prova_mosse_nemici() -> void:
+	# Moveset del Sepolto (0.1.61, ROADMAP riga 10a, issue #16): scheda come dati, sblocchi, tetto, mosse nel gioco.
+	var scheda := MosseNemici.di("scheletro")
+	var mosse: Dictionary = scheda.get("mosse", {})
+	var base := mosse.keys().filter(func(k: String) -> bool: return (mosse[k] as Dictionary).get("base", false))
+	var firme := mosse.keys().filter(func(k: String) -> bool: return (mosse[k] as Dictionary).get("firma", false))
+	_verifica("mosse: la scheda del Sepolto si legge, con mosse di base, una firma e un tetto",
+			base.has("colpo") and base.has("schivata") and base.has("parata") and firme.size() == 1 and int(scheda.get("tetto", 0)) >= 1,
+			"base %s, firma %s" % [base, firme])
+	# Ogni mossa ha la sua animazione nei due fogli; i tempi dei colpi stanno dentro l'animazione (non la tagliano).
+	var mancano: Array = []
+	var tempi_storti: Array = []
+	for foglio in ["scheletro", "scheletro_x2"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % foglio))
+		var anims: Dictionary = d.get("animazioni", {})
+		for nome: String in mosse:
+			var m: Dictionary = mosse[nome]
+			var anim := String(m.get("animazione", ""))
+			if not anims.has(anim):
+				mancano.append("%s:%s" % [foglio, anim])
+				continue
+			var t: Array = m.get("tempi", [])
+			if t.size() == 3:
+				var dur := float((anims[anim]["frame"] as Array).size()) / float(anims[anim]["fps"]) + float(m.get("carica", 0.0))
+				if not (float(t[1]) < float(t[2]) and float(t[2]) < float(t[0]) and absf(dur - float(t[0])) < 0.15):
+					tempi_storti.append("%s %.2f/%s" % [nome, dur, t])
+	_verifica("mosse: ogni mossa ha la sua animazione nei fogli", mancano.is_empty(), str(mancano))
+	_verifica("mosse: i tempi dei colpi stanno nell'animazione", tempi_storti.is_empty(), str(tempi_storti))
+	# Sblocchi crescendo e tetto.
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 7
+	var nuovo := MosseNemici.attive("scheletro", 0, 1, [], caso)
+	var liv2 := MosseNemici.attive("scheletro", 2, 1, [], caso)
+	var ond3 := MosseNemici.attive("scheletro", 0, 3, [], caso)
+	var tutto := MosseNemici.attive("scheletro", 9, 4, ["combo"], caso)
+	var nemesi := MosseNemici.attive("scheletro", 0, 1, ["combo"], caso)
+	var tetto := int(scheda.get("tetto", 0))
+	_verifica("mosse: un Sepolto nuovo sa solo le mosse di base", nuovo.size() == base.size(), str(nuovo))
+	_verifica("mosse: crescendo (veterano, ondata, capacità della nemesi) se ne sbloccano altre",
+			liv2.has("fendente") and ond3.has("rotolata") and nemesi.has("stoccata"), "%s / %s / %s" % [liv2, ond3, nemesi])
+	_verifica("mosse: mai più del tetto e la mossa firma resta", tutto.size() == base.size() + tetto and tutto.has(firme[0]), str(tutto))
+	var conti := {"mossa:rotolata": [10, 9], "mossa:fendente": [10, 1]}
+	var scelte := {}
+	for i in 200:
+		var m := MosseNemici.preferita(["fendente", "rotolata"], conti, caso)
+		scelte[m] = int(scelte.get(m, 0)) + 1
+	var migliori := MosseNemici.attive("scheletro", 9, 4, [], caso, conti)
+	_verifica("mosse: sceglie quelle che hanno funzionato (con un po' di esplorazione)",
+			int(scelte.get("rotolata", 0)) > 150 and int(scelte.get("fendente", 0)) > 5 and migliori.has("rotolata") and not migliori.has("fendente"),
+			"%s, attive %s" % [scelte, migliori])
+
+	# Nel gioco: un Sepolto che sa tutto davanti a chi gioca.
+	var memoria := Memoria.stato()
+	_principale.ricomincia_stanza()
+	await _fotogrammi(20)
+	var stanza: Stanza = _principale.stanza
+	stanza.ondate_attive = false
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		n.remove_from_group("nemici")
+		n.queue_free()
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	var g := _g()
+	g.vita = Giocatore.VITA_MASSIMA
+	var s := _bersaglio_colpi("scheletro", 30.0)
+	await _fotogrammi(2)
+	s.mosse = base + ["fendente", "rotolata", "stoccata"]
+	# Fendente: nelle combinazioni si alterna al colpo, con la sua animazione e i suoi tempi.
+	s.mossa = "colpo"
+	s.call("_inizia_attacco", false, false, true)
+	var primo := [s.mossa, s.sprite.animazione, s.tempi_attacco()]
+	s.call("_inizia_attacco", false, false, true)
+	_verifica("mosse: il fendente si alterna al colpo nelle combinazioni, con animazione e tempi suoi",
+			primo[0] == "fendente" and primo[1] == "attacco2" and s.mossa == "colpo"
+			and absf(float(primo[2][0]) - float(MosseNemici.tempi("scheletro", "fendente")[0]) * Nemico.COMBO_VELOCE) < 0.001,
+			"%s poi %s" % [primo, s.mossa])
+	# Schivata: balzo indietro con la sua animazione.
+	s.call("_cambia", Nemico.Stato.INSEGUE)
+	s.call("_schiva_indietro", 150.0, -110.0, 0.3)
+	_verifica("mosse: la schivata ha la sua animazione", s.sprite.animazione == "schiva", s.sprite.animazione)
+	s.queue_free()
+	await _fotogrammi(2)
+	# Rotolata: passa attraverso chi gioca, non si lascia colpire, si rialza alle sue spalle già girato.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	s = _bersaglio_colpi("scheletro", 30.0)
+	s.mosse = base + ["rotolata"]
+	await _fotogrammi(2)
+	s.set_physics_process(true)
+	s.call("_cambia", Nemico.Stato.INSEGUE)
+	s.call("_inizia_rotolata")
+	await _fotogrammi(6)
+	var attraversabile := not s.solido()
+	var schivato := not s.subisci(1, g.global_position, 100.0, "mischia", {"famiglia": "spada"})
+	for i in 40:
+		await _fotogrammi(1)
+		if not s.rotola():
+			break
+	await _fotogrammi(1)
+	var dietro := s.global_position.x < g.global_position.x - 4.0
+	var girato := s.verso == 1
+	_verifica("mosse: la rotolata passa attraverso chi gioca senza farsi colpire e si rialza alle spalle, girata",
+			attraversabile and schivato and dietro and girato and s.vita == s.get("_vita_massima"),
+			"attraversabile %s, schivato %s, x %.0f contro %.0f, verso %d" % [attraversabile, schivato, s.global_position.x, g.global_position.x, s.verso])
+	s.queue_free()
+	await _fotogrammi(2)
+	# Stoccata (firma): segnale, affondo lungo, danno 2, portata di pericolo più lunga; la memoria la conta.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	s = _bersaglio_colpi("scheletro", 95.0)
+	s.mosse = base + ["stoccata"]
+	await _fotogrammi(2)
+	var segnali := Rapporto.contatore("segnali_stoccata")
+	var prove_prima := int(((Memoria.tattiche.get("scheletro", {}) as Dictionary).get("mossa:stoccata", [0, 0]))[0])
+	var x0 := s.global_position.x
+	var vita0 := g.vita
+	s.set_physics_process(true)
+	s.call("_inizia_attacco", false, false, false, "stoccata")
+	var portata := s.portata_pericolo()
+	var posa_ferma := s.sprite.animazione == "stoccata" and not s.sprite.in_corso
+	for i in 90:
+		await _fotogrammi(1)
+		if s.stato != Nemico.Stato.ATTACCO:
+			break
+	var prove_dopo := int(((Memoria.tattiche.get("scheletro", {}) as Dictionary).get("mossa:stoccata", [0, 0]))[0])
+	_verifica("mosse: la stoccata si annuncia, affonda, colpisce forte da lontano e la memoria la conta",
+			Rapporto.contatore("segnali_stoccata") == segnali + 1 and posa_ferma and x0 - s.global_position.x > 20.0
+			and vita0 - g.vita == 2 and portata > 100.0 and prove_dopo == prove_prima + 1,
+			"segnale %d, avanzato %.0f px, danno %d, portata %.0f, prove %d -> %d" % [Rapporto.contatore("segnali_stoccata") - segnali,
+			x0 - s.global_position.x, vita0 - g.vita, portata, prove_prima, prove_dopo])
+	s.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	Memoria.ripristina_stato(memoria)
+	await _fotogrammi(2)
 
 
 func _prova_colpi() -> void:

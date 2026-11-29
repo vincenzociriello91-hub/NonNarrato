@@ -1,5 +1,19 @@
 # Novità di NonNarrato
 
+## 0.1 — Il Sepolto impara a combattere
+
+- **Il Sepolto ha mosse nuove**: un secondo colpo diverso dal primo (si alterna nelle combinazioni), una rotolata con
+  cui ti passa attraverso e ti colpisce alle spalle, e la sua mossa speciale, la **stoccata**: tira indietro la lama,
+  un lampo sulla mano la annuncia, poi affonda da lontano e fa male il doppio. Dopo la stoccata resta scoperto.
+- **Le mosse si imparano crescendo**: all'inizio il Sepolto sa solo colpire, schivare e parare; il secondo colpo
+  arriva con l'esperienza o dalla seconda ondata, la rotolata dalla terza, la stoccata dalla quarta (o subito, se è
+  una nemesi che ha imparato le combinazioni). Ne tiene al massimo due insieme, e sceglie quelle che con te hanno
+  funzionato di più.
+- **La schivata e la parata ora si vedono**: balzo all'indietro e posa di guardia hanno la loro animazione.
+- **Il bot impara a battere chi para**: prova il colpo caricato, la rotolata alle spalle o l'attesa, e ricorda cosa
+  funziona; quando il Sepolto rotola non colpisce a vuoto e si gira verso di lui.
+- I colpi concatenati dei nemici ora hanno il disegno veloce quanto il colpo.
+
 ## 0.1 — Livelli grandi senza scatti
 
 - **Le stanze di un livello si costruiscono a pezzi**: solo quella dove sei e le vicine; le altre si preparano

@@ -13,6 +13,8 @@ I `.gd` si lanciano con `DISPLAY=:77 godot --rendering-driver opengl3 --path . -
 - `neri.py FOTO`: cerca blocchi neri pieni in una foto.
 - `tavola.py CARTELLA_FOGLI USCITA [nomi]` e `croma.py CARTELLA_FOGLI`: tavola di confronto dei fogli e misure di colore
   e luminosità (usano `misura_lib.py`).
+- `mosse_nemici.gd`: mosse dei nemici nel gioco vero, una riga per mossa, ritagli ingranditi fra chi gioca e il nemico
+  (`--file=PATH [--tipo=scheletro] [--ogni=3]`, con `--resolution 1496x672`).
 - `itch_dl.sh`: scarica i pacchetti gratuiti di Quaternius da itch.io (copiarlo in una cartella di lavoro).
 
 Persi con le sessioni vecchie (non erano nel repository): `sul_posto.gd` e `tremolio.gd` (nemici che camminano sul posto o
