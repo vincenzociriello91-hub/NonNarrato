@@ -1,6 +1,7 @@
 extends SceneTree
 # Foto di ogni zona della mappa con i tasti a schermo (controllo da giocatore, issue #7).
 # DISPLAY=:77 godot --rendering-driver opengl3 --resolution 1496x672 --path . -s res://strumenti/foto_zone.gd -- --cartella=DIR [--qualita=alta] [--solo=nome,nome]
+# [--livello=nome --seme=N]: invece della stanza di prova, un livello costruito dai dati (una foto per stanza, fase 14.1).
 # Rimette com'erano qualità e modo dei comandi (non tocca la memoria). Le zone sono in Stanza.ZONE_FOTO.
 
 
@@ -36,9 +37,14 @@ func _vai() -> void:
 		await process_frame
 	p.call("_entra", false)
 	await _attendi(120)
+	var nome_livello := _arg("livello", "")
+	if nome_livello != "":
+		var L := load("res://script/livello.gd") as GDScript
+		p.set("livello_attivo", L.call("costruisci", L.call("carica", nome_livello), int(_arg("seme", "1"))))
+		p.call("ricomincia_stanza")
+		await _attendi(60)
 	var solo := _arg("solo", "")
-	# Dalla stanza già creata: nominare Stanza qui la compilerebbe prima che il gioco sia pronto.
-	var zone: Array = (p.get("stanza").get_script() as GDScript).get_script_constant_map()["ZONE_FOTO"]
+	var zone: Array = p.get("stanza").call("zone_foto")
 	for z: Array in zone:
 		if solo != "" and not (z[0] as String) in solo.split(","):
 			continue

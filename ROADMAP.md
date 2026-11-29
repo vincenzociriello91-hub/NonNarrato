@@ -85,9 +85,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    prossimo punto). Avvio con argomenti da `am start` e tasto "Fai giocare il bot: solo partita"; comando esatto in
    `CLAUDE.md`; controllo in `test/prova.gd`. Insieme, i punti dei rapporti della Odin (issue #12 e #14, fase 11.5).
    Fatta nella 0.1.57 (provata sul computer; sulla Odin da provare quando è accesa: `--es nonnarrato_bot partita`).
-8. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
+8. [x] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
    telecamera per stanza. Via di mezzo decisa da Vincenzo il 29/11/2026: stanze del tema di ogni livello mescolate solo
    dentro quel livello, lungo una traccia con le parti fisse (ingresso, frammenti, mid boss, boss, storia).
+   Fatta nella 0.1.58: formato e costruttore, livello d'esempio della cripta, telecamera per stanza, bot e prove sui
+   livelli costruiti. Restano per le righe dopo: caricamento a pezzi (riga 9), meccanismi, acqua e pareti nei dati delle
+   stanze (righe 16-22), la partita vera su un livello costruito (riga 36, struttura della partita).
 9. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
 10. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.

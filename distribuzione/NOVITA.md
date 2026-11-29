@@ -1,5 +1,15 @@
 # Novità di NonNarrato
 
+## 0.1 — Livelli fatti di stanze che cambiano a ogni sogno
+
+- **Livelli come dati**: un livello ora è una scheda con il suo tema, la sua traccia e le sue stanze fatte a mano.
+  A ogni sogno le stanze si mescolano, ma solo dentro lo stesso livello, e le parti fisse (ingresso, stanza del
+  frammento, uscita) restano sempre al loro posto. È la base su cui verranno costruiti i mondi.
+- **Telecamera per stanza**: in un livello la telecamera mostra la stanza dove sei, con le sue pareti, e passa alla
+  successiva quando attraversi il varco.
+- **Un livello d'esempio della cripta** (9 stanze, 35 combinazioni diverse su 40 sogni): per ora lo gioca solo il bot,
+  che lo attraversa dall'ingresso all'uscita combattendo. La stanza di prova resta quella di sempre.
+
 ## 0.1 — Il bot può giocare solo la partita vera
 
 - **Bot: solo partita**: nel menu di pausa un tasto nuovo fa giocare al bot soltanto la partita vera, come una persona,

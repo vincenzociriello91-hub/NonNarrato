@@ -310,6 +310,7 @@ func _esegui() -> void:
 	await _prova_da_giocatore()
 	await _prova_hud()
 	_prova_avvio_bot()
+	await _prova_livelli()
 	await _prova_riscaldo()
 	await _prova_trappole_bot()
 	_prova_navigatore_impara()
@@ -1002,6 +1003,58 @@ func _prova_riscaldo() -> void:
 			and int((Rapporto.get("_registro") as Object).get("totale")) == errori_prima,
 			"interrotti %d, errori %d -> %d" % [int(_principale.get("giri_interrotti")) - interrotti, errori_prima,
 			int((Rapporto.get("_registro") as Object).get("totale"))])
+
+
+func _prova_livelli() -> void:
+	# Fase 14.1: livelli come dati. Il costruttore rispetta la traccia (slot fissi nello stesso ordine), mescola le stanze
+	# solo dentro il livello, rifà lo stesso livello con lo stesso seme, e ogni livello costruito si attraversa.
+	var def := Livello.carica("cripta_prova")
+	var traccia: Array = def["traccia"]
+	var sequenze := {}
+	var difetti: Array = []
+	var senza_strada: Array = []
+	var fuori_traccia: Array = []
+	for seme in range(1, 41):
+		var l := Livello.costruisci(def, seme)
+		difetti.append_array(Livello.controlla(l).map(func(e: String) -> String: return "%d: %s" % [seme, e]))
+		if l.is_empty():
+			continue
+		var tipi: Array = l["stanze"].map(func(st: Dictionary) -> String: return st["tipo"])
+		if tipi != traccia:
+			fuori_traccia.append(seme)
+		sequenze[str(l["stanze"].map(func(st: Dictionary) -> String: return st["nome"]))] = true
+		var nav := Navigatore.new(l["superfici"], [])
+		var da := nav.superficie_per(l["inizio"])
+		var a := nav.superficie_per(l["uscita"])
+		if da == "" or a == "" or (da != a and nav.percorso(da, a).is_empty()):
+			senza_strada.append(seme)
+	_verifica("livelli: 40 sogni, nessun difetto (stanze sovrapposte, cose nella pietra, inizio e uscita)", difetti.is_empty(), str(difetti.slice(0, 6)))
+	_verifica("livelli: la traccia resta la stessa (ingresso, frammento, uscita sempre al loro posto)", fuori_traccia.is_empty(), str(fuori_traccia))
+	_verifica("livelli: da ogni ingresso si arriva all'uscita", senza_strada.is_empty(), "semi senza strada %s" % [senza_strada])
+	_verifica("livelli: le stanze si mescolano (almeno 10 livelli diversi su 40)", sequenze.size() >= 10, "%d diversi" % sequenze.size())
+	_verifica("livelli: stesso seme, stesso livello", str(Livello.costruisci(def, 7)) == str(Livello.costruisci(def, 7)))
+	var senza_uscita := def.duplicate(true)
+	senza_uscita["stanze"] = (senza_uscita["stanze"] as Array).filter(func(st: Dictionary) -> bool: return st["tipo"] != "uscita")
+	_verifica("livelli: se manca un tipo di stanza il costruttore non inventa niente", Livello.costruisci(senza_uscita, 1).is_empty())
+	# Telecamera per stanza: in ogni stanza i limiti sono quelli della stanza (muri compresi).
+	var l := Livello.costruisci(def, 3)
+	_principale.livello_attivo = l
+	_principale.ricomincia_stanza()
+	await _fotogrammi(10)
+	var sbagliate: Array = []
+	for st: Dictionary in l["stanze"]:
+		await _sposta(st["punto"])
+		await _fotogrammi(6)
+		var cam := _g().camera
+		var atteso := Rect2i((st["rett"] as Rect2).grow(Livello.MURO))
+		var visto := Rect2i(cam.limit_left, cam.limit_top, cam.limit_right - cam.limit_left, cam.limit_bottom - cam.limit_top)
+		if visto != atteso:
+			sbagliate.append("%s %s invece di %s" % [st["nome"], visto, atteso])
+	_verifica("livelli: la telecamera mostra la stanza dove sei", sbagliate.is_empty(), str(sbagliate))
+	_verifica("livelli: zone da fotografare = una per stanza", _principale.stanza.zone_foto().size() == l["stanze"].size())
+	_principale.livello_attivo = {}
+	_principale.ricomincia_stanza()
+	await _fotogrammi(10)
 
 
 func _prova_avvio_bot() -> void:

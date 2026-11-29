@@ -473,6 +473,7 @@ func _nuova_stanza(ondata_iniziale: int = 1) -> void:
 		Suoni.stanza_tolta()
 		stanza.queue_free()
 	stanza = Stanza.new()
+	stanza.livello = livello_attivo
 	stanza.ondata = ondata_iniziale   # riprendendo un sogno: i caduti tornano già con l'esperienza di quell'ondata
 	mondo.add_child(stanza)
 	stanza.giocatore.morto.connect(_su_morte)
@@ -480,6 +481,7 @@ func _nuova_stanza(ondata_iniziale: int = 1) -> void:
 
 
 var _riscaldo_finito := false
+var livello_attivo: Dictionary = {}   # livello costruito dai dati (fase 14.1); vuoto = la stanza di prova
 var giri_interrotti := 0   # giri delle zone interrotti perché la stanza è cambiata (per le prove)
 signal riscaldo_finito
 
@@ -495,7 +497,7 @@ func _giro_delle_zone() -> void:
 	mondo.add_child(occhio)
 	occhio.make_current()
 	la_stanza.call("_sagome_per_zona", true)
-	for z: Array in Stanza.ZONE_FOTO:
+	for z: Array in la_stanza.zone_foto():
 		occhio.global_position = (z[1] as Vector2) + Vector2(0, -60)
 		await get_tree().process_frame
 		if not is_instance_valid(la_stanza) or la_stanza != stanza:

@@ -1,0 +1,247 @@
+class_name Livello
+extends RefCounted
+# Livelli come dati (fase 14.1, decisione di Vincenzo del 29/11/2026: "via di mezzo").
+# Un livello è un file JSON in res://livelli/ con il suo tema, la sua traccia e le sue stanze fatte a mano.
+# A ogni sogno il costruttore mescola le stanze, ma solo quelle di quel livello e lungo la traccia:
+# gli slot fissi (ingresso, frammenti, mid boss, boss, uscita) ci sono sempre e nello stesso ordine,
+# cambia quale stanza riempie ogni slot. Come Dead Cells (Bénard, "a hybrid approach", 2017): per ogni slot
+# si prova una stanza a caso del tipo giusto e con le uscite giuste, finché ne va bene una.
+#
+# Stanza (coordinate locali: 0,0 in alto a sinistra):
+#   nome, tipo, largo, alto, uscite {"sx": y del pavimento, "dx": y}, blocchi [[x,y,l,a]], piattaforme [[x,y,l]],
+#   torce [[x,y]], arredi [[foglio,x,y]], nemici [[tipo,x,y,dorme]], forzieri [[x,y]], inizio [x,y] (solo ingresso),
+#   uscita [x,y] (solo uscita), muro (sigle del muro di fondo, come Stanza.SIGLE; "" = muro pieno).
+# Le pareti con il varco delle uscite e il soffitto li mette il costruttore.
+
+const CARTELLA := "res://livelli/"
+const MURO := 48.0                 # spessore di pareti e soffitto
+const VARCO := 112.0               # altezza del varco di un'uscita (un umano è alto 45 px, si passa anche saltando)
+const TESTA := 48.0                # spazio libero sopra una superficie perché ci si possa stare in piedi
+
+
+static func carica(nome: String) -> Dictionary:
+	var testo := FileAccess.get_file_as_string(CARTELLA + nome + ".json")
+	var dati: Variant = JSON.parse_string(testo)
+	return dati if typeof(dati) == TYPE_DICTIONARY else {}
+
+
+static func costruisci(def: Dictionary, seme: int) -> Dictionary:
+	# Il livello di questo sogno: le stanze scelte, messe in fila, in coordinate del mondo. {} se la traccia
+	# non si può riempire (una stanza di un tipo che manca o uscite che non combaciano).
+	var caso := RandomNumberGenerator.new()
+	caso.seed = seme
+	var usate := {}
+	var scelte: Array = []
+	var origine := Vector2.ZERO
+	var y_uscita := 0.0
+	var traccia: Array = def.get("traccia", [])
+	for k in traccia.size():
+		var slot: String = traccia[k]
+		var adatte: Array = []
+		for s: Dictionary in def.get("stanze", []):
+			if s["tipo"] == slot and not usate.has(s["nome"]) and _uscite_giuste(s, k == 0, k == traccia.size() - 1):
+				adatte.append(s)
+		if adatte.is_empty():
+			return {}
+		var s: Dictionary = adatte[caso.randi() % adatte.size()]
+		usate[s["nome"]] = true
+		if not scelte.is_empty():
+			# L'uscita a sinistra di questa stanza sta alla stessa quota dell'uscita a destra della precedente.
+			origine.y = y_uscita - float(s["uscite"]["sx"])
+		scelte.append({"def": s, "origine": origine})
+		if s["uscite"].has("dx"):
+			y_uscita = origine.y + float(s["uscite"]["dx"])
+		origine.x += float(s["largo"]) + MURO   # fra due stanze il muro di confine col varco
+	return _in_mondo(def, scelte, seme)
+
+
+static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
+	var u: Dictionary = s.get("uscite", {})
+	return (u.has("sx") != prima) and (u.has("dx") != ultima)
+
+
+static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
+	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
+			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": []}
+	for i in scelte.size():
+		var s: Dictionary = scelte[i]["def"]
+		var o: Vector2 = scelte[i]["origine"]
+		var rett := Rect2(o, Vector2(float(s["largo"]), float(s["alto"])))
+		var blocchi: Array = []
+		for b: Array in s.get("blocchi", []):
+			blocchi.append(Rect2(o + Vector2(b[0], b[1]), Vector2(b[2], b[3])))
+		l["blocchi"].append_array(blocchi)
+		var piattaforme: Array = []
+		for p: Array in s.get("piattaforme", []):
+			piattaforme.append([o.x + float(p[0]), o.y + float(p[1]), float(p[2])])
+		l["piattaforme"].append_array(piattaforme)
+		for t: Array in s.get("torce", []):
+			l["torce"].append(o + Vector2(t[0], t[1]))
+		for a: Array in s.get("arredi", []):
+			l["arredi"].append([a[0], o + Vector2(a[1], a[2])])
+		for n: Array in s.get("nemici", []):
+			l["nemici"].append([n[0], o + Vector2(n[1], n[2]), bool(n[3]) if n.size() > 3 else false])
+		for f: Array in s.get("forzieri", []):
+			l["forzieri"].append(o + Vector2(f[0], f[1]))
+		if s.has("inizio"):
+			l["inizio"] = o + Vector2(s["inizio"][0], s["inizio"][1])
+		if s.has("uscita"):
+			l["uscita"] = o + Vector2(s["uscita"][0], s["uscita"][1])
+		l["muro"].append({"rett": rett, "sigle": s.get("muro", ""), "seme": seme + i})
+		l["stanze"].append({"nome": s["nome"], "tipo": s["tipo"], "rett": rett, "punto": _punto_della_stanza(s, o)})
+	l["blocchi"].append_array(_pareti(scelte))
+	l["superfici"] = superfici_di(l["blocchi"], l["piattaforme"], scelte)
+	for st: Dictionary in l["stanze"]:
+		st["punto"] = _punto_libero(st["rett"], l["superfici"], st["punto"])
+	var tutto: Rect2 = l["stanze"][0]["rett"]
+	for st: Dictionary in l["stanze"]:
+		tutto = tutto.merge(st["rett"])
+	l["limiti"] = tutto.grow(MURO)
+	return l
+
+
+static func _pareti(scelte: Array) -> Array:
+	# Soffitti e pareti. Fra due stanze c'è un muro di confine largo MURO con il varco alla quota dell'uscita, alto
+	# quanto le due stanze insieme (se una è più alta, il muro copre anche la parte che sporge: niente buchi nel vuoto).
+	var r: Array = []
+	for i in scelte.size():
+		var s: Dictionary = scelte[i]["def"]
+		var o: Vector2 = scelte[i]["origine"]
+		r.append(Rect2(o + Vector2(-MURO, -MURO), Vector2(float(s["largo"]) + 2.0 * MURO, MURO)))
+	var prima: Dictionary = scelte[0]
+	r.append(Rect2(prima["origine"] + Vector2(-MURO, -MURO), Vector2(MURO, float(prima["def"]["alto"]) + MURO)))
+	var ultima: Dictionary = scelte.back()
+	r.append(Rect2(ultima["origine"] + Vector2(float(ultima["def"]["largo"]), -MURO), Vector2(MURO, float(ultima["def"]["alto"]) + MURO)))
+	for i in scelte.size() - 1:
+		var a: Dictionary = scelte[i]
+		var b: Dictionary = scelte[i + 1]
+		var x: float = a["origine"].x + float(a["def"]["largo"])
+		var cima := minf(a["origine"].y, b["origine"].y) - MURO
+		var fondo := maxf(a["origine"].y + float(a["def"]["alto"]), b["origine"].y + float(b["def"]["alto"]))
+		var y: float = a["origine"].y + float(a["def"]["uscite"]["dx"])
+		r.append(Rect2(x, cima, MURO, y - VARCO - cima))
+		r.append(Rect2(x, y, MURO, fondo - y))
+	return r
+
+
+static func superfici_di(blocchi: Array, piattaforme: Array, scelte: Array) -> Array:
+	# Dove si sta in piedi: il bordo alto di ogni blocco, tolte le parti con un altro blocco subito sopra
+	# (meno di TESTA px di spazio), più le piattaforme passanti. Stesso formato di Stanza.superfici().
+	# Gli id portano il nome della stanza: l'esperienza del bot su un salto vale per quella stanza in ogni sogno.
+	var tratti_pieni: Array = []
+	for b: Rect2 in blocchi:
+		var tratti: Array = [[b.position.x, b.end.x]]
+		for c: Rect2 in blocchi:
+			if c != b and c.end.y <= b.position.y + 0.5 and c.end.y >= b.position.y - TESTA:
+				tratti = _togli(tratti, c.position.x, c.end.x)
+		for t: Array in tratti:
+			# Solo dentro una stanza (o nel varco fra due): il tetto dei soffitti e dei muri di confine non conta.
+			var sopra := Vector2((float(t[0]) + float(t[1])) * 0.5, b.position.y - 4.0)
+			if scelte.any(func(sc: Dictionary) -> bool:
+					return Rect2(sc["origine"], Vector2(float(sc["def"]["largo"]), float(sc["def"]["alto"]))).grow_individual(MURO, 0, MURO, 0).has_point(sopra)):
+				tratti_pieni.append([float(t[0]), float(t[1]), b.position.y])
+	# Due tratti alla stessa quota che si toccano (pavimento e parete sotto il varco, pavimenti di due stanze)
+	# sono una superficie sola: il navigatore non ha un passaggio "cammina".
+	tratti_pieni.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2] or (a[2] == b[2] and a[0] < b[0]))
+	var uniti: Array = []
+	for t: Array in tratti_pieni:
+		if not uniti.is_empty() and absf(float(uniti.back()[2]) - float(t[2])) < 0.5 and float(t[0]) <= float(uniti.back()[1]) + 1.0:
+			uniti.back()[1] = maxf(float(uniti.back()[1]), float(t[1]))
+		else:
+			uniti.append(t.duplicate())
+	var elenco: Array = []
+	var conti := {}
+	for t: Array in uniti:
+		if float(t[1]) - float(t[0]) >= 16.0:
+			var nome := _nome_stanza(scelte, Vector2(float(t[0]) + 1.0, float(t[2])))
+			conti[nome] = int(conti.get(nome, -1)) + 1
+			elenco.append({"id": "%s/s%d" % [nome, conti[nome]], "x0": t[0], "x1": t[1], "y": t[2], "passante": false})
+	for p: Array in piattaforme:
+		var nome := _nome_stanza(scelte, Vector2(float(p[0]) + float(p[2]) * 0.5, float(p[1])))
+		conti[nome] = int(conti.get(nome, -1)) + 1
+		elenco.append({"id": "%s/p%d" % [nome, conti[nome]], "x0": p[0], "x1": p[0] + p[2], "y": p[1], "passante": true})
+	return elenco
+
+
+static func _nome_stanza(scelte: Array, punto: Vector2) -> String:
+	# La stanza dove comincia il tratto (un pavimento unito a quello della stanza dopo prende il nome della prima).
+	for sc: Dictionary in scelte:
+		var o: Vector2 = sc["origine"]
+		if punto.x >= o.x - MURO - 1.0 and punto.x < o.x + float(sc["def"]["largo"]):
+			return sc["def"]["nome"]
+	return "confine"
+
+
+static func _togli(tratti: Array, x0: float, x1: float) -> Array:
+	var fuori: Array = []
+	for t: Array in tratti:
+		if x1 <= t[0] or x0 >= t[1]:
+			fuori.append(t)
+			continue
+		if x0 > t[0]:
+			fuori.append([t[0], x0])
+		if x1 < t[1]:
+			fuori.append([x1, t[1]])
+	return fuori
+
+
+static func _punto_della_stanza(s: Dictionary, o: Vector2) -> Vector2:
+	# Dove guardare la stanza (foto delle zone, copertura del bot): a metà, alla quota del pavimento dell'uscita più bassa.
+	var y := 0.0
+	for lato: String in ["sx", "dx"]:
+		if s["uscite"].has(lato):
+			y = maxf(y, float(s["uscite"][lato]))
+	return o + Vector2(float(s["largo"]) * 0.5, y)
+
+
+static func _punto_libero(r: Rect2, superfici: Array, ripiego: Vector2) -> Vector2:
+	# Un punto dove stare in piedi nella stanza, il più vicino al centro: sulla superficie piena che occupa più stanza
+	# (al centro può esserci un altare o un sarcofago su un rialzo).
+	var meglio := -1.0
+	var punto := ripiego
+	for sup: Dictionary in superfici:
+		if sup["passante"]:
+			continue
+		var x0 := maxf(float(sup["x0"]), r.position.x) + 16.0
+		var x1 := minf(float(sup["x1"]), r.end.x) - 16.0
+		if x1 - x0 > meglio and float(sup["y"]) > r.position.y and float(sup["y"]) <= r.end.y:
+			meglio = x1 - x0
+			punto = Vector2(clampf(r.get_center().x, x0, x1), float(sup["y"]))
+	return punto
+
+
+static func stanza_di(l: Dictionary, punto: Vector2) -> Dictionary:
+	# La stanza che contiene il punto (il muro di confine conta per la stanza a sinistra).
+	for st: Dictionary in l.get("stanze", []):
+		if (st["rett"] as Rect2).grow_individual(0.0, MURO, MURO, 0.0).has_point(punto):
+			return st
+	return {}
+
+
+static func controlla(l: Dictionary) -> Array:
+	# I difetti di un livello costruito (per la prova): stanze sovrapposte, niente inizio o uscita, cose dentro la pietra.
+	if l.is_empty():
+		return ["livello vuoto: la traccia non si riempie"]
+	var errori: Array = []
+	if not l.has("inizio") or not l.has("uscita"):
+		errori.append("manca l'inizio o l'uscita")
+	var stanze: Array = l["stanze"]
+	for i in stanze.size():
+		for j in range(i + 1, stanze.size()):
+			if (stanze[i]["rett"] as Rect2).intersects(stanze[j]["rett"]):
+				errori.append("%s e %s si sovrappongono" % [stanze[i]["nome"], stanze[j]["nome"]])
+	var punti: Array = [["inizio", l.get("inizio", Vector2.ZERO) + Vector2(0, -20)], ["uscita", l.get("uscita", Vector2.ZERO) + Vector2(0, -20)]]
+	for t: Vector2 in l["torce"]:
+		punti.append(["torcia", t])
+	for n: Array in l["nemici"]:
+		punti.append([n[0], n[1] + Vector2(0, -16)])
+	for f: Vector2 in l["forzieri"]:
+		punti.append(["forziere", f + Vector2(0, -10)])
+	for a: Array in l["arredi"]:
+		punti.append([a[0], a[1] + Vector2(0, -6)])
+	for p: Array in punti:
+		for b: Rect2 in l["blocchi"]:
+			if b.grow(-1.0).has_point(p[1]):
+				errori.append("%s dentro la pietra a %s" % [p[0], p[1]])
+				break
+	return errori

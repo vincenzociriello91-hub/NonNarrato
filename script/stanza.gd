@@ -166,11 +166,13 @@ var _t_tensione := 0.0
 var _t_ultima_lotta := -99.0       # la musica di lotta resta qualche secondo dopo l'ultimo nemico vicino
 var tensione_automatica := true    # le prove la fermano per comandare la musica a mano
 var sotto_terra := false           # la telecamera mostra il sotterraneo
+# Livello costruito dai dati (fase 14.1, Livello.costruisci): se è vuoto la stanza è quella di prova scritta qui.
+var livello: Dictionary = {}
+var _stanza_vista: Dictionary = {}    # la stanza del livello che la telecamera mostra adesso
 
 
 func _ready() -> void:
 	_lontano()
-	_muro_di_fondo()
 	var buio := CanvasModulate.new()
 	buio.color = Color(0.27, 0.27, 0.4)
 	add_child(buio)
@@ -178,6 +180,12 @@ func _ready() -> void:
 	_mondo.collision_layer = Effetti.S_MONDO
 	_mondo.collision_mask = 0
 	add_child(_mondo)
+	if not livello.is_empty():
+		_costruisci_livello()
+		Dispositivo.profilo_cambiato.connect(_applica_profilo)
+		_applica_profilo()
+		return
+	_muro_di_fondo()
 	_solidi()
 	_decorazioni()
 	_luci()
@@ -223,6 +231,9 @@ func _zona_telecamera() -> void:
 	# Una piccola isteresi evita il tremolio sul bordo del pozzo.
 	if not is_instance_valid(giocatore):
 		return
+	if not livello.is_empty():
+		_telecamera_del_livello()
+		return
 	var y := giocatore.global_position.y
 	var sotto := sotto_terra
 	if not sotto_terra and y > float(PAVIMENTO) + 20.0 and giocatore.global_position.x < LARGHEZZA_SOTTO:
@@ -239,6 +250,92 @@ func _zona_telecamera() -> void:
 		Rapporto.conta("discese_nel_sotterraneo")
 	else:
 		giocatore.limiti(Rect2i(0, CIELO, LARGHEZZA, FONDO - CIELO), false)
+
+
+func _telecamera_del_livello() -> void:
+	# Una stanza alla volta (fase 14.1): i limiti sono quelli della stanza dove sta chi gioca, muri compresi.
+	# Si cambia stanza solo quando il centro del corpo è passato oltre il varco (niente avanti e indietro sul confine).
+	var centro := giocatore.global_position + Vector2(0, -20)
+	if not _stanza_vista.is_empty() and (_stanza_vista["rett"] as Rect2).grow_individual(12.0, 400.0, Livello.MURO + 12.0, 400.0).has_point(centro):
+		return
+	var st := Livello.stanza_di(livello, centro)
+	if st.is_empty() or st == _stanza_vista:
+		return
+	var prima := _stanza_vista.is_empty()
+	_stanza_vista = st
+	giocatore.camera.limit_smoothed = true
+	giocatore.limiti(Rect2i((st["rett"] as Rect2).grow(Livello.MURO)), prima)
+	Rapporto.conta("stanze_attraversate")
+
+
+func zone_foto() -> Array:
+	# Un punto per ogni zona da fotografare: le zone della stanza di prova, o una per stanza del livello.
+	if livello.is_empty():
+		return ZONE_FOTO
+	var zone: Array = []
+	for st: Dictionary in livello["stanze"]:
+		zone.append([st["nome"], st["punto"]])
+	return zone
+
+
+func superfici_qui() -> Array:
+	return superfici() if livello.is_empty() else livello["superfici"]
+
+
+func passaggi_qui() -> Array:
+	return passaggi_speciali() if livello.is_empty() else []
+
+
+func estensione() -> Rect2:
+	# Tutto ciò che la telecamera può mostrare.
+	return Rect2(0, CIELO, LARGHEZZA, FONDO - CIELO) if livello.is_empty() else livello["limiti"]
+
+
+func _costruisci_livello() -> void:
+	# Le stanze scelte dal costruttore, con gli stessi pezzi della stanza di prova (fase 14.1).
+	var caso := RandomNumberGenerator.new()
+	caso.seed = int(livello.get("seme", 0))
+	for m: Dictionary in livello["muro"]:
+		_muro_della_stanza(m["rett"], caso)
+	var superfici_alte := {}   # quote dei piani: lì il blocco ha la lastra di pietra
+	for sup: Dictionary in livello["superfici"]:
+		if not sup["passante"]:
+			superfici_alte[roundi(float(sup["y"]))] = true
+	for b: Rect2 in livello["blocchi"]:
+		_blocco(b, superfici_alte.has(roundi(b.position.y)), b.size.y > 60.0)
+	for p: Array in livello["piattaforme"]:
+		_piattaforma(p[0], p[1], p[2])
+	for a: Array in livello["arredi"]:
+		_arredo(a[0], a[1])
+	_luci(livello["torce"])
+	_appendi_edera()
+	var da_mettere := {}
+	for tipo: String in Nemico.TIPI:
+		da_mettere[tipo] = Memoria.nemesi_per(tipo)
+	for n: Array in livello["nemici"]:
+		_nemico(n[0], n[1], n[2], -1, da_mettere, "%s:%s@%d,%d" % [livello["nome"], n[0], roundi(n[1].x), roundi(n[1].y)])
+	var caso_forzieri := RandomNumberGenerator.new()
+	caso_forzieri.seed = int(Memoria.sogni) * 104729 + int(livello.get("seme", 0))
+	for i in livello["forzieri"].size():
+		var f := _forziere("forziere_%d" % i, livello["forzieri"][i], false, true)
+		f.mimic = caso_forzieri.randf() < Bottino.MIMIC_PROBABILITA
+	_crea_giocatore(livello["inizio"])
+	_atmosfera()
+	_primo_piano()
+
+
+func _muro_della_stanza(r: Rect2, caso: RandomNumberGenerator) -> void:
+	# Muro di fondo a riquadri da 96, con qualche variante (crepe, colonne, grate) scelta col seme del sogno.
+	# Niente archi e porte: senza un pavimento sotto sarebbero varchi nel vuoto (vedi _porte_senza_pavimento).
+	var varianti := "mmmmmmcog"
+	var colonne := ceili((r.size.x + 2.0 * Livello.MURO) / RIQUADRO)
+	var righe := ceili((r.size.y + Livello.MURO) / RIQUADRO)
+	for riga in righe:
+		for c in colonne:
+			var sigla := varianti[caso.randi() % varianti.length()]
+			var dove := Vector2(r.position.x - Livello.MURO + c * RIQUADRO + RIQUADRO * 0.5, r.position.y - Livello.MURO + (riga + 1) * RIQUADRO)
+			var sp := _sprite(SIGLE[sigla], dove, Effetti.L_SFONDO, -50)
+			sp.modulate = Color(0.66, 0.66, 0.76)
 
 
 # ------------------------------------------------------------------ ondate
@@ -304,8 +401,10 @@ func _lontano() -> void:
 	strato.z_index = -100
 	add_child(strato)
 	var abisso := Polygon2D.new()
+	var e := estensione()
 	abisso.polygon = PackedVector2Array([
-		Vector2(-400, CIELO - 500), Vector2(LARGHEZZA + 400, CIELO - 500), Vector2(LARGHEZZA + 400, FONDO + 300), Vector2(-400, FONDO + 300),
+		Vector2(e.position.x - 400, e.position.y - 500), Vector2(e.end.x + 400, e.position.y - 500),
+		Vector2(e.end.x + 400, e.end.y + 300), Vector2(e.position.x - 400, e.end.y + 300),
 	])
 	var alto := Color(0.025, 0.025, 0.06)
 	var basso := Color(0.07, 0.11, 0.2)
@@ -313,8 +412,8 @@ func _lontano() -> void:
 	abisso.material = Effetti.materiale_piatto()
 	abisso.light_mask = 0
 	strato.add_child(abisso)
-	for i in 20:
-		var colonna := _sprite("pilastro", Vector2(40 + i * 150, FONDO - 30 + (i % 3) * 14), 0, 0, strato)
+	for i in ceili(e.size.x / 150.0) + 1:
+		var colonna := _sprite("pilastro", Vector2(e.position.x + 40 + i * 150, e.end.y - 30 + (i % 3) * 14), 0, 0, strato)
 		colonna.material = Effetti.materiale_piatto()
 		colonna.modulate = Color(0.09, 0.12, 0.2)
 		colonna.scale = colonna.scala_base * Vector2(1.0, 1.25)
@@ -360,7 +459,7 @@ func _solidi() -> void:
 
 func zona_scalabile(punto: Vector2) -> Dictionary:
 	# La parete ruvida a cui ci si può aggrappare con il centro del corpo in "punto" ({} se nessuna).
-	for z: Dictionary in SCALABILI:
+	for z: Dictionary in (SCALABILI if livello.is_empty() else livello.get("scalabili", [])):
 		if (z["rett"] as Rect2).has_point(punto):
 			return z
 	return {}
@@ -368,7 +467,7 @@ func zona_scalabile(punto: Vector2) -> Dictionary:
 
 func acqua_in(punto: Vector2) -> Dictionary:
 	# L'acqua in cui sta "punto" ({} se è all'asciutto). La parte alta del rettangolo è la superficie.
-	for a: Dictionary in ACQUE:
+	for a: Dictionary in (ACQUE if livello.is_empty() else livello.get("acque", [])):
 		if (a["rett"] as Rect2).has_point(punto):
 			return a
 	return {}
@@ -704,7 +803,7 @@ func _bordi(r: Rect2, labbro: bool) -> void:
 func _sostegni() -> Array[Rect2]:
 	# Ciò da cui può pendere qualcosa: blocchi di pietra e piattaforme.
 	var r: Array[Rect2] = _rett_solidi.duplicate()
-	for p: Array in PIATTAFORME + PIATTAFORME_GALLERIA:
+	for p: Array in (PIATTAFORME + PIATTAFORME_GALLERIA if livello.is_empty() else livello["piattaforme"]):
 		r.append(Rect2(p[0], p[1], p[2], 12))
 	return r
 
@@ -714,7 +813,9 @@ func _catena_al_soffitto(s: SpriteAnimato, sostegni: Array[Rect2]) -> void:
 	# murato (0.1.48, revisione: prima un'asta che finiva a metà muro).
 	var cima := s.position.y - s.piedi().y + 2.0
 	var soffitto := 0.0 if s.position.x < CRIPTA else float(CIELO)
-	if s.position.y > SOTTO:
+	if not livello.is_empty():
+		soffitto = estensione().position.y
+	elif s.position.y > SOTTO:
 		soffitto = float(SOTTO)   # nel sotterraneo la volta è a SOTTO, non il cielo della cripta
 	for b: Rect2 in sostegni:
 		if b.end.y <= cima and b.position.x < s.position.x and b.end.x > s.position.x:
@@ -733,11 +834,12 @@ func _appendi_edera() -> void:
 	# L'edera pende da un bordo di pietra o da una piattaforma (0.1.48, revisione: ciuffi a metà muro, attaccati a
 	# niente). Si alza fino al primo sostegno sopra (al massimo 160 px); le sagome in primo piano restano dove sono.
 	var sostegni := _sostegni()
-	_alza_pilastri(sostegni)
-	_chiudi_blocchi_appesi()
-	_porte_senza_pavimento(sostegni)
-	for x: float in [1290.0, 1452.0]:   # la terrazza (36 di spessore, larga 384) poggia su due pilastrini (revisione 0.1.49)
-		_pilastrino(x, 420.0, PAVIMENTO)
+	if livello.is_empty():   # pilastri, mensole e porte murate della stanza di prova
+		_alza_pilastri(sostegni)
+		_chiudi_blocchi_appesi()
+		_porte_senza_pavimento(sostegni)
+		for x: float in [1290.0, 1452.0]:   # la terrazza (36 di spessore, larga 384) poggia su due pilastrini (revisione 0.1.49)
+			_pilastrino(x, 420.0, PAVIMENTO)
 	for n: Node in get_children():
 		var s := n as SpriteAnimato
 		if s != null and str(s._nome) in ["gabbia", "lampadario"]:
@@ -758,20 +860,7 @@ func _appendi_edera() -> void:
 func _decorazioni() -> void:
 	# Arredi (0.1.41): solo aspetto, niente corpi. Davanti al muro, dietro a personaggi e oggetti.
 	for a: Array in ARREDI:
-		var s := _sprite(a[0], a[1], a[2], a[3])
-		if str(a[0]).begins_with("rampicante"):
-			# Capovolta: folta sotto il bordo e sfrangiata in basso, come l'edera che pende (revisione 0.1.48: larga in
-			# basso e piatta sembrava un cespuglio). La cella è ritagliata sul disegno: l'aggancio non cambia.
-			s.flip_v = true
-		if a[0] == "lampadario":
-			# Candele accese (revisione 0.1.48: erano spente) e la luce alla loro altezza, non sopra il lampadario.
-			for dx: float in CANDELE_LAMPADARIO:
-				_fiamma(a[1] + Vector2(dx, 31.0), 0.3)
-			var lume := Effetti.luce(Color(1.0, 0.72, 0.4), 120.0, 1.1, 50.0)
-			lume.position = a[1] + Vector2(0, 26)
-			add_child(Ombra.luce(lume))
-		elif a[2] == Effetti.L_SFONDO:
-			s.modulate = Color(0.8, 0.8, 0.86)
+		_arredo(a[0], a[1], a[2], a[3])
 	for x: float in [236.0, 716.0, 1124.0]:   # 1124: a 1052 stava dietro la piattaforma (revisione 0.1.49)
 		_pilastri.append(Vector2(x, PAVIMENTO))
 	var stendardi := [["stendardo", Vector2(336, 330)], ["stendardo_scudo", Vector2(628, 150)], ["stendardo", Vector2(912, 300)]]
@@ -786,8 +875,32 @@ func _decorazioni() -> void:
 	_fiamma(Vector2(72, 376), 0.5)   # in cima al candelabro (0.1.45: alto 18 px, prima 29)
 
 
-func _luci() -> void:
-	for dove: Vector2 in TORCE:
+const Z_ARREDI := {"sarcofago": -24, "statua": -24, "libreria": -24, "piedistallo": -25, "gabbia": -30, "lampadario": -30,
+		"rampicante": -44, "rampicante_corto": -44}
+
+
+func _arredo(foglio: String, dove: Vector2, maschera: int = Effetti.L_DAVANTI, z: int = 1000) -> void:
+	# Un arredo (solo aspetto): stessi fogli, livelli di disegno e luci per la stanza di prova e i livelli costruiti.
+	if z == 1000:
+		z = Z_ARREDI.get(foglio, -22)
+	var s := _sprite(foglio, dove, maschera, z)
+	if str(foglio).begins_with("rampicante"):
+		# Capovolta: folta sotto il bordo e sfrangiata in basso, come l'edera che pende (revisione 0.1.48: larga in
+		# basso e piatta sembrava un cespuglio). La cella è ritagliata sul disegno: l'aggancio non cambia.
+		s.flip_v = true
+	if foglio == "lampadario":
+		# Candele accese (revisione 0.1.48: erano spente) e la luce alla loro altezza, non sopra il lampadario.
+		for dx: float in CANDELE_LAMPADARIO:
+			_fiamma(dove + Vector2(dx, 31.0), 0.3)
+		var lume := Effetti.luce(Color(1.0, 0.72, 0.4), 120.0, 1.1, 50.0)
+		lume.position = dove + Vector2(0, 26)
+		add_child(Ombra.luce(lume))
+	elif maschera == Effetti.L_SFONDO:
+		s.modulate = Color(0.8, 0.8, 0.86)
+
+
+func _luci(elenco: Array = TORCE) -> void:
+	for dove: Vector2 in elenco:
 		var nodo := Node2D.new()
 		nodo.position = dove
 		nodo.z_index = -30
@@ -1396,20 +1509,28 @@ func _struttura(nome: String, tipo: String, dove: Vector2, misura: Vector2, vita
 	return st
 
 
-func _crea_giocatore() -> void:
+func _crea_giocatore(dove: Vector2 = INIZIO) -> void:
 	giocatore = Giocatore.new()
-	giocatore.position = INIZIO
+	giocatore.position = dove
 	giocatore.add_to_group("giocatore")
 	add_child(giocatore)
-	giocatore.limiti(Rect2i(0, CIELO, LARGHEZZA, FONDO - CIELO))
+	giocatore.limiti(Rect2i(estensione()))
 
 
 func _atmosfera() -> void:
 	var nuvola: Texture2D = load("res://arte/ambiente/rumore.png")
 	var shader: Shader = load("res://shader/nebbia.gdshader")
 	# Nebbia alta, dietro ai personaggi, e una fascia bassa davanti a tutto.
-	for dati: Array in [[Rect2(0, CIELO + 60, LARGHEZZA, PAVIMENTO - CIELO - 50), -40, 0.2, Vector2(13, 4.6)],
-			[Rect2(0, 396, LARGHEZZA, 130), 30, 0.26, Vector2(11, 1)]]:
+	var veli: Array = [[Rect2(0, CIELO + 60, LARGHEZZA, PAVIMENTO - CIELO - 50), -40, 0.2, Vector2(13, 4.6)],
+			[Rect2(0, 396, LARGHEZZA, 130), 30, 0.26, Vector2(11, 1)]]
+	if not livello.is_empty():
+		# Stessa densità della stanza di prova: le ripetizioni seguono la larghezza (13 su 2880 px).
+		var e := estensione()
+		veli = [[e, -40, 0.2, Vector2(13.0 * e.size.x / LARGHEZZA, 4.6 * e.size.y / 768.0)]]
+		for st: Dictionary in livello["stanze"]:
+			var r: Rect2 = st["rett"]
+			veli.append([Rect2(r.position.x, r.end.y - 84.0, r.size.x, 130), 30, 0.26, Vector2(11.0 * r.size.x / LARGHEZZA, 1)])
+	for dati: Array in veli:
 		var materiale := ShaderMaterial.new()
 		materiale.shader = shader
 		materiale.set_shader_parameter("rumore", nuvola)
@@ -1430,9 +1551,10 @@ func _atmosfera() -> void:
 	respiro.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
 	respiro.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
 	_pulviscolo = CPUParticles2D.new()
-	_pulviscolo.position = Vector2(LARGHEZZA * 0.5, (CIELO + PAVIMENTO) * 0.5)
+	var zona := Rect2(0, CIELO, LARGHEZZA, PAVIMENTO - CIELO) if livello.is_empty() else estensione()
+	_pulviscolo.position = zona.get_center()
 	_pulviscolo.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_pulviscolo.emission_rect_extents = Vector2(LARGHEZZA * 0.5, (PAVIMENTO - CIELO) * 0.5)
+	_pulviscolo.emission_rect_extents = zona.size * 0.5
 	_pulviscolo.amount = Effetti.quantita(PULVISCOLO)
 	_pulviscolo.lifetime = 6.0
 	_pulviscolo.preprocess = 6.0
@@ -1521,9 +1643,17 @@ func _primo_piano() -> void:
 	# Stanno solo ai margini (edera che pende in alto, rocce in basso): non coprono mai l'azione.
 	# Forme irregolari: dalla 0.1.41 "pilastro" e "stendardo" erano una colonna dritta e un drappo col braccio di legno,
 	# e in controluce diventavano rettangoli neri pieni sul bordo dello schermo (issue #7).
-	for i in 5:
-		var edera := _sagoma(["rampicante", "rampicante_corto"][i % 2], Vector2(300.0 + i * 560.0, CIELO + 30.0), 2.0, strato)
+	var e := estensione()
+	for i in ceili(e.size.x / 560.0):
+		var edera := _sagoma(["rampicante", "rampicante_corto"][i % 2], Vector2(e.position.x + 300.0 + i * 560.0, e.position.y + 30.0), 2.0, strato)
 		edera.flip_h = i % 2 == 1
+	if not livello.is_empty():
+		var k := 0
+		for st: Dictionary in livello["stanze"]:   # una roccia sul bordo basso di ogni stanza
+			var r: Rect2 = st["rett"]
+			_sagome_sopra.append(_roccia_sagoma(Vector2(r.position.x + r.size.x * (0.2 + 0.6 * float(k % 2)), r.end.y + Livello.MURO), GRANDEZZE_SAGOME[k % 3], k, strato))
+			k += 1
+		return
 	# Le sagome in basso della stanza cadono in mezzo al sotterraneo: quando la telecamera scende
 	# spariscono e compaiono quelle in fondo al sotterraneo.
 	var i := 0

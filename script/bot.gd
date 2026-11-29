@@ -114,11 +114,12 @@ var _ferite: Array = []           # per ogni colpo subito nella partita: obietti
 var _tempo_inizio_partita := 0.0
 # Prove tecniche: l'ordine cambia a ogni giro (ordine_prove), il bot non ripete mai la stessa sequenza.
 const PROVE := ["movimento", "oggetti", "tasti_a_schermo", "qualita", "menu_e_aspetto", "mosse_in_partita",
-		"ambiente", "sotterraneo", "bottino", "armi_da_mischia", "armi_a_distanza", "colpi"]
+		"ambiente", "sotterraneo", "bottino", "armi_da_mischia", "armi_a_distanza", "colpi", "livello"]
 const NOMI_PROVE := {"movimento": "movimento", "oggetti": "casse e barili", "tasti_a_schermo": "tasti a schermo",
 		"qualita": "grafica", "menu_e_aspetto": "menu e aspetto", "mosse_in_partita": "gruppi di mosse",
 		"ambiente": "trappole e passaggi", "sotterraneo": "sotterraneo", "bottino": "forzieri e bottino",
-		"armi_da_mischia": "armi da mischia", "armi_a_distanza": "armi a distanza", "colpi": "colpi caricati e parate"}
+		"armi_da_mischia": "armi da mischia", "armi_a_distanza": "armi a distanza", "colpi": "colpi caricati e parate",
+		"livello": "livello costruito"}
 # Colpi che si sentono (0.1.43): quanto spesso il bot prova le mosse nuove (poi conta com'è andata, per tipo di nemico).
 const VOGLIA_CARICATO_PARATA := 0.5    # contro chi para (lo scheletro con lo scudo alzato): il colpo pieno rompe la guardia
 const VOGLIA_CARICATO_BESTIONE := 0.35 # contro il bestione da davanti: in alternativa alla magia e al rotolo alle spalle
@@ -1967,6 +1968,40 @@ func _esegui() -> void:
 	_verifica("i nemici non vanno mai in pausa durante il bot", _pause_viste == 0, "viste %d" % _pause_viste)
 	_chiudi_fase()
 	await _concludi("bot")
+
+
+func _livello() -> void:
+	# Fase 14.1: un livello costruito dai dati (stanze della cripta mescolate col seme), attraversato dall'ingresso
+	# all'uscita con il navigatore costruito sulle sue superfici. I nemici ci sono e si affrontano come sempre.
+	_nuova_fase("livello")
+	var def := Livello.carica("cripta_prova")
+	var seme := _caso.randi()
+	var l := Livello.costruisci(def, seme)
+	var difetti := Livello.controlla(l)
+	_verifica("livello: la traccia si riempie e il livello non ha difetti", difetti.is_empty(), "seme %d, %s" % [seme, difetti])
+	if not difetti.is_empty():
+		return
+	var nav_prima := _nav
+	_principale.livello_attivo = l
+	await _principale.ricomincia_con_velo("Livello: " + String(l["tema"]))
+	await _fotogrammi(20)
+	_nav = Navigatore.new(_principale.stanza.superfici_qui(), _principale.stanza.passaggi_qui())
+	_nav.condizione = func(nome: String) -> bool: return _principale.stanza.condizione(nome)
+	var stanze_prima := Rapporto.contatore("stanze_attraversate")
+	var arrivato := false
+	for giro in 4:   # morendo si riparte dall'ingresso: si riprova
+		await _vai_a(l["uscita"], 16.0)
+		if _g().global_position.distance_to(l["uscita"]) < 32.0:
+			arrivato = true
+			break
+	var stanze := Rapporto.contatore("stanze_attraversate") - stanze_prima
+	_verifica("livello: il bot va dall'ingresso all'uscita attraversando le stanze", arrivato and stanze >= l["stanze"].size() - 1,
+			"seme %d, stanze %s, attraversate %d, qui %s" % [seme, l["stanze"].map(func(st: Dictionary) -> String: return st["nome"]),
+			stanze, str(_g().global_position.round())])
+	_nav = nav_prima
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("Torno alla stanza di prova")
+	await _fotogrammi(20)
 
 
 func _movimento() -> void:

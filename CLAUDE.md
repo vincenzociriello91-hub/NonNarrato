@@ -888,3 +888,31 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   lo schermo vero), gabbia appesa al posto di due catene nel vuoto (`_catena_al_soffitto`: nel sotterraneo la volta è a
   `SOTTO`), tasti a schermo trasparenti anche sopra gli interagibili ancora da usare (`Hud._scopri_sotto_i_tasti`, prova
   col forziere), contorno scuro alla catena del pendolo. La composizione della stanza di prova resta per il Mondo 1.
+
+## Livelli come dati (0.1.58, riga 8, fase 14.1)
+
+- Decisione di Vincenzo (29/11/2026): "via di mezzo". `script/livello.gd` (classe `Livello`, statica): `carica(nome)` legge
+  `res://livelli/<nome>.json` (nome, tema, traccia, stanze); `costruisci(def, seme)` sceglie per ogni slot della traccia
+  una stanza a caso del tipo giusto e con le uscite giuste (mai la stessa due volte), le mette in fila allineando le quote
+  delle uscite (muro di confine largo `MURO` col varco alto `VARCO`), e restituisce tutto in coordinate del mondo: blocchi
+  (pareti e soffitti compresi), piattaforme, torce, arredi, nemici, forzieri, superfici del navigatore, stanze
+  (`rett`, `punto`), `limiti`, `inizio`, `uscita`. `controlla(l)` = difetti (sovrapposizioni, cose nella pietra).
+  Metodo studiato da Bénard (Dead Cells, "a hybrid approach", gamedeveloper.com): per ogni slot si prova una stanza
+  finché va bene; stanze di un solo livello.
+- Superfici del navigatore dedotte dai blocchi (`superfici_di`: bordo alto senza un blocco entro `TESTA` px sopra, solo
+  dentro le stanze; tratti alla stessa quota che si toccano uniti). Id = `<stanza>/s<n>`: l'esperienza del bot vale per
+  quella stanza in ogni sogno. Il navigatore non salta fra due superfici alla stessa quota: un fossato va fatto con un
+  fondo (come la stanza "fossa").
+- `Stanza.livello` (lo mette `Principale.livello_attivo` in `_nuova_stanza`): se c'è, `_ready` chiama `_costruisci_livello`
+  con gli stessi pezzi della stanza di prova (`_blocco`, `_piattaforma`, `_luci(elenco)`, `_arredo`, `_nemico`, `_forziere`,
+  `_muro_della_stanza`, nebbia e primo piano sulla `estensione()`); `_telecamera_del_livello` = limiti della stanza dove
+  sta chi gioca (isteresi 12 px oltre il varco). `superfici_qui()`, `passaggi_qui()`, `zone_foto()`, `estensione()` valgono
+  per tutti e due. `zona_scalabile` e `acqua_in` nei livelli leggono `scalabili`/`acque` del livello (oggi vuoti).
+- Stanza di un livello: misure minime 768x432 (la telecamera deve stare dentro), pavimento delle uscite che tocca il bordo,
+  coordinate locali con 0,0 in alto a sinistra. Una stanza nuova = una voce nel JSON; la prova `_prova_livelli` (40 semi)
+  controlla difetti, traccia, strada dall'ingresso all'uscita, varietà, telecamera.
+- Bot: prova tecnica `livello` (in `PROVE`): costruisce un livello col seme del giro, lo attraversa con un navigatore
+  nuovo e torna alla stanza di prova. Foto: `strumenti/foto_zone.gd -- --livello=cripta_prova --seme=N`.
+- Siti da aggiungere per approfondire i livelli con bivi e anelli (non servono alla traccia lineare): deepnight.net,
+  www.moddb.com, ondrejnepozitek.github.io, www.boristhebrave.com.
+
