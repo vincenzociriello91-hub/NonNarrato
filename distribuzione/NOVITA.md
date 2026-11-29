@@ -11,7 +11,7 @@
 - **Vita al minimo**: con un solo punto la barra e la sua cornice pulsano di rosso; da esausto pulsa di rosso la cornice della stamina.
 - **Tasti sopra un nemico**: sbiadiscono di più, così il nemico sotto si vede; Colpo e Salto restano più visibili perché servono in combattimento. I nemici stesi a terra non li fanno più sbiadire, e la pausa resta sempre piena. Il segno della pausa è più grande, le scritte dei tasti più grandi, "Apri" più lontano da "Salto".
 - **Icone più chiare**: il dardo è corto e grosso, la freccia lunga con le penne; i colori delle pozioni sono smorzati e il numero della loro forza è più leggibile; una lineetta separa il sogno dalle armi.
-- **Il messaggio delle nemesi** ha una fascia scura sotto le sue righe e si legge anche sui mattoni chiari.
+- **Il messaggio delle nemesi** ha una fascia scura sotto le sue righe e si legge anche sui mattoni chiari. Sugli schermi più stretti, o con l'interfaccia al massimo, scende sotto l'angolo invece di andare a capo troppe volte.
 - **Nuove impostazioni** (Gioco, "Interfaccia"): grandezza e visibilità di vita e munizioni, con il ritorno ai valori consigliati.
 - **Controllo automatico nuovo**: con tutto acceso insieme (vita al minimo, stamina, respiro, quattro pozioni, didascalie, messaggio lungo, forziere, tasti) nessuna parte ne copre un'altra, tutto resta dentro lo schermo e nessuna scritta è tagliata, anche con l'interfaccia più grande e per i mancini.
 

@@ -531,14 +531,20 @@ func _disponi() -> void:
 				posti[azione] = Vector2(m[0] + (bx - p.x), p.y)
 	# In alto a destra, sotto il tasto di pausa e sopra i tasti a schermo: non coprono mai il personaggio né il messaggio.
 	# Anche per chi è mancino: lì a destra c'è solo la leva, più in basso.
-	var larghe := area.x * 0.3
+	var larghe := maxf(260.0, area.x * 0.22)   # basta per le didascalie più lunghe; il resto va al messaggio
 	_didascalie.size = Vector2(larghe, 0.0)
 	_didascalie.position = Vector2(area.x - m[2] - 16.0 - larghe, m[1] + 80.0)
 	# Il messaggio ha una fascia sua in alto al centro, fra l'angolo di sinistra e le didascalie di destra: le frasi
 	# lunghe vanno a capo dentro la fascia. Al 26% copriva il personaggio; largo 60% copriva la scritta del forziere.
 	var sinistra: float = m[0] + 16.0 + LARGO_ANGOLO * kh + 16.0
 	var destra: float = _didascalie.position.x - 16.0
-	_messaggio.position = Vector2(sinistra, maxf(area.y * 0.12, m[1] + 64.0))
+	var alto: float = maxf(area.y * 0.12, m[1] + 64.0)
+	if destra - sinistra < area.x * 0.32:
+		# Schermo stretto o angolo molto grande: la fascia accanto all'angolo sarebbe troppo stretta (il messaggio andava a
+		# capo cinque volte su 1280 con l'HUD al massimo). Il messaggio scende sotto l'angolo e si allarga.
+		sinistra = area.x * 0.18
+		alto = maxf(alto, _gruppo.position.y + _oggetto.position.y + 72.0 * kh)
+	_messaggio.position = Vector2(sinistra, alto)
 	_messaggio.size = Vector2(maxf(200.0, destra - sinistra), 0.0)   # alta quanto le sue righe
 	_messaggio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_centri = posti
