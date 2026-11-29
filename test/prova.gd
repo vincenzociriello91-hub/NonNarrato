@@ -2263,6 +2263,19 @@ func _prova_disposizione() -> void:
 				tagliate.append("%s@%d,%d dietro %s@%d,%d" % [ap[0], r.position.x, r.position.y, c.get_meta("tela")[0], _rett_globale(c).position.x, _rett_globale(c).position.y])
 				break
 	_verifica("disposizione: archi, finestre e porte dei muri non sono tagliati da sporgenze", tagliate.is_empty(), str(tagliate))
+	# La scure del pendolo non passa davanti a una finestra: dentro il raggio di luce sbiadiva e non si vedeva dove
+	# fosse la lama (revisione 0.1.48, torre).
+	var davanti_pendolo: Array = []
+	for m: Variant in stanza.meccanismi.values():
+		if m is Pendolo:
+			var pen := m as Pendolo
+			for k in 9:
+				var testa := pen.global_position + pen._punta(Pendolo.AMPIEZZA * (k / 4.0 - 1.0))
+				var area := Rect2(testa - Vector2.ONE * Pendolo.RAGGIO, Vector2.ONE * Pendolo.RAGGIO * 2.0)
+				for ap: Array in aperture:
+					if ap[0] != "muro_colonna" and area.intersects(ap[1]):
+						davanti_pendolo.append("%s@%d,%d" % [ap[0], (ap[1] as Rect2).position.x, (ap[1] as Rect2).position.y])
+	_verifica("disposizione: la scure del pendolo non passa davanti ad archi e finestre", davanti_pendolo.is_empty(), str(davanti_pendolo))
 	# Edera: pende da un bordo o da una piattaforma e sta lontana dalle fiamme (revisione della 0.1.47).
 	var sostegni: Array[Rect2] = stanza._sostegni()
 	var torce: Array = []

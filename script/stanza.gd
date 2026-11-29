@@ -39,7 +39,7 @@ const MURO_GALLERIA: Array[String] = [
 	"mmocmamommcmommm",
 	"cmommmgomcmmomma",
 	"mmomrmcommmaommm",
-	"mcommgmmopmmocmm",
+	"mcommmmmopmmocmm",   # niente finestra dietro la scure del pendolo (revisione 0.1.48)
 ]
 const SIGLE := {
 	"m": "muro", "c": "muro_crepe", "a": "muro_arco", "g": "muro_grata",
