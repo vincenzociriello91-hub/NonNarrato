@@ -81,61 +81,64 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    0.1.55, tranne i controlli sulla Odin (rapporto non ancora su Drive: si fanno appena arriva, fase 11.5).
 6. [x] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1). Fatta nella 0.1.56 (i
    difetti minori rimasti di armi e armature sono nella fase 10.2; quelli di arredi e composizione nella fase 10.1).
-7. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
+7. [ ] 11.8 Bot sulla Odin: solo la partita vera, senza le prove tecniche (issue #13, decisione di Vincenzo:
+   prossimo punto). Avvio con argomenti da `am start` e tasto "Fai giocare il bot: solo partita"; comando esatto in
+   `CLAUDE.md`; controllo in `test/prova.gd`. Insieme, i punti dei rapporti della Odin (issue #12 e #14, fase 11.5).
+8. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
    telecamera per stanza.
-8. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
-9. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
-10. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
-11. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
-12. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
-13. [ ] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
-14. [ ] 5.3 Ambiente come arma.
-15. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
-16. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
-17. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
-18. [ ] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
-19. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
-20. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
-21. [ ] 15.10 Arene che si chiudono e stanze a ondate.
-22. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
-23. [ ] 6.1 Quaderno di regole per ogni personaggio.
-24. [ ] 6.2 Nemici che si comportano da gruppo.
-25. [ ] 6.3 Nemesi più profonde.
-26. [ ] 6.4 Il protagonista impara.
-27. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
-28. [ ] 7.2 Albero delle abilità, armi che si evolvono.
-29. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
+9. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
+10. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
+11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
+12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
+13. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
+14. [ ] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
+15. [ ] 5.3 Ambiente come arma.
+16. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
+17. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
+18. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
+19. [ ] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
+20. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
+21. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
+22. [ ] 15.10 Arene che si chiudono e stanze a ondate.
+23. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
+24. [ ] 6.1 Quaderno di regole per ogni personaggio.
+25. [ ] 6.2 Nemici che si comportano da gruppo.
+26. [ ] 6.3 Nemesi più profonde.
+27. [ ] 6.4 Il protagonista impara.
+28. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
+29. [ ] 7.2 Albero delle abilità, armi che si evolvono.
+30. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
     equilibrio della crescita.
-30. [ ] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
-31. [ ] 8.1 Mid boss La Penitenza.
-32. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
-33. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
-34. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
-35. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
+31. [ ] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
+32. [ ] 8.1 Mid boss La Penitenza.
+33. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
+34. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
+35. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
+36. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
     versione all'altra.
-36. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
-37. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
-38. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
-39. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
+37. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
+38. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
+39. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
+40. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
     dopo, predisposizione del salvataggio nel cloud.
-40. [ ] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
-41. [ ] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
-42. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
-43. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
-44. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
+41. [ ] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
+42. [ ] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
+43. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
+44. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
+45. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
     rete, lingua inglese, licenze e riconoscimenti dentro il gioco.
-45. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
+46. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
-46. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-47. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-48. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-49. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-50. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-51. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
+47. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+48. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+49. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+50. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+51. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+52. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
     mid boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi, sulle basi già
     pronte.
-52. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
+53. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
 
 ---
 
@@ -198,6 +201,12 @@ Raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della 0.1.49 e dall
   Pixel e della Odin: `bot.partita.colpi_subiti` (chi colpisce e mentre fa cosa). Il ripiano in alto del sotterraneo
   ora si rompe da ogni lato (il tiro verso l'alto guardando il bordo usciva dal ripiano); se restasse intero, il
   dettaglio dell'ultimo tentativo è in `copertura.mancano`. Il bot principiante (memoria pulita) muore ancora 5-7 volte.
+- Dai rapporti della Odin 0.1.53 e 0.1.54 (issue #12 e #14): saltatore in ronda che cammina sul posto 2 s nella galleria
+  (2628, 352) sulla 0.1.53 (limite 1,5 s); FPS di `avvio` (42-45) e `qualita` (49) da capire (cambi di qualità o difetto);
+  morti 8 e 6, sogno mai completato sulla Odin (quarta ondata non raggiunta); il 40% dei colpi subiti viene dalle sfere
+  del mago, molti mentre il bot cammina o caccia; mancano `meccanismi/crollo1` e `mosse/presa`. Revisione di Gemini della
+  0.1.54: ferite registrate nel momento del colpo (non ogni 15 fotogrammi), `_bersaglio_ora` rimesso anche se il
+  combattimento si interrompe, `_resoconto_ferite` calcolato una volta sola.
 - Le cinque foto del Pixel citate nell'issue #7 parte A non sono mai state trovate su Drive (i difetti sono stati corretti
   dalla descrizione e ora li controllano le prove automatiche): confrontarle col gioco quando Vincenzo le manda.
 

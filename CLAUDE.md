@@ -106,9 +106,11 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   report". Le righe 6-44 si fanno di fila senza fermarsi ad aspettare rapporti del Pixel o della Odin (si leggono se ci
   sono, ma non si aspettano). Ci si ferma comunque prima della riga 45 (Mondo 1) e per i motivi già scritti (dominio
   bloccato, fonti non sicure, correzione che toglierebbe qualcosa che funziona, scelta di Vincenzo non scritta).
+  Con l'issue #13 (Vincenzo: "prossimo punto") inserita come riga 7, le righe dopo sono scese di uno: la coda va fino
+  alla riga 45 e il Mondo 1 è la riga 46.
 - Regola di Vincenzo (29/11/2026): ogni volta che una riga della roadmap è finita, nel messaggio a Vincenzo si mette
   l'elenco delle righe che restano da fare (numero e titolo breve, in ordine), per rinfrescare la memoria.
-- Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 45 della roadmap) Claude si
+- Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 46 della roadmap dal 29/11/2026, prima 45) Claude si
   ferma, lo avvisa e aspetta il suo ok. Il "via per tutta la coda" non vale per quella riga.
 
 ## Procedura
