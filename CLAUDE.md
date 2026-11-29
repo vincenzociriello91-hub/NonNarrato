@@ -334,6 +334,10 @@ Prova a distanza sulla Odin (solo se la batteria non è bassa; poi chiudere il g
   quanti sono stati corretti.
 - Ogni difetto visto da un revisore o da Vincenzo diventa, se si può, un controllo automatico in `test/prova.gd`.
 - Lo stesso vale per mondi, livelli e stanze nuove: nessuna zona nuova si pubblica senza questo giro.
+- Lo stesso vale per la roadmap (Vincenzo, 29/11/2026: "perché fai sempre gli stessi errori?"): i punti non li deve
+  nominare lui. Prima di dire che un elenco è completo si cerca da sé ciò che manca (confronto con Dead Cells,
+  Blasphemous e Hades, oltre a issue, note e decisioni) e lo si aggiunge; le scelte che si possono prendere da soli si
+  prendono (scritte come "scelta di Claude, che Vincenzo può cambiare") invece di chiederle.
 
 ## Controllo da giocatore (0.1.23)
 
