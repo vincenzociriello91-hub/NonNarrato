@@ -161,8 +161,8 @@ Raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della 0.1.49 e dall
   scheletro veterano e mago fra x 740 e 760 sulla 0.1.41.
 - Esiti mancati nella partita libera: "il forziere ridà le frecce finite" (0.1.41 e 0.1.49), "spinge la cassa giù dalla
   balconata" (0.1.49).
-- Evento "aggiornamento riuscito" vecchio nel rapporto (sulla 0.1.49 diceva 0.1.46 → 0.1.48): lo stato dell'aggiornamento
-  non si aggiorna a ogni installazione.
+- ~~Evento "aggiornamento riuscito" vecchio nel rapporto~~: falso allarme, verificato il 29/11/2026 sul testo del rapporto
+  (diceva 0.1.48 → 0.1.49, giusto; l'errore era nella prima lettura del rapporto).
 - Prove instabili che fanno fallire la compilazione su GitHub: "colpi" e "sotterraneo" disturbate dai nemici (compilazione
   48 rilanciata).
 - Da ricontrollare, perché sono stati difetti veri: nemici che camminano sul posto (0,5 s al massimo sulla 0.1.49, dentro
@@ -170,7 +170,8 @@ Raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della 0.1.49 e dall
 - Strumenti di controllo che oggi stanno fuori dal repository e si perdono con la sessione (`sul_posto.gd`,
   `tremolio.gd`, `foto_punto.gd`, `foto_prova.gd`, `foto_avvio.sh`, `aspetti.gd`, `confronto.gd`, `figura.gd`,
   `sequenza2.gd`, `armonia/tavola.py`, `armonia/croma.py`, `neri.py`, `itch_dl.sh`): portarli in `strumenti/` e scriverli
-  in `CLAUDE.md`, perché la revisione e la tavola di confronto di ogni versione li usano.
+  in `CLAUDE.md`, perché la revisione e la tavola di confronto di ogni versione li usano. Fatto il 29/11/2026: `strumenti/controllo/` (con `LEGGIMI.md`);
+  `sul_posto.gd`, `tremolio.gd`, `foto_punto.gd` e `foto_avvio.sh` erano andati persi con le sessioni vecchie.
 - Le cinque foto del Pixel citate nell'issue #7 parte A non sono mai state trovate su Drive (i difetti sono stati corretti
   dalla descrizione e ora li controllano le prove automatiche): confrontarle col gioco quando Vincenzo le manda.
 

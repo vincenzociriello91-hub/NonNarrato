@@ -769,5 +769,5 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Prove: `Hud.rettangoli()`, `sovrapposizioni()`, `fuori_schermo()`, `scritte_tagliate()`, `barre_scia()`; `_prova_hud`
   in `test/prova.gd` accende tutto insieme in quattro casi (normale, grande, mancino, grande e mancino). Sovrapposizioni e
   bordi si controllano solo con lo schermo vero (`--resolution 1496x672`): senza schermo la finestra è troppo piccola.
-- Strumento nello scratchpad (da portare in `strumenti/`, riga 2 della roadmap): `strumenti/foto_hud.gd` (foto dell'HUD in
-  nove situazioni: base, ferito, esausto, sott'acqua, armi, messaggi, bot, luce, buio).
+- Strumento: `strumenti/controllo/foto_hud.gd` (foto dell'HUD in nove situazioni). Dalla 0.1.52 tutti gli strumenti di
+  controllo che stavano nello scratchpad sono in `strumenti/controllo/` (elenco e uso in `LEGGIMI.md` lì dentro).
