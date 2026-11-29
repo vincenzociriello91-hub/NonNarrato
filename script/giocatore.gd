@@ -1613,7 +1613,8 @@ func _controlla_acqua() -> void:
 	sott_acqua = in_acqua and testa > _superficie + 1.0
 	# Sott'acqua il personaggio si disegna sopra il velo dell'acqua (z 15), tinto di blu:
 	# sotto il velo scuro si vedeva appena (controllo da giocatore, 0.1.23).
-	z_index = Z_SOTT_ACQUA if sott_acqua else Z_NORMALE
+	# Anche a galla (0.1.53): sotto il velo la figura con la testa fuori era una macchia scura (revisione da critico).
+	z_index = Z_SOTT_ACQUA if in_acqua else Z_NORMALE
 	Suoni.imposta_sott_acqua(sott_acqua)   # tutto ovattato con la testa sott'acqua
 	sprite.self_modulate = TINTA_SOTT_ACQUA if sott_acqua else Color.WHITE
 	if in_acqua and not prima:

@@ -27,6 +27,8 @@ func _vai() -> void:
 	p = (load("res://scene/principale.tscn") as PackedScene).instantiate()
 	root.add_child(p)
 	await _attendi(60)
+	while not p.get("titolo").visible:   # il titolo arriva dopo il giro delle zone (0.1.52)
+		await process_frame
 	p.call("_entra", false)
 	await _attendi(60)
 	p.get("stanza").set("ondate_attive", false)

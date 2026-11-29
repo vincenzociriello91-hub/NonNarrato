@@ -221,6 +221,8 @@ Dalle partite complete della 0.1.53 sul computer (seme 4242, memoria pulita e me
 ### Fase 10.1, atmosfera della stanza di prova; resto del punto 4
 - Tinta d'accento per zona (cripta, galleria, sotterraneo), desaturazione dei colori del film, cenere e corvi, interfaccia
   e titolo in nero e argento (guida di stile, punto 10).
+- Acqua del sotterraneo (revisione della 0.1.53): sotto il pelo il velo è così scuro che la vasca sembra un buco nero;
+  serve luce fredda o riflessi nella fascia appena sotto il pelo, e un bordo di schiuma dove l'acqua tocca i muri.
 - Sfondi su più strati: oggi c'è uno strato `Parallax2D` lontano; controllare se basta o se servono più strati a
   profondità diverse, come Dead Cells. Nebbia e polvere in movimento dove mancano.
 
