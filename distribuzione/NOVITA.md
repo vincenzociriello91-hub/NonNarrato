@@ -1,5 +1,16 @@
 # Novità di NonNarrato
 
+## 0.1 — Meno scatti e un bot più sveglio (difetti dai rapporti del Pixel)
+
+- **Niente più scatti scendendo nel sotterraneo**: all'avvio, dietro il velo nero, il gioco passa un attimo da ogni zona e il telefono prepara subito luci, disegni e texture. Lo stesso per il primo mimic, le prime pozioni lasciate dai nemici e la cenere dei nemici battuti (sul Pixel davano scatti da 66 a 117 ms).
+- **Rapporto più onesto**: i fotogrammi lenti a schermo nero (cambi di stanza, rinascita) chi gioca non li vede. Restano nel rapporto, ma contati a parte, così gli scatti che si vedono davvero non si confondono con quelli.
+- **Il bot raccoglie i dardi del ripiano dove cadono davvero** (prima andava a un punto fisso e spesso li mancava: era la prova ripetuta più spesso).
+- **Il bot non resta sopra gli spuntoni** mentre combatte: se stanno per scattare ne esce dal lato più vicino.
+- **Il bot impara meglio i salti**: tiene il punto di stacco che gli riesce di più, e un colpo nemico a metà salto non gli fa più cambiare idea (prima il punto oscillava avanti e indietro).
+- **Ferito, il bot si ripara da maghi e arcieri** dietro un muro o un blocco quando c'è, invece di allontanarsi allo scoperto.
+- **Prove del bot più solide**: prima delle prove che si muovono in un'area larga (colpi, armi a distanza, sotterraneo, trappole) il bot sistema i nemici su un raggio più ampio.
+- **Il rapporto dice anche perché** una cosa non è riuscita nella partita libera del bot.
+
 ## 0.1 — Interfaccia rifatta: vita, munizioni, tasti e messaggi che si leggono
 
 - **Vita, stamina e respiro nello stesso stile**: tre barre uguali una sotto l'altra in alto a sinistra, con cornice d'argento e la loro icona (rombo, fulmine, bolla). La vita è a tacche, una per punto, e lampeggia quando ne resta una. Quando perdi vita, stamina o respiro, la parte persa resta per un attimo come una scia chiara: si vede subito quanto hai perso. Stamina e respiro compaiono solo quando servono, sempre nello stesso posto.

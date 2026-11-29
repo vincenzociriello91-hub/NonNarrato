@@ -152,19 +152,28 @@ sobrie) e leggibile su ogni schermo. Nessuna informazione di oggi va tolta: se s
 ### Fase 11.5, difetti dei rapporti e delle prove
 Raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della 0.1.49 e dalle compilazioni 48 e 49.
 - Scatti di 130-148 ms a ogni cambio di stanza e di prova (in ogni fase del bot sulla 0.1.49) e all'avvio; avvio e cambio
-  di qualità a 47 FPS medi.
+  di qualità a 47 FPS medi. 0.1.52: 28 scatti su 40 erano a velo nero chiuso (ora contati a parte); quelli visibili del
+  sotterraneo, del primo mimic e del primo bottino corretti preparando tutto all'avvio. Il costo di costruire una stanza
+  intera in un colpo resta: lo risolve il caricamento a pezzi (fase 14.2). I cambi di qualità a raffica restano solo nella
+  prova del bot.
 - Navigatore del bot: punto di stacco corretto avanti e indietro (pavimento>p4 e pavimento>terrazza, ±18 px); 314
-  passaggi falliti e 14 errori ripetuti in un giro della 0.1.49.
+  passaggi falliti e 14 errori ripetuti in un giro della 0.1.49. 0.1.52: il navigatore tiene lo scarto che riesce di più e
+  non conta gli errori causati dai colpi (prova automatica).
 - Trappole della galleria prese troppo spesso dal bot (25 sulla 0.1.41; 8 colpi e 14 attese sulla 0.1.49): capire se
-  sbaglia il bot o se pendolo e spuntoni non si leggono bene anche per chi gioca, e correggere la causa.
+  sbaglia il bot o se pendolo e spuntoni non si leggono bene anche per chi gioca, e correggere la causa. 0.1.52: erano tutti
+  spuntoni, presi combattendo sopra di essi; ora il bot ne esce prima che scattino (prova automatica).
 - Morti impreviste del bot: mimic nella galleria (x 1531) e mago della cripta (x 654-670, due volte) sulla 0.1.49;
-  scheletro veterano e mago fra x 740 e 760 sulla 0.1.41.
+  scheletro veterano e mago fra x 740 e 760 sulla 0.1.41. 0.1.52: ferito, il bot si ripara da maghi e arcieri dove c'è un
+  riparo (nella sala della cripta non c'è: pilastri solo disegnati, balconata che si attraversa); da riguardare col prossimo
+  rapporto.
 - Esiti mancati nella partita libera: "il forziere ridà le frecce finite" (0.1.41 e 0.1.49), "spinge la cassa giù dalla
-  balconata" (0.1.49).
+  balconata" (0.1.49). 0.1.52: il forziere era giusto, il controllo pretendeva frecce anche a chi ne aveva (ora vale solo
+  senza frecce); per la cassa il rapporto ora dice il perché (`perche_non_riusciti`): da leggere nel prossimo giro.
 - ~~Evento "aggiornamento riuscito" vecchio nel rapporto~~: falso allarme, verificato il 29/11/2026 sul testo del rapporto
   (diceva 0.1.48 → 0.1.49, giusto; l'errore era nella prima lettura del rapporto).
 - Prove instabili che fanno fallire la compilazione su GitHub: "colpi" e "sotterraneo" disturbate dai nemici (compilazione
-  48 rilanciata).
+  48 rilanciata). 0.1.52: dardi del ripiano presi dove cadono (la causa più frequente), raggio di sicurezza più ampio per
+  le prove che si muovono in un'area larga.
 - Da ricontrollare, perché sono stati difetti veri: nemici che camminano sul posto (0,5 s al massimo sulla 0.1.49, dentro
   il limite) e corpi sovrapposti (0 s).
 - Strumenti di controllo che oggi stanno fuori dal repository e si perdono con la sessione (`sul_posto.gd`,

@@ -771,3 +771,21 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   bordi si controllano solo con lo schermo vero (`--resolution 1496x672`): senza schermo la finestra è troppo piccola.
 - Strumento: `strumenti/controllo/foto_hud.gd` (foto dell'HUD in nove situazioni). Dalla 0.1.52 tutti gli strumenti di
   controllo che stavano nello scratchpad sono in `strumenti/controllo/` (elenco e uso in `LEGGIMI.md` lì dentro).
+
+## Difetti dai rapporti (0.1.52, ROADMAP 11.5)
+
+- `Rapporto.velo_chiuso` (= `Principale.velo_chiuso()`): i fotogrammi lenti a velo nero chiuso si contano a parte
+  (`scatti_a_velo_chiuso`, `peggiore_a_velo_chiuso_ms`; nelle fasi del bot `a_velo_chiuso`, `ms_peggiore_a_velo_chiuso`).
+  Sul Pixel 28 scatti su 40 erano lì (stanza nuova fra le prove). Gli eventi "scatto" del rapporto dicono contesto e
+  posizione: si leggono prima di cercare una causa.
+- `Principale._giro_delle_zone()`: all'avvio, dietro il velo, una Camera2D passa da ogni zona di `Stanza.ZONE_FOTO` (un
+  fotogramma l'una) con le sagome di sotto accese; il titolo aspetta la fine (`_titolo_dopo_il_riscaldo`). `_riscalda`
+  prepara anche il foglio del mimic, le pozioni e la cenere. Una zona o un foglio nuovo che compare tardi = aggiungerlo lì.
+- Bot: `_esci_dalla_trappola()` (in `_combatti_contro`), `_riparo_da(n)` (in `_ritirata` contro mago e arciere: punto sullo
+  stesso piano che il nemico non vede; i pilastri della cripta sono solo disegnati e le piattaforme passanti non fermano le
+  sfere), dardi del ripiano presi dove cadono, `_sicurezza(raggio)` più ampio per colpi, armi a distanza, sotterraneo e
+  ambiente, `perche_non_riusciti` nella partita.
+- `Navigatore.esito(arco, riuscito, disturbato)`: conto per scarto (`per_scarto`), si tiene il migliore (Laplace), gli errori
+  con un colpo subito durante il salto non contano.
+- Rapporti letti con un aiutante: il lettore di Drive scappa i trattini bassi (`\_`), quindi il JSON sembra rotto ma non lo è.
+  Ogni dato sorprendente si ricontrolla sul testo (l'evento "aggiornamento riuscito" vecchio era una lettura sbagliata).
