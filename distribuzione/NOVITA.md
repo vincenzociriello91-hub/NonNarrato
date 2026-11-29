@@ -1,5 +1,16 @@
 # Novità di NonNarrato
 
+## 0.1 — Muri, luce e acqua che si leggono (revisione da critico, secondo gruppo)
+
+- **Blocchi di pietra piena** (pavimenti, terrazze, sponde, archi di roccia) in conci grezzi e irregolari con malta scura, un labbro chiaro in cima, il contorno e un'ombra morbida sul muro: prima avevano le stesse pietre del muro di fondo e sembravano toppe rettangolari.
+- **Piattaforme** con piano di pietra, spigolo chiaro, testate e ombra sotto (prima sembravano trasparenti); anche quelle che crollano nella torre. La terrazza poggia su due pilastrini.
+- **Pilastri** in un solo fusto di conci dal pavimento al bordo o al soffitto che reggono, con zoccolo e capitello (prima finivano tutti alla stessa altezza a mezz'aria). I muri e i pilastri che scendono dalla volta sopra un passaggio finiscono su una mensola.
+- **Grate** sotto un blocco di pietra con il varco dritto (prima l'arco finiva dentro la pietra); **archi e porte del muro** solo dove sotto c'è un pavimento.
+- **Acqua** che si fa torbida scendendo, nebbia bassa sul pelo dell'acqua, una colonna che sale dal fondo della vasca, catene spezzate che pendono dalla volta e una torcia sopra la vasca.
+- **Luce**: torce nuove vicino al forziere della torre e nella cima della torre; luce fredda che scende nei pozzi sotto la cripta; buchi nel pavimento con la pietra che sfuma nel buio; veli delle stanze segrete a bordo spezzato.
+- Controlli automatici nuovi: archi e porte del muro con un pavimento sotto.
+- **Restano per il Mondo 1**, dove le stanze si disegnano nuove con i riferimenti: muri e pilastri che scendono dalla volta sopra i passaggi, il cunicolo basso sotto la terrazza, lesene del muro di fondo poco leggibili, pareti grandi e vuote, raggi di luce che entrano dall'alto senza finestra in vista, acqua con i bordi dritti.
+
 ## 0.1 — Meccanismi veri, tutto attaccato a qualcosa (revisione da critico, primo gruppo)
 
 - **Prima di questa versione due revisori separati hanno guardato ogni zona a grandezza piena**: hanno trovato 76 difetti, poi altri 34 al secondo giro e altri ancora al terzo, quarto e quinto. Questa versione corregge quelli di oggetti, meccanismi e posizioni, e a ogni giro aggiunge controlli automatici per non rifarli.

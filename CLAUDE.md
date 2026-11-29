@@ -711,3 +711,26 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   colonne del muro, scure del pendolo mai davanti ad archi e finestre, oggetti coperti contati con lo z assoluto
   (`_z_assoluto`: la torcia sta in un nodo a -30 e prima risultava davanti alla pietra).
 
+## Muri, luce e acqua (0.1.49, revisione da critico, gruppo 2)
+
+- Blocchi solidi: foglio `fondamenta` = conci irregolari (file di altezze diverse, pietre larghe e strette) generati da
+  mattone1/mattone2 con le copie ai bordi per ripetersi senza cuciture. Con le stesse pietre del muro di fondo (0.1.47)
+  sembravano toppe sul muro; con conci regolari sembravano mattoni moderni.
+- `Stanza._bordi`: ombra morbida sul muro, contorno, labbro chiaro e fascia scura sotto per ogni `_blocco`; le piattaforme
+  (`_piattaforma`, `PiattaformaFragile`) hanno piano di pietra, spigolo, testate e ombra sotto.
+- Pilastri (`_pilastri`, `_alza_pilastri`): un solo fusto di `fondamenta` dal pavimento al primo sostegno sopra (o soffitto),
+  zoccolo e capitello. `_chiudi_blocchi_appesi`: mensola a tronco di piramide sotto muri e pilastri stretti che finiscono a
+  mezz'aria (sopra i passaggi: mai portarli a terra, chiuderebbero il passaggio; il muro fra cripta e galleria finisce a
+  y 320, sopra c'è un varco di 64 px).
+- `_cornice_dritta`: grata sotto un blocco = varco dritto, il blocco fa da architrave. `_porte_senza_pavimento`: archi e porte
+  del muro di fondo senza pavimento sotto diventano muro (prova in `_prova_disposizione`). `_buco`: buco nel pavimento
+  sfumato con stipiti e luce fredda nel pozzo. `_velo`: veli delle stanze segrete a bordo spezzato.
+- I rettangoli caldi sui muri non erano luce: per trovare una causa si spegne una cosa per volta (strumento nello
+  scratchpad `strumenti/foto_prova.gd -- --spegni=nebbia,materiale,luci,fondamenta,sagome`).
+- Riferimenti letti (solo studio): Game Developer (Dead Cells: colori e 3D, Composition in Level Design, Blasphemous level
+  design), 80.lv (Hollow Knight), Wikipedia (Crypt, Undercroft, Rib vault, Cistern, Arrowslit). Domini aggiunti all'ambiente
+  il 29/11/2026: en.wikipedia.org, upload.wikimedia.org, 80.lv, www.gamedeveloper.com, gamedeveloper.com, gonintendo.com,
+  sites.pitt.edu (medium.com rifiuta gli accessi automatici).
+- Dopo sette giri i revisori trovavano ancora 3-5 "gravi" per giro, quasi tutti scelte di composizione della stanza di prova:
+  Vincenzo ha scelto di pubblicare e rifarle da zero nel Mondo 1.
+
