@@ -8,6 +8,7 @@
   stanza non si ricostruisce: si riaccende com'era.
 - Sui telefoni più potenti (qualità ultra) restano accese due stanze per lato invece di una.
 - Il rapporto del bot dice ora quanti fotogrammi al secondo fa ogni stanza del livello.
+- **Nessun nemico cammina più sul posto** a lungo, in qualunque stato (anche arretrando davanti a te).
 
 ## 0.1 — Correzioni dalla revisione (avvio del bot sulla Odin)
 
