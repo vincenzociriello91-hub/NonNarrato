@@ -56,7 +56,7 @@ const TORCE := [
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
 	["ossa", Vector2(520, 480), Effetti.L_DAVANTI, -22], ["sarcofago", Vector2(640, 480), Effetti.L_DAVANTI, -24],
-	["piedistallo", Vector2(935, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(935, 468), Effetti.L_DAVANTI, -24], ["libri", Vector2(284, 480), Effetti.L_DAVANTI, -22],
+	["piedistallo", Vector2(1262, 1040), Effetti.L_DAVANTI, -25], ["statua", Vector2(1262, 1028), Effetti.L_DAVANTI, -24], ["libri", Vector2(284, 480), Effetti.L_DAVANTI, -22],
 	["gabbia", Vector2(810, 250), Effetti.L_DAVANTI, -30], ["lampadario", Vector2(480, 210), Effetti.L_DAVANTI, -30],
 	["rampicante", Vector2(470, 420), Effetti.L_DAVANTI, -44], ["rampicante_corto", Vector2(700, 380), Effetti.L_DAVANTI, -44],
 	["catena", Vector2(1620, 480), Effetti.L_DAVANTI, -22], ["piedistallo", Vector2(1945, 480), Effetti.L_DAVANTI, -25], ["statua", Vector2(1945, 468), Effetti.L_DAVANTI, -24],

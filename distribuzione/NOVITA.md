@@ -10,10 +10,9 @@
 - **Gabbia e lampadario** appesi al soffitto con una catena e un gancio; la gabbia ha cupola e fondo.
 - **Tavoletta dei bracieri**: tre fiammelle incise sopra tre coppe, non più gocce colorate che sembravano pozioni.
 - **Statue di pietra scura su un piedistallo**, lontane dalle trappole: non si scambiano più per nemici.
-- **Montacarichi**: trave di legno con due carrucole di ferro e corde di canapa; gabbia e stendardo spostati dalla sua strada.
+- **Montacarichi**: trave di legno con due carrucole di ferro e corde di canapa scura (non più cavi arancioni); gabbia e stendardo spostati dalla sua strada.
 - **Niente più cose attaccate a niente**: l'edera, verde e presa dalle luci, pende sempre da un bordo di pietra o da una piattaforma, non arriva fino a terra e sta lontana dalle torce (tolta quella disegnata a metà muro dentro i mattoni crepati); archi, finestre e porte dei muri non sono più tagliati da sporgenze; la torcia del sotterraneo non sta più sopra una finestra né tagliata a metà dalla roccia.
 - **Sotterraneo**: legno vecchio e grigio con bordo scuro e chiodi (prima lastre arancioni, le cose più accese del sotterraneo); le assi sono alla stessa altezza della pietra accanto, la mensola poggia su due mensoloni.
-- **Montacarichi**: corde di canapa scura, non più cavi arancioni.
 - **Oggetti**: forzieri meno girati, libreria con i libri, braciere di ferro annerito, sarcofago di pietra grigia più lungo, monete dorate, pozioni dai colori smorzati, pipistrello e scudo del boia meno chiari, lastra che crolla piena e non solo un contorno, dardi conficcati invece che incrociati.
 - Controlli automatici nuovi: edera appesa, mai a terra e lontana dalle fiamme, nessuna edera dentro i riquadri del muro, torce lontane dalla pietra piena, torce e stendardi lontani da archi e finestre, aperture dei muri non tagliate, oggetti coperti contati con la profondità vera.
 - **Restano per le prossime versioni** (segnalati dai revisori come minori): sarcofago ancora liscio, porte di legno senza cornice di pietra, piattaforma del montacarichi che in basso entra nel pavimento, trave del montacarichi senza mensole, staffe degli stendardi troppo chiare, libreria e forziere d'oro troppo nuovi, punte delle trappole poco visibili al buio, mattoni crepati da rifare nella texture del muro.

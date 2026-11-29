@@ -9,6 +9,9 @@ signal rotta
 
 const COLORE_LEGNO := Color(0.33, 0.27, 0.22)   # come il legno dei fogli (armonia 0.1.46)
 const COLORE_LEGNO_SCURO := Color(0.13, 0.1, 0.08)
+# Legno vecchio e grigio come la pietra del sotterraneo intorno, solo sulle assi: i mensoloni di pietra restano chiari
+# (revisione 0.1.48: lastre arancioni, poi mensoloni spariti al buio).
+const LEGNO_VECCHIO := Color(0.6, 0.58, 0.66)
 
 var nome := ""
 var tipo := "muro"                 # "muro" (pietra) o "legno"
@@ -92,6 +95,7 @@ func _disegna_legno() -> void:
 	s.centered = false
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	SpriteAnimato.tela(s, "assi", Rect2(Vector2.ZERO, misura))
+	s.modulate = LEGNO_VECCHIO
 	s.light_mask = Effetti.L_DAVANTI
 	_disegno.add_child(s)
 	if orizzontali:
@@ -102,7 +106,7 @@ func _disegna_legno() -> void:
 		sopra.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		SpriteAnimato.tela(sopra, "assi", Rect2(0, 0, misura.x, 9))
 		sopra.position = Vector2(0, -9)
-		sopra.modulate = Color(1.18, 1.14, 1.1)
+		sopra.modulate = LEGNO_VECCHIO * 1.45   # la faccia di sopra prende più luce: si vede lo spessore
 		sopra.light_mask = Effetti.L_DAVANTI
 		_disegno.add_child(sopra)
 		if nome.begins_with("ripiano"):
@@ -150,8 +154,7 @@ func _disegna_legno() -> void:
 				chiodo.position = Vector2(roundf(mezzo), y)
 				chiodo.light_mask = Effetti.L_DAVANTI
 				_disegno.add_child(chiodo)
-	# Legno vecchio e grigio come la pietra del sotterraneo intorno (i muri lì sono velati di blu).
-	_disegno.modulate = Color(0.6, 0.58, 0.66)
+
 
 
 func _aggiorna_crepe() -> void:

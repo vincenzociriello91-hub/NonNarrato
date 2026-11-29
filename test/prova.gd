@@ -2229,7 +2229,7 @@ func _prova_disposizione() -> void:
 	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
 		var s := n as Sprite2D
 		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
-		if nome.begins_with("muro_") and not nome in ["muro_colonna", "muro_crepe"] and s.is_visible_in_tree():
+		if nome.begins_with("muro_") and nome != "muro_crepe" and s.is_visible_in_tree():
 			aperture.append([nome, _apertura(s)])
 	var davanti: Array = []
 	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
@@ -2240,6 +2240,10 @@ func _prova_disposizione() -> void:
 			continue
 		var r := _rett_pieno(s)
 		for ap: Array in aperture:
+			# Le colonne del muro di fondo contano solo per le statue: davanti a una colonna la statua ci si confonde
+			# (revisione 0.1.48); stendardi, edera e torce sulle colonne vanno bene.
+			if ap[0] == "muro_colonna" and nome != "statua":
+				continue
 			var x := r.intersection((ap[1] as Rect2).grow(8.0))   # neanche appoggiati sopra l'architrave
 			if x.size.x > 1.0 and x.size.y > 1.0:
 				davanti.append("%s@%d,%d davanti a %s@%d,%d" % [nome, r.position.x, r.position.y, ap[0], (ap[1] as Rect2).position.x, (ap[1] as Rect2).position.y])
@@ -2247,6 +2251,8 @@ func _prova_disposizione() -> void:
 	# Archi, finestre e porte dei muri non finiscono dietro una sporgenza di pietra (revisione: arco tagliato a metà).
 	var tagliate: Array = []
 	for ap: Array in aperture:
+		if ap[0] == "muro_colonna":
+			continue
 		var r: Rect2 = ap[1]
 		for tela: Node in tele:
 			var c := tela as Sprite2D
