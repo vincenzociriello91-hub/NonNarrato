@@ -2,6 +2,7 @@ extends SceneTree
 # Mette il personaggio in un punto e fa andare il bot verso una meta, stampando dove si trova ogni mezzo secondo.
 # Serve a capire i blocchi visti nella partita completa del bot (11.3). Uso:
 # godot --headless --fixed-fps 60 --path . -s res://strumenti/controllo/bot_punto.gd -- --da=x,y --a=x,y [--secondi=60]
+# oppure -- --da=x,y --rompi=ripiano_legno (rompe una struttura col metodo del bot)
 # Non tocca la memoria dei nemici; i nemici restano dove sono (si può spegnerli con --senza_nemici).
 
 var p: Node
@@ -58,9 +59,14 @@ func _vai() -> void:
 	bot.set("_nav", nav)
 	var meta := _punto(_arg("a", "250,480"))
 	var finito := [false]
+	var rompi := _arg("rompi", "")   # --rompi=nome: invece di andare a una meta, rompe quella struttura (muro, assi, ripiano)
 	var segui := func() -> void:
-		var esito: bool = await bot.call("_vai_a", meta, 14.0)
-		print("ESITO _vai_a: ", esito)
+		if rompi != "":
+			var esito_r: bool = await bot.call("_rompi_struttura", p.get("stanza").get("meccanismi")[rompi])
+			print("ESITO _rompi_struttura: ", esito_r)
+		else:
+			var esito: bool = await bot.call("_vai_a", meta, 14.0)
+			print("ESITO _vai_a: ", esito)
 		finito[0] = true
 	segui.call()
 	var secondi := float(_arg("secondi", "60"))

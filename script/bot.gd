@@ -3343,6 +3343,14 @@ func _partita() -> void:
 	if _sogni_completati == 0:
 		_dettagli_partita["completa un sogno (tutte le ondate)"] = "%s dopo %.0f s, sogni %d, morti %d" % [_fine_partita, durata,
 				_sogni_giocati, Rapporto.contatore("morti") - morti_prima]
+	var ferite := _resoconto_ferite()
+	var dal_rapporto := 0
+	for chiave: String in ferite["per_chi"]:
+		dal_rapporto += int(ferite["per_chi"][chiave])
+	_verifica("partita completa: il rapporto dice chi colpisce il bot e mentre fa cosa", dal_rapporto >= int(ferite["totale"])
+			and (ferite["per_stato"] as Dictionary).size() >= (1 if dal_rapporto > 0 else 0), str(ferite))
+	var raccolte := int((_obiettivi.get("raccogli", [0, 0]) as Array)[0])
+	_verifica("partita completa: non va all'infinito verso oggetti che non può prendere", raccolte < 60, "raccogli scelto %d volte" % raccolte)
 	_verifica("partita completa: cambia le armi dal menu di pausa, come chi gioca", _cambi_dal_menu >= 1, "cambi %d" % _cambi_dal_menu)
 	_verifica("partita completa: affronta più ondate", Rapporto.contatore("ondate") - ondate_prima >= 1 or _sogni_completati > 0,
 			"ondate %d, %s dopo %.0f s" % [Rapporto.contatore("ondate") - ondate_prima, _fine_partita, durata])
@@ -3878,7 +3886,7 @@ func _agisci(scelta: Dictionary) -> bool:
 			var arrivato: bool = await _vai_a(scelta["dove"], 8.0)
 			await _fotogrammi(6)
 			var pacco: Variant = scelta.get("pacco")   # senza tipo: se è stato preso è già liberato
-			var preso := not is_instance_valid(pacco) or (pacco as Raccoglibile).get("_preso")
+			var preso: bool = not is_instance_valid(pacco) or bool((pacco as Raccoglibile).get("_preso"))
 			if not preso and is_instance_valid(pacco):
 				_pacchi_ignorati[(pacco as Node).get_instance_id()] = Engine.get_physics_frames() + 60 * 20
 			return arrivato and preso
@@ -3904,8 +3912,16 @@ func _agisci(scelta: Dictionary) -> bool:
 				if not rotta and is_instance_valid(s_rompi):
 					var chiave := "rompi:" + s_rompi.nome
 					_tentativi_scoperta[chiave] = int(_tentativi_scoperta.get(chiave, 0)) + 1
+					# Com'è andato l'ultimo tentativo: da dove, con quale arma, se poteva tirare, chi c'era vicino.
+					var vicini := _nemici_vivi().filter(func(n: Nemico) -> bool:
+						return n.global_position.distance_to(_g().global_position) < 260.0).map(func(n: Nemico) -> String:
+							return "%s %s" % [n.tipo, Nemico.Stato.keys()[n.stato]])
+					var come := "fermo a %s, arma %s (può tirare: %s), magia %.0f, vita %d, nemici vicini %s" % [
+							str(_g().global_position.round()), _g().arma_distanza, _g().puo_tirare(), _g().energia, _g().vita, str(vicini)]
 					if int(_tentativi_scoperta[chiave]) >= 2:
-						_saltati["meccanismi/" + s_rompi.nome] = "due tentativi di romperla falliti"
+						_saltati["meccanismi/" + s_rompi.nome] = "due tentativi di romperla falliti; l'ultimo: " + come
+					elif Dispositivo.in_prova:
+						print("PROVA rompi %s non riuscito: %s" % [s_rompi.nome, come])
 				return rotta
 			var barile: Node2D = scelta["barile"]
 			if not is_instance_valid(barile):
