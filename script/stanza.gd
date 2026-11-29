@@ -1162,7 +1162,7 @@ func _sotterraneo() -> void:
 			var t := _sprite(SIGLE[sigla], Vector2(c * RIQUADRO + RIQUADRO * 0.5, SOTTO + (r + 1) * RIQUADRO), Effetti.L_SFONDO, -50)
 			t.modulate = Color(0.46, 0.48, 0.6)
 	for buco: Rect2 in [Rect2(84, PAVIMENTO, 64, SOTTO - PAVIMENTO), Rect2(1236, PAVIMENTO + 8, 64, SOTTO - PAVIMENTO - 8)]:
-		_fondo_scuro(buco, -45, 0.45)
+		_buco(buco)
 	# Stanzetta segreta dentro il ripiano: dietro il muro crepato, al buio finché non lo si rompe.
 	_fondo_scuro(Rect2(48, 410, 140, 70), -45, 0.5)
 	_sprite("candele", Vector2(66, PAVIMENTO), Effetti.L_DAVANTI, 0)
@@ -1172,7 +1172,7 @@ func _sotterraneo() -> void:
 	var velo_stanza := _velo(Rect2(48, 410, 140, 70), 12, 0.62)
 	_struttura("muro_ripiano", "muro", Vector2(188, 410), Vector2(12, 70), 3, [velo_stanza])
 	# Camera ovest: assi di legno sopra la fossa (dentro, il cunicolo e lo stanzino col forziere).
-	var velo_fossa := _velo(Rect2(150, 1050, 280, 70), 12, 0.62)
+	var velo_fossa := _velo(Rect2(150, 1050, 280, 96), 12, 0.62)   # copre anche il pavimento dello stanzino (revisione 0.1.49)
 	_struttura("assi", "legno", Vector2(330, PAVIMENTO_SOTTO), Vector2(100, 10), 2, [velo_fossa])
 	_forziere("forziere_sotto", Vector2(196, 1120), false)
 	# Ripiano di legno con dei dardi sopra: rompendolo (per esempio con un tiro verso l'alto) cadono a terra.
@@ -1192,6 +1192,33 @@ func _sotterraneo() -> void:
 		var acqua := Acqua.new()
 		acqua.rett = a["rett"]
 		add_child(acqua)
+
+
+func _buco(r: Rect2) -> void:
+	# Un buco nel pavimento visto di fronte: buio che si fa più nero scendendo, stipiti di pietra ai lati
+	# (revisione 0.1.49: era un rettangolo nero col bordo dritto). In fondo, la luce fredda che scende nel pozzo.
+	var fondo := Polygon2D.new()
+	fondo.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+	var alto := Color(0.13, 0.12, 0.16)
+	var basso := Color(0.025, 0.022, 0.03)
+	fondo.vertex_colors = PackedColorArray([alto, alto, basso, basso])
+	fondo.material = Catena.materiale()
+	fondo.z_index = -45
+	add_child(fondo)
+	for x: float in [r.position.x, r.end.x - 4.0]:
+		var stipite := Sprite2D.new()
+		stipite.centered = false
+		stipite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(stipite, "fondamenta", Rect2(0, 0, 4, r.size.y))
+		stipite.position = Vector2(x, r.position.y)
+		stipite.modulate = Color(0.8, 0.8, 0.85)
+		stipite.light_mask = Effetti.L_DAVANTI
+		stipite.z_index = -44
+		add_child(stipite)
+	var luce := Effetti.luce(Color(0.5, 0.6, 0.85), 130.0, 0.7, 40.0)
+	luce.position = Vector2(r.get_center().x, SOTTO + 40.0)
+	luce.range_item_cull_mask = Effetti.L_SFONDO | Effetti.L_DAVANTI
+	add_child(luce)
 
 
 func _velo(rett: Rect2, z: int, luce: float) -> Polygon2D:
