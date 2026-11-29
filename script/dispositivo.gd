@@ -62,6 +62,7 @@ var sdk := 0                     # livello delle API di Android (0 = non Android
 var _frequenza_chiesta := 0
 var _esito_frequenza := ""
 var plugin: Object = null        # plugin Android di NonNarrato (vedi android_plugin/), se c'è
+var avvio_bot := ""              # extra "nonnarrato_bot" dell'avvio Android: "partita" o "intero" (issue #13)
 var modi_schermo: Array = []     # [{id, w, h, hz}] letti da Android
 var modo_attuale := 0
 var hdr := false
@@ -212,6 +213,7 @@ func _leggi_plugin() -> void:
 		info["modi_schermo"] = modi_schermo
 		info["hdr"] = hdr
 		info["installatore"] = String(plugin.call("installatore"))
+		avvio_bot = String(plugin.call("avvioBot"))   # am start ... --es nonnarrato_bot partita (issue #13)
 		_unisci_info(String(plugin.call("infoDispositivo")))
 	var energia := String(plugin.call("statoEnergia")).split("|")
 	if energia.size() == 2:

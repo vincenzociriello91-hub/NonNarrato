@@ -101,6 +101,7 @@ var _t_cassa_davanti := 0.0       # ha appena urtato una cassa nella direzione i
 var _verso_cassa := 0
 var _blocchi_di_fila := 0
 var _t_salto_cassa := 0.0
+var _ultimo_incastro := -100000   # fotogramma dell'ultimo incastro (ronda chiusa da due parti: 1,5 s = 90)
 var _t_ultimo_blocco := -99.0
 var _t_balzo := 0.0
 var _t_finestra := 0.0           # chi gioca ha appena finito un rotolo/uno scatto: è il momento
@@ -1009,11 +1010,17 @@ func _controlla_incastro(delta: float) -> void:
 	if not fermo:
 		return
 	Rapporto.conta("nemici_incastrati")
-	if stato == Stato.PATTUGLIA:
+	var adesso := Engine.get_physics_frames()   # tempo di gioco (nelle prove il gioco va più veloce dell'orologio)
+	if stato == Stato.PATTUGLIA and adesso - _ultimo_incastro < 90:
+		# Incastrato anche dall'altra parte (Odin 0.1.53, issue #12: saltatore in ronda sul posto 2 s fra due ostacoli
+		# che le altre regole non vedono): si sta fermi un secondo invece di girarsi avanti e indietro.
+		_t_pausa = maxf(_t_pausa, 1.0)
+	elif stato == Stato.PATTUGLIA:
 		verso = -verso
 	else:
 		_t_pausa = maxf(_t_pausa, 0.6)
 		_ha_ricordo = false   # se cercava dove ti aveva visto, lì non ci arriva: smette di cercare
+	_ultimo_incastro = adesso
 	velocity.x = 0.0
 	sprite.riproduci("fermo")
 

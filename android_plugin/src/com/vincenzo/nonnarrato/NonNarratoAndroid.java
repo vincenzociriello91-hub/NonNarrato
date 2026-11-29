@@ -118,6 +118,18 @@ public class NonNarratoAndroid extends GodotPlugin {
 	}
 
 	@UsedByGodot
+	public String avvioBot() {
+		// Giro del bot chiesto all'avvio (issue #13): am start ... --es nonnarrato_bot partita.
+		// Godot scarta command_line_params quando l'attività è esportata (GodotActivity), questo extra no.
+		Activity attivita = getActivity();
+		if (attivita == null || attivita.getIntent() == null) {
+			return "";
+		}
+		String valore = attivita.getIntent().getStringExtra("nonnarrato_bot");
+		return valore == null ? "" : valore;
+	}
+
+	@UsedByGodot
 	public boolean puoInstallare() {
 		Activity attivita = getActivity();
 		if (attivita == null) {

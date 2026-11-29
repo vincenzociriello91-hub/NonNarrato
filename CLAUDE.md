@@ -154,6 +154,12 @@ Prova a distanza sulla Odin (solo se la batteria non è bassa; poi chiudere il g
 `curl` dell'APK in `/data/local/tmp`, `pm install -r`, `am start -n com.vincenzo.nonnarrato/com.godot.game.GodotApp`,
 `input keyevent`/`input tap`/`input swipe` per i comandi, foto con `odin_schermo`, rapporto in Download,
 `am force-stop com.vincenzo.nonnarrato`, `input keyevent 223`.
+Bot sulla Odin, solo la partita vera (issue #13, dalla 0.1.57):
+`am start -S -n com.vincenzo.nonnarrato/com.godot.game.GodotApp --es nonnarrato_bot partita </dev/null 2>&1 | cat`
+(`--es nonnarrato_bot intero` = giro intero). L'extra lo legge il plugin (`avvioBot`, in `Dispositivo._leggi_plugin`):
+`--esa command_line_params` non serve, perché Godot lo scarta quando l'attività è esportata (GodotActivity 4.7.2).
+Ripiego: menu di pausa, tasto «Bot: solo partita». Sul computer: `-- --bot-partita` oppure `-- --bot --fasi=partita`.
+Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi` = ["partita"]) va in Download.
 
 ## Grafica dai modelli 3D
 

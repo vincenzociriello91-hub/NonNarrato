@@ -1,5 +1,14 @@
 # Novità di NonNarrato
 
+## 0.1 — Il bot può giocare solo la partita vera
+
+- **Bot: solo partita**: nel menu di pausa un tasto nuovo fa giocare al bot soltanto la partita vera, come una persona,
+  senza le prove tecniche (che la compilazione fa già a ogni versione). Il rapporto alla fine è completo come sempre.
+- **Avvio a distanza**: lo stesso giro si può chiedere all'avvio dell'app (serve alle prove sulla Odin).
+- **Nemici in ronda chiusi da due parti** si fermano un attimo invece di camminare sul posto girandosi avanti e indietro.
+- **Rapporto del bot più preciso**: ogni colpo subito è contato nel momento in cui arriva (prima due colpi ravvicinati
+  potevano contare come uno).
+
 ## 0.1 — Oggetti e arredi rifiniti
 
 - **Sarcofago scolpito**: sul coperchio c'è la figura distesa del defunto con la spada sul petto (prima era una cassa liscia).

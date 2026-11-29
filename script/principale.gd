@@ -108,6 +108,7 @@ func _ready() -> void:
 	menu = Menu.new()
 	menu.chiuso.connect(_riprendi)
 	menu.bot_richiesto.connect(avvia_bot)
+	menu.bot_partita_richiesto.connect(func() -> void: avvia_bot(["partita"]))
 	menu.titolo_richiesto.connect(torna_al_titolo)
 	add_child(menu)
 
@@ -140,8 +141,8 @@ func _ready() -> void:
 	if Dispositivo.in_prova:
 		var prova: Node = (load("res://test/prova.gd") as GDScript).new()
 		add_child(prova)
-	elif OS.get_cmdline_user_args().has("--bot"):
-		get_tree().create_timer(1.5).timeout.connect(avvia_bot)
+	elif not argomenti_bot().is_empty():
+		get_tree().create_timer(1.5).timeout.connect(func() -> void: avvia_bot(fasi_da_argomenti(argomenti_bot())))
 	else:
 		# Chi gioca parte dalla schermata iniziale (Continua / Nuovo sogno). Prima mezzo secondo a gioco acceso
 		# dietro il velo nero: gli effetti di _riscalda devono disegnarsi, altrimenti il telefono li prepara a metà partita.
@@ -278,7 +279,29 @@ func _pausa_da_utente() -> void:
 	_alterna_pausa()
 
 
-func avvia_bot() -> Bot:
+static func argomenti_bot() -> PackedStringArray:
+	# Argomenti dell'avvio del bot (issue #13): sul computer `-- --bot` o `-- --bot-partita`, sulla Odin
+	# `am start ... --es nonnarrato_bot partita` (vedi CLAUDE.md). Si guardano anche gli argomenti prima di "--".
+	var tutti := OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	# Su Android Godot scarta command_line_params (attività esportata): l'extra "nonnarrato_bot" lo legge il plugin.
+	if Dispositivo.avvio_bot == "partita":
+		tutti.append("--bot-partita")
+	elif Dispositivo.avvio_bot != "":
+		tutti.append("--bot")
+	return tutti if tutti.has("--bot") or tutti.has("--bot-partita") else PackedStringArray()
+
+
+static func fasi_da_argomenti(argomenti: PackedStringArray) -> Array:
+	# "--bot-partita" oppure "--bot --fasi=partita": solo la partita vera, senza prove tecniche (issue #13).
+	if argomenti.has("--bot-partita"):
+		return ["partita"]
+	for a: String in argomenti:
+		if a.begins_with("--fasi="):
+			return Array(a.trim_prefix("--fasi=").split(",", false))
+	return []
+
+
+func avvia_bot(fasi: Array = []) -> Bot:
 	if bot != null and bot.in_corso:
 		return bot
 	if bot != null:
@@ -293,6 +316,7 @@ func avvia_bot() -> Bot:
 		hud.in_pausa(false)
 		create_tween().tween_property(_velo, "color:a", 0.0, 0.4)
 	bot = Bot.new()
+	bot.solo_fasi = fasi
 	add_child(bot)
 	if not Dispositivo.in_prova:
 		bot.avvia()

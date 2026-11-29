@@ -8,6 +8,7 @@ extends CanvasLayer
 
 signal chiuso
 signal bot_richiesto
+signal bot_partita_richiesto   # solo la partita vera, senza prove tecniche (issue #13)
 signal titolo_richiesto
 
 const SCHEDE := [["gioco", "Gioco"], ["schermo", "Schermo"], ["grafica", "Grafica"], ["audio", "Audio"], ["accessibilita", "Accessibilità"]]
@@ -164,6 +165,9 @@ func _costruisci() -> void:
 	_pulsante(sinistra, "Fai giocare il bot", func() -> void:
 		chiudi()
 		bot_richiesto.emit())
+	_pulsante(sinistra, "Bot: solo partita", func() -> void:
+		chiudi()
+		bot_partita_richiesto.emit())
 	_pulsante(sinistra, "Copia il rapporto", _copia_rapporto)
 	_esito = _nota(sinistra, "")
 

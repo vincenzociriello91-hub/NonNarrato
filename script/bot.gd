@@ -19,7 +19,8 @@ const MOLTO_LENTO_MS := 50.0                # sotto i 20 FPS
 var chiudi_alla_fine := true     # sul telefono: chiude il gioco dopo aver salvato il rapporto
 var scritta := true              # la scritta "Bot in azione" in alto
 var cartella_foto := ""          # solo nelle prove sul computer
-var solo_fasi: Array = []        # solo nelle prove sul computer: fa soltanto queste fasi (per correggere più in fretta)
+var solo_fasi: Array = []        # fa soltanto queste fasi: --fasi= nelle prove sul computer, ["partita"] dal menu o da
+                                  # `--bot-partita` (giro "solo partita" sulla Odin, issue #13)
 var _sovrapposti := {}            # coppie di corpi uno dentro l'altro adesso: secondi di fila
 var _sovrapposti_massimo := 0.0
 var _posti_nemici := {}           # dove stava ogni nemico al controllo precedente (0,25 s fa)
@@ -108,6 +109,7 @@ var _fine_partita := ""
 var _pozioni_inizio := {}
 var _bersaglio_ora := ""          # il nemico che si sta combattendo adesso (per capire da chi arrivano i colpi, fase 11.6)
 var _vita_vista := 0
+var _colpi_visti := 0             # colpi subiti già registrati in _ferite (dal contatore del rapporto, a ogni fotogramma)
 var _ferite: Array = []           # per ogni colpo subito nella partita: obiettivo, bersaglio, chi ha colpito
 var _tempo_inizio_partita := 0.0
 # Prove tecniche: l'ordine cambia a ogni giro (ordine_prove), il bot non ripete mai la stessa sequenza.
@@ -1870,7 +1872,8 @@ func _process(delta: float) -> void:
 	if _in_partita and Engine.get_process_frames() % 15 == 0 and not get_tree().paused:
 		_controlla_sovrapposti()
 		_osserva_copertura()
-		_osserva_ferite()
+	if _in_partita:
+		_osserva_ferite()   # a ogni fotogramma (revisione di Gemini, issue #14: ogni 15 due colpi vicini contavano uno)
 	if foto_ogni > 0 and in_corso and Engine.get_physics_frames() % foto_ogni == 0 and not get_tree().paused:
 		_scatta("giro_" + fase_nome)
 	if Dispositivo.in_prova and in_corso and Engine.get_process_frames() % 600 == 0 and _principale.stanza != null:
@@ -3237,6 +3240,7 @@ func _partita() -> void:
 	_fine_partita = ""
 	_ferite = []
 	_vita_vista = _g().vita
+	_colpi_visti = Rapporto.contatore("colpi_subiti")
 	_tempo_inizio_partita = float(Rapporto.get("_tempo"))
 	_pozioni_inizio = {}
 	for tipo: String in Bottino.TIPI_POZIONE:
@@ -3289,6 +3293,7 @@ func _partita() -> void:
 		_visitate[_nav.superficie_di(_g().global_position)] = true
 		var scelta := _decidi(ultimi)
 		_obiettivo_ora = scelta["nome"]
+		_bersaglio_ora = ""   # un combattimento interrotto non lascia il bersaglio vecchio (revisione di Gemini, issue #14)
 		_diario.append("%.0fs %s" % [(Engine.get_physics_frames() - inizio) / 60.0, scelta["nome"]])
 		if Dispositivo.in_prova:
 			print("PROVA cervello: %s (%.0f) vita %d" % [scelta["nome"], float(scelta["punti"]), _g().vita])
@@ -3362,7 +3367,7 @@ func _partita() -> void:
 	_partita_finale = {
 		"fine": _fine_partita, "secondi": roundi(durata), "dal_titolo": _dal_titolo, "sogni_giocati": _sogni_giocati,
 		"sogni_completati": _sogni_completati, "cambi_arma_dal_menu": _cambi_dal_menu, "copertura": copertura,
-		"colpi_subiti": _resoconto_ferite(),
+		"colpi_subiti": ferite,
 		"carattere": _umore, "obiettivi": _obiettivi, "diario": _diario.slice(-60), "esiti": _esiti_partita, "perche_non_riusciti": _dettagli_partita,
 		"zone_viste": "%d su %d" % [viste, da_vedere.size()], "uccisi": Rapporto.contatore("nemici_uccisi") - uccisi_prima,
 		"morti": Rapporto.contatore("morti") - morti_prima, "ondate": Rapporto.contatore("ondate") - ondate_prima,
@@ -3602,10 +3607,13 @@ func _segna_una_volta(gruppo: String, nome: String, cosa: Node) -> void:
 func _osserva_ferite() -> void:
 	# Ogni colpo subito nella partita: cosa stava facendo il bot e chi stava combattendo (chi ha colpito lo dice il
 	# rapporto, evento "colpito"). Serve a capire se muore per errori suoi o per l'equilibrio dei nemici (fase 11.6).
+	# Si contano i colpi dal contatore del rapporto, non dalla vita: una cura nello stesso istante non nasconde il colpo.
 	var g := _g()
 	if not is_instance_valid(g):
 		return
-	if g.vita < _vita_vista:
+	var nuovi := Rapporto.contatore("colpi_subiti") - _colpi_visti
+	_colpi_visti += maxi(0, nuovi)
+	for k in nuovi:
 		var chi: Variant = g.get("_colpito_da")
 		_ferite.append({"obiettivo": _obiettivo_ora, "bersaglio": _bersaglio_ora,
 				"da": (chi as Nemico).tipo if is_instance_valid(chi) and chi is Nemico else "trappola",
@@ -4801,6 +4809,7 @@ func _prova_limite_utente() -> void:
 
 func _concludi(motivo: String) -> void:
 	_rilascia_tutto()
+	_bersaglio_ora = ""
 	_ondate_permesse = true
 	if is_instance_valid(_principale.stanza):
 		_principale.stanza.ondate_attive = true
@@ -4861,6 +4870,7 @@ func _esito(motivo: String) -> Dictionary:
 		"memoria_nemici": _memoria_bot,
 		"crescita": crescita(),
 		"ordine_prove": ordine_prove(_caso.seed),
+		"solo_fasi": solo_fasi,   # ["partita"] = giro "solo partita" (issue #13); vuoto = giro intero
 		"prove_ripetute": _prove_ripetute,
 		"disturbate_dai_nemici": disturbate,
 		"colpi_nuovi": {

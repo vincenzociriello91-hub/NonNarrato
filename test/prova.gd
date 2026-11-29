@@ -309,6 +309,7 @@ func _esegui() -> void:
 	await _prova_compenetrazioni()
 	await _prova_da_giocatore()
 	await _prova_hud()
+	_prova_avvio_bot()
 	await _prova_riscaldo()
 	await _prova_trappole_bot()
 	_prova_navigatore_impara()
@@ -1001,6 +1002,21 @@ func _prova_riscaldo() -> void:
 			and int((Rapporto.get("_registro") as Object).get("totale")) == errori_prima,
 			"interrotti %d, errori %d -> %d" % [int(_principale.get("giri_interrotti")) - interrotti, errori_prima,
 			int((Rapporto.get("_registro") as Object).get("totale"))])
+
+
+func _prova_avvio_bot() -> void:
+	# Giro "solo partita" del bot (issue #13): argomenti dell'avvio da `am start` e tasto nel menu.
+	var solo := Principale.fasi_da_argomenti(PackedStringArray(["--bot-partita"]))
+	var con_fasi := Principale.fasi_da_argomenti(PackedStringArray(["--bot", "--fasi=partita"]))
+	var intero := Principale.fasi_da_argomenti(PackedStringArray(["--bot"]))
+	_verifica("avvio del bot: --bot-partita e --bot --fasi=partita fanno solo la partita, --bot il giro intero",
+			solo == ["partita"] and con_fasi == ["partita"] and intero.is_empty(), "%s %s %s" % [solo, con_fasi, intero])
+	var tasto: Button = null
+	for b: Node in _principale.menu.find_children("*", "Button", true, false):
+		if (b as Button).text == "Bot: solo partita":
+			tasto = b
+	_verifica("avvio del bot: nel menu c'è «Bot: solo partita», collegato all'avvio", tasto != null
+			and _principale.menu.bot_partita_richiesto.get_connections().size() >= 1)
 
 
 func _prova_hud() -> void:
