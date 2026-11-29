@@ -46,14 +46,19 @@ falserebbero) e i punti 5-8 e 10 vengono prima del Mondo 1 (regola "una stanza p
 17. [ ] 8.1 Mid boss La Penitenza.
 18. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
 19. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
-20. [ ] 13.2 Regole e controlli automatici di composizione per le stanze nuove, poi 12.1 Mondo 1, base.
-21. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-22. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-23. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-24. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-25. [ ] 12.6 "Il gorgo di Cariddi" e L'Olandese Volante.
-26. [ ] Dopo il Mondo 1, solo col sì di Vincenzo punto per punto (punto 9): mondi 2-6 coi loro mid boss, boss e boss
-    segreti, Il Sogno e Il Dormiente, boss preparati e alleanze, NPC con memoria, predisposizione del salvataggio nel cloud.
+20. [ ] 9.0 Testi e dialoghi scritti (niente doppiaggio: si leggono, restano versi e suoni), introduzione del
+    Non Narrato e del Dormiente: servono al Mondo 1 (Glauco, "si racconta che", indizi dei frammenti).
+21. [ ] 13.2 Regole e controlli automatici di composizione per le stanze nuove, poi 12.1 Mondo 1, base.
+22. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+23. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+24. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+25. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+26. [ ] 12.6 "Il gorgo di Cariddi" e L'Olandese Volante.
+27. [ ] Dopo il Mondo 1, solo col sì di Vincenzo punto per punto (punto 9): mondi 2-6 coi loro mid boss, boss e boss
+    segreti, Il Sogno e Il Dormiente con il finale a scelta, boss preparati e alleanze, NPC con memoria, predisposizione
+    del salvataggio nel cloud.
+28. [ ] Solo quando Vincenzo lo decide: nome definitivo del gioco e del repository (oggi provvisori) e pubblicazione
+    vera sul Play Store con una chiave segreta (mai la chiave di prova).
 
 Sempre attivi, fuori dalle righe: le issue nuove entrano in questo elenco in ordine di numero (prima si controlla che il
 punto non ci sia già); a ogni versione si leggono i rapporti nuovi del Pixel e ciò che mostrano entra nella 11.5 o in una
@@ -167,7 +172,8 @@ Obiettivo: nemici intelligenti e duri, il gioco non si finisce alla prima partit
   (issue #1, idea D19, che rimanda alla parte C): sagoma pallida che si dissolve in polvere, come nella guida di stile.
 - Fase 7.2, albero delle abilità: rami guerriero, cacciatore con l'arco, mistico, acrobata, mescolabili; armi che si
   evolvono con l'uso (mosse nuove).
-- Fase 7.3, oggetti: armi e armature migliorate coi materiali dei nemici, effetti (fuoco, sanguinamento, veleno), magie
+- Fase 7.3, oggetti: armature ed elmi con effetti sul combattimento (dal 25/11/2026 sono solo aspetto), più armature
+  ed elmi dai pacchi CC0 verificati; armi e armature migliorate coi materiali dei nemici, effetti (fuoco, sanguinamento, veleno), magie
   trovate o imparate dagli NPC (issue #8) che crescono con l'uso, reliquie a scelta che cambiano le regole del sogno (Hades), altari del patto (vita
   massima in cambio di un potere forte).
 - Ognuno lascia qualcosa (issue #4): nemici deboli sempre un po' di essenza (pozioni, munizioni e oggetti restano ai
@@ -190,6 +196,10 @@ Obiettivo: nemici intelligenti e duri, il gioco non si finisce alla prima partit
   decisioni).
 
 ## 9. Dopo la base: mondi, boss, NPC (issue #4 del 28/11/2026: precisa e sostituisce l'issue #1 su boss e mondi)
+- Fase 9.0, testi e storia (decisioni del 25/11/2026: narrativa nuova da zero, tono lovecraftiano, niente doppiaggio,
+  finale a scelta): riquadro dei dialoghi e delle scritte nello stile dell'interfaccia (punto 10), versi e suoni al posto
+  delle voci, introduzione del Non Narrato che rinasce nei sogni del Dormiente, frammenti della storia e indizi scritti.
+  Il finale a scelta arriva con Il Sogno e Il Dormiente.
 - Struttura: **6 mondi**, ognuno con un ambiente diverso; ambiente, nemici, suoni e colori rispecchiano il suo boss. Ogni
   mondo ha **3 livelli e un livello del boss**; ogni livello finisce con un **mid boss** (3 per mondo, 18 in tutto). Ogni
   boss sconfitto rompe un **sigillo** (6). Più avanti si possono aggiungere livelli (Vincenzo aveva pensato a 6 per mondo:
@@ -317,8 +327,8 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
   Corretto nella 0.1.44: errore Vulkan "Attempted to free invalid ID".
 
 ## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
-Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-19 dell'ordine di
-lavoro (punti 5-8, 10, 11 e 13.1). Progetto completo nell'issue #7 (parte B): va letto prima di ogni fase. Testi scritti da zero; protetti e da
+Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-20 dell'ordine di
+lavoro (punti 5-8, 9.0, 10, 11 e 13.1). Progetto completo nell'issue #7 (parte B): va letto prima di ogni fase. Testi scritti da zero; protetti e da
 non copiare né citare per nome: Calvino, D'Arrigo, Maria Costa, registrazioni di Lomax e Carpitella, Pirati dei Caraibi,
 One Piece. Il terremoto del 1908 solo come atmosfera di lutto, niente vittime riconoscibili.
 - Fase 12.1, base del mondo: Cariddi come motore dell'acqua (tre respiri per ciclo che alzano e abbassano l'acqua in tutto
