@@ -2632,12 +2632,19 @@ func _prova_disposizione() -> void:
 		_verifica("schermo: nessun rettangolo nero pieno in nessuna zona", neri.is_empty(), str(neri))
 		# La fessura del montacarichi a piattaforma alzata non è una striscia quasi nera (revisione 0.1.56: luminosità 8
 		# contro 20 del pavimento, sotto la soglia dei rettangoli neri pieni ma letta come un buco disegnato male).
+		# Stanza nuova e nemici in tregua: nel giro delle zone chi gioca può morire e la stanza ricomincia (mc liberato).
+		_principale.ricomincia_stanza()
+		await _fotogrammi(20)
+		for n: Node in get_tree().get_nodes_in_group("nemici"):
+			(n as Nemico).tregua(true)
 		var mc: Node = _principale.stanza.meccanismi["montacarichi"]
 		await _sposta(Vector2(mc.position.x - 60.0, Stanza.PAVIMENTO - 2.0))
 		for i in 700:
-			if mc.call("fermo_in_alto"):
+			if not is_instance_valid(mc) or mc.call("fermo_in_alto"):
 				break
 			await _fotogrammi(1)
+		if not is_instance_valid(mc):
+			mc = _principale.stanza.meccanismi["montacarichi"]
 		await _fotogrammi(4)
 		await RenderingServer.frame_post_draw
 		var schermo := get_viewport().get_texture().get_image()
