@@ -1795,14 +1795,25 @@ func _crea_scritta() -> void:
 	var strato := CanvasLayer.new()
 	strato.layer = 25
 	add_child(strato)
+	# Meno invadente (issue #8): piccola, argento, su una striscia scura larga quanto il testo, in alto al centro.
 	_etichetta = Label.new()
-	_etichetta.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_etichetta.position.y = 6.0
+	_etichetta.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_etichetta.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_etichetta.position.y = 4.0
 	_etichetta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_etichetta.add_theme_font_size_override("font_size", 20)
-	_etichetta.add_theme_color_override("font_color", Color(0.95, 0.85, 0.55))
-	_etichetta.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08))
-	_etichetta.add_theme_constant_override("outline_size", 6)
+	_etichetta.add_theme_font_size_override("font_size", 15)
+	_etichetta.add_theme_color_override("font_color", Hud.ARGENTO)
+	_etichetta.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_etichetta.add_theme_constant_override("outline_size", 4)
+	var striscia := StyleBoxFlat.new()
+	striscia.bg_color = Hud.FONDO
+	striscia.border_color = Hud.ARGENTO_SCURO
+	striscia.border_width_bottom = 1
+	striscia.content_margin_left = 10
+	striscia.content_margin_right = 10
+	striscia.content_margin_top = 1
+	striscia.content_margin_bottom = 2
+	_etichetta.add_theme_stylebox_override("normal", striscia)
 	_etichetta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strato.add_child(_etichetta)
 

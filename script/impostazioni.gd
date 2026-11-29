@@ -20,7 +20,9 @@ const PREDEFINITE := {
 	"gioco/numeri_danno": false,         # numeri dei danni sopra i nemici
 	"gioco/regia": true,				 # telecamera da regista: zoom sui colpi, rallentatore, campo largo
 	"gioco/messaggi": true,              # frasi delle nemesi e messaggi della storia
-	"gioco/debug": false,                # schermata con FPS e dati del dispositivo (copre l'angolo: spenta di base)
+	"gioco/debug": false,
+	"gioco/dimensione_hud": -1.0,        # grandezza di vita e munizioni in alto a sinistra (-1 = consigliata)
+	"gioco/opacita_hud": 1.0,            # visibilità di vita e munizioni                # schermata con FPS e dati del dispositivo (copre l'angolo: spenta di base)
 	"gioco/controlla_aggiornamenti": true,
 	# --- Schermo
 	"schermo/scala": 0,                  # 0 = automatica; altrimenti pixel dello schermo per pixel del gioco

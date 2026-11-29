@@ -6,68 +6,231 @@ extends CanvasLayer
 signal pausa_richiesta
 
 
-class Cuori extends Control:
-	# La vita, disegnata come rombi.
+# Stile dell'interfaccia (guida di stile, punto 10): nero, argento consumato, un solo accento (il cremisi della vita).
+const ARGENTO := Color(0.72, 0.7, 0.78)
+const ARGENTO_SCURO := Color(0.4, 0.38, 0.45)
+const FONDO := Color(0.025, 0.02, 0.04, 0.86)
+const TESTO := Color(0.9, 0.88, 0.94)
+const ACCENTO := Color(0.74, 0.14, 0.18)
+const OSSO := Color(0.8, 0.76, 0.64)        # stamina
+const ACQUA := Color(0.56, 0.7, 0.84)       # respiro
+
+
+static func disegna_icona(c: CanvasItem, tipo: String, centro: Vector2, colore: Color) -> void:
+	# Icone semplici disegnate a mano, leggibili a 16 pixel.
+	match tipo:
+		"vita":
+			var r := 6.0
+			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(0, -r), centro + Vector2(r, 0),
+					centro + Vector2(0, r), centro + Vector2(-r, 0)]), colore)
+		"stamina":
+			c.draw_polyline(PackedVector2Array([centro + Vector2(2, -7), centro + Vector2(-3, 1), centro + Vector2(2, 0),
+					centro + Vector2(-2, 7)]), colore, 2.2)
+		"respiro":
+			c.draw_arc(centro, 5.5, 0.0, TAU, 16, colore, 2.0)
+			c.draw_circle(centro + Vector2(-2, -2), 1.4, colore)
+		"sogno":
+			c.draw_circle(centro, 6.5, colore)
+			c.draw_circle(centro + Vector2(3.2, -2.2), 5.6, FONDO)
+		"magia":
+			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(0, -7), centro + Vector2(2, -2), centro + Vector2(7, 0),
+					centro + Vector2(2, 2), centro + Vector2(0, 7), centro + Vector2(-2, 2), centro + Vector2(-7, 0),
+					centro + Vector2(-2, -2)]), colore)
+		"dardi":
+			c.draw_line(centro + Vector2(-6, 5), centro + Vector2(4, -4), colore, 2.2)
+			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(7, -7), centro + Vector2(1, -5), centro + Vector2(5, -1)]), colore)
+		"frecce":
+			c.draw_line(centro + Vector2(-7, 7), centro + Vector2(5, -5), colore, 1.6)
+			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(7, -7), centro + Vector2(1, -5), centro + Vector2(5, -1)]), colore)
+			c.draw_line(centro + Vector2(-7, 7), centro + Vector2(-7, 3), colore, 1.6)
+			c.draw_line(centro + Vector2(-7, 7), centro + Vector2(-3, 7), colore, 1.6)
+
+
+class Barre extends Control:
+	# Vita, stamina e respiro: tre barre uguali, una sotto l'altra, con la stessa cornice d'argento e la stessa icona a
+	# sinistra (issue #8). La vita è a tacche (una per punto). Quando un valore cala resta per un attimo una scia chiara
+	# della parte persa: la perdita si vede. Stamina e respiro compaiono solo quando servono, sempre nello stesso posto.
+	const LARGO := 156.0
+	const ALTO := 10.0
+	const PASSO := 18.0
+	const X := 22.0
+	const ATTESA_SCIA := 0.35
+	const CALO_SCIA := 0.8
 	var vita := 5
 	var massima := 5
-
-	func _draw() -> void:
-		for i in massima:
-			var c := Vector2(14.0 + i * 30.0, 14.0)
-			draw_colored_polygon(_rombo(c, 12.0), Color(0.05, 0.04, 0.08, 0.85))
-			if i < vita:
-				draw_colored_polygon(_rombo(c, 8.0), Color(0.78, 0.16, 0.2))
-			var bordo := _rombo(c, 12.0)
-			bordo.append(bordo[0])
-			draw_polyline(bordo, Color(0.75, 0.72, 0.82, 0.9), 1.5)
-
-	func _rombo(c: Vector2, r: float) -> PackedVector2Array:
-		return PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
-
-
-class Fiato extends Control:
-	# Stamina (barra verde) e respiro (bolle): compaiono solo quando servono.
-	var stamina := 1.0
-	var respiro := 1.0
 	var esausto := false
+	var k := 1.0                 # grandezza (disegnata già grande: niente sfocatura)
+	var _voci := {
+		"vita": {"valore": 1.0, "scia": 1.0, "attesa": 0.0, "alfa": 1.0},
+		"stamina": {"valore": 1.0, "scia": 1.0, "attesa": 0.0, "alfa": 0.0},
+		"respiro": {"valore": 1.0, "scia": 1.0, "attesa": 0.0, "alfa": 0.0},
+	}
+	var _tempo := 0.0
+
+	func imposta(nome: String, valore: float) -> void:
+		var v: Dictionary = _voci[nome]
+		valore = clampf(valore, 0.0, 1.0)
+		if valore < float(v["valore"]) - 0.0001:
+			if float(v["attesa"]) <= 0.0:
+				v["attesa"] = ATTESA_SCIA
+		elif valore > float(v["valore"]):
+			v["scia"] = maxf(float(v["scia"]), valore)
+		v["valore"] = valore
+
+	func valore(nome: String) -> float:
+		return float(_voci[nome]["valore"])
+
+	func visibile(nome: String) -> bool:
+		return float(_voci[nome]["alfa"]) > 0.02
+
+	func scia(nome: String) -> float:
+		return float(_voci[nome]["scia"])
+
+	func avanza(delta: float) -> void:
+		_tempo += delta
+		var ridisegna := vita <= 1 or esausto
+		for nome: String in _voci:
+			var v: Dictionary = _voci[nome]
+			var val := float(v["valore"])
+			if float(v["attesa"]) > 0.0:
+				v["attesa"] = float(v["attesa"]) - delta
+			elif float(v["scia"]) > val:
+				v["scia"] = maxf(val, float(v["scia"]) - CALO_SCIA * delta)
+				ridisegna = true
+			if nome != "vita":
+				var voluta := 1.0 if val < 0.999 or float(v["scia"]) > val + 0.001 else 0.0
+				var a := move_toward(float(v["alfa"]), voluta, delta * 4.0)
+				if a != float(v["alfa"]):
+					v["alfa"] = a
+					ridisegna = true
+		if ridisegna:
+			queue_redraw()
+
+	func altezza() -> float:
+		return (PASSO * 2.0 + ALTO) * k
 
 	func _draw() -> void:
-		var y := 0.0
-		if stamina < 0.999:
-			var colore := Color(0.85, 0.35, 0.3) if esausto else Color(0.45, 0.78, 0.42)
-			draw_rect(Rect2(0, y, 120, 8), Color(0.05, 0.04, 0.08, 0.85))
-			draw_rect(Rect2(1, y + 1, 118 * stamina, 6), colore)
-			draw_rect(Rect2(0, y, 120, 8), Color(0.75, 0.72, 0.82, 0.8), false, 1.0)
-			y += 14.0
-		if respiro < 0.999:
-			var bolle := 10
-			for i in bolle:
-				var c := Vector2(6.0 + i * 12.0, y + 6.0)
-				var piena := respiro * bolle > float(i) + 0.5
-				draw_circle(c, 5.0, Color(0.05, 0.06, 0.1, 0.8))
-				if piena:
-					draw_circle(c, 4.0, Color(0.6, 0.82, 1.0))
-					draw_circle(c + Vector2(-1.5, -1.5), 1.2, Color(1, 1, 1, 0.9))
-				else:
-					draw_arc(c, 4.0, 0.0, TAU, 12, Color(0.6, 0.82, 1.0, 0.35), 1.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
+		var righe := [["vita", ACCENTO], ["stamina", ACCENTO if esausto else OSSO], ["respiro", ACQUA]]
+		for i in righe.size():
+			var nome: String = righe[i][0]
+			var colore: Color = righe[i][1]
+			var v: Dictionary = _voci[nome]
+			var alfa := float(v["alfa"])
+			if alfa <= 0.0:
+				continue
+			var y := i * PASSO
+			if nome == "vita" and vita <= 1:
+				colore = colore.lerp(Color(1.0, 0.45, 0.45), 0.5 + 0.5 * sin(_tempo * 7.0))
+			elif nome == "stamina" and esausto:
+				colore = colore.lerp(OSSO, 0.5 + 0.5 * sin(_tempo * 9.0))
+			var ombra := Color(0, 0, 0, 0.55 * alfa)
+			Hud.disegna_icona(self, nome, Vector2(8, y + ALTO * 0.5 + 1), ombra)
+			Hud.disegna_icona(self, nome, Vector2(8, y + ALTO * 0.5), Color(colore, alfa))
+			var cornice := Rect2(X, y, LARGO, ALTO)
+			draw_rect(cornice.grow(1.0), Color(0, 0, 0, 0.6 * alfa))
+			draw_rect(cornice, Color(FONDO, FONDO.a * alfa))
+			var dentro := cornice.grow(-2.0)
+			var scia_v := float(v["scia"])
+			var val := float(v["valore"])
+			if scia_v > val:
+				draw_rect(Rect2(dentro.position.x + dentro.size.x * val, dentro.position.y, dentro.size.x * (scia_v - val), dentro.size.y),
+						Color(1.0, 0.95, 0.88, 0.75 * alfa))
+			draw_rect(Rect2(dentro.position, Vector2(dentro.size.x * val, dentro.size.y)), Color(colore, alfa))
+			draw_rect(Rect2(dentro.position, Vector2(dentro.size.x * val, 2.0)), Color(1, 1, 1, 0.18 * alfa))
+			if nome == "vita" and massima > 1:
+				for t in range(1, massima):
+					var x := dentro.position.x + dentro.size.x * float(t) / float(massima)
+					draw_line(Vector2(x, dentro.position.y), Vector2(x, dentro.end.y), Color(FONDO, alfa), 2.0)
+			draw_rect(cornice, Color(ARGENTO, 0.9 * alfa), false, 1.0)
+
+
+class Risorse extends Control:
+	# Riga sotto le barre: il numero del sogno e le armi a distanza come icona e numero (issue #8). L'arma scelta ha
+	# una cornice d'argento ed è piena; le altre sono più tenui. Un'arma scarica ha il numero nel colore d'accento.
+	const GRANDEZZA := 16
+	var k := 1.0
+	var sogno := 1
+	var voci: Array = []          # [arma, colpi, scelta, puo_tirare]
+	var _caselle: Array = []      # Rect2 per voce (per le prove)
+
+	func grandezza() -> int:
+		return roundi(GRANDEZZA * k)
+
+	func larghezza_testo(t: String) -> float:
+		return ThemeDB.fallback_font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, grandezza()).x
+
+	func ricalcola() -> void:
+		var x := 0.0
+		_caselle.clear()
+		x += 18.0 * k + larghezza_testo(str(sogno)) + 18.0 * k
+		for v: Array in voci:
+			var largo := 26.0 * k + larghezza_testo(str(v[1])) + 6.0 * k
+			_caselle.append(Rect2(x, 0, largo, 22.0 * k))
+			x += largo + 6.0 * k
+		size = Vector2(x, 22.0 * k)
+		queue_redraw()
+
+	func _icona(tipo: String, centro: Vector2, colore: Color) -> void:
+		draw_set_transform(centro, 0.0, Vector2(k, k))
+		Hud.disegna_icona(self, tipo, Vector2.ZERO, colore)
+		draw_set_transform(Vector2.ZERO)
+
+	func casella_scelta() -> Rect2:
+		for i in voci.size():
+			if bool(voci[i][2]):
+				return _caselle[i]
+		return Rect2()
+
+	func _draw() -> void:
+		var font := ThemeDB.fallback_font
+		_icona("sogno", Vector2(8, 12) * k, Color(0, 0, 0, 0.55))
+		_icona("sogno", Vector2(8, 11) * k, ARGENTO)
+		_testo(font, Vector2(18, 17) * k, str(sogno), ARGENTO)
+		for i in voci.size():
+			var v: Array = voci[i]
+			var r: Rect2 = _caselle[i]
+			var scelta := bool(v[2])
+			var colore := TESTO if scelta else Color(ARGENTO, 0.62)
+			if scelta:
+				draw_rect(r, FONDO)
+				draw_rect(r, ARGENTO, false, 1.5)
+				draw_line(r.position + Vector2(3, r.size.y - 1), r.position + Vector2(r.size.x - 3, r.size.y - 1), ACCENTO, 2.0 * k)
+			var ci := r.position + Vector2(14, 11) * k
+			_icona(String(v[0]), ci + Vector2(0, k), Color(0, 0, 0, 0.55))
+			_icona(String(v[0]), ci, colore)
+			var numero := colore if int(v[1]) > 0 or bool(v[3]) else ACCENTO.lightened(0.25)
+			_testo(font, r.position + Vector2(26, 17) * k, str(v[1]), numero)
+
+	func _testo(font: Font, dove: Vector2, t: String, colore: Color) -> void:
+		draw_string_outline(font, dove, t, HORIZONTAL_ALIGNMENT_LEFT, -1, grandezza(), roundi(4 * k), Color(0, 0, 0, 0.85))
+		draw_string(font, dove, t, HORIZONTAL_ALIGNMENT_LEFT, -1, grandezza(), colore)
 
 
 class Pozioni extends Control:
-	# Pozioni in corso: un cerchio del loro colore che si svuota col tempo e la forza (×2 se sommate).
+	# Pozioni in corso: un cerchio del loro colore che si svuota col tempo; la forza (se sommate) in un piccolo numero.
 	var voci: Array = []           # [tipo, forza, frazione rimasta]
+	var k := 1.0
 
 	func _draw() -> void:
 		var x := 0.0
 		for v: Array in voci:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 			var c := Vector2(x + 11.0, 11.0)
 			var colore: Color = Bottino.COLORI_POZIONE.get(v[0], Color.WHITE)
-			draw_circle(c, 10.5, Color(0.05, 0.04, 0.08, 0.85))
-			draw_arc(c, 8.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(float(v[2]), 0.0, 1.0), 24, colore, 3.0)
-			draw_circle(c, 4.5, colore)
+			draw_circle(c, 11.0, Color(0, 0, 0, 0.6))
+			draw_circle(c, 10.0, FONDO)
+			draw_arc(c, 7.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(float(v[2]), 0.0, 1.0), 24, colore, 3.0)
+			draw_circle(c, 3.5, colore)
+			draw_arc(c, 10.0, 0.0, TAU, 24, ARGENTO, 1.0)
+			draw_set_transform(Vector2.ZERO)
 			if float(v[1]) >= 2.0:
-				draw_string(ThemeDB.fallback_font, Vector2(x + 1.0, 36.0), "×%d" % int(v[1]), HORIZONTAL_ALIGNMENT_LEFT,
-						-1, 12, Color(0.96, 0.93, 0.86))
-			x += 30.0
+				var t := "×%d" % int(v[1])
+				var dove := Vector2(x + 15.0, 27.0) * k
+				var g := roundi(12 * k)
+				draw_string_outline(ThemeDB.fallback_font, dove, t, HORIZONTAL_ALIGNMENT_LEFT, -1, g, roundi(3 * k), Color(0, 0, 0, 0.9))
+				draw_string(ThemeDB.fallback_font, dove, t, HORIZONTAL_ALIGNMENT_LEFT, -1, g, TESTO)
+			x += 34.0
 
 
 const TASTO_SOPRA_QUALCUNO := 0.25   # trasparenza di un tasto con un nemico o chi gioca sotto
@@ -75,7 +238,7 @@ const SCRITTA_MASSIMA := 112.0   # larghezza utile della scritta in un tasto (il
 const PULSANTI := [
 	["attacca", "Colpo", 46.0], ["salta", "Salto", 42.0], ["rotola", "Rotola", 36.0],
 	["schiva", "Schiva", 36.0], ["afferra", "Afferra", 34.0], ["tira", "Tira", 34.0],
-	["cambia_arma", "Arma", 26.0], ["pausa", "II", 24.0],
+	["cambia_arma", "Arma", 32.0], ["pausa", "II", 28.0],
 ]
 
 var _centri := {}
@@ -83,9 +246,10 @@ var _coperti := 0
 var _stanza: Stanza
 var _sogno := 1
 var _radice: Control
-var _cuori: Cuori
-var _etichetta_sogno: Label
-var _armi: Label
+var _gruppo: Control           # angolo in alto a sinistra (barre, risorse, pozioni, oggetto): grandezza e trasparenza regolabili
+var _barre: Barre
+var _risorse: Risorse
+var _testo_armi := ""
 var _debug: Label
 var _messaggio: Label
 var _velo: TextureRect
@@ -96,7 +260,6 @@ var _t_debug := 0.0
 var _tela := Vector2i(640, 360)
 var _scala := 3.0
 var _didascalie: VBoxContainer
-var _fiato: Fiato
 var _pozioni: Pozioni
 var _oggetto: Label
 var _avviso_oggetto: Tween
@@ -112,12 +275,12 @@ func _ready() -> void:
 	_radice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_radice)
 
-	# Velo scuro sfumato dietro cuori e scritte in alto a sinistra: sopra una torcia accesa
-	# le scritte piccole non si leggevano (controllo da giocatore, 0.1.23).
+	# Velo scuro sfumato dietro l'angolo in alto a sinistra: sopra una torcia accesa le scritte piccole non si leggevano
+	# (controllo da giocatore, 0.1.23).
 	_velo = TextureRect.new()
 	var sfumatura := GradientTexture2D.new()
 	var g := Gradient.new()
-	g.set_color(0, Color(0.0, 0.0, 0.02, 0.5))
+	g.set_color(0, Color(0.0, 0.0, 0.02, 0.55))
 	g.set_color(1, Color(0.0, 0.0, 0.02, 0.0))
 	sfumatura.gradient = g
 	sfumatura.fill = GradientTexture2D.FILL_RADIAL
@@ -131,27 +294,23 @@ func _ready() -> void:
 	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_radice.add_child(_velo)
 
-	_cuori = Cuori.new()
-	_cuori.size = Vector2(170, 30)
-	_cuori.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_radice.add_child(_cuori)
-
-	_fiato = Fiato.new()
-	_fiato.size = Vector2(130, 32)
-	_fiato.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_radice.add_child(_fiato)
+	_gruppo = Control.new()
+	_gruppo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_radice.add_child(_gruppo)
+	_barre = Barre.new()
+	_barre.size = Vector2(Barre.X + Barre.LARGO, _barre.altezza())
+	_barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gruppo.add_child(_barre)
+	_risorse = Risorse.new()
+	_risorse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gruppo.add_child(_risorse)
 	_pozioni = Pozioni.new()
-	_pozioni.size = Vector2(140, 40)
+	_pozioni.size = Vector2(132, 30)
 	_pozioni.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_radice.add_child(_pozioni)
-	_oggetto = _etichetta(15, Color(0.95, 0.9, 0.8))
+	_gruppo.add_child(_pozioni)
+	_oggetto = _etichetta(15, TESTO)
 	_oggetto.modulate.a = 0.0
-	_radice.add_child(_oggetto)
-
-	_etichetta_sogno = _etichetta(15, Color(0.72, 0.7, 0.84))
-	_radice.add_child(_etichetta_sogno)
-	_armi = _etichetta(16, Color(0.86, 0.82, 0.95))
-	_radice.add_child(_armi)
+	_gruppo.add_child(_oggetto)
 
 	_debug = _etichetta(14, Color(0.86, 0.9, 0.86))
 	var sfondo := StyleBoxFlat.new()
@@ -161,16 +320,18 @@ func _ready() -> void:
 	_debug.add_theme_stylebox_override("normal", sfondo)
 	_radice.add_child(_debug)
 
-	_messaggio = _etichetta(30, Color(0.9, 0.88, 0.96))
-	_messaggio.add_theme_constant_override("outline_size", 6)
+	_messaggio = _etichetta(26, TESTO)
+	_messaggio.add_theme_constant_override("outline_size", 7)
 	_messaggio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_messaggio.modulate.a = 0.0
 	_radice.add_child(_messaggio)
 
-	# Didascalie dei suoni (accessibilità): in basso al centro, spariscono da sole.
+	# Didascalie dei suoni (accessibilità): in alto a destra sotto la pausa, ognuna larga quanto il suo testo. Prima
+	# erano fasce larghe metà schermo in alto al centro e coprivano il messaggio e la scritta del bot (issue #8).
 	_didascalie = VBoxContainer.new()
 	_didascalie.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_didascalie.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_didascalie.add_theme_constant_override("separation", 4)
 	_radice.add_child(_didascalie)
 
 	_crea_touch()
@@ -223,6 +384,9 @@ func _crea_touch() -> void:
 		scritta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		scritta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		scritta.add_theme_font_size_override("font_size", 30)
+		scritta.add_theme_color_override("font_color", TESTO)
+		scritta.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		scritta.add_theme_constant_override("outline_size", 6)
 		scritta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(scritta)
 		_touch.add_child(p)
@@ -230,18 +394,26 @@ func _crea_touch() -> void:
 
 
 func _cerchio(pieno: float) -> ImageTexture:
+	# Tasto nello stile dell'interfaccia: anello d'argento consumato con un filo scuro intorno, fondo scuro trasparente
+	# (premuto: fondo d'argento). Prima era un anello bianco su fondo bianco tenue, che sulla pietra chiara spariva.
 	var lato := 128
 	var img := Image.create(lato, lato, false, Image.FORMAT_RGBA8)
 	var centro := Vector2(63.5, 63.5)
+	var fondo := Color(ARGENTO, pieno) if pieno > 0.3 else Color(0.02, 0.02, 0.04, 0.42)
 	for y in lato:
 		for x in lato:
 			var d := Vector2(x, y).distance_to(centro)
-			var a := 0.0
-			if d <= 62.0:
-				a = 0.85 if d >= 56.0 else pieno
-				if d > 61.0:
-					a *= 62.0 - d
-			img.set_pixel(x, y, Color(1, 1, 1, a))
+			var c := Color(0, 0, 0, 0)
+			if d <= 62.5:
+				if d >= 60.0:
+					c = Color(0, 0, 0, 0.7 * clampf(62.5 - d, 0.0, 1.0))
+				elif d >= 55.0:
+					c = Color(ARGENTO, 0.92)
+				elif d >= 53.5:
+					c = Color(0, 0, 0, 0.6)
+				else:
+					c = fondo
+			img.set_pixel(x, y, c)
 	return ImageTexture.create_from_image(img)
 
 
@@ -266,26 +438,44 @@ func _margini() -> Array:
 	]
 
 
+const LARGO_ANGOLO := 290.0          # larghezza delle scritte dell'angolo in alto a sinistra (a grandezza 1)
+const SCALA_HUD_CONSIGLIATA := 1.3   # vita e munizioni leggibili sul telefono (1496x672 come il Pixel)
+
+
+func scala_hud() -> float:
+	# Grandezza dell'angolo in alto a sinistra: la consigliata per la scelta del menu (-1 = consigliata = ×1).
+	var scelta: float = Impostazioni.leggi("gioco/dimensione_hud")
+	return SCALA_HUD_CONSIGLIATA * (clampf(scelta, 0.7, 1.6) if scelta > 0.0 else 1.0)
+
+
 func _disponi() -> void:
 	if _radice == null:
 		return
 	var area := get_viewport().get_visible_rect().size
 	var m := _margini()
+	var kh := scala_hud()
+	_gruppo.position = Vector2(m[0] + 16.0, m[1] + 14.0)
+	_gruppo.modulate.a = clampf(Impostazioni.leggi("gioco/opacita_hud"), 0.3, 1.0)
+	_barre.k = kh
+	_barre.size = Vector2(Barre.X + Barre.LARGO, Barre.PASSO * 2.0 + Barre.ALTO) * kh
+	_barre.position = Vector2.ZERO
+	_barre.queue_redraw()
+	_risorse.k = kh
+	_risorse.ricalcola()
+	_risorse.position = Vector2(2.0, _barre.altezza() + 10.0 * kh)
+	_pozioni.k = kh
+	_pozioni.size = Vector2(4 * 34.0, 30.0) * kh
+	_pozioni.position = Vector2((Barre.X + Barre.LARGO + 14.0) * kh, -2.0 * kh)
+	_pozioni.queue_redraw()
+	_oggetto.add_theme_font_size_override("font_size", roundi(15 * kh))
+	_oggetto.position = Vector2(2.0, _risorse.position.y + 28.0 * kh)
 	_velo.position = Vector2(m[0], m[1])
-	_velo.size = Vector2(560.0, 130.0)
-	_cuori.position = Vector2(m[0] + 16.0, m[1] + 14.0)
-	_fiato.position = Vector2(m[0] + 270.0, m[1] + 16.0)
-	_pozioni.position = Vector2(m[0] + 410.0, m[1] + 10.0)
-	_oggetto.position = Vector2(m[0] + 410.0, m[1] + 52.0)
-	_etichetta_sogno.position = Vector2(m[0] + 20.0, m[1] + 46.0)
-	_armi.position = Vector2(m[0] + 20.0, m[1] + 68.0)
-	_debug.position = Vector2(m[0] + 16.0, m[1] + 100.0)
+	_velo.size = Vector2(460.0, 160.0) * kh
+	_debug.position = Vector2(m[0] + 16.0, m[1] + 14.0 + 130.0 * kh)
 	_debug.visible = Impostazioni.leggi("gioco/debug")
-	# Le frasi lunghe (per esempio quelle delle nemesi) vanno a capo restando al centro.
-	# In alto, sotto la barra: al 26% copriva il personaggio e i nemici per secondi (controllo da giocatore).
-	_messaggio.position = Vector2(area.x * 0.12, maxf(area.y * 0.12, m[1] + 96.0))
-	_messaggio.size = Vector2(area.x * 0.76, 170.0)
-	_messaggio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_oggetto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_oggetto.custom_minimum_size = Vector2.ZERO
+	_oggetto.size = Vector2(LARGO_ANGOLO * kh, 0.0)
 
 	var k := Dispositivo.scala_touch()
 	var mancino: bool = Impostazioni.leggi("controlli/mancino")
@@ -313,9 +503,18 @@ func _disponi() -> void:
 			if azione != "pausa":
 				var p: Vector2 = posti[azione]
 				posti[azione] = Vector2(m[0] + (bx - p.x), p.y)
-	# In alto al centro, sotto la riga della vita: non coprono mai il personaggio.
-	_didascalie.position = Vector2(area.x * 0.25, m[1] + 12.0)
-	_didascalie.size = Vector2(area.x * 0.5, area.y * 0.18)
+	# In alto a destra, sotto il tasto di pausa e sopra i tasti a schermo: non coprono mai il personaggio né il messaggio.
+	# Anche per chi è mancino: lì a destra c'è solo la leva, più in basso.
+	var larghe := area.x * 0.3
+	_didascalie.size = Vector2(larghe, 0.0)
+	_didascalie.position = Vector2(area.x - m[2] - 16.0 - larghe, m[1] + 80.0)
+	# Il messaggio ha una fascia sua in alto al centro, fra l'angolo di sinistra e le didascalie di destra: le frasi
+	# lunghe vanno a capo dentro la fascia. Al 26% copriva il personaggio; largo 60% copriva la scritta del forziere.
+	var sinistra: float = m[0] + 16.0 + LARGO_ANGOLO * kh + 16.0
+	var destra: float = _didascalie.position.x - 16.0
+	_messaggio.position = Vector2(sinistra, maxf(area.y * 0.12, m[1] + 64.0))
+	_messaggio.size = Vector2(maxf(200.0, destra - sinistra), 150.0)
+	_messaggio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_centri = posti
 	for azione: String in _pulsanti:
 		var voce: Dictionary = _pulsanti[azione]
@@ -350,7 +549,8 @@ func tasto_visibile(azione: String) -> bool:
 
 
 func testo_armi() -> String:
-	return _armi.text
+	# Le armi come le mostra la riga delle risorse, in parole (per il bot e le prove): la scelta tra parentesi.
+	return _testo_armi
 
 
 func testo_tasto(azione: String) -> String:
@@ -399,32 +599,38 @@ func collega(stanza: Stanza, sogno: int) -> void:
 	_su_vita(g.vita, Giocatore.VITA_MASSIMA)
 	g.armi_cambiate.connect(_su_armi)
 	_su_armi()
-	_etichetta_sogno.text = "Sogno %d" % sogno
+	_risorse.sogno = sogno
+	_risorse.ricalcola()
 
 
 func _su_armi() -> void:
-	# Armi a distanza: quella scelta tra parentesi, con i colpi rimasti; rossa per un attimo se è scarica.
+	# Armi a distanza: icona e colpi rimasti; la scelta incorniciata; un lampo rosso se è scarica.
 	if not is_instance_valid(_stanza) or not is_instance_valid(_stanza.giocatore):
 		return
 	var g := _stanza.giocatore
 	var parti := PackedStringArray()
+	var voci: Array = []
 	for arma: String in Giocatore.ORDINE_ARMI:
 		var testo := "%s %d" % [Giocatore.ARMI_DISTANZA[arma]["nome"], g.colpi_rimasti(arma)]
 		parti.append("[%s]" % testo if arma == g.arma_distanza else testo)
-	_armi.text = "   ".join(parti)
+		voci.append([arma, g.colpi_rimasti(arma), arma == g.arma_distanza, g.puo_tirare(arma)])
+	_testo_armi = "   ".join(parti)
+	_risorse.voci = voci
+	_risorse.ricalcola()
 	if _pulsanti.has("cambia_arma"):
 		var nome: String = Giocatore.ARMI_DISTANZA[g.arma_distanza]["nome"]
 		_scrivi_tasto("cambia_arma", nome)   # nome intero (prima .left(5) tagliava "Frecce" in "Frecc")
 	if not g.puo_tirare():
-		_armi.modulate = Color(1.0, 0.45, 0.45)
+		_risorse.modulate = Color(1.0, 0.45, 0.45)
 		var tw := create_tween()
-		tw.tween_property(_armi, "modulate", Color.WHITE, 0.5)
+		tw.tween_property(_risorse, "modulate", Color.WHITE, 0.5)
 
 
 func _su_vita(vita: int, massima: int) -> void:
-	_cuori.vita = vita
-	_cuori.massima = massima
-	_cuori.queue_redraw()
+	_barre.vita = vita
+	_barre.massima = massima
+	_barre.imposta("vita", float(vita) / float(maxi(1, massima)))
+	_barre.queue_redraw()
 
 
 func didascalia(testo: String, colore: Color = Color(0.95, 0.92, 0.8)) -> void:
@@ -434,13 +640,20 @@ func didascalia(testo: String, colore: Color = Color(0.95, 0.92, 0.8)) -> void:
 	for vecchia in _didascalie.get_children():
 		if (vecchia as Label).text == testo:
 			vecchia.queue_free()
-	var e := _etichetta(20, colore)
+	var e := _etichetta(17, colore)
 	e.text = testo
 	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Larga quanto il testo, appoggiata al bordo destro dello schermo.
+	e.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var sfondo := StyleBoxFlat.new()
-	sfondo.bg_color = Color(0.02, 0.02, 0.04, 0.55)
-	sfondo.set_content_margin_all(4)
-	sfondo.set_corner_radius_all(4)
+	sfondo.bg_color = FONDO
+	sfondo.border_color = ARGENTO_SCURO
+	sfondo.set_border_width_all(0)
+	sfondo.border_width_right = 2
+	sfondo.content_margin_left = 8
+	sfondo.content_margin_right = 8
+	sfondo.content_margin_top = 2
+	sfondo.content_margin_bottom = 2
 	e.add_theme_stylebox_override("normal", sfondo)
 	_didascalie.add_child(e)
 	while _didascalie.get_child_count() > 3:
@@ -488,7 +701,7 @@ func pozioni_visibili() -> int:
 
 
 func fiato_visibile() -> bool:
-	return _fiato != null and (_fiato.stamina < 0.999 or _fiato.respiro < 0.999)
+	return _barre != null and (_barre.visibile("stamina") or _barre.visibile("respiro"))
 
 
 func _scopri_sotto_i_tasti() -> void:
@@ -538,17 +751,12 @@ func tasto_trasparenza(azione: String) -> float:
 
 func _process(delta: float) -> void:
 	_scopri_sotto_i_tasti()
+	_barre.avanza(delta)
 	if is_instance_valid(_stanza) and is_instance_valid(_stanza.giocatore):
 		var g := _stanza.giocatore
-		var st := g.stamina / Giocatore.STAMINA_MASSIMA
-		var re := g.respiro / Giocatore.RESPIRO_MASSIMO
-		# Anche quando si arriva al pieno: con il solo scarto minimo la barra restava a 0,996 e non spariva più.
-		var pieni_cambiati := (st >= 0.999) != (_fiato.stamina >= 0.999) or (re >= 0.999) != (_fiato.respiro >= 0.999)
-		if pieni_cambiati or absf(st - _fiato.stamina) > 0.004 or absf(re - _fiato.respiro) > 0.004 or _fiato.esausto != g.get("_esausto"):
-			_fiato.stamina = st
-			_fiato.respiro = re
-			_fiato.esausto = g.get("_esausto")
-			_fiato.queue_redraw()
+		_barre.imposta("stamina", g.stamina / Giocatore.STAMINA_MASSIMA)
+		_barre.imposta("respiro", g.respiro / Giocatore.RESPIRO_MASSIMO)
+		_barre.esausto = g.get("_esausto")
 		if not g.effetti.is_empty() or not _pozioni.voci.is_empty():
 			var voci: Array = []
 			for tipo: String in Bottino.TIPI_POZIONE:
@@ -588,3 +796,81 @@ func _process(delta: float) -> void:
 			Giocatore.Stato.keys()[g.stato], roundi(g.position.x), roundi(g.position.y), roundi(g.velocity.x), roundi(g.velocity.y)])
 	righe.append("Rapporto in Download: %s" % Rapporto.esito_download)
 	_debug.text = "\n".join(righe)
+
+
+# ------------------------------------------------------------------ controlli per le prove (issue #8)
+
+func rettangoli() -> Dictionary:
+	# Dove sta ogni parte visibile dell'HUD, in unità dell'interfaccia: barre, risorse, pozioni, scritta dell'oggetto,
+	# didascalie, messaggio (solo le righe scritte), tasti a schermo.
+	var r := {}
+	r["barre"] = _barre.get_global_rect()
+	r["risorse"] = _risorse.get_global_rect()
+	if not _pozioni.voci.is_empty():
+		r["pozioni"] = Rect2(_pozioni.global_position, Vector2(_pozioni.voci.size() * 34.0 * _pozioni.k, 30.0 * _pozioni.k))
+	if _oggetto.modulate.a > 0.01 and _oggetto.text != "":
+		r["oggetto"] = _oggetto.get_global_rect()
+	if _didascalie.get_child_count() > 0:
+		var tutte := Rect2()
+		for e: Control in _didascalie.get_children():
+			tutte = e.get_global_rect() if tutte.size == Vector2.ZERO else tutte.merge(e.get_global_rect())
+		r["didascalie"] = tutte
+	if _messaggio.modulate.a > 0.01 and _messaggio.text != "":
+		var righe := _messaggio.get_line_count()
+		var alto := _messaggio.get_line_height() * righe
+		r["messaggio"] = Rect2(_messaggio.global_position, Vector2(_messaggio.size.x, alto))
+	if _touch.visible:
+		for azione: String in _pulsanti:
+			var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton
+			if nodo.visible:
+				var lato := 128.0 * nodo.scale.x
+				r["tasto_" + azione] = Rect2(nodo.position, Vector2(lato, lato))
+	return r
+
+
+func sovrapposizioni() -> Array:
+	# Coppie di parti dell'HUD che si coprono (i tasti fra loro sono già controllati dalla loro disposizione).
+	var r := rettangoli()
+	var nomi := r.keys()
+	var coppie: Array = []
+	for i in nomi.size():
+		for j in range(i + 1, nomi.size()):
+			var a: String = nomi[i]
+			var b: String = nomi[j]
+			if a.begins_with("tasto_") and b.begins_with("tasto_"):
+				continue
+			if (r[a] as Rect2).grow(-1.0).intersects((r[b] as Rect2).grow(-1.0)):
+				coppie.append("%s/%s" % [a, b])
+	return coppie
+
+
+func fuori_schermo() -> Array:
+	var area := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+	var fuori: Array = []
+	var r := rettangoli()
+	for nome: String in r:
+		if not area.encloses((r[nome] as Rect2).grow(-1.0)):
+			fuori.append("%s %s" % [nome, r[nome]])
+	return fuori
+
+
+func scritte_tagliate() -> Array:
+	# Scritte dell'HUD più larghe dello spazio che hanno (oltre ai tasti, controllati da tasti_tagliati()).
+	var tagliate: Array = []
+	if _oggetto.text != "" and _oggetto.get_line_count() > 3:
+		tagliate.append("oggetto: " + _oggetto.text)
+	if _messaggio.text != "" and _messaggio.get_line_count() > 4:
+		tagliate.append("messaggio: " + _messaggio.text)
+	for e: Control in _didascalie.get_children():
+		var l := e as Label
+		if l != null and l.get_minimum_size().x > _didascalie.size.x + 1.0:
+			tagliate.append("didascalia: " + l.text)
+	return tagliate
+
+
+func barre_scia(nome: String) -> float:
+	return _barre.scia(nome) - _barre.valore(nome)
+
+
+func scelta_evidenziata() -> Rect2:
+	return _risorse.casella_scelta()

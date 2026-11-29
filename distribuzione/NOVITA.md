@@ -1,5 +1,16 @@
 # Novità di NonNarrato
 
+## 0.1 — Interfaccia rifatta: vita, munizioni, tasti e messaggi che si leggono
+
+- **Vita, stamina e respiro nello stesso stile**: tre barre uguali una sotto l'altra in alto a sinistra, con cornice d'argento e la loro icona (rombo, fulmine, bolla). La vita è a tacche, una per punto, e lampeggia quando ne resta una. Quando perdi vita, stamina o respiro, la parte persa resta per un attimo come una scia chiara: si vede subito quanto hai perso. Stamina e respiro compaiono solo quando servono, sempre nello stesso posto.
+- **Munizioni e sogno con le icone**: sotto le barre il numero del sogno (una luna) e le armi a distanza con icona e numero. L'arma scelta ha una cornice d'argento con una riga rossa sotto; un'arma scarica ha il numero rosso. Niente più parentesi quadre.
+- **Tasti a schermo** con un anello d'argento e il fondo scuro: si vedono anche sulla pietra chiara. Il tasto del cambio d'arma e quello della pausa sono più grandi. Le scritte restano (più chiare delle icone per chi inizia) e non vengono mai tagliate.
+- **Didascalie dei suoni** in alto a destra, sotto la pausa, ognuna larga quanto il suo testo. Prima erano fasce scure larghe metà schermo che coprivano i messaggi e la scritta del bot.
+- **Messaggi delle nemesi** in una fascia loro in alto al centro: le frasi lunghe vanno a capo lì dentro e non coprono più la scritta del forziere. La scritta del forziere va a capo sotto le munizioni.
+- **Scritta del bot** più piccola e discreta, in argento su una striscia scura.
+- **Nuove impostazioni** (Gioco, "Interfaccia"): grandezza e visibilità di vita e munizioni, con il ritorno ai valori consigliati.
+- **Controllo automatico nuovo**: con tutto acceso insieme (vita al minimo, stamina, respiro, quattro pozioni, didascalie, messaggio lungo, forziere, tasti) nessuna parte ne copre un'altra, tutto resta dentro lo schermo e nessuna scritta è tagliata, anche con l'interfaccia più grande e per i mancini.
+
 ## 0.1 — Muri, luce e acqua che si leggono (revisione da critico, secondo gruppo)
 
 - **Blocchi di pietra piena** (pavimenti, terrazze, sponde, archi di roccia) in conci grezzi e irregolari con malta scura, un labbro chiaro in cima, il contorno e un'ombra morbida sul muro: prima avevano le stesse pietre del muro di fondo e sembravano toppe rettangolari.

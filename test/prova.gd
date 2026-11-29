@@ -308,6 +308,7 @@ func _esegui() -> void:
 	await _prova_dispositivo()
 	await _prova_compenetrazioni()
 	await _prova_da_giocatore()
+	await _prova_hud()
 	await _prova_ombre()
 	await _prova_movimenti()
 	await _prova_atmosfera()
@@ -881,6 +882,68 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prova_apk))
 	_verifica("aggiornamento: senza plugin sul computer (Android lo ha)", Aggiornatore.plugin == null and Aggiornatore.testo_pulsante() != "")
 	Impostazioni.ripristina()
+
+
+func _prova_hud() -> void:
+	# Issue #8 (0.1.50): HUD rifatto. Con tutto acceso insieme (vita al minimo, stamina e respiro, quattro pozioni,
+	# didascalie, messaggio lungo, scritta del forziere, tasti a schermo) nessuna parte ne copre un'altra, tutto sta
+	# dentro lo schermo e nessuna scritta è tagliata; anche con l'HUD più grande e per chi è mancino.
+	var hud: Hud = _principale.hud
+	var g := _g()
+	var prima := {"acc/didascalie": Impostazioni.leggi("acc/didascalie"), "gioco/dimensione_hud": Impostazioni.leggi("gioco/dimensione_hud"),
+			"controlli/mancino": Impostazioni.leggi("controlli/mancino")}
+	var touch_prima := Controlli.touch
+	var vita_prima := g.vita
+	Impostazioni.scrivi("acc/didascalie", true)
+	Controlli.touch = true
+	hud.call("_aggiorna_touch")
+	# La perdita si vede: calando la vita resta una scia, che poi sparisce.
+	g.vita = 5
+	g.vita_cambiata.emit(5, Giocatore.VITA_MASSIMA)
+	await _fotogrammi(60)
+	g.vita = 2
+	g.vita_cambiata.emit(2, Giocatore.VITA_MASSIMA)
+	await _fotogrammi(2)
+	var scia: float = hud.barre_scia("vita")
+	await _fotogrammi(90)
+	_verifica("hud: la vita persa resta come scia per un attimo, poi sparisce", scia > 0.2 and hud.barre_scia("vita") < 0.01,
+			"scia %.2f, poi %.2f" % [scia, hud.barre_scia("vita")])
+	_verifica("hud: l'arma scelta è evidenziata", hud.scelta_evidenziata().size.x > 0.0)
+	var grande := DisplayServer.get_name() != "headless" or get_viewport().get_visible_rect().size.x >= 1000.0
+	for giro: Array in [[-1.0, false], [1.6, false], [-1.0, true], [1.6, true]]:
+		Impostazioni.scrivi("gioco/dimensione_hud", giro[0])
+		Impostazioni.scrivi("controlli/mancino", giro[1])
+		g.vita = 1
+		g.vita_cambiata.emit(1, Giocatore.VITA_MASSIMA)
+		for tipo: String in Bottino.TIPI_POZIONE:
+			g.bevi(tipo, "media")
+		hud.didascalia("Passi alle tue spalle")
+		hud.didascalia("Dardo in arrivo da destra")
+		hud.didascalia("Ruggito del bestione")
+		hud.messaggio("Il Boia Sfregiato ti riconosce: «Ricordo la tua lama e il tuo modo di schivare. Stavolta non ti volterò le spalle.»", 3.0)
+		hud.didascalia_oggetto("Forziere: pozione di salute media, pozione di velocità grande, dardi ×4, frecce ×3")
+		for f in 30:
+			g.stamina = Giocatore.STAMINA_MASSIMA * 0.3
+			g.respiro = Giocatore.RESPIRO_MASSIMO * 0.5
+			await _fotogrammi(1)
+		var nome := "grandezza %s%s" % [str(giro[0]), ", mancino" if giro[1] else ""]
+		var tutto_acceso: bool = hud.fiato_visibile() and hud.pozioni_visibili() == 4 and hud.didascalie_visibili() == 3
+		_verifica("hud (%s): tutto acceso insieme" % nome, tutto_acceso)
+		_verifica("hud (%s): nessuna scritta tagliata" % nome, hud.scritte_tagliate().is_empty() and hud.tasti_tagliati().is_empty(),
+				str(hud.scritte_tagliate()) + str(hud.tasti_tagliati()))
+		if grande:
+			_verifica("hud (%s): nessuna parte ne copre un'altra" % nome, hud.sovrapposizioni().is_empty(), str(hud.sovrapposizioni()))
+			_verifica("hud (%s): tutto dentro lo schermo" % nome, hud.fuori_schermo().is_empty(), str(hud.fuori_schermo()))
+		g.effetti.clear()
+	for chiave: String in prima:
+		Impostazioni.scrivi(chiave, prima[chiave])
+	g.stamina = Giocatore.STAMINA_MASSIMA
+	g.respiro = Giocatore.RESPIRO_MASSIMO
+	g.vita = vita_prima
+	g.vita_cambiata.emit(vita_prima, Giocatore.VITA_MASSIMA)
+	Controlli.touch = touch_prima
+	hud.call("_aggiorna_touch")
+	await _fotogrammi(60)
 
 
 func _prova_da_giocatore() -> void:
