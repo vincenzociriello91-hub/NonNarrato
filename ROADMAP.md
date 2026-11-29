@@ -67,7 +67,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 
 1. [x] 11.4 HUD e tasti a schermo (issue #8), poi commento e chiusura dell'issue #8. Fatta nella 0.1.50 (il controllo sul
    Pixel si fa col prossimo rapporto).
-2. [ ] 11.5 Difetti dei rapporti del Pixel e delle prove.
+2. [x] 11.5 Difetti dei rapporti del Pixel e delle prove. Fatta nella 0.1.52 (da ricontrollare col prossimo rapporto del
+   Pixel; i difetti nuovi dei rapporti si aggiungono alla fase 11.5 a ogni versione).
 3. [ ] 11.3 Partita reale completa del bot.
 4. [ ] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1).
 5. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
