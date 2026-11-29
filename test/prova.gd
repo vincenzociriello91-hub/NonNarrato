@@ -310,6 +310,7 @@ func _esegui() -> void:
 	await _prova_da_giocatore()
 	await _prova_hud()
 	_prova_riscaldo()
+	await _prova_trappole_bot()
 	await _prova_ombre()
 	await _prova_movimenti()
 	await _prova_atmosfera()
@@ -883,6 +884,33 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prova_apk))
 	_verifica("aggiornamento: senza plugin sul computer (Android lo ha)", Aggiornatore.plugin == null and Aggiornatore.testo_pulsante() != "")
 	Impostazioni.ripristina()
+
+
+func _prova_trappole_bot() -> void:
+	# 0.1.52 (rapporto del Pixel 0.1.49: 4 colpi degli spuntoni in 4 secondi): combattendo il bot esce dagli spuntoni
+	# che stanno per scattare, dal lato più vicino.
+	var sp: Spuntoni = null
+	for n: Node in get_tree().get_nodes_in_group("trappole"):
+		if n is Spuntoni:
+			sp = n
+			break
+	if sp == null:
+		_verifica("bot: esce dagli spuntoni che stanno per scattare", false, "nessuno spuntone")
+		return
+	for i in 600:
+		if not sp.sicura_per(0.6) and sp.sicura_per(0.15):
+			break
+		await _fotogrammi(1)
+	var g := _g()
+	g.global_position = sp.global_position
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(1)
+	var bot: Bot = _principale.bot
+	var uscito: bool = await bot.call("_esci_dalla_trappola")
+	var z := sp.zona()
+	_verifica("bot: esce dagli spuntoni che stanno per scattare", uscito and not z.grow(4.0).has_point(_g().global_position),
+			"uscito %s, posto %s, zona %s" % [uscito, str(_g().global_position.round()), str(z)])
+	await _fotogrammi(60)
 
 
 func _prova_riscaldo() -> void:

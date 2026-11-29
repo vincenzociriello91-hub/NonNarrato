@@ -68,6 +68,7 @@ var _ondate_permesse := false
 var seme := 0                    # 0 = a caso (sul telefono ogni partita è diversa); la prova sul computer ne fissa uno
 var _in_partita := false         # nella partita libera i controlli delle vecchie fasi diventano risultati, non errori
 var _esiti_partita := {}
+var _dettagli_partita := {}   # perché un esito della partita non è riuscito (prima il rapporto diceva solo "falso")
 var _umore := {}                 # carattere di questa partita: coraggio, prudenza, curiosità, avidità
 var _diario: Array = []          # gli obiettivi scelti, in ordine (finisce nel rapporto)
 var _obiettivi := {}             # nome -> [scelto, riuscito]: il bot ricorda cosa gli riesce
@@ -253,6 +254,8 @@ func _verifica(nome: String, riuscita: bool, dettaglio: String = "") -> void:
 	if _in_partita:
 		# Nella partita libera il bot sceglie da sé: quello che riesce o no è un risultato da raccontare.
 		_esiti_partita[nome] = riuscita
+		if not riuscita and dettaglio != "":
+			_dettagli_partita[nome] = dettaglio.left(200)
 		if Dispositivo.in_prova:
 			print("PROVA partita: %s %s %s" % ["riuscito" if riuscita else "non riuscito", nome, dettaglio])
 		return
@@ -785,6 +788,37 @@ func _prendi_montacarichi(arco: Dictionary) -> bool:
 		if (m.fermo_in_alto() if sale else m.fermo_in_basso()) and _g().is_on_floor():
 			break
 	await _cammina_verso(float(arco["meta"]), 8.0, 200)
+	return true
+
+
+func _trappola_sotto_i_piedi(anticipo: float = 0.6) -> Node:
+	# La trappola sopra cui si sta, se scatta entro "anticipo" secondi.
+	var g := _g()
+	for tr: Node in get_tree().get_nodes_in_group("trappole"):
+		if not tr.has_method("sicura_per"):
+			continue
+		var z: Rect2 = tr.call("zona")
+		if z.grow(4.0).has_point(g.global_position) and not bool(tr.call("sicura_per", anticipo)):
+			return tr
+	return null
+
+
+func _esci_dalla_trappola() -> bool:
+	# Vero se ha dovuto uscire da una trappola (verso il bordo più vicino).
+	var tr := _trappola_sotto_i_piedi()
+	if tr == null:
+		return false
+	var z: Rect2 = tr.call("zona")
+	var x := _g().global_position.x
+	var verso := -1 if x - z.position.x < z.end.x - x else 1
+	_rilascia_tutto()
+	Input.action_press("destra" if verso > 0 else "sinistra")
+	for k in 45:
+		await _fotogrammi(1)
+		if not z.grow(6.0).has_point(_g().global_position):
+			break
+	_rilascia_tutto()
+	Rapporto.conta("bot_uscite_dalle_trappole")
 	return true
 
 
@@ -1386,6 +1420,10 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 		var g := _g()
 		if g.stato == Giocatore.Stato.MORTO:
 			break
+		# Combattendo non si resta sopra una trappola che sta per scattare: prima se ne esce dal lato più vicino
+		# (rapporto del Pixel 0.1.49: quattro colpi degli spuntoni in quattro secondi a x 1593-1613).
+		if g.is_on_floor() and await _esci_dalla_trappola():
+			continue
 		var d := n.global_position - g.global_position
 		t_tiro -= 1
 		if n.tipo == "pipistrello":
@@ -2460,18 +2498,30 @@ func _sotterraneo() -> void:
 	if _interrotta(stanza_fase):
 		return
 	_verifica("sotterraneo: un tiro verso l'alto rompe il ripiano di legno", rotto and not ripiano.integra)
+	# Si contano i dardi subito dopo il tiro: se poi si raccolgono combattendo (sotto il ripiano si combatte spesso)
+	# contano lo stesso. Prima si contavano dopo il combattimento e la prova risultava "disturbata" più di 40 volte.
+	var dardi: int = _g().munizioni["dardi"]
 	await _fotogrammi(30)
-	# Prima chi viene ad attaccare (come farebbe chiunque), poi i dardi: prima un nemico del sotterraneo rovinava
-	# la raccolta a ogni tentativo (stessa cosa sulla 0.1.44, col seme fisso del computer).
+	# Prima chi viene ad attaccare (come farebbe chiunque), poi i dardi.
 	await _sicurezza()
 	if _interrotta(stanza_fase):
 		return
-	var dardi: int = _g().munizioni["dardi"]
-	await _vai_a(Vector2(460, Stanza.PAVIMENTO_SOTTO), 6.0)
-	if _interrotta(stanza_fase):
-		return
-	await _cammina_verso(492.0, 4.0, 120)
-	await _fotogrammi(20)
+	# Si va a prendere ogni dardo caduto dove è davvero (prima si andava a un punto fisso, ma rimbalzano).
+	for giro in 4:
+		var caduti: Array = []
+		for n: Node in get_tree().get_nodes_in_group("raccoglibili"):
+			var r := n as Raccoglibile
+			if r != null and r.cosa == "dardi" and r.global_position.distance_to(ripiano.global_position) < 260.0:
+				caduti.append(r)
+		if caduti.is_empty() or int(_g().munizioni["dardi"]) > dardi:
+			break
+		var pacco: Raccoglibile = caduti[0]
+		await _vai_a(Vector2(pacco.global_position.x, Stanza.PAVIMENTO_SOTTO), 6.0)
+		if _interrotta(stanza_fase):
+			return
+		if is_instance_valid(pacco):
+			await _cammina_verso(pacco.global_position.x, 3.0, 120)
+		await _fotogrammi(10)
 	_verifica("sotterraneo: i dardi del ripiano cadono e si raccolgono", int(_g().munizioni["dardi"]) > dardi,
 			"dardi %d -> %d" % [dardi, _g().munizioni["dardi"]])
 	# La vasca: sotto l'arco si passa solo sott'acqua, col respiro che cala.
@@ -3167,7 +3217,7 @@ func _partita() -> void:
 			int(colpi_partita["colpi_caricati"]) + int(colpi_partita["bot_parate_provate"]) + int(colpi_partita["bot_deviazioni_provate"]) >= 1,
 			str(colpi_partita))
 	_partita_finale = {
-		"carattere": _umore, "obiettivi": _obiettivi, "diario": _diario.slice(-60), "esiti": _esiti_partita,
+		"carattere": _umore, "obiettivi": _obiettivi, "diario": _diario.slice(-60), "esiti": _esiti_partita, "perche_non_riusciti": _dettagli_partita,
 		"zone_viste": "%d su %d" % [viste, da_vedere.size()], "uccisi": Rapporto.contatore("nemici_uccisi") - uccisi_prima,
 		"morti": Rapporto.contatore("morti") - morti_prima, "ondate": Rapporto.contatore("ondate") - ondate_prima,
 		"sogno_completato": _principale.stanza.sogno_completato, "armi_provate": _armi_provate.keys(),
@@ -3719,6 +3769,7 @@ func _galleria() -> void:
 	var passati := int(_passaggi.get("passa", 0))
 	var forziere := _m("forziere_alcova") as Forziere
 	var vita_prima := _g().vita
+	var frecce_prima := int(_g().munizioni["frecce"])
 	var a_portata := await _usa(forziere)
 	if _interrotta(stanza_fase):
 		return
@@ -3729,8 +3780,11 @@ func _galleria() -> void:
 			and _nav.superficie_di(_g().global_position) == "alcova", str(_passaggi))
 	_verifica("il forziere si apre col tasto, accanto", a_portata and forziere.aperto, str(forziere.contenuto))
 	_verifica("dentro c'è un frammento della storia", forziere.contenuto.has("frammento") and Equipaggiamento.frammenti.size() >= 1)
-	_verifica("il forziere ridà le frecce finite", forziere.contenuto.has("frecce") and int(_g().munizioni["frecce"]) > 0,
-			str(forziere.contenuto))
+	# Il forziere ridà le frecce solo a chi le ha finite: nella partita libera il bot spesso ne ha ancora (rapporti del
+	# Pixel 0.1.41 e 0.1.49: il controllo risultava falso senza un difetto del gioco).
+	if frecce_prima == 0:
+		_verifica("il forziere ridà le frecce finite", forziere.contenuto.has("frecce") and int(_g().munizioni["frecce"]) > 0,
+				str(forziere.contenuto))
 	_verifica("il forziere cura chi è ferito", vita_prima >= Giocatore.VITA_MASSIMA or _g().vita > vita_prima,
 			"vita %d -> %d" % [vita_prima, _g().vita])
 	await _scatta("forziere")
