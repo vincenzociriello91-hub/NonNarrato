@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Il bot gioca meglio: affronta i nemici prima degli enigmi e finisce il sogno
+
+- **Il bot non si fa più colpire alle spalle mentre fa altro**: prima di cominciare un enigma o di andare a prendere qualcosa affronta chi gli sta venendo incontro e chi gli tira da lontano. Prima prendeva più di un colpo per ogni nemico battuto, quasi sempre mentre camminava; ora meno di uno, e in una partita è arrivato in fondo al sogno senza morire.
+- **Il rapporto dice chi colpisce il bot e mentre fa cosa**: nemico, da vicino o con un tiro, cosa stava facendo, quanti nemici aveva intorno. Serve a capire se il gioco è troppo duro o se sbaglia il bot.
+- **Niente più corse verso munizioni che non può prendere** perché ne ha già il massimo (in una partita ci era andato più di cento volte).
+- **Il bot prova anche lo scudo e la presa delle casse**, che prima nella partita non capitavano mai.
+- **Il bot rompe il ripiano di legno in alto nel sotterraneo da qualsiasi lato arrivi**: prima, arrivando da destra, tirava verso l'alto guardando il bordo e il colpo usciva dal ripiano.
+
 ## 0.1 — Il bot gioca una partita vera, dal titolo alla fine del sogno
 
 - **A galla si respira**: fermi in acqua, senza toccare niente, il personaggio ora resta con la testa fuori. Prima restava qualche pixel sotto: il respiro calava piano piano e il salto per uscire dall'acqua non partiva.

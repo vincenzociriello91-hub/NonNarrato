@@ -73,8 +73,9 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    Pixel; i difetti nuovi dei rapporti si aggiungono alla fase 11.5 a ogni versione).
 3. [x] 11.3 Partita reale completa del bot. Fatta nella 0.1.53 (dal titolo, copertura nel rapporto); ciò che non
    raggiunge è nella riga 4.
-4. [ ] 11.6 Ciò che la partita completa del bot non raggiunge: arrivare alla quarta ondata e finire un sogno, ripiano
-   in alto, armi e mosse usate solo in alcune partite.
+4. [x] 11.6 Ciò che la partita completa del bot non raggiunge: arrivare alla quarta ondata e finire un sogno, ripiano
+   in alto, armi e mosse usate solo in alcune partite. Fatta nella 0.1.54 (resto nella fase 11.5: ripiano e morti, dai
+   prossimi rapporti).
 5. [ ] 11.7 Revisione esterna (issue #9) e rapporti della Odin (issue #10): prova delle porte che non può fallire,
    troppi nodi per blocco e luci legate al profilo, colori delle munizioni nell'HUD; controlli sulla Odin.
 6. [ ] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1).
@@ -190,6 +191,11 @@ Raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della 0.1.49 e dall
   `sequenza2.gd`, `armonia/tavola.py`, `armonia/croma.py`, `neri.py`, `itch_dl.sh`): portarli in `strumenti/` e scriverli
   in `CLAUDE.md`, perché la revisione e la tavola di confronto di ogni versione li usano. Fatto il 29/11/2026: `strumenti/controllo/` (con `LEGGIMI.md`);
   `sul_posto.gd`, `tremolio.gd`, `foto_punto.gd` e `foto_avvio.sh` erano andati persi con le sessioni vecchie.
+- Dalla 0.1.54 (fase 11.6): il bot affronta chi gli viene incontro prima di un enigma; colpi subiti per nemico battuto da
+  circa 1,7 a 0,8, un sogno finito senza morti in una partita su due sul computer. Da guardare nei prossimi rapporti del
+  Pixel e della Odin: `bot.partita.colpi_subiti` (chi colpisce e mentre fa cosa). Il ripiano in alto del sotterraneo
+  ora si rompe da ogni lato (il tiro verso l'alto guardando il bordo usciva dal ripiano); se restasse intero, il
+  dettaglio dell'ultimo tentativo è in `copertura.mancano`. Il bot principiante (memoria pulita) muore ancora 5-7 volte.
 - Le cinque foto del Pixel citate nell'issue #7 parte A non sono mai state trovate su Drive (i difetti sono stati corretti
   dalla descrizione e ora li controllano le prove automatiche): confrontarle col gioco quando Vincenzo le manda.
 

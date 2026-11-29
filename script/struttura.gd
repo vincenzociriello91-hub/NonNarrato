@@ -19,6 +19,7 @@ var misura := Vector2(12, 70)      # rettangolo, con l'angolo in alto a sinistra
 var vita := 3
 var veli: Array[CanvasItem] = []   # cosa sparisce quando si rompe (il buio davanti alla stanza segreta)
 var integra := true
+var da_sotto := false              # ripiano in alto: si rompe da sotto con un tiro (salendoci sopra non lo si colpisce)
 
 var _vita_iniziale := 3
 var _disegno: Node2D

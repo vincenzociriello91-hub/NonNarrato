@@ -2649,7 +2649,9 @@ func _rompi_struttura(s: Struttura, arma_tiro: String = "magia") -> bool:
 	if s.misura.x > s.misura.y:
 		posto = Vector2(c.x + lato * (s.misura.x * 0.5 + 14.0), s.global_position.y)   # assi: di fianco, alla stessa quota
 		var sotto := _nav.superficie_per(posto)
-		if sotto == "" or absf(float(_nav.superfici[sotto]["y"]) - posto.y) > 6.0:
+		# (0.1.54: il ripiano si rompe sempre da sotto: arrivando da est il bot trovava una superficie alla sua quota,
+		# ci saliva sopra e lo colpiva con la spada da lì, senza mai romperlo.)
+		if s.da_sotto or sotto == "" or absf(float(_nav.superfici[sotto]["y"]) - posto.y) > 6.0:
 			in_alto = true
 			sotto = _nav.superficie_per(Vector2(c.x - 22.0, s.global_position.y + 12.0))
 			if sotto == "":
@@ -2671,6 +2673,9 @@ func _rompi_struttura(s: Struttura, arma_tiro: String = "magia") -> bool:
 				break
 			await _fotogrammi(1)
 		await _scegli_arma_col_tasto(arma_tiro)
+		# Girati verso il centro: il tiro verso l'alto va un po' in diagonale e, guardando verso il bordo vicino, usciva
+		# dal ripiano (0.1.54: arrivando da est il bot lo mancava sempre).
+		await _guarda(1 if c.x > _g().global_position.x else -1)
 	else:
 		await _guarda(1 if c.x > _g().global_position.x else -1)
 	for i in 8:

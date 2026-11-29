@@ -75,6 +75,7 @@ func _vai() -> void:
 			break
 		await _attendi(30)
 		var gg: CharacterBody2D = p.get("stanza").get("giocatore")
-		print("%5.1fs %s stato %d acqua %s sott %s" % [i * 0.5, str(gg.global_position.round()), int(gg.get("stato")),
-				gg.get("in_acqua"), gg.get("sott_acqua")])
+		print("%5.1fs %s stato %d acqua %s sott %s arma %s energia %.0f verso %d" % [i * 0.5, str(gg.global_position.round()),
+				int(gg.get("stato")), gg.get("in_acqua"), gg.get("sott_acqua"), gg.get("arma_distanza"), float(gg.get("energia")),
+				int(gg.get("verso"))])
 	quit(0)

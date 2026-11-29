@@ -824,3 +824,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   e stampa dove si trova (per capire i blocchi). Negli script lanciati con `-s` niente nomi di classe del gioco
   (`Bot`, `Stanza`...): gli autoload non sono pronti quando lo script si compila; si usano `load(...)` e `get/call`.
 - Ciò che la partita non raggiunge va nella fase 11.6 della roadmap.
+
+## Il bot affronta chi arriva prima degli enigmi (0.1.54, ROADMAP 11.6)
+
+- `Giocatore.subisci` scrive nell'evento "colpito" chi ha colpito (`da`: tipo di nemico o "trappola"), come (`modo`:
+  mischia, tiro, ambiente) e lo stato di chi gioca prima del colpo. Il bot aggiunge cosa stava facendo (`_osserva_ferite`:
+  obiettivo, nemico che combatteva, nemici vicini) e nel rapporto `bot.partita.colpi_subiti` (`_resoconto_ferite`).
+- Causa delle morti trovata così: 34 colpi su 45 presi mentre il bot camminava o faceva un enigma, perché in `_decidi`
+  la minaccia era solo un nemico entro 110 px alla stessa quota. Ora conta anche `_minaccia_vicina(260)` (chi viene verso
+  di te, chi dorme lì accanto, chi tira da lontano): si combatte prima. Colpi per nemico battuto da circa 1,7 a 0,8.
+- "raccogli" scarta le munizioni già al massimo (prima 124 scelte di fila); "prova_mossa" prova scudo (dal menu) e presa
+  di una cassa (non quella dell'enigma). `Rapporto.MASSIMO_EVENTI` 3000 (la partita completa dura 25 minuti).
+- `strumenti/controllo/bot_punto.gd -- --da=x,y --rompi=nome`: prova `_rompi_struttura` su una struttura.

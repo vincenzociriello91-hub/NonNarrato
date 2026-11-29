@@ -1256,6 +1256,7 @@ func _sotterraneo() -> void:
 	_forziere("forziere_sotto", Vector2(196, 1120), false)
 	# Ripiano di legno con dei dardi sopra: rompendolo (per esempio con un tiro verso l'alto) cadono a terra.
 	var ripiano := _struttura("ripiano_legno", "legno", Vector2(440, 960), Vector2(100, 10), 2, [])
+	ripiano.da_sotto = true
 	var dardi := Raccoglibile.new()
 	dardi.cosa = "dardi"
 	dardi.quante = 4
