@@ -37,13 +37,16 @@ static func disegna_icona(c: CanvasItem, tipo: String, centro: Vector2, colore: 
 					centro + Vector2(2, 2), centro + Vector2(0, 7), centro + Vector2(-2, 2), centro + Vector2(-7, 0),
 					centro + Vector2(-2, -2)]), colore)
 		"dardi":
-			c.draw_line(centro + Vector2(-6, 5), centro + Vector2(4, -4), colore, 2.2)
-			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(7, -7), centro + Vector2(1, -5), centro + Vector2(5, -1)]), colore)
+			# Dardo di balestra: corto e grosso, punta larga, coda squadrata.
+			c.draw_line(centro + Vector2(-4, 4), centro + Vector2(2, -2), colore, 3.2)
+			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(6, -6), centro + Vector2(-1, -4), centro + Vector2(4, 1)]), colore)
+			c.draw_line(centro + Vector2(-6, 2), centro + Vector2(-2, 6), colore, 2.2)
 		"frecce":
-			c.draw_line(centro + Vector2(-7, 7), centro + Vector2(5, -5), colore, 1.6)
-			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(7, -7), centro + Vector2(1, -5), centro + Vector2(5, -1)]), colore)
-			c.draw_line(centro + Vector2(-7, 7), centro + Vector2(-7, 3), colore, 1.6)
-			c.draw_line(centro + Vector2(-7, 7), centro + Vector2(-3, 7), colore, 1.6)
+			# Freccia: asta lunga e sottile, punta piccola, due penne a tacca sulla coda (non una seconda punta).
+			c.draw_line(centro + Vector2(-7, 7), centro + Vector2(5, -5), colore, 1.4)
+			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(7, -7), centro + Vector2(2, -5.5), centro + Vector2(5.5, -2)]), colore)
+			c.draw_line(centro + Vector2(-8, 4), centro + Vector2(-5, 7), colore, 1.4)
+			c.draw_line(centro + Vector2(-6, 2), centro + Vector2(-3, 5), colore, 1.4)
 
 
 class Barre extends Control:
@@ -71,7 +74,10 @@ class Barre extends Control:
 		var v: Dictionary = _voci[nome]
 		valore = clampf(valore, 0.0, 1.0)
 		if valore < float(v["valore"]) - 0.0001:
-			if float(v["attesa"]) <= 0.0:
+			# Un calo nuovo (la scia aveva raggiunto il valore) aspetta un attimo; durante un calo continuo (arrampicata,
+			# apnea) la scia continua a scendere: prima ripartiva l'attesa a ogni fotogramma e la barra sembrava piena.
+			if float(v["scia"]) <= float(v["valore"]) + 0.001:
+				v["scia"] = float(v["valore"])
 				v["attesa"] = ATTESA_SCIA
 		elif valore > float(v["valore"]):
 			v["scia"] = maxf(float(v["scia"]), valore)
@@ -120,8 +126,9 @@ class Barre extends Control:
 			if alfa <= 0.0:
 				continue
 			var y := i * PASSO
-			if nome == "vita" and vita <= 1:
-				colore = colore.lerp(Color(1.0, 0.45, 0.45), 0.5 + 0.5 * sin(_tempo * 7.0))
+			var critica := nome == "vita" and vita <= 1
+			if critica:
+				colore = colore.lerp(Color(0.98, 0.22, 0.24), 0.5 + 0.5 * sin(_tempo * 7.0))
 			elif nome == "stamina" and esausto:
 				colore = colore.lerp(OSSO, 0.5 + 0.5 * sin(_tempo * 9.0))
 			var ombra := Color(0, 0, 0, 0.55 * alfa)
@@ -135,14 +142,16 @@ class Barre extends Control:
 			var val := float(v["valore"])
 			if scia_v > val:
 				draw_rect(Rect2(dentro.position.x + dentro.size.x * val, dentro.position.y, dentro.size.x * (scia_v - val), dentro.size.y),
-						Color(1.0, 0.95, 0.88, 0.75 * alfa))
+						Color(0.95, 0.9, 0.86, 0.38 * alfa))
 			draw_rect(Rect2(dentro.position, Vector2(dentro.size.x * val, dentro.size.y)), Color(colore, alfa))
 			draw_rect(Rect2(dentro.position, Vector2(dentro.size.x * val, 2.0)), Color(1, 1, 1, 0.18 * alfa))
 			if nome == "vita" and massima > 1:
 				for t in range(1, massima):
 					var x := dentro.position.x + dentro.size.x * float(t) / float(massima)
 					draw_line(Vector2(x, dentro.position.y), Vector2(x, dentro.end.y), Color(FONDO, alfa), 2.0)
-			draw_rect(cornice, Color(ARGENTO, 0.9 * alfa), false, 1.0)
+			var allarme := critica or (nome == "stamina" and esausto)
+			var bordo := ACCENTO.lerp(Color(1, 0.4, 0.4), 0.5 + 0.5 * sin(_tempo * 7.0)) if allarme else ARGENTO
+			draw_rect(cornice, Color(bordo, 0.9 * alfa), false, 1.5 if allarme else 1.0)
 
 
 class Risorse extends Control:
@@ -187,11 +196,13 @@ class Risorse extends Control:
 		_icona("sogno", Vector2(8, 12) * k, Color(0, 0, 0, 0.55))
 		_icona("sogno", Vector2(8, 11) * k, ARGENTO)
 		_testo(font, Vector2(18, 17) * k, str(sogno), ARGENTO)
+		var sep := 18.0 * k + larghezza_testo(str(sogno)) + 9.0 * k
+		draw_line(Vector2(sep, 3.0 * k), Vector2(sep, 19.0 * k), ARGENTO_SCURO, 1.0)
 		for i in voci.size():
 			var v: Array = voci[i]
 			var r: Rect2 = _caselle[i]
 			var scelta := bool(v[2])
-			var colore := TESTO if scelta else Color(ARGENTO, 0.62)
+			var colore := TESTO if scelta else Color(ARGENTO, 0.85)
 			if scelta:
 				draw_rect(r, FONDO)
 				draw_rect(r, ARGENTO, false, 1.5)
@@ -217,7 +228,8 @@ class Pozioni extends Control:
 		for v: Array in voci:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 			var c := Vector2(x + 11.0, 11.0)
-			var colore: Color = Bottino.COLORI_POZIONE.get(v[0], Color.WHITE)
+			# Colore smorzato verso l'argento: si distingue il tipo senza aggiungere accenti accesi.
+			var colore: Color = (Bottino.COLORI_POZIONE.get(v[0], Color.WHITE) as Color).lerp(ARGENTO, 0.4)
 			draw_circle(c, 11.0, Color(0, 0, 0, 0.6))
 			draw_circle(c, 10.0, FONDO)
 			draw_arc(c, 7.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(float(v[2]), 0.0, 1.0), 24, colore, 3.0)
@@ -226,14 +238,15 @@ class Pozioni extends Control:
 			draw_set_transform(Vector2.ZERO)
 			if float(v[1]) >= 2.0:
 				var t := "×%d" % int(v[1])
-				var dove := Vector2(x + 15.0, 27.0) * k
-				var g := roundi(12 * k)
+				var dove := Vector2(x + 17.0, 30.0) * k
+				var g := roundi(13 * k)
 				draw_string_outline(ThemeDB.fallback_font, dove, t, HORIZONTAL_ALIGNMENT_LEFT, -1, g, roundi(3 * k), Color(0, 0, 0, 0.9))
 				draw_string(ThemeDB.fallback_font, dove, t, HORIZONTAL_ALIGNMENT_LEFT, -1, g, TESTO)
 			x += 34.0
 
 
-const TASTO_SOPRA_QUALCUNO := 0.25   # trasparenza di un tasto con un nemico o chi gioca sotto
+const TASTO_SOPRA_QUALCUNO := 0.22   # trasparenza di un tasto con un nemico o chi gioca sotto: il nemico si deve vedere
+const TASTO_PRINCIPALE_SOPRA := 0.45  # Colpo e Salto servono in combattimento: sbiadiscono meno (a 0,25 sparivano)
 const SCRITTA_MASSIMA := 112.0   # larghezza utile della scritta in un tasto (il cerchio è 128)
 const PULSANTI := [
 	["attacca", "Colpo", 46.0], ["salta", "Salto", 42.0], ["rotola", "Rotola", 36.0],
@@ -280,7 +293,7 @@ func _ready() -> void:
 	_velo = TextureRect.new()
 	var sfumatura := GradientTexture2D.new()
 	var g := Gradient.new()
-	g.set_color(0, Color(0.0, 0.0, 0.02, 0.55))
+	g.set_color(0, Color(0.0, 0.0, 0.02, 0.68))
 	g.set_color(1, Color(0.0, 0.0, 0.02, 0.0))
 	sfumatura.gradient = g
 	sfumatura.fill = GradientTexture2D.FILL_RADIAL
@@ -322,6 +335,15 @@ func _ready() -> void:
 
 	_messaggio = _etichetta(26, TESTO)
 	_messaggio.add_theme_constant_override("outline_size", 7)
+	# Fascia scura sotto le righe del messaggio: sopra i mattoni chiari e i lampadari si legge sempre.
+	var fascia := StyleBoxFlat.new()
+	fascia.bg_color = Color(FONDO, 0.5)
+	fascia.set_corner_radius_all(3)
+	fascia.content_margin_left = 14
+	fascia.content_margin_right = 14
+	fascia.content_margin_top = 4
+	fascia.content_margin_bottom = 6
+	_messaggio.add_theme_stylebox_override("normal", fascia)
 	_messaggio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_messaggio.modulate.a = 0.0
 	_radice.add_child(_messaggio)
@@ -383,11 +405,15 @@ func _crea_touch() -> void:
 		scritta.size = Vector2(128, 128)
 		scritta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		scritta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		scritta.add_theme_font_size_override("font_size", 30)
+		scritta.add_theme_font_size_override("font_size", 34)
 		scritta.add_theme_color_override("font_color", TESTO)
 		scritta.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		scritta.add_theme_constant_override("outline_size", 6)
 		scritta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if dati[0] == "pausa":
+			scritta.add_theme_font_size_override("font_size", 52)   # il segno "II" era alto 6 pixel
+		else:
+			_adatta_scritta(scritta)   # anche la scritta iniziale entra nel cerchio ("Afferra" a 34 usciva)
 		p.add_child(scritta)
 		_touch.add_child(p)
 		_pulsanti[dati[0]] = {"nodo": p, "raggio": dati[2]}
@@ -399,7 +425,7 @@ func _cerchio(pieno: float) -> ImageTexture:
 	var lato := 128
 	var img := Image.create(lato, lato, false, Image.FORMAT_RGBA8)
 	var centro := Vector2(63.5, 63.5)
-	var fondo := Color(ARGENTO, pieno) if pieno > 0.3 else Color(0.02, 0.02, 0.04, 0.42)
+	var fondo := Color(ARGENTO, pieno) if pieno > 0.3 else Color(0.02, 0.02, 0.04, 0.58)
 	for y in lato:
 		for x in lato:
 			var d := Vector2(x, y).distance_to(centro)
@@ -439,13 +465,13 @@ func _margini() -> Array:
 
 
 const LARGO_ANGOLO := 290.0          # larghezza delle scritte dell'angolo in alto a sinistra (a grandezza 1)
-const SCALA_HUD_CONSIGLIATA := 1.3   # vita e munizioni leggibili sul telefono (1496x672 come il Pixel)
+const SCALA_HUD_CONSIGLIATA := 1.45   # vita e munizioni leggibili sul telefono (1496x672 come il Pixel)
 
 
 func scala_hud() -> float:
 	# Grandezza dell'angolo in alto a sinistra: la consigliata per la scelta del menu (-1 = consigliata = ×1).
 	var scelta: float = Impostazioni.leggi("gioco/dimensione_hud")
-	return SCALA_HUD_CONSIGLIATA * (clampf(scelta, 0.7, 1.6) if scelta > 0.0 else 1.0)
+	return SCALA_HUD_CONSIGLIATA * (clampf(scelta, 0.7, 1.4) if scelta > 0.0 else 1.0)
 
 
 func _disponi() -> void:
@@ -470,7 +496,7 @@ func _disponi() -> void:
 	_oggetto.add_theme_font_size_override("font_size", roundi(15 * kh))
 	_oggetto.position = Vector2(2.0, _risorse.position.y + 28.0 * kh)
 	_velo.position = Vector2(m[0], m[1])
-	_velo.size = Vector2(460.0, 160.0) * kh
+	_velo.size = Vector2(500.0, 210.0) * kh
 	_debug.position = Vector2(m[0] + 16.0, m[1] + 14.0 + 130.0 * kh)
 	_debug.visible = Impostazioni.leggi("gioco/debug")
 	_oggetto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -493,7 +519,7 @@ func _disponi() -> void:
 		"salta": Vector2(bx - 215.0 * k, by - 78.0 * k),
 		"rotola": Vector2(bx - 84.0 * k, by - 212.0 * k),
 		"schiva": Vector2(bx - 200.0 * k, by - 186.0 * k),
-		"afferra": Vector2(bx - 330.0 * k, by - 90.0 * k),  # compare solo accanto a casse, leve e forzieri
+		"afferra": Vector2(bx - 350.0 * k, by - 104.0 * k),  # compare solo accanto a casse, leve e forzieri
 		"tira": Vector2(bx - 318.0 * k, by - 212.0 * k),
 		"cambia_arma": Vector2(bx - 112.0 * k, by - 306.0 * k),
 		"pausa": Vector2(bx - 44.0, m[1] + 44.0),
@@ -513,7 +539,7 @@ func _disponi() -> void:
 	var sinistra: float = m[0] + 16.0 + LARGO_ANGOLO * kh + 16.0
 	var destra: float = _didascalie.position.x - 16.0
 	_messaggio.position = Vector2(sinistra, maxf(area.y * 0.12, m[1] + 64.0))
-	_messaggio.size = Vector2(maxf(200.0, destra - sinistra), 150.0)
+	_messaggio.size = Vector2(maxf(200.0, destra - sinistra), 0.0)   # alta quanto le sue righe
 	_messaggio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_centri = posti
 	for azione: String in _pulsanti:
@@ -565,8 +591,12 @@ func _scrivi_tasto(azione: String, testo: String) -> void:
 	if scritta.text == testo:
 		return
 	scritta.text = testo
-	var grandezza := 30
-	while grandezza > 16 and _larghezza_scritta(testo, grandezza) > SCRITTA_MASSIMA:
+	_adatta_scritta(scritta)
+
+
+func _adatta_scritta(scritta: Label) -> void:
+	var grandezza := 34
+	while grandezza > 16 and _larghezza_scritta(scritta.text, grandezza) > SCRITTA_MASSIMA:
 		grandezza -= 2
 	scritta.add_theme_font_size_override("font_size", grandezza)
 
@@ -674,6 +704,7 @@ func messaggio(testo: String, durata: float, storia: bool = false) -> void:
 	if storia and not Impostazioni.leggi("gioco/messaggi"):
 		return  # frasi delle nemesi spente; restano i messaggi che servono per giocare
 	_messaggio.text = testo
+	_messaggio.size.y = 0.0   # la fascia si adatta alle righe del messaggio nuovo
 	if _avviso_messaggio != null and _avviso_messaggio.is_valid():
 		_avviso_messaggio.kill()
 	_avviso_messaggio = create_tween()
@@ -687,7 +718,7 @@ func didascalia_oggetto(testo: String, colore: Color = Color(0.95, 0.9, 0.8)) ->
 	if _oggetto == null:
 		return
 	_oggetto.text = testo
-	_oggetto.add_theme_color_override("font_color", colore.lightened(0.25))
+	_oggetto.add_theme_color_override("font_color", TESTO.lerp(colore, 0.25))
 	if _avviso_oggetto != null and _avviso_oggetto.is_valid():
 		_avviso_oggetto.kill()
 	_oggetto.modulate.a = 1.0
@@ -714,20 +745,22 @@ func _scopri_sotto_i_tasti() -> void:
 	var sotto: Array = []
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
 		var e := n as Nemico
-		if e != null and e.stato != Nemico.Stato.MORTO and e.is_visible_in_tree():
+		# Solo nemici in piedi: quelli stesi a terra (morti o non ancora risvegliati) non fanno sbiadire i tasti.
+		if e != null and e.stato not in [Nemico.Stato.MORTO, Nemico.Stato.DORME] and e.is_visible_in_tree():
 			sotto.append(principale.schermo_da_mondo(e.centro()))
 	if is_instance_valid(_stanza.giocatore):
 		sotto.append(principale.schermo_da_mondo(_stanza.giocatore.global_position + Vector2(0, -24)))
 	for azione: String in _pulsanti:
 		var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton
-		if not nodo.visible:
+		if not nodo.visible or azione == "pausa":   # la pausa sta in alto ed è piccola: resta sempre piena
 			continue
 		var coperto := false
 		for punto: Vector2 in sotto:
 			if tasto_sopra(azione, punto):
 				coperto = true
 				break
-		var alfa := TASTO_SOPRA_QUALCUNO if coperto else 1.0
+		var minimo := TASTO_PRINCIPALE_SOPRA if azione in ["attacca", "salta"] else TASTO_SOPRA_QUALCUNO
+		var alfa := minimo if coperto else 1.0
 		if not is_equal_approx(nodo.modulate.a, alfa):
 			nodo.modulate.a = move_toward(nodo.modulate.a, alfa, 0.12)
 		if coperto:
@@ -816,9 +849,7 @@ func rettangoli() -> Dictionary:
 			tutte = e.get_global_rect() if tutte.size == Vector2.ZERO else tutte.merge(e.get_global_rect())
 		r["didascalie"] = tutte
 	if _messaggio.modulate.a > 0.01 and _messaggio.text != "":
-		var righe := _messaggio.get_line_count()
-		var alto := _messaggio.get_line_height() * righe
-		r["messaggio"] = Rect2(_messaggio.global_position, Vector2(_messaggio.size.x, alto))
+		r["messaggio"] = _messaggio.get_global_rect()
 	if _touch.visible:
 		for azione: String in _pulsanti:
 			var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton

@@ -910,7 +910,7 @@ func _prova_hud() -> void:
 			"scia %.2f, poi %.2f" % [scia, hud.barre_scia("vita")])
 	_verifica("hud: l'arma scelta è evidenziata", hud.scelta_evidenziata().size.x > 0.0)
 	var grande := DisplayServer.get_name() != "headless" or get_viewport().get_visible_rect().size.x >= 1000.0
-	for giro: Array in [[-1.0, false], [1.6, false], [-1.0, true], [1.6, true]]:
+	for giro: Array in [[-1.0, false], [1.4, false], [-1.0, true], [1.4, true]]:
 		Impostazioni.scrivi("gioco/dimensione_hud", giro[0])
 		Impostazioni.scrivi("controlli/mancino", giro[1])
 		g.vita = 1

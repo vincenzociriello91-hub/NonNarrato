@@ -1801,7 +1801,7 @@ func _crea_scritta() -> void:
 	_etichetta.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_etichetta.position.y = 4.0
 	_etichetta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_etichetta.add_theme_font_size_override("font_size", 15)
+	_etichetta.add_theme_font_size_override("font_size", 16)
 	_etichetta.add_theme_color_override("font_color", Hud.ARGENTO)
 	_etichetta.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_etichetta.add_theme_constant_override("outline_size", 4)

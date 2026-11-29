@@ -60,7 +60,8 @@ come arma, intelligenza, crescita, mid boss, segreti, sogno, testi) provati nell
 Mondo 1, che li usa tutti. Rispetto alla coda del 28/11 cambiano due cose: i difetti dei rapporti vengono prima della
 partita completa del bot (navigatore e trappole la falserebbero) e i punti 5-10 vengono prima del Mondo 1.
 
-1. [ ] 11.4 HUD e tasti a schermo (issue #8), poi commento e chiusura dell'issue #8.
+1. [x] 11.4 HUD e tasti a schermo (issue #8), poi commento e chiusura dell'issue #8. Fatta nella 0.1.50 (il controllo sul
+   Pixel si fa col prossimo rapporto).
 2. [ ] 11.5 Difetti dei rapporti del Pixel e delle prove.
 3. [ ] 11.3 Partita reale completa del bot.
 4. [ ] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1).

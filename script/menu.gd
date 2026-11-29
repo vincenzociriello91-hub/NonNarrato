@@ -188,7 +188,7 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_interruttore(p, "Vibrazione", "controlli/vibrazione")
 	_cursore(p, "Forza della vibrazione", "controlli/forza_vibrazione", 0.2, 1.0, 0.1, "%d%%", false, 100.0)
 	_sezione(p, "Interfaccia")
-	_cursore(p, "Grandezza di vita e munizioni", "gioco/dimensione_hud", 0.7, 1.6, 0.05, "×%.2f", true)
+	_cursore(p, "Grandezza di vita e munizioni", "gioco/dimensione_hud", 0.7, 1.4, 0.05, "×%.2f", true)
 	_cursore(p, "Visibilità di vita e munizioni", "gioco/opacita_hud", 0.3, 1.0, 0.05, "%d%%", false, 100.0)
 	_sezione(p, "Partita")
 	_interruttore(p, "Numeri dei danni sopra i nemici", "gioco/numeri_danno")
