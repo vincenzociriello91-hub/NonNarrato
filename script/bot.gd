@@ -3630,8 +3630,11 @@ func _mescola(elenco: Array) -> Array:
 func _prova_tecnica(fase: Callable, nome: String) -> void:
 	# I nemici restano svegli e attaccano: prima ci si difende (_sicurezza), poi si fa la prova. Se qualcosa
 	# non riesce perché un nemico ha colpito o interrotto, la prova si rifà (fino a 3 volte) dalla stanza com'era.
+	# Le prove che si muovono in un'area larga (combattono, tirano, scendono sotto) si preparano su un raggio più
+	# ampio: erano le più disturbate (prove ripetute nei rapporti e compilazione 48 fallita con 3 disturbate).
+	var raggio := 460.0 if nome in ["colpi", "armi_a_distanza", "sotterraneo", "ambiente"] else 300.0
 	for tentativo in TENTATIVI_PROVA:
-		await _sicurezza()
+		await _sicurezza(raggio)
 		var colpi := Rapporto.contatore("colpi_subiti")
 		var morti := Rapporto.contatore("morti")
 		var lotte := _lotte
@@ -3665,7 +3668,7 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 		await _fotogrammi(20)
 
 
-func _sicurezza() -> void:
+func _sicurezza(raggio: float = 300.0) -> void:
 	# Prima di una prova (come farebbe chiunque): chi è sveglio e viene verso di te si affronta, e chi dorme
 	# proprio lì accanto si sistema prima, invece di farsi sorprendere a metà prova.
 	var fino := Engine.get_physics_frames() + 60 * 60
@@ -3674,7 +3677,7 @@ func _sicurezza() -> void:
 		if _g().stato == Giocatore.Stato.MORTO:
 			await _rinasci()
 			continue
-		var m := _minaccia_vicina(300.0)
+		var m := _minaccia_vicina(raggio)
 		if m == null:
 			return
 		await _combatti_contro(m, 3600)
