@@ -134,6 +134,7 @@ func _ready() -> void:
 	_nuova_stanza()
 	_riscalda()
 	Rapporto.contesto = _contesto
+	Rapporto.velo_chiuso = velo_chiuso
 	Rapporto.evento("avvio", {"sogno": sogno, "comandi": Controlli.nome_modo()})
 
 	if Dispositivo.in_prova:
@@ -144,7 +145,7 @@ func _ready() -> void:
 	else:
 		# Chi gioca parte dalla schermata iniziale (Continua / Nuovo sogno). Prima mezzo secondo a gioco acceso
 		# dietro il velo nero: gli effetti di _riscalda devono disegnarsi, altrimenti il telefono li prepara a metà partita.
-		get_tree().create_timer(0.6).timeout.connect(mostra_titolo)
+		_titolo_dopo_il_riscaldo()
 		return
 
 	var tw := create_tween()
@@ -454,6 +455,38 @@ func _nuova_stanza(ondata_iniziale: int = 1) -> void:
 	hud.collega(stanza, sogno)
 
 
+var _riscaldo_finito := false
+signal riscaldo_finito
+
+
+func _giro_delle_zone() -> void:
+	# Dietro il velo nero la telecamera passa un attimo da ogni zona: il telefono prepara lì i disegni, le luci e le
+	# texture del sotterraneo e della galleria. Prima la prima discesa nel sotterraneo dava tre scatti di fila
+	# (92, 117 e 73 ms sul Pixel, rapporto della 0.1.49).
+	var occhio := Camera2D.new()
+	mondo.add_child(occhio)
+	occhio.make_current()
+	stanza.call("_sagome_per_zona", true)
+	for z: Array in Stanza.ZONE_FOTO:
+		occhio.global_position = (z[1] as Vector2) + Vector2(0, -60)
+		await get_tree().process_frame
+	stanza.call("_sagome_per_zona", false)
+	if is_instance_valid(stanza) and is_instance_valid(stanza.giocatore):
+		stanza.giocatore.camera.make_current()
+		stanza.giocatore.camera.reset_smoothing()
+	occhio.queue_free()
+	_riscaldo_finito = true
+	riscaldo_finito.emit()
+
+
+func _titolo_dopo_il_riscaldo() -> void:
+	# La schermata iniziale arriva dopo mezzo secondo di gioco acceso dietro il velo e dopo il giro delle zone.
+	await get_tree().create_timer(0.6).timeout
+	if not _riscaldo_finito:
+		await riscaldo_finito
+	mostra_titolo()
+
+
 func _riscalda() -> void:
 	# Mostra subito, dietro il velo nero, gli effetti che compariranno più tardi:
 	# il dispositivo li prepara ora e non a metà di un combattimento.
@@ -496,12 +529,28 @@ func _riscalda() -> void:
 	stanza.add_child(barile)
 	barile.subisci(9, dove, 0.0)
 	# Tutte le torce accese con le ombre per qualche fotogramma, poi si torna alla regola normale.
-	stanza.riscalda_luci(0.4)
+	stanza.riscalda_luci(0.6)
+	# Fogli che compaiono solo più avanti (il mimic quando si apre un forziere, le pozioni lasciate dai nemici) e la
+	# cenere dei nemici battuti: sul Pixel il primo mimic e il primo bottino davano scatti di 66 e 98 ms.
+	for i in Bottino.TIPI_POZIONE.size() + 1:
+		var s := SpriteAnimato.new()
+		s.carica("mimic" if i == 0 else "pozione_" + String(Bottino.TIPI_POZIONE[i - 1]))
+		s.position = dove + Vector2(-60.0 - 16.0 * i, 0.0)
+		s.modulate.a = 0.02
+		stanza.add_child(s)
+		get_tree().create_timer(0.5).timeout.connect(s.queue_free)
+	Effetti.cenere(stanza, dove, 6)
+	_giro_delle_zone()
 	# L'anteprima del menu si prepara ora: aprire la pausa la prima volta non dà più uno scatto.
 	menu.prepara_vetrina()
 	# Tutti i pezzi del manichino per un attimo: i loro shader sono pronti prima di cambiare aspetto.
 	if stanza.giocatore.sprite.has_method("riscalda"):
 		stanza.giocatore.sprite.call("riscalda")
+
+
+func velo_chiuso() -> bool:
+	# Schermo tutto nero (cambio di stanza, rinascita, avvio): i fotogrammi lenti lì chi gioca non li vede.
+	return _velo != null and _velo.color.a > 0.99
 
 
 func _contesto() -> Dictionary:

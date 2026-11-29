@@ -66,6 +66,10 @@ var _fotogrammi := 0
 var _scatti := 0
 var _peggiore_ms := 0.0
 var _scatti_registrati := 0
+# Fotogrammi lenti a velo nero chiuso (cambio di stanza, rinascita): chi gioca non li vede. Contati a parte, non tolti.
+var velo_chiuso: Callable
+var _scatti_velo := 0
+var _peggiore_velo_ms := 0.0
 var _compilazioni_prima := 0
 
 # Chi vuole può dire cosa sta succedendo in partita: finisce accanto a ogni scatto registrato.
@@ -101,11 +105,18 @@ func _process(delta: float) -> void:
 	_acc_tempo += delta
 	_acc_fotogrammi += 1
 	var compilazioni := compilazioni_shader()
+	var chiuso := velo_chiuso.is_valid() and bool(velo_chiuso.call())
 	if delta > 0.05:
-		_scatti += 1
-		_registra_scatto(delta, compilazioni - _compilazioni_prima)
+		if chiuso:
+			_scatti_velo += 1
+		else:
+			_scatti += 1
+		_registra_scatto(delta, compilazioni - _compilazioni_prima, chiuso)
 	_compilazioni_prima = compilazioni
-	_peggiore_ms = maxf(_peggiore_ms, delta * 1000.0)
+	if chiuso:
+		_peggiore_velo_ms = maxf(_peggiore_velo_ms, delta * 1000.0)
+	else:
+		_peggiore_ms = maxf(_peggiore_ms, delta * 1000.0)
 	if _acc_tempo >= 1.0:
 		if _fps_serie.size() < 900:
 			_fps_serie.append(roundi(float(_acc_fotogrammi) / _acc_tempo))
@@ -122,7 +133,7 @@ static func compilazioni_shader() -> int:
 			+ Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))
 
 
-func _registra_scatto(delta: float, compilazioni: int) -> void:
+func _registra_scatto(delta: float, compilazioni: int, chiuso: bool = false) -> void:
 	# Ogni fotogramma lento finisce nel rapporto con ciò che stava succedendo, per capirne la causa.
 	if _scatti_registrati >= 40:
 		return
@@ -132,6 +143,7 @@ func _registra_scatto(delta: float, compilazioni: int) -> void:
 		"shader_nuovi": compilazioni,
 		"nodi": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"disegni": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"velo_chiuso": chiuso,
 	}
 	if contesto.is_valid():
 		var extra: Variant = contesto.call()
@@ -287,6 +299,8 @@ func _statistiche_fps() -> Dictionary:
 		"peggior_secondo_su_cento": ordinata[int(ordinata.size() * 0.01)],
 		"fotogrammi": _fotogrammi,
 		"scatti_oltre_50ms": _scatti,
+		"scatti_a_velo_chiuso": _scatti_velo,
+		"peggiore_a_velo_chiuso_ms": snappedf(_peggiore_velo_ms, 0.1),
 		"shader_preparati": compilazioni_shader(),
 		"fotogramma_peggiore_ms": snappedf(_peggiore_ms, 0.1),
 		"serie_al_secondo": serie,

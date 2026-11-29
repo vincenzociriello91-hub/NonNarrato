@@ -309,6 +309,7 @@ func _esegui() -> void:
 	await _prova_compenetrazioni()
 	await _prova_da_giocatore()
 	await _prova_hud()
+	_prova_riscaldo()
 	await _prova_ombre()
 	await _prova_movimenti()
 	await _prova_atmosfera()
@@ -882,6 +883,15 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prova_apk))
 	_verifica("aggiornamento: senza plugin sul computer (Android lo ha)", Aggiornatore.plugin == null and Aggiornatore.testo_pulsante() != "")
 	Impostazioni.ripristina()
+
+
+func _prova_riscaldo() -> void:
+	# 0.1.52 (rapporti del Pixel): all'avvio la telecamera passa da ogni zona dietro il velo, poi torna al personaggio;
+	# i fotogrammi lenti a velo chiuso si contano a parte (chi gioca non li vede).
+	var cam: Camera2D = _principale.mondo.get_camera_2d()
+	_verifica("avvio: giro delle zone finito e telecamera di nuovo sul personaggio",
+			bool(_principale.get("_riscaldo_finito")) and cam == _g().camera, str(cam))
+	_verifica("rapporto: sa quando il velo nero è chiuso", Rapporto.velo_chiuso.is_valid() and not _principale.velo_chiuso())
 
 
 func _prova_hud() -> void:

@@ -1661,6 +1661,8 @@ func _chiudi_fase() -> void:
 		"ms_peggiore": snappedf(_fase["peggiore_ms"], 0.1),
 		"sotto_30_fps": _fase["lenti"],
 		"sotto_20_fps": _fase["molto_lenti"],
+		"a_velo_chiuso": int(_fase.get("a_velo_chiuso", 0)),
+		"ms_peggiore_a_velo_chiuso": snappedf(float(_fase.get("peggiore_a_velo_chiuso_ms", 0.0)), 0.1),
 		"qualita": _fase["qualita"],
 	})
 	_fase = {}
@@ -1784,6 +1786,11 @@ func _process(delta: float) -> void:
 	var ms := delta * 1000.0
 	_fase["fotogrammi"] += 1
 	_fase["tempo"] += delta
+	if _principale.velo_chiuso():
+		# A velo nero chiuso (stanza nuova fra una prova e l'altra) chi guarda non vede niente: contati a parte.
+		_fase["a_velo_chiuso"] = int(_fase.get("a_velo_chiuso", 0)) + 1
+		_fase["peggiore_a_velo_chiuso_ms"] = maxf(float(_fase.get("peggiore_a_velo_chiuso_ms", 0.0)), ms)
+		return
 	_fase["peggiore_ms"] = maxf(_fase["peggiore_ms"], ms)
 	if ms > LENTO_MS:
 		_fase["lenti"] += 1
