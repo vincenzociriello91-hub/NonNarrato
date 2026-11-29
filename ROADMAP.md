@@ -426,5 +426,9 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutto, dal 
 - **Revisione da critico, oggetti e meccanismi** — 0.1.48; **muri, luce e acqua** — 0.1.49 (i resti sono le fasi 13.1 e
   13.2).
 - **Rapporti letti a ogni versione** — regola in `CLAUDE.md` dal 28/11/2026.
+- **Valutati e scartati** (29/11/2026): `TinyRealms_ForestMapKit_Godot` sulla cartella Drive degli APK (mappe di bosco
+  viste dall'alto, persona di 63 pixel, nessuna licenza scritta: non va bene per un gioco visto di lato e non si può
+  mettere in un repository pubblico); `claude_installa.txt` (registro dell'installazione di Claude Code, non riguarda il
+  gioco); repository `NonNarrato-rapporti` vuoto.
 - **Decisioni del 26/11/2026** (impostazioni a linguette, aggiornamento dentro l'app, platform completo, stamina e
   respiro, bottino, forzieri e mimic) — 0.1.17-0.1.19.
