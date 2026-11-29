@@ -950,8 +950,9 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (livello 2 o ondata 2: si alterna al colpo nelle combinazioni, a volte da solo), rotolata (livello 3 o ondata 3:
   `_inizia_rotolata`, passa attraverso chi gioca, `solido()` falso, intoccabile tranne gli ultimi 0,08 s, si rialza girato
   e risponde subito; solo se dietro chi gioca c'è pavimento e niente muro, `_spazio_dietro`), stoccata firma (livello 5,
-  ondata 4 o capacità "combo": `_stoccata`, posa ferma 0,38 s con lampo sulla mano e suono "carica" acuto = il suo segnale,
-  poi affondo a 160 px/s, danno 2, ricarica +0,4 s). Tetto 2.
+  ondata 4 o capacità "combo": `_stoccata`, posa ferma 0,38 s con lampo e suono "carica" acuto = il suo segnale,
+  poi affondo a 230 px/s, danno 2, ricarica +0,4 s; `_stella_stoccata` = stella bianca senza luci sulla punta della
+  lama, che si legge anche al buio). Tetto 2.
 - Una mossa nuova = voce nella scheda, animazione nella voce del foglio (`strumenti/render_sprite.json`), ramo in
   `nemico.gd`, controllo in `_prova_mosse_nemici` (animazione in tutti e due i fogli, tempi dentro l'animazione).
 - Bot: contro chi para sceglie con `_voglia` fra colpo caricato, `_alle_spalle_contro` (rotolata e colpo alle spalle) e

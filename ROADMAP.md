@@ -107,6 +107,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    risponde a parate e rotolate.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
+   Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono
+   sul muro (luce di taglio o filo chiaro sulle armi, luminosità dei nemici rispetto al protagonista).
 13. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
 14. [ ] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
 15. [ ] 5.3 Ambiente come arma.
