@@ -323,6 +323,11 @@ Prova a distanza sulla Odin (solo se la batteria non è bassa; poi chiudere il g
   revisione la fanno aiutanti separati (Opus, impegno alto, due o più in parallelo sulle zone) che non hanno fatto il
   lavoro e non sanno cosa è stato corretto: ricevono solo le immagini, la guida di stile (ROADMAP punto 10) e l'elenco
   del controllo da giocatore, e devono elencare ogni difetto con posto, motivo e correzione.
+- Costo dei giri (Vincenzo, 29/11/2026, "massima resa al minimo costo", ripetuta più volte): i giri intermedi li fa
+  Sonnet (impegno alto) solo sulle zone dove il giro prima ha trovato difetti gravi; un solo giro completo con due
+  revisori Opus (impegno alto) prima di pubblicare. Lavori semplici (controlli, ricerche nei file, riassunti di testi)
+  Haiku o Sonnet a impegno basso o medio. Errore da non ripetere (0.1.48-0.1.49): dieci e più giri tutti con due Opus
+  su tutte le zone.
 - Ogni difetto trovato si corregge o si scrive nella nota della versione perché resta; poi foto e revisione si rifanno
   finché un giro non trova più niente di grave. Nel messaggio a Vincenzo: quanti difetti ha trovato la revisione e
   quanti sono stati corretti.
