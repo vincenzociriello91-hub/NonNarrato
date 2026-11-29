@@ -1545,11 +1545,14 @@ func _roccia_sagoma(base: Vector2, grandezza: float, seme: int, strato: Node) ->
 	var largo := 150.0 * grandezza
 	var alto := 30.0 * grandezza
 	var punti := PackedVector2Array([Vector2(-largo * 0.5, 60.0)])
-	var passi := 11
+	# Più punti e tacche alternate (revisione 0.1.56: con 11 punti da lontano era un triangolo liscio).
+	var passi := 26
 	for k in passi + 1:
 		var t := float(k) / passi
-		var picco := sin(t * PI) * (0.55 + 0.45 * caso.randf())   # più alto al centro, a sbalzi
-		var x := -largo * 0.5 + largo * t + caso.randf_range(-6.0, 6.0) * grandezza
+		var picco := sin(t * PI) * (0.5 + 0.5 * caso.randf())   # più alto al centro, a sbalzi
+		if k % 2 == 1:
+			picco *= caso.randf_range(0.55, 0.85)   # fessura fra due massi
+		var x := -largo * 0.5 + largo * t + caso.randf_range(-2.5, 2.5) * grandezza
 		punti.append(Vector2(x, -alto * picco))
 	punti.append(Vector2(largo * 0.5, 60.0))
 	var roccia := Polygon2D.new()

@@ -17,6 +17,7 @@
 - **Catena del pendolo più spessa e scura**, si vede anche sul muro chiaro.
 - **Legno degli stendardi meno arancione**, figura del sarcofago più chiara e coperchio largo quanto la cassa.
 - **Torce meglio distribuite**: quella sopra la vasca non è più attaccata all'altra, quella della balconata non tocca la trave del montacarichi.
+- **Sagome di roccia in primo piano frastagliate** come cumuli di massi (da lontano sembravano triangoli lisci).
 - **Tasti a schermo trasparenti anche sopra forzieri e leve** ancora da usare (prima solo sopra i nemici).
 - **Armi e armature con colori più giusti**: bastone senza verde acceso, bacchetta e coltelli più leggibili, elmi e scudi meno chiari, grimorio color cuoio; lunghezza di ogni arma controllata rispetto al corpo.
 - Restano da rifare nel Mondo 1 (composizione della stanza di prova, decisione di Vincenzo): muri vuoti nella torre e in fondo al sotterraneo, il grande blocco di mattoni del salone, la posizione di sosta del montacarichi in cima alla torre.

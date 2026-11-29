@@ -260,7 +260,10 @@ Dalle partite complete della 0.1.53 sul computer (seme 4242, memoria pulita e me
 - Resti della revisione della 0.1.56 (minori): libreria con ripiani mezzi vuoti e libri di toni troppo freddi; base delle
   statue che sembra una pozza invece di un piedistallo squadrato; un barile inclinato nel salone del tesoro (controllare
   se è fermo); azzurro e rosa della tavoletta dei bracieri da desaturare un po'; crepa del muro uguale in due posti
-  (variarla). Composizione, da rifare nel Mondo 1: muri vuoti nella torre e in fondo al sotterraneo, blocco di mattoni del
+  (variarla); nel sotterraneo il ripiano di legno sopra l'acqua e le assi del pavimento sono troppo arancio e senza
+  spigolo né ombra, e la luce calda sui conci dei blocchi fa una griglia arancio troppo forte; nel salone cassa e
+  barile cadono sotto i tasti a schermo (i tasti sbiadiscono sopra i forzieri, non sopra casse e barili).
+  Composizione, da rifare nel Mondo 1: muri vuoti nella torre e in fondo al sotterraneo, blocco di mattoni del
   salone, sosta del montacarichi in cima alla torre non allineata a un piano.
 - Sfondi su più strati: oggi c'è uno strato `Parallax2D` lontano; controllare se basta o se servono più strati a
   profondità diverse, come Dead Cells. Nebbia e polvere in movimento dove mancano.
