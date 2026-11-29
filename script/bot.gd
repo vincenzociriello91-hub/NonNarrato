@@ -3420,9 +3420,35 @@ func _raggiungibile(id: String) -> bool:
 	return da != "" and (da == id or not _nav.percorso(da, id).is_empty())
 
 
+func _riparo_da(n: Nemico) -> float:
+	# Contro chi tira da lontano allontanarsi non basta (le sfere arrivano lo stesso): si cerca sullo stesso piano un
+	# punto che lui non vede (dietro un pilastro o un muro). NAN se non c'è.
+	var g := _g()
+	var spazio := g.get_world_2d().direct_space_state
+	var piano := _nav.superficie_di(g.global_position)
+	for scarto: float in [-110.0, 110.0, -170.0, 170.0, -230.0, 230.0]:
+		var x := clampf(g.global_position.x + scarto, 60.0, Stanza.LARGHEZZA - 60.0)
+		var punto := Vector2(x, g.global_position.y)
+		if piano != "" and _nav.superficie_di(punto) != piano:
+			continue
+		var raggio := PhysicsRayQueryParameters2D.create(n.centro(), punto + Vector2(0, -22), Effetti.S_MONDO)
+		if not spazio.intersect_ray(raggio).is_empty():
+			return x
+	return NAN
+
+
 func _ritirata(n: Nemico) -> bool:
-	# Poca vita: ci si allontana da chi minaccia (tirandogli contro, se si può) e si prende fiato.
+	# Poca vita: ci si allontana da chi minaccia (tirandogli contro, se si può) e si prende fiato. Da chi tira da
+	# lontano (mago, arciere) ci si ripara dove non vede: il bot moriva contro il mago della cripta mentre si
+	# allontanava allo scoperto (rapporto del Pixel 0.1.49, due volte a x 654-670).
 	var vita := _g().vita
+	if is_instance_valid(n) and n.tipo in ["mago", "arciere"] and _visibile(n):
+		var riparo := _riparo_da(n)
+		if not is_nan(riparo):
+			Rapporto.conta("bot_ripari")
+			await _cammina_verso(riparo, 8.0, 120)
+			await _fotogrammi(40)
+			return _g().vita >= vita
 	for passo in 3:
 		if not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO:
 			break
