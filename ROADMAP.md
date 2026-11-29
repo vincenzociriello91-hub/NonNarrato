@@ -96,6 +96,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    nel rapporto). Il riuso di proiettili ed effetti (pool) resta da misurare sui telefoni: si fa solo se i rapporti mostrano
    scatti quando nascono (fase 11.5).
 10. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
+   Con l'issue #16 (decisione di Vincenzo: moveset vero dei nemici umanoidi, a gradi e a tappe) la riga si fa in cinque
+   tappe, una versione ciascuna, un tipo di nemico per volta: 10a Sepolto (schivata, parata, colpi a una mano, scheda dei
+   nemici come dati), 10b bestione (ascia e scudo, carica di spalla), 10c mago, 10d arciere (salto indietro tirando),
+   10e saltatore. Le mosse si sbloccano crescendo (veterani, ondate, capacità delle nemesi), con un tetto per tipo; dopo
+   ogni tappa partita completa del bot, 60 FPS con tanti nemici, bot che impara a battere chi schiva e para, foto delle
+   mosse nuove, equilibrio controllato sulle morti del bot.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
 13. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
@@ -665,6 +671,11 @@ prima un sistema generico, provato nella stanza di prova e coperto dal bot e da 
   tipi nuovi. Comportamenti da comporre: nuotare, sbucare da un buco, caricare in linea retta, lanciare una rete, fare da
   capo che comanda gli altri, chiudere le porte, volare. Ogni attacco, anche dei nemici normali, ha un segnale proprio
   (regola del punto 12 estesa a tutti). Memoria, veterani e nemesi restano validi (stessi nomi dei tipi).
+  Issue #16 (Vincenzo, 29/11/2026): ogni nemico umanoide ha un moveset preso dalla raccolta del Non Narrato (schivata,
+  rotolata, salto, scatto, parata; colpi dei gruppi di mosse dell'arma; arrampicarsi, aggrapparsi, nuotare per il Mondo 1)
+  più una mossa firma per tipo; all'inizio solo le mosse di oggi, le altre si sbloccano con la crescita (livello del
+  veterano, ondate, capacità delle nemesi) e l'intelligenza sceglie quelle che hanno funzionato (`Memoria` tattiche);
+  tetto per tipo (semplici pochi, bestione e boss di più). A tappe (10a-10e) per poter tornare indietro di una sola tappa.
 - Fase 15.6, creature non umane e figure grandi: il manichino è umano e il pipistrello ha mostrato che le animazioni
   importate possono non funzionare. Serve una strada provata per pesci, granchi, meduse, tentacoli, donne-uccello e per
   figure grandi o fatte di più pezzi (un gigante, sei teste), con le fonti CC0 cercate prima (dieci giri di Ricerca).
