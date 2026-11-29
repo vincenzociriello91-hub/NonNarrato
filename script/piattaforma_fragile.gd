@@ -37,18 +37,13 @@ func _ready() -> void:
 	add_child(_sprite)
 	# Spigolo chiaro, testate scure e ombra sotto come le altre piattaforme (revisione 0.1.49: sembrava un disegno
 	# trasparente sul muro). Sparisce con la lastra quando crolla.
-	_cornice = Node2D.new()
+	_cornice = Rettangoli.new()   # un solo nodo per tutti i pezzi (issue #9)
 	add_child(_cornice)
 	var m := LARGHEZZA * 0.5
 	for pezzo: Array in [[Rect2(-m, -5, LARGHEZZA, 1), Color(1, 1, 1, 0.2)], [Rect2(-m, -5, 1, 16), Color(0, 0, 0, 0.5)],
 			[Rect2(m - 1.0, -5, 1, 16), Color(0, 0, 0, 0.5)], [Rect2(-m, 9, LARGHEZZA, 3), Color(0, 0, 0, 0.45)],
 			[Rect2(-m + 2.0, 12, LARGHEZZA - 4.0, 4), Color(0, 0, 0, 0.18)]]:
-		var l := ColorRect.new()
-		l.position = (pezzo[0] as Rect2).position
-		l.size = (pezzo[0] as Rect2).size
-		l.color = pezzo[1]
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_cornice.add_child(l)
+		(_cornice as Rettangoli).aggiungi(pezzo[0], pezzo[1])
 	_sopra = Area2D.new()
 	_sopra.collision_layer = 0
 	_sopra.collision_mask = Effetti.S_GIOCATORE

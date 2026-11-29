@@ -276,6 +276,7 @@ var _didascalie: VBoxContainer
 var _pozioni: Pozioni
 var _oggetto: Label
 var _avviso_oggetto: Tween
+var _lampo_armi: Tween
 var _pausa := false
 var _avviso_messaggio: Tween
 
@@ -657,9 +658,13 @@ func _su_armi() -> void:
 		var nome: String = Giocatore.ARMI_DISTANZA[g.arma_distanza]["nome"]
 		_scrivi_tasto("cambia_arma", nome)   # nome intero (prima .left(5) tagliava "Frecce" in "Frecc")
 	if not g.puo_tirare():
+		# Un solo lampo alla volta (revisione di Gemini, issue #9): cambiando arma in fretta più tween insieme facevano
+		# tremare il colore o lo lasciavano rosso.
+		if _lampo_armi != null and _lampo_armi.is_valid():
+			_lampo_armi.kill()
 		_risorse.modulate = Color(1.0, 0.45, 0.45)
-		var tw := create_tween()
-		tw.tween_property(_risorse, "modulate", Color.WHITE, 0.5)
+		_lampo_armi = create_tween()
+		_lampo_armi.tween_property(_risorse, "modulate", Color.WHITE, 0.5)
 
 
 func _su_vita(vita: int, massima: int) -> void:

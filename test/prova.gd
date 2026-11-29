@@ -938,6 +938,14 @@ func _prova_navigatore_impara() -> void:
 	_verifica("bot: il punto di stacco che riesce resta dopo un errore isolato e dopo un colpo nemico",
 			dopo_un_errore == 0.0 and dopo_un_colpo == 0.0 and dopo_tre != 0.0,
 			"%s %s %s" % [dopo_un_errore, dopo_un_colpo, dopo_tre])
+	# Issue #11 (revisione di Gemini): con lo scarto 0 riuscito una volta su due e gli altri mai provati, dopo l'errore se
+	# ne prova uno nuovo (a parità vince il meno provato; prima restava sempre 0).
+	nav.esito(arco, true)
+	nav.esito(arco, false)
+	var a_parita := float(nav.esperienza[k]["scarto"])
+	nav.esperienza.erase(k)
+	nav.call("_salva")
+	_verifica("bot: a parità il navigatore prova uno scarto mai provato", a_parita != 0.0, str(a_parita))
 
 
 func _prova_trappole_bot() -> void:
@@ -974,6 +982,19 @@ func _prova_riscaldo() -> void:
 	_verifica("avvio: giro delle zone finito e telecamera di nuovo sul personaggio",
 			bool(_principale.get("_riscaldo_finito")) and cam == _g().camera, str(cam))
 	_verifica("rapporto: sa quando il velo nero è chiuso", Rapporto.velo_chiuso.is_valid() and not _principale.velo_chiuso())
+	# Issue #11 (revisione di Gemini): se la stanza cambia durante il giro, il giro si ferma, non tocca la stanza nuova,
+	# rimette la telecamera del personaggio e non lascia errori nel registro del motore.
+	var errori_prima: int = int((Rapporto.get("_registro") as Object).get("totale"))
+	var interrotti: int = int(_principale.get("giri_interrotti"))
+	_principale.call("_giro_delle_zone")   # senza await, come fa _riscalda
+	await _fotogrammi(3)
+	_principale.ricomincia_stanza()
+	await _fotogrammi(40)
+	_verifica("avvio: stanza cambiata durante il giro delle zone, giro fermato senza errori",
+			int(_principale.get("giri_interrotti")) > interrotti and _principale.mondo.get_camera_2d() == _g().camera
+			and int((Rapporto.get("_registro") as Object).get("totale")) == errori_prima,
+			"interrotti %d, errori %d -> %d" % [int(_principale.get("giri_interrotti")) - interrotti, errori_prima,
+			int((Rapporto.get("_registro") as Object).get("totale"))])
 
 
 func _prova_hud() -> void:
@@ -2472,19 +2493,28 @@ func _prova_disposizione() -> void:
 		if str(v["nome"]).begins_with("muro") and JSON.stringify(v.get("pezzi", [])).contains("rampicante"):
 			muri_edera.append(v["nome"])
 	_verifica("disposizione: nessun riquadro di muro ha edera disegnata dentro", muri_edera.is_empty(), str(muri_edera))
-	# Archi e porte del muro solo dove sotto c'è un pavimento (revisione 0.1.49: porte a metà muro).
+	# Archi e porte del muro solo dove sotto c'è un pavimento (revisione 0.1.49: porte a metà muro). Si controlla con dati
+	# indipendenti da `Stanza._porte_senza_pavimento` (issue #9: la prova di prima ripeteva la stessa regola dopo che la
+	# stanza aveva già murato le porte sbagliate, e non poteva fallire): le superfici dove si cammina davvero, quelle del
+	# navigatore. Ogni porta rimasta ne ha una sotto; ogni porta murata non ne ha (altrimenti si è murato un passaggio).
+	var superfici := Stanza.superfici()
+	var sotto_porta := func(x: float, piede: float) -> bool:
+		for sup: Dictionary in superfici:
+			if absf(float(sup["y"]) - piede) <= 10.0 and float(sup["x0"]) <= x - 12.0 and float(sup["x1"]) >= x + 12.0:
+				return true
+		return false
 	var porte_sospese: Array = []
 	for n: Node in stanza.get_children():
 		var t := n as SpriteAnimato
-		if t == null or not str(t._nome) in ["muro_arco", "muro_porta"]:
-			continue
-		var poggia := false
-		for b: Rect2 in sostegni:
-			if absf(b.position.y - t.position.y) <= 8.0 and b.position.x <= t.position.x - 20.0 and b.end.x >= t.position.x + 20.0:
-				poggia = true
-		if not poggia:
+		if t != null and str(t._nome) in ["muro_arco", "muro_porta"] and not sotto_porta.call(t.position.x, t.position.y):
 			porte_sospese.append("%s@%d,%d" % [t._nome, t.position.x, t.position.y])
+	var murate_male: Array = []
+	for p: Vector2 in stanza.porte_murate:
+		if sotto_porta.call(p.x, p.y):
+			murate_male.append(str(p.round()))
 	_verifica("disposizione: archi e porte del muro hanno un pavimento sotto", porte_sospese.is_empty(), str(porte_sospese))
+	_verifica("disposizione: nessuna porta murata sopra un pavimento dove si cammina", murate_male.is_empty(),
+			"murate %d, sopra un pavimento %s" % [stanza.porte_murate.size(), str(murate_male)])
 	# Il montacarichi corre fra la trave e il pavimento: niente arredi nel suo pozzo (revisione: stendardo sulla corsa).
 	var monta: Node2D = stanza.meccanismi["montacarichi"]
 	var pozzo := Rect2(monta.global_position.x - 40.0, 20.0, 80.0, float(monta.get("basso")) - 20.0)

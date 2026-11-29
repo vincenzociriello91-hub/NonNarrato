@@ -456,6 +456,7 @@ func _nuova_stanza(ondata_iniziale: int = 1) -> void:
 
 
 var _riscaldo_finito := false
+var giri_interrotti := 0   # giri delle zone interrotti perché la stanza è cambiata (per le prove)
 signal riscaldo_finito
 
 
@@ -463,14 +464,21 @@ func _giro_delle_zone() -> void:
 	# Dietro il velo nero la telecamera passa un attimo da ogni zona: il telefono prepara lì i disegni, le luci e le
 	# texture del sotterraneo e della galleria. Prima la prima discesa nel sotterraneo dava tre scatti di fila
 	# (92, 117 e 73 ms sul Pixel, rapporto della 0.1.49).
+	# La stanza può cambiare durante il giro (il bot e le prove partono subito): si tiene quella di partenza e, se viene
+	# sostituita, il giro si interrompe senza toccare quella nuova (revisione di Gemini, issue #11).
+	var la_stanza: Stanza = stanza
 	var occhio := Camera2D.new()
 	mondo.add_child(occhio)
 	occhio.make_current()
-	stanza.call("_sagome_per_zona", true)
+	la_stanza.call("_sagome_per_zona", true)
 	for z: Array in Stanza.ZONE_FOTO:
 		occhio.global_position = (z[1] as Vector2) + Vector2(0, -60)
 		await get_tree().process_frame
-	stanza.call("_sagome_per_zona", false)
+		if not is_instance_valid(la_stanza) or la_stanza != stanza:
+			giri_interrotti += 1
+			break
+	if is_instance_valid(la_stanza) and la_stanza == stanza:
+		la_stanza.call("_sagome_per_zona", false)
 	if is_instance_valid(stanza) and is_instance_valid(stanza.giocatore):
 		stanza.giocatore.camera.make_current()
 		stanza.giocatore.camera.reset_smoothing()

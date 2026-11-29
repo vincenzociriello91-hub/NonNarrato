@@ -24,6 +24,11 @@ static func disegna(genitore: Node, punti: PackedVector2Array, z: int = -1) -> i
 	# Maglie lungo la spezzata; restituisce quante ne ha messe.
 	var resto := 0.0
 	var conta := 0
+	# Tutte le maglie in un solo nodo (issue #9: un Polygon2D per maglia faceva centinaia di nodi nella stanza).
+	var maglie := Rettangoli.new()
+	maglie.material = materiale()
+	maglie.z_index = z
+	genitore.add_child(maglie)
 	for i in punti.size() - 1:
 		var da := punti[i]
 		var a := punti[i + 1]
@@ -35,17 +40,12 @@ static func disegna(genitore: Node, punti: PackedVector2Array, z: int = -1) -> i
 			var faccia := conta % 2 == 0
 			var l := 2.1 if faccia else 1.8   # maglie che si toccano: una catena, non perline staccate
 			var w := 1.3 if faccia else 1.0
+			var centro := da + dir * d
 			var p := PackedVector2Array()
 			for q in 8:
 				var ang := TAU * q / 8.0
-				p.append(dir * cos(ang) * l + lato * sin(ang) * w)
-			var maglia := Polygon2D.new()
-			maglia.polygon = p
-			maglia.color = FACCIA if faccia else TAGLIO
-			maglia.position = da + dir * d
-			maglia.material = materiale()
-			maglia.z_index = z
-			genitore.add_child(maglia)
+				p.append(centro + dir * cos(ang) * l + lato * sin(ang) * w)
+			maglie.aggiungi_poligono(p, FACCIA if faccia else TAGLIO)
 			conta += 1
 			d += PASSO
 		resto = d - lungo

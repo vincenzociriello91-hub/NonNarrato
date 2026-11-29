@@ -43,6 +43,7 @@ func _ready() -> void:
 	m.set_shader_parameter("misura", velo.size)
 	add_child(velo)
 	var luce := Effetti.luce(Color(0.45, 0.7, 0.85), rett.size.x * 0.8, 1.0, 30.0)   # più forte: intorno alla vasca era tutto buio (revisione 0.1.49)
+	luce.add_to_group(Stanza.LUCI_ATMOSFERA)
 	luce.position = rett.get_center()
 	luce.range_item_cull_mask = Effetti.L_SFONDO | Effetti.L_DAVANTI
 	add_child(luce)

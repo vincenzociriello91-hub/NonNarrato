@@ -505,13 +505,7 @@ func _piattaforma(x: float, y: float, larghezza: float) -> void:
 	for pezzo: Array in [[Rect2(x, y - 8.0, larghezza, 1), Color(1, 1, 1, 0.18)], [Rect2(x, y - 8.0, 1, 22), Color(0, 0, 0, 0.5)],
 			[Rect2(x + larghezza - 1.0, y - 8.0, 1, 22), Color(0, 0, 0, 0.5)], [Rect2(x, y + 11.0, larghezza, 3), Color(0, 0, 0, 0.45)],
 			[Rect2(x + 2.0, y + 14.0, larghezza - 4.0, 4), Color(0, 0, 0, 0.18)], [Rect2(x + 4.0, y + 18.0, larghezza - 8.0, 4), Color(0, 0, 0, 0.09)]]:
-		var l := ColorRect.new()
-		l.position = (pezzo[0] as Rect2).position
-		l.size = (pezzo[0] as Rect2).size
-		l.color = pezzo[1]
-		l.z_index = -7
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(l)
+		_rettangolo(pezzo[0], pezzo[1], -7)
 
 
 func _lastre(x0: float, x1: float, y: float, z: int) -> void:
@@ -564,13 +558,7 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		fusto.z_index = -21
 		add_child(fusto)
 		for lato: float in [x - 10.0, x + 9.0]:   # contorno come la parte di sotto
-			var l := ColorRect.new()
-			l.position = Vector2(lato, sopra)
-			l.size = Vector2(1, cima - sopra)
-			l.color = Color(0, 0, 0, 0.5)
-			l.z_index = -20
-			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(l)
+			_rettangolo(Rect2(lato, sopra, 1, cima - sopra), Color(0, 0, 0, 0.5), -20)
 		var capitello := Sprite2D.new()
 		capitello.centered = false
 		capitello.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -592,6 +580,9 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		Effetti.occlusore(self, Rect2(x - 11.0, sopra, 22.0, pil.y - sopra))
 
 
+var porte_murate: Array[Vector2] = []   # archi e porte del muro diventati muro (le prove li controllano)
+
+
 func _porte_senza_pavimento(sostegni: Array[Rect2]) -> void:
 	# Archi e porte del muro di fondo alti come una persona stanno solo dove sotto c'è un pavimento o un bordo
 	# (revisione 0.1.49: porte a metà muro che non portano da nessuna parte). Le altre diventano muro.
@@ -607,6 +598,7 @@ func _porte_senza_pavimento(sostegni: Array[Rect2]) -> void:
 				break
 		if not poggia:
 			t.carica("muro")
+			porte_murate.append(t.position)
 
 
 func _pilastrino(x: float, cima: float, base: float) -> void:
@@ -619,13 +611,7 @@ func _pilastrino(x: float, cima: float, base: float) -> void:
 	fusto.z_index = -21
 	add_child(fusto)
 	for pezzo: Array in [[Rect2(x - 8.0, cima, 1, base - cima), 0.5], [Rect2(x + 7.0, cima, 1, base - cima), 0.5]]:
-		var l := ColorRect.new()
-		l.position = (pezzo[0] as Rect2).position
-		l.size = (pezzo[0] as Rect2).size
-		l.color = Color(0, 0, 0, pezzo[1])
-		l.z_index = -20
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(l)
+		_rettangolo(pezzo[0], Color(0, 0, 0, pezzo[1]), -20)
 	var capitello := Sprite2D.new()
 	capitello.centered = false
 	capitello.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -671,26 +657,31 @@ func _chiudi_blocchi_appesi() -> void:
 		add_child(ombra)
 
 
+const LUCI_ATMOSFERA := "luci_atmosfera"   # luci che non vengono da una fiamma: legate al profilo (luce di riempimento)
+var _disegni := {}   # "z|maschera" -> Rettangoli (issue #9: un nodo per livello di disegno invece di un ColorRect a pezzo)
+
+
+func _rettangolo(r: Rect2, colore: Color, z: int, maschera: int = 1) -> void:
+	var chiave := "%d|%d" % [z, maschera]
+	var d: Rettangoli = _disegni.get(chiave)
+	if d == null:
+		d = Rettangoli.new()
+		d.name = "Rettangoli_%d_%d" % [z + 100, maschera]
+		d.z_index = z
+		d.light_mask = maschera
+		add_child(d)
+		_disegni[chiave] = d
+	d.aggiungi(r, colore)
+
+
 func _bordi(r: Rect2, labbro: bool) -> void:
 	# Un blocco solido si stacca dal muro di fondo (revisione 0.1.49: a filo del muro sembrava una toppa): ombra
 	# morbida sul muro tutto intorno, contorno scuro, labbro chiaro in cima e fascia scura sotto.
 	for k in 3:
-		var alone := ColorRect.new()
-		alone.position = r.position - Vector2.ONE * (2.0 + 2.0 * k)
-		alone.size = r.size + Vector2.ONE * (4.0 + 4.0 * k)
-		alone.color = Color(0, 0, 0, 0.13)
-		alone.z_index = -12
-		alone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(alone)
+		_rettangolo(Rect2(r.position - Vector2.ONE * (2.0 + 2.0 * k), r.size + Vector2.ONE * (4.0 + 4.0 * k)), Color(0, 0, 0, 0.13), -12)
 	for linea: Rect2 in [Rect2(r.position.x, r.position.y, 1, r.size.y), Rect2(r.end.x - 1.0, r.position.y, 1, r.size.y),
 			Rect2(r.position.x, r.end.y - 4.0, r.size.x, 4)]:
-		var l := ColorRect.new()
-		l.position = linea.position
-		l.size = linea.size
-		l.color = Color(0, 0, 0, 0.45 if linea.size.y > 4.0 else 0.32)
-		l.z_index = -9
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(l)
+		_rettangolo(linea, Color(0, 0, 0, 0.45 if linea.size.y > 4.0 else 0.32), -9)
 	if labbro:
 		var cima := Sprite2D.new()
 		cima.centered = false
@@ -1299,6 +1290,7 @@ func _buco(r: Rect2) -> void:
 		stipite.z_index = -44
 		add_child(stipite)
 	var luce := Effetti.luce(Color(0.5, 0.6, 0.85), 220.0, 1.0, 40.0)
+	luce.add_to_group(LUCI_ATMOSFERA)
 	luce.position = Vector2(r.get_center().x, SOTTO + 120.0)
 	luce.range_item_cull_mask = Effetti.L_SFONDO | Effetti.L_DAVANTI
 	add_child(luce)
@@ -1602,6 +1594,10 @@ func _applica_profilo() -> void:
 	for n: Node in get_tree().get_nodes_in_group(MURO_FONDO):
 		if is_ancestor_of(n):   # la stanza vecchia può essere ancora nell'albero
 			(n as CanvasItem).material = materiale
+	# Luci d'atmosfera aggiunte nella 0.1.49 (pozzi, vasca): con la luce di riempimento, spente in "bassa" (issue #9).
+	for l: Node in get_tree().get_nodes_in_group(LUCI_ATMOSFERA):
+		if is_ancestor_of(l):
+			(l as PointLight2D).visible = doppie
 	for velo: ColorRect in _nebbie:
 		velo.visible = profilo.get("nebbia", true)
 	for fascio: Node2D in raggi:

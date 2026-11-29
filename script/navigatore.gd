@@ -221,11 +221,15 @@ func esito(arco: Dictionary, riuscito: bool, disturbato: bool = false) -> void:
 	if not riuscito and not disturbato:
 		var migliore := float(e.get("scarto", 0.0))
 		var punti_migliori := -1.0
+		var prove_migliori := 0
 		for s: float in SCARTI:
 			var cs: Array = conti.get(str(snappedf(s, 1.0)), [0, 0])
 			var punti := (float(cs[1]) + 1.0) / (float(cs[0]) + 2.0)   # chi non è mai stato provato vale 0,5
-			if punti > punti_migliori + 0.0001:
+			# A parità vince il meno provato (revisione di Gemini, issue #11): con lo scarto 0 a 1 su 2 e gli altri mai
+			# provati restava sempre 0 e gli altri non si provavano mai. I conteggi non si azzerano (la memoria resta).
+			if punti > punti_migliori + 0.0001 or (absf(punti - punti_migliori) <= 0.0001 and int(cs[0]) < prove_migliori):
 				punti_migliori = punti
+				prove_migliori = int(cs[0])
 				migliore = s
 		if migliore != float(e.get("scarto", 0.0)) and lezioni.size() < 30:
 			lezioni.append("%s (%s): stacco corretto di %+.0f px" % [k, arco["tipo"], migliore])
