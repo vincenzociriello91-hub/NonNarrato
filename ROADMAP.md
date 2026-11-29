@@ -42,6 +42,9 @@ rilegge per intero il testo da cui viene, e se un dettaglio manca qui vale il te
   (sulla Odin solo tastiera simulata e tocco); si provano appena Vincenzo riammette la Odin o collega un controller al Pixel.
   Quando la Odin torna: riverificare lì tutto ciò che è arrivato dopo la 0.1.4 (l'ultima provata a distanza), cioè
   Vulkan, figure in doppia definizione, bagliore e raggi, livello "ultra" (pensato per GPU Adreno come la sua), plugin.
+- Regola di Vincenzo (29/11/2026): le basi (tutti i sistemi e i pilastri del gioco) devono essere le più solide e complete
+  possibili; ogni meccanica di un mondo diventa prima un sistema generico delle basi; nessun punto delle issue resta
+  indietro; il Mondo 1 si crea per ultimo, poi i mondi successivi uno alla volta.
 - Regola "una stanza perfetta, poi si cresce": prima tutto nella stanza di prova, poi il Mondo 1. Dove una cosa esiste già
   in parte (trappole, accessibilità, nemesi, calore, vibrazione) si completa e si migliora, non si rifà. Si corregge il
   difetto, non si toglie ciò che funziona.

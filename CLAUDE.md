@@ -86,6 +86,17 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   ambienti, interfaccia, suoni e musica. Solo ispirazione: niente copie, niente personaggi riconoscibili, e le clip di
   riferimento non vanno mai nel repository (sono di altri).
 
+## Basi prima dei mondi (regola di Vincenzo, 29/11/2026)
+
+- Le basi del gioco (tutti i sistemi e i pilastri su cui poi si costruisce: combattimento, nemici, intelligenza, crescita,
+  oggetti, boss, segreti, NPC, testi, interfaccia, suoni, struttura dei livelli e della partita, salvataggi, rifugio,
+  mappa, finali, strumenti) devono essere le più solide e complete possibili, e provate nella stanza di prova.
+- Ogni meccanica che un mondo usa diventa prima un sistema generico delle basi: il mondo è solo contenuto messo dentro
+  sistemi già pronti.
+- Nessun punto delle issue lasciato indietro: prima di passare oltre si controlla che ogni punto di ogni issue sia fatto o
+  in roadmap prima del Mondo 1 (testi originali in `docs/comandi/`).
+- Il Mondo 1 si crea per ultimo, dopo tutte le basi; poi, uno alla volta, i mondi successivi.
+
 ## Procedura
 
 1. Godot 4.7.2 stable per Linux, in una cartella fuori dal repository. Schermo virtuale: `Xvfb :77 -screen 0 1920x1080x24 &`.
