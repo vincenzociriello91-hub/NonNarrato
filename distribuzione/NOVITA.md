@@ -9,9 +9,17 @@
 - **Montacarichi**: in basso le assi entrano nella fessura del pavimento, bordata di ferro, invece di sembrare piantate nella pietra.
 - **Chiodi delle assi messi a mano**, un po' storti, qualcuno arrugginito o perso.
 - **Segni della tavoletta dei bracieri** dipinti e sbiaditi sulla pietra, non più accesi come lampadine (il colore si riconosce ancora).
-- **Muro crepato rifatto**: una crepa vera e due mattoni caduti, al posto delle linee nere sottili.
+- **Muro crepato rifatto**: una crepa vera che si dirama, al posto delle linee nere sottili e dei buchi squadrati.
 - **Forzieri un po' più leggibili al buio**, **dardi del ripiano più chiari** e **freccia in volo più leggibile** (punta di ferro, asta chiara, piume).
 - **Sotterraneo meno vuoto**: ossa, una catena caduta e qualche moneta.
+- **Una gabbia appesa sopra l'acqua** e una catena con l'uncino, al posto di due catene che finivano nel vuoto.
+- **Fessura del montacarichi** con la pietra del vano e un bordo chiaro: con la piattaforma in alto non è più una striscia nera.
+- **Catena del pendolo più spessa e scura**, si vede anche sul muro chiaro.
+- **Legno degli stendardi meno arancione**, figura del sarcofago più chiara e coperchio largo quanto la cassa.
+- **Torce meglio distribuite**: quella sopra la vasca non è più attaccata all'altra, quella della balconata non tocca la trave del montacarichi.
+- **Tasti a schermo trasparenti anche sopra forzieri e leve** ancora da usare (prima solo sopra i nemici).
+- **Armi e armature con colori più giusti**: bastone senza verde acceso, bacchetta e coltelli più leggibili, elmi e scudi meno chiari, grimorio color cuoio; lunghezza di ogni arma controllata rispetto al corpo.
+- Restano da rifare nel Mondo 1 (composizione della stanza di prova, decisione di Vincenzo): muri vuoti nella torre e in fondo al sotterraneo, il grande blocco di mattoni del salone, la posizione di sosta del montacarichi in cima alla torre.
 
 ## 0.1 — Stanza più leggera e controlli più onesti (revisioni esterne)
 

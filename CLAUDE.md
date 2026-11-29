@@ -870,3 +870,8 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   montacarichi nel pavimento (rettangoli in `_rettangolo`). Chiodi di `Struttura` a caso col seme del nome, in un `Rettangoli`.
 - Aiutante per modificare `strumenti/render_sprite.json` voce per voce senza riformattare il file: nello scratchpad
   (`voce.py NOME 'codice'`); attenzione ai nomi delle variabili nel codice passato (una `i` sovrascriveva l'indice della riga).
+- Revisione da critico della 0.1.56 (due Opus, 6 gravi e 23 minori): fessura del montacarichi con la pietra del vano
+  (prova "la fessura del montacarichi non è una striscia nera": luminosità nel vano contro il pavimento accanto, solo con
+  lo schermo vero), gabbia appesa al posto di due catene nel vuoto (`_catena_al_soffitto`: nel sotterraneo la volta è a
+  `SOTTO`), tasti a schermo trasparenti anche sopra gli interagibili ancora da usare (`Hud._scopri_sotto_i_tasti`, prova
+  col forziere), contorno scuro alla catena del pendolo. La composizione della stanza di prova resta per il Mondo 1.

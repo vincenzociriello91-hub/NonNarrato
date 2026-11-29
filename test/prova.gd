@@ -2598,6 +2598,25 @@ func _prova_disposizione() -> void:
 		_verifica("tasti a schermo: un nemico sotto un tasto lo rende trasparente, poi torna pieno", sbiadito and tornato,
 				"tasto %s, nemico %s, sbiadito %s, tornato %s" % [centro, dove, sbiadito, tornato])
 		nascosto.queue_free()
+		# Lo stesso con un forziere ancora chiuso (revisione 0.1.56: «Colpo» copriva il forziere del salone).
+		var chiuso: Forziere = null
+		for n: Node in get_tree().get_nodes_in_group("forzieri"):
+			if n is Forziere and not (n as Forziere).aperto:
+				chiuso = n
+				break
+		var sbiadito_f := false
+		if chiuso != null:
+			var posto_prima := chiuso.global_position
+			for giro in 20:
+				var scarto_f: Vector2 = centro - _principale.schermo_da_mondo(chiuso.global_position + Vector2(0, -12))
+				var in_gioco_f: Vector2 = scarto_f * (_principale._filtro.size / _principale._vista.size)
+				chiuso.global_position += _principale.mondo.get_canvas_transform().basis_xform_inv(in_gioco_f)
+				await _fotogrammi(4)
+			sbiadito_f = hud.tasto_trasparenza("salta") < 0.5
+			chiuso.global_position = posto_prima
+			await _fotogrammi(20)
+		_verifica("tasti a schermo: un forziere chiuso sotto un tasto lo rende trasparente", sbiadito_f,
+				"forziere %s" % [chiuso])
 	Controlli.touch = touch_prima
 	hud.call("_aggiorna_touch")
 
@@ -2611,6 +2630,31 @@ func _prova_disposizione() -> void:
 			for r: Rect2 in _rettangoli_neri(get_viewport().get_texture().get_image()):
 				neri.append("%s %s" % [z[0], r])
 		_verifica("schermo: nessun rettangolo nero pieno in nessuna zona", neri.is_empty(), str(neri))
+		# La fessura del montacarichi a piattaforma alzata non è una striscia quasi nera (revisione 0.1.56: luminosità 8
+		# contro 20 del pavimento, sotto la soglia dei rettangoli neri pieni ma letta come un buco disegnato male).
+		var mc: Node = _principale.stanza.meccanismi["montacarichi"]
+		await _sposta(Vector2(mc.position.x - 60.0, Stanza.PAVIMENTO - 2.0))
+		for i in 700:
+			if mc.call("fermo_in_alto"):
+				break
+			await _fotogrammi(1)
+		await _fotogrammi(4)
+		await RenderingServer.frame_post_draw
+		var schermo := get_viewport().get_texture().get_image()
+		if schermo.is_compressed():
+			schermo.decompress()
+		var lum := func(punto: Vector2) -> float:
+			var somma := 0.0
+			var p: Vector2 = _principale.schermo_da_mondo(punto) * (Vector2(schermo.get_size()) / get_viewport().get_visible_rect().size)
+			for dx in range(-6, 7, 3):
+				var c := schermo.get_pixelv(Vector2i(clampi(int(p.x) + dx, 0, schermo.get_width() - 1),
+						clampi(int(p.y), 0, schermo.get_height() - 1)))
+				somma += c.get_luminance()
+			return somma / 5.0
+		var nel_vano: float = lum.call(Vector2(mc.position.x, Stanza.PAVIMENTO + 4.0))
+		var accanto: float = lum.call(Vector2(mc.position.x - 70.0, Stanza.PAVIMENTO + 4.0))
+		_verifica("la fessura del montacarichi non è una striscia nera", mc.call("fermo_in_alto") and nel_vano > accanto * 0.5,
+				"vano %.3f, pavimento accanto %.3f" % [nel_vano, accanto])
 	_principale.ricomincia_stanza()
 	await _fotogrammi(20)
 

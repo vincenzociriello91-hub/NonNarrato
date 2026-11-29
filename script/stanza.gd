@@ -50,11 +50,11 @@ const PIATTAFORME := [[300, 412, 96], [430, 344, 96], [580, 290, 192], [840, 356
 const TORCE := [
 	Vector2(268, 420), Vector2(560, 250), Vector2(884, 420), Vector2(1180, 330),
 	Vector2(1420, 350), Vector2(1700, 410), Vector2(1960, 360), Vector2(2160, 300), Vector2(2420, 420),
-	Vector2(2560, 300), Vector2(2752, 420), Vector2(2366, 70), Vector2(2712, 80), Vector2(2604, -84),
+	Vector2(2560, 300), Vector2(2752, 420), Vector2(2394, 70), Vector2(2712, 80), Vector2(2604, -84),
 	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(560, 990),
 	Vector2(2120, 100),   # il bordo del forziere della torre era al buio (revisione 0.1.49)
 	Vector2(1880, 60),    # metà sinistra della cima della torre al buio (revisione 0.1.49)
-	Vector2(598, 985),    # sopra la vasca era tutto buio (revisione 0.1.49)
+	Vector2(668, 985),    # sopra la vasca era tutto buio (revisione 0.1.49; 0.1.56: a 38 px dalla torcia di 560)
 ]
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
@@ -73,6 +73,8 @@ const ARREDI := [
 	# monete accanto al sarcofago della camera est.
 	["ossa", Vector2(262, 1040), Effetti.L_DAVANTI, -22], ["catena", Vector2(528, 1040), Effetti.L_DAVANTI, -22],
 	["monete", Vector2(1100, 1040), Effetti.L_DAVANTI, -22],
+	# Gabbia appesa sopra l'acqua (revisione 0.1.56: due catene finivano nel vuoto).
+	["gabbia", Vector2(1050, 990), Effetti.L_DAVANTI, -30],
 ]
 # Galleria: piattaforme attraversabili (x, y, larghezza) e lastre che crollano (nome, x sinistra, y).
 const PIATTAFORME_GALLERIA := [[2016, 312, 64]]
@@ -712,6 +714,8 @@ func _catena_al_soffitto(s: SpriteAnimato, sostegni: Array[Rect2]) -> void:
 	# murato (0.1.48, revisione: prima un'asta che finiva a metà muro).
 	var cima := s.position.y - s.piedi().y + 2.0
 	var soffitto := 0.0 if s.position.x < CRIPTA else float(CIELO)
+	if s.position.y > SOTTO:
+		soffitto = float(SOTTO)   # nel sotterraneo la volta è a SOTTO, non il cielo della cripta
 	for b: Rect2 in sostegni:
 		if b.end.y <= cima and b.position.x < s.position.x and b.end.x > s.position.x:
 			soffitto = maxf(soffitto, b.end.y)
@@ -935,7 +939,21 @@ func _galleria() -> void:
 	# La fessura del montacarichi nel pavimento: in basso lo spessore delle assi ci sta dentro (revisione 0.1.48: le assi
 	# sembravano piantate nella pietra); quando sale resta il vano scuro, bordato di ferro.
 	var mezzo_vano := PiattaformaMobile.LARGHEZZA * 0.5 + 2.0
-	_rettangolo(Rect2(montacarichi.position.x - mezzo_vano, PAVIMENTO - 1.0, mezzo_vano * 2.0, 11.0), Color(0.03, 0.025, 0.04, 0.85), -8)
+	# Dentro si vede la pietra del vano che si perde nel buio (revisione 0.1.56: era un rettangolo quasi nero pieno).
+	var vano := Rect2(montacarichi.position.x - mezzo_vano, PAVIMENTO - 1.0, mezzo_vano * 2.0, 11.0)
+	var fondo_vano := Polygon2D.new()
+	fondo_vano.polygon = PackedVector2Array([vano.position, Vector2(vano.end.x, vano.position.y), vano.end,
+			Vector2(vano.position.x, vano.end.y)])
+	var bordo_vano := Color(0.5, 0.48, 0.56)
+	var fondo_scuro := Color(0.2, 0.19, 0.23)
+	fondo_vano.vertex_colors = PackedColorArray([bordo_vano, bordo_vano, fondo_scuro, fondo_scuro])
+	fondo_vano.texture = SpriteAnimato.foglio("fondamenta")["texture"]
+	fondo_vano.uv = fondo_vano.polygon
+	fondo_vano.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	fondo_vano.material = Catena.materiale()
+	fondo_vano.z_index = -8
+	add_child(fondo_vano)
+	_rettangolo(Rect2(vano.position.x, vano.position.y, vano.size.x, 1.0), Color(0.36, 0.35, 0.4), -8, Effetti.L_DAVANTI)
 	for lato: float in [-mezzo_vano - 1.0, mezzo_vano]:
 		_rettangolo(Rect2(montacarichi.position.x + lato, PAVIMENTO - 2.0, 1.0, 12.0), Color(0.3, 0.29, 0.33), -8, Effetti.L_DAVANTI)
 	# Trave di legno con due carrucole di ferro, una per corda (0.1.48, revisione: prima una barra grigia liscia).
@@ -1223,9 +1241,17 @@ func _sotterraneo() -> void:
 	# Una colonna che sale dal fondo della vasca fino alla volta: la camera sopra l'acqua era un muro vuoto
 	# (revisione 0.1.49). Solo aspetto: sott'acqua ci si passa accanto.
 	_pilastri.append(Vector2(632, 1240))
-	# Catene spezzate che pendono dalla volta sopra l'acqua.
-	for catena: Array in [[1010.0, 1000.0], [1050.0, 930.0]]:
-		Catena.disegna(self, PackedVector2Array([Vector2(catena[0], SOTTO), Vector2(catena[0], catena[1])]), -15)
+	# Una catena con l'uncino pende dalla volta sopra l'acqua, accanto alla gabbia (revisione 0.1.56: prima due catene
+	# che finivano nel vuoto).
+	Catena.disegna(self, PackedVector2Array([Vector2(1010, SOTTO), Vector2(1010, 1000)]), -15)
+	var uncino := Line2D.new()
+	uncino.points = PackedVector2Array([Vector2(0, 0), Vector2(0, 7), Vector2(-2, 10), Vector2(-5, 10), Vector2(-6, 7)])
+	uncino.width = 2.0
+	uncino.default_color = Catena.STAFFA
+	uncino.position = Vector2(1010, 1000)
+	uncino.material = Catena.materiale()
+	uncino.z_index = -15
+	add_child(uncino)
 	_blocco(Rect2(700, SOTTO, 280, 500), false, true)                        # arco di roccia: si passa solo sott'acqua
 	_blocco(Rect2(1080, PAVIMENTO_SOTTO, 220, FONDO_SOTTO - PAVIMENTO_SOTTO), true, false)  # pavimento della camera est
 	_blocco(Rect2(1200, SOTTO, 36, 360), false, true)                        # pilastro della risalita (fino a 960)

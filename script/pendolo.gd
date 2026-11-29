@@ -15,6 +15,7 @@ var pavimento := 480.0             # quota dei piedi sotto il pendolo (per zona 
 
 var _t := 0.0
 var _catena: Line2D
+var _bordo_catena: Line2D   # contorno scuro: sul muro chiaro la catena sottile quasi spariva (revisione 0.1.56)
 var _sega: SpriteAnimato
 var _braccio: Node2D               # segue la catena: la scure ruota con l'oscillazione
 var _colpo: Area2D
@@ -24,8 +25,14 @@ var _colpiti := {}
 func _ready() -> void:
 	# Catena di ferro scuro (anelli alternati) appesa a un gancio murato (0.1.47: prima un'asta chiara e un
 	# triangolo grigio, fuori stile in una cripta). Senza luce: una linea non ha normali e sotto la torcia schiariva.
+	_bordo_catena = Line2D.new()
+	_bordo_catena.width = 6.0
+	_bordo_catena.default_color = Catena.TAGLIO
+	_bordo_catena.material = Catena.materiale()
+	_bordo_catena.points = PackedVector2Array([Vector2.ZERO, Vector2(0, LUNGHEZZA)])
+	add_child(_bordo_catena)
 	_catena = Line2D.new()
-	_catena.width = 3.0
+	_catena.width = 4.0
 	_catena.default_color = Catena.FACCIA   # come le catene della leva: grigio ferro con o senza torcia vicino
 	_catena.material = Catena.materiale()
 	_catena.texture = _anelli()
@@ -122,6 +129,7 @@ func _physics_process(delta: float) -> void:
 func _aggiorna() -> void:
 	var punta := _punta(angolo_a(_t))
 	_catena.set_point_position(1, punta)
+	_bordo_catena.set_point_position(1, punta)
 	_colpo.position = punta
 	_braccio.position = punta
 	_braccio.rotation = -angolo_a(_t)   # il manico punta sempre al perno

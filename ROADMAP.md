@@ -80,7 +80,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    troppi nodi per blocco e luci legate al profilo, colori delle munizioni nell'HUD; controlli sulla Odin. Fatta nella
    0.1.55, tranne i controlli sulla Odin (rapporto non ancora su Drive: si fanno appena arriva, fase 11.5).
 6. [x] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1). Fatta nella 0.1.56 (i
-   difetti minori rimasti di armi e armature sono nella fase 10.2).
+   difetti minori rimasti di armi e armature sono nella fase 10.2; quelli di arredi e composizione nella fase 10.1).
 7. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
    telecamera per stanza.
 8. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
@@ -257,6 +257,11 @@ Dalle partite complete della 0.1.53 sul computer (seme 4242, memoria pulita e me
   e titolo in nero e argento (guida di stile, punto 10).
 - Acqua del sotterraneo (revisione della 0.1.53): sotto il pelo il velo è così scuro che la vasca sembra un buco nero;
   serve luce fredda o riflessi nella fascia appena sotto il pelo, e un bordo di schiuma dove l'acqua tocca i muri.
+- Resti della revisione della 0.1.56 (minori): libreria con ripiani mezzi vuoti e libri di toni troppo freddi; base delle
+  statue che sembra una pozza invece di un piedistallo squadrato; un barile inclinato nel salone del tesoro (controllare
+  se è fermo); azzurro e rosa della tavoletta dei bracieri da desaturare un po'; crepa del muro uguale in due posti
+  (variarla). Composizione, da rifare nel Mondo 1: muri vuoti nella torre e in fondo al sotterraneo, blocco di mattoni del
+  salone, sosta del montacarichi in cima alla torre non allineata a un piano.
 - Sfondi su più strati: oggi c'è uno strato `Parallax2D` lontano; controllare se basta o se servono più strati a
   profondità diverse, come Dead Cells. Nebbia e polvere in movimento dove mancano.
 

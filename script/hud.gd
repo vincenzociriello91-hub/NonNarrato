@@ -761,6 +761,11 @@ func _scopri_sotto_i_tasti() -> void:
 			sotto.append(principale.schermo_da_mondo(e.centro()))
 	if is_instance_valid(_stanza.giocatore):
 		sotto.append(principale.schermo_da_mondo(_stanza.giocatore.global_position + Vector2(0, -24)))
+	# Anche forzieri, bracieri e leve ancora da usare (revisione 0.1.56: «Colpo» copriva il forziere del salone).
+	for n: Node in get_tree().get_nodes_in_group("interagibili"):
+		var o := n as Node2D
+		if o != null and o.is_visible_in_tree() and o.has_method("puo_interagire") and o.call("puo_interagire"):
+			sotto.append(principale.schermo_da_mondo(o.global_position + Vector2(0, -12)))
 	for azione: String in _pulsanti:
 		var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton
 		if not nodo.visible or azione == "pausa":   # la pausa sta in alto ed è piccola: resta sempre piena
