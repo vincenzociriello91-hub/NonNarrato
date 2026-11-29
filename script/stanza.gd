@@ -565,6 +565,10 @@ func _decorazioni() -> void:
 	# Arredi (0.1.41): solo aspetto, niente corpi. Davanti al muro, dietro a personaggi e oggetti.
 	for a: Array in ARREDI:
 		var s := _sprite(a[0], a[1], a[2], a[3])
+		if str(a[0]).begins_with("rampicante"):
+			# Capovolta: folta sotto il bordo e sfrangiata in basso, come l'edera che pende (revisione 0.1.48: larga in
+			# basso e piatta sembrava un cespuglio). La cella è ritagliata sul disegno: l'aggancio non cambia.
+			s.flip_v = true
 		if a[0] == "lampadario":
 			var lume := Effetti.luce(Color(1.0, 0.72, 0.4), 120.0, 1.1, 50.0)
 			lume.position = a[1] + Vector2(0, -14)
