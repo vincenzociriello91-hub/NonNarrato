@@ -169,6 +169,12 @@ var sotto_terra := false           # la telecamera mostra il sotterraneo
 # Livello costruito dai dati (fase 14.1, Livello.costruisci): se è vuoto la stanza è quella di prova scritta qui.
 var livello: Dictionary = {}
 var _stanza_vista: Dictionary = {}    # la stanza del livello che la telecamera mostra adesso
+var _pezzi: Array = []                # fase 14.2: per stanza del livello il suo pezzo costruito (null = non ancora)
+var _nemici_stanza: Array = []        # per stanza: i suoi nemici (fermi e nascosti quando la stanza è lontana)
+var _stanza_pezzi := 0                # la stanza attorno a cui sono accesi i pezzi
+var _quote_piani := {}                # quote dei piani (lì il blocco ha la lastra di pietra)
+var _tempi_stanze := {}               # nome -> [secondi, fotogrammi, peggiore]
+var pezzi_costruiti := 0
 
 
 func _ready() -> void:
@@ -224,6 +230,9 @@ func _process(delta: float) -> void:
 		_aggiorna_luci()
 	_controlla_ondate(delta)
 	_zona_telecamera()
+	if not _stanza_vista.is_empty():
+		var t: Array = _tempi_stanze.get(_stanza_vista["nome"], [0.0, 0, 0.0])
+		_tempi_stanze[_stanza_vista["nome"]] = [float(t[0]) + delta, int(t[1]) + 1, maxf(float(t[2]), delta)]
 
 
 func _zona_telecamera() -> void:
@@ -263,6 +272,7 @@ func _telecamera_del_livello() -> void:
 		return
 	var prima := _stanza_vista.is_empty()
 	_stanza_vista = st
+	_aggiorna_pezzi(st)
 	giocatore.camera.limit_smoothed = true
 	giocatore.limiti(Rect2i((st["rett"] as Rect2).grow(Livello.MURO)), prima)
 	Rapporto.conta("stanze_attraversate")
@@ -292,36 +302,109 @@ func estensione() -> Rect2:
 
 
 func _costruisci_livello() -> void:
-	# Le stanze scelte dal costruttore, con gli stessi pezzi della stanza di prova (fase 14.1).
-	var caso := RandomNumberGenerator.new()
-	caso.seed = int(livello.get("seme", 0))
-	for m: Dictionary in livello["muro"]:
-		_muro_della_stanza(m["rett"], caso)
-	var superfici_alte := {}   # quote dei piani: lì il blocco ha la lastra di pietra
+	# Le stanze scelte dal costruttore, con gli stessi pezzi della stanza di prova (fase 14.1). Fase 14.2: ogni stanza
+	# è un pezzo che si costruisce quando chi gioca ci arriva vicino; quelle lontane restano nascoste e i loro nemici
+	# fermi. I nemici e i forzieri si creano subito (servono alle ondate e al bot), ma dormono finché la stanza è lontana.
+	var n: int = livello["stanze"].size()
+	_pezzi = []
+	_pezzi.resize(n)
+	_nemici_stanza = []
+	for st: Dictionary in livello["stanze"]:
+		_nemici_stanza.append([])
 	for sup: Dictionary in livello["superfici"]:
 		if not sup["passante"]:
-			superfici_alte[roundi(float(sup["y"]))] = true
-	for b: Rect2 in livello["blocchi"]:
-		_blocco(b, superfici_alte.has(roundi(b.position.y)), b.size.y > 60.0)
-	for p: Array in livello["piattaforme"]:
-		_piattaforma(p[0], p[1], p[2])
-	for a: Array in livello["arredi"]:
-		_arredo(a[0], a[1])
-	_luci(livello["torce"])
-	_appendi_edera()
+			_quote_piani[roundi(float(sup["y"]))] = true
 	var da_mettere := {}
 	for tipo: String in Nemico.TIPI:
 		da_mettere[tipo] = Memoria.nemesi_per(tipo)
-	for n: Array in livello["nemici"]:
-		_nemico(n[0], n[1], n[2], -1, da_mettere, "%s:%s@%d,%d" % [livello["nome"], n[0], roundi(n[1].x), roundi(n[1].y)])
 	var caso_forzieri := RandomNumberGenerator.new()
 	caso_forzieri.seed = int(Memoria.sogni) * 104729 + int(livello.get("seme", 0))
-	for i in livello["forzieri"].size():
-		var f := _forziere("forziere_%d" % i, livello["forzieri"][i], false, true)
-		f.mimic = caso_forzieri.randf() < Bottino.MIMIC_PROBABILITA
+	for i in n:
+		var st: Dictionary = livello["stanze"][i]
+		for nm: Array in st["nemici"]:
+			_nemici_stanza[i].append(_nemico(nm[0], nm[1], nm[2], -1, da_mettere,
+					"%s:%s@%d,%d" % [livello["nome"], nm[0], roundi(nm[1].x), roundi(nm[1].y)]))
+		for f: Vector2 in st["forzieri"]:
+			var forziere := _forziere("forziere_%d" % meccanismi.size(), f, false, true)
+			forziere.mimic = caso_forzieri.randf() < Bottino.MIMIC_PROBABILITA
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
+	_aggiorna_pezzi(Livello.stanza_di(livello, livello["inizio"] + Vector2(0, -20)), true)
+
+
+func stanze_vicine() -> int:
+	# Quante stanze per lato restano costruite e accese attorno a quella dove si sta (legato al profilo del telefono).
+	return int(Dispositivo.profilo.get("stanze_vicine", 1))
+
+
+func _aggiorna_pezzi(st: Dictionary, subito: bool = false) -> void:
+	# La stanza dove si sta si costruisce subito (ci si cammina sopra); le vicine un fotogramma per volta, così entrare
+	# in una stanza non costa tutto insieme. Le lontane: nascoste, e i loro nemici fermi.
+	var qui: int = livello["stanze"].find(st)
+	if qui < 0:
+		return
+	_stanza_pezzi = qui
+	_costruisci_pezzo(qui)
+	var vicine := stanze_vicine()
+	for i in _pezzi.size():
+		var vicina := absi(i - qui) <= vicine
+		if vicina and _pezzi[i] == null:
+			if subito:
+				_costruisci_pezzo(i)
+			else:
+				_costruisci_pezzo.call_deferred(i)
+		if _pezzi[i] != null:
+			(_pezzi[i] as Node2D).visible = vicina
+		for e: Variant in _nemici_stanza[i]:
+			# Non process_mode DISABLED: un corpo fisico così esce dallo spazio della fisica (errori "get_space() is null").
+			if is_instance_valid(e):
+				(e as Nemico).set_physics_process(vicina)
+				(e as Nemico).set_process(vicina)
+				(e as Nemico).visible = vicina
+
+
+func _costruisci_pezzo(i: int) -> void:
+	if not is_inside_tree() or _pezzi[i] != null:
+		return
+	var st: Dictionary = livello["stanze"][i]
+	var inizio_figli := get_child_count()
+	var inizio_solidi := _rett_solidi.size()
+	_disegni = {}   # rettangoli disegnati propri della stanza: si spostano con lei
+	_mondo = StaticBody2D.new()
+	_mondo.collision_layer = Effetti.S_MONDO
+	_mondo.collision_mask = 0
+	add_child(_mondo)
+	var caso := RandomNumberGenerator.new()
+	caso.seed = int(livello.get("seme", 0)) + i * 7919
+	_muro_della_stanza(st["muro"]["rett"], caso)
+	for b: Rect2 in st["blocchi"]:
+		_blocco(b, _quote_piani.has(roundi(b.position.y)), b.size.y > 60.0)
+	for p: Array in st["piattaforme"]:
+		_piattaforma(p[0], p[1], p[2])
+	for a: Array in st["arredi"]:
+		_arredo(a[0], a[1])
+	_luci(st["torce"])
+	_appendi_edera(inizio_solidi)
+	var pezzo := Node2D.new()
+	pezzo.name = "Pezzo_%d" % i
+	var nuovi := get_children().slice(inizio_figli)
+	add_child(pezzo)
+	for nodo: Node in nuovi:
+		nodo.reparent(pezzo, false)
+	_pezzi[i] = pezzo
+	pezzo.visible = absi(i - _stanza_pezzi) <= stanze_vicine()
+	pezzi_costruiti += 1
+
+
+func misure_pezzi() -> Dictionary:
+	# Fotogrammi in ogni stanza del livello (per il rapporto): FPS medi e fotogramma peggiore.
+	var fuori := {}
+	for nome: String in _tempi_stanze:
+		var t: Array = _tempi_stanze[nome]
+		fuori[nome] = {"fps": snappedf(float(t[1]) / maxf(float(t[0]), 0.001), 0.1), "peggiore_ms": roundi(float(t[2]) * 1000.0),
+				"secondi": snappedf(float(t[0]), 0.1)}
+	return fuori
 
 
 func _muro_della_stanza(r: Rect2, caso: RandomNumberGenerator) -> void:
@@ -733,10 +816,10 @@ func _pilastrino(x: float, cima: float, base: float) -> void:
 	add_child(capitello)
 
 
-func _chiudi_blocchi_appesi() -> void:
+func _chiudi_blocchi_appesi(da: int = 0) -> void:
 	# Muri stretti e pilastri che scendono dalla volta e finiscono a mezz'aria: in fondo una mensola di pietra più
 	# larga, col bordo chiaro e l'ombra sotto (revisione 0.1.49: finivano con un taglio dritto, come una toppa).
-	for r: Rect2 in _rett_solidi:
+	for r: Rect2 in _rett_solidi.slice(da):   # da: solo i blocchi nuovi (le stanze di un livello si costruiscono a pezzi)
 		if r.size.x > 64.0 or r.size.y < 60.0:
 			continue
 		var appoggiato := false
@@ -835,11 +918,11 @@ func _catena_al_soffitto(s: SpriteAnimato, sostegni: Array[Rect2]) -> void:
 	add_child(gancio)
 
 
-func _appendi_edera() -> void:
+func _appendi_edera(da_solido: int = 0) -> void:
 	# L'edera pende da un bordo di pietra o da una piattaforma (0.1.48, revisione: ciuffi a metà muro, attaccati a
 	# niente). Si alza fino al primo sostegno sopra (al massimo 160 px); le sagome in primo piano restano dove sono.
 	var sostegni := _sostegni()
-	_chiudi_blocchi_appesi()   # anche gli architravi dei varchi fra le stanze di un livello (revisione 0.1.58)
+	_chiudi_blocchi_appesi(da_solido)   # anche gli architravi dei varchi fra le stanze di un livello (revisione 0.1.58)
 	if livello.is_empty():   # pilastri e porte murate della stanza di prova
 		_alza_pilastri(sostegni)
 		_porte_senza_pavimento(sostegni)

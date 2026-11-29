@@ -921,3 +921,18 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   in `Nemico._pattuglia` tre giri in 1,5 s = fermo 1,5 s; e se in 0,9 s non si è spostata di 6 px, fermo 1,5 s qualunque
   sia la causa. La prova "una ronda chiusa fra un bordo e un compagno" non riproduce il caso esatto (il mago si muove):
   conta il controllo della partita del bot ("nessun nemico cammina sul posto", misura su un secondo).
+
+## Livelli grandi senza scatti (0.1.60, riga 9, fase 14.2)
+
+- `Livello` mette in ogni stanza le sue cose (`_per_stanza`: blocchi, piattaforme, torce, arredi, nemici, forzieri, muro;
+  il muro di confine va alla stanza di sinistra). `Stanza._costruisci_pezzo(i)` costruisce una stanza in un nodo
+  `Pezzo_<i>` (corpo fisico, rettangoli disegnati e muro suoi: `_disegni` si azzera a ogni pezzo, `_appendi_edera(da)` e
+  `_chiudi_blocchi_appesi(da)` guardano solo i blocchi nuovi). `_aggiorna_pezzi(stanza)` (dal cambio di stanza della
+  telecamera): la stanza dove si sta subito, le vicine con `call_deferred`, le lontane nascoste.
+- Nemici e forzieri si creano tutti all'inizio (ondate, bot); quelli delle stanze lontane hanno `set_physics_process`
+  e `set_process` spenti e sono nascosti. Mai `process_mode = DISABLED` su un corpo fisico: esce dallo spazio della fisica
+  ("body->get_space() is null" a raffica).
+- Profilo: `stanze_vicine` (1, ultra 2). `misure_pezzi()` = FPS medi e fotogramma peggiore per stanza; il bot lo mette nel
+  rapporto (`livello_pezzi`). Prove in `_prova_livelli` ("livelli a pezzi"). Il riuso di proiettili ed effetti (pool) non c'è:
+  le stanze già costruite si riaccendono invece di ricostruirsi, i nemici restano gli stessi.
+

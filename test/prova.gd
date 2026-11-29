@@ -1041,6 +1041,17 @@ func _prova_livelli() -> void:
 	_principale.livello_attivo = l
 	_principale.ricomincia_stanza()
 	await _fotogrammi(10)
+	# Fase 14.2: all'inizio solo l'ingresso e le stanze vicine sono costruite; i nemici lontani sono fermi e nascosti.
+	var st0: Stanza = _principale.stanza
+	var vicine := st0.stanze_vicine()
+	var costruiti_inizio := st0.pezzi_costruiti
+	var lontani_fermi := true
+	for i in range(vicine + 1, l["stanze"].size()):
+		for nm: Nemico in st0.get("_nemici_stanza")[i]:
+			if nm.is_physics_processing() or nm.visible:
+				lontani_fermi = false
+	_verifica("livelli a pezzi: all'inizio costruite solo le stanze vicine, nemici lontani fermi", costruiti_inizio == vicine + 1
+			and lontani_fermi, "costruite %d (attese %d), lontani fermi %s" % [costruiti_inizio, vicine + 1, lontani_fermi])
 	var sbagliate: Array = []
 	for st: Dictionary in l["stanze"]:
 		await _sposta(st["punto"])
@@ -1051,6 +1062,19 @@ func _prova_livelli() -> void:
 		if visto != atteso:
 			sbagliate.append("%s %s invece di %s" % [st["nome"], visto, atteso])
 	_verifica("livelli: la telecamera mostra la stanza dove sei", sbagliate.is_empty(), str(sbagliate))
+	# Arrivati all'uscita: tutte costruite (si è passati da ognuna), accese solo le vicine all'ultima.
+	var pezzi: Array = st0.get("_pezzi")
+	var accese: Array = []
+	for i in pezzi.size():
+		if pezzi[i] != null and (pezzi[i] as Node2D).visible:
+			accese.append(i)
+	_verifica("livelli a pezzi: in fondo al livello accese solo le stanze vicine", pezzi.all(func(x: Variant) -> bool: return x != null)
+			and accese == range(pezzi.size() - 1 - vicine, pezzi.size()), "accese %s" % [accese])
+	var nodi_pezzo := 0
+	for n: Node in st0.find_children("Pezzo_*", "", false, false):
+		nodi_pezzo += n.find_children("*", "", true, false).size()
+	_verifica("livelli a pezzi: misure dei fotogrammi per stanza nel rapporto", st0.misure_pezzi().size() >= l["stanze"].size() - 1,
+			str(st0.misure_pezzi().keys()))
 	_verifica("livelli: zone da fotografare = una per stanza", _principale.stanza.zone_foto().size() == l["stanze"].size())
 	# Muro di fondo (revisione 0.1.58): niente colonne d'un riquadro a metà parete, niente grate dietro le torce o a terra.
 	var muro_sbagliato: Array = []

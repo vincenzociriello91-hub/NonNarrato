@@ -89,8 +89,10 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 			l["uscita"] = o + Vector2(s["uscita"][0], s["uscita"][1])
 		l["muro"].append({"rett": rett, "sigle": s.get("muro", ""), "seme": seme + i})
 		l["stanze"].append({"nome": s["nome"], "tipo": s["tipo"], "rett": rett, "punto": _punto_della_stanza(s, o)})
-	l["blocchi"].append_array(_pareti(scelte))
+	var pareti := _pareti(scelte)
+	l["blocchi"].append_array(pareti)
 	l["superfici"] = superfici_di(l["blocchi"], l["piattaforme"], scelte)
+	_per_stanza(l, pareti)
 	for st: Dictionary in l["stanze"]:
 		st["punto"] = _punto_libero(st["rett"], l["superfici"], st["punto"])
 	var tutto: Rect2 = l["stanze"][0]["rett"]
@@ -98,6 +100,36 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 		tutto = tutto.merge(st["rett"])
 	l["limiti"] = tutto.grow(MURO)
 	return l
+
+
+static func _per_stanza(l: Dictionary, pareti: Array) -> void:
+	# Ogni cosa del livello va alla stanza dove sta (fase 14.2: le stanze si costruiscono a pezzi, quando ci si avvicina).
+	# Pareti e soffitti vanno alla stanza che contiene il loro centro, il muro di confine a quella di sinistra.
+	var chiavi := ["blocchi", "piattaforme", "torce", "arredi", "nemici", "forzieri"]
+	for st: Dictionary in l["stanze"]:
+		for k: String in chiavi:
+			st[k] = []
+	var indice := func(p: Vector2) -> int:
+		var meglio := 0
+		for i in l["stanze"].size():
+			var r: Rect2 = l["stanze"][i]["rett"]
+			if p.x >= r.position.x:
+				meglio = i
+		return meglio
+	for b: Rect2 in l["blocchi"]:
+		l["stanze"][indice.call(b.get_center())]["blocchi"].append(b)
+	for p: Array in l["piattaforme"]:
+		l["stanze"][indice.call(Vector2(p[0] + p[2] * 0.5, p[1]))]["piattaforme"].append(p)
+	for t: Vector2 in l["torce"]:
+		l["stanze"][indice.call(t)]["torce"].append(t)
+	for a: Array in l["arredi"]:
+		l["stanze"][indice.call(a[1])]["arredi"].append(a)
+	for n: Array in l["nemici"]:
+		l["stanze"][indice.call(n[1])]["nemici"].append(n)
+	for f: Vector2 in l["forzieri"]:
+		l["stanze"][indice.call(f)]["forzieri"].append(f)
+	for i in l["stanze"].size():
+		l["stanze"][i]["muro"] = l["muro"][i]
 
 
 static func _pareti(scelte: Array) -> Array:

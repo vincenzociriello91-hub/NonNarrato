@@ -91,7 +91,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    Fatta nella 0.1.58: formato e costruttore, livello d'esempio della cripta, telecamera per stanza, bot e prove sui
    livelli costruiti. Restano per le righe dopo: caricamento a pezzi (riga 9), meccanismi, acqua e pareti nei dati delle
    stanze (righe 16-22), la partita vera su un livello costruito (riga 36, struttura della partita).
-9. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
+9. [x] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
+   Fatta nella 0.1.60 (stanze costruite quando ci si avvicina, lontane spente, `stanze_vicine` nel profilo, FPS per stanza
+   nel rapporto). Il riuso di proiettili ed effetti (pool) resta da misurare sui telefoni: si fa solo se i rapporti mostrano
+   scatti quando nascono (fase 11.5).
 10. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).

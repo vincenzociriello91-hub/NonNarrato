@@ -1998,6 +1998,7 @@ func _livello() -> void:
 	_verifica("livello: il bot va dall'ingresso all'uscita attraversando le stanze", arrivato and stanze >= l["stanze"].size() - 1,
 			"seme %d, stanze %s, attraversate %d, qui %s" % [seme, l["stanze"].map(func(st: Dictionary) -> String: return st["nome"]),
 			stanze, str(_g().global_position.round())])
+	Rapporto.sezione("livello_pezzi", _principale.stanza.misure_pezzi())   # fase 14.2: fotogrammi per stanza
 	_nav = nav_prima
 	_principale.livello_attivo = {}
 	await _principale.ricomincia_con_velo("Torno alla stanza di prova")

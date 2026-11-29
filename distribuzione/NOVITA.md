@@ -1,5 +1,14 @@
 # Novità di NonNarrato
 
+## 0.1 — Livelli grandi senza scatti
+
+- **Le stanze di un livello si costruiscono a pezzi**: solo quella dove sei e le vicine; le altre si preparano
+  quando ti avvicini, una alla volta, così entrare in una stanza non fa scattare il gioco.
+- **Le stanze lontane restano spente**: niente disegno e nemici fermi finché non torni vicino. Tornando indietro la
+  stanza non si ricostruisce: si riaccende com'era.
+- Sui telefoni più potenti (qualità ultra) restano accese due stanze per lato invece di una.
+- Il rapporto del bot dice ora quanti fotogrammi al secondo fa ogni stanza del livello.
+
 ## 0.1 — Correzioni dalla revisione (avvio del bot sulla Odin)
 
 - **Il bot non riparte più da solo** riaprendo il gioco dalle app recenti dopo un giro chiesto da fuori.
