@@ -5,6 +5,22 @@ posto tutto ciò che è ancora da fare: questo file, le issue #1-#8 (testo e com
 ("Restano"), le decisioni scritte in `CLAUDE.md`, i rapporti del Pixel e i messaggi di Vincenzo nelle chat. I numeri delle
 fasi (5.1, 11.4, 12.2...) sono gli stessi di prima: `CLAUDE.md`, le issue e le note li citano.
 
+## Testi originali
+
+Questa roadmap riassume. I comandi di Vincenzo sono copiati interi, con i commenti di chiusura, in `docs/comandi/`
+(`issue_01.md` ... `issue_08.md`); il progetto del Mondo 1 anche in `docs/mondo1_progetto.md`. **Prima di ogni fase si
+rilegge per intero il testo da cui viene, e se un dettaglio manca qui vale il testo originale.**
+
+| Fasi | Testo originale |
+|---|---|
+| 5.1, 5.3, 5.4, 6.1-6.4, 7.1-7.3, 8.1-8.3 | issue #1 (parti A, B, C e le 40 idee della parte D); issue #4 per bottino, memoria per tutti, La Penitenza |
+| 9.0, 9 (mondi, boss, boss segreti, NPC, finali) | issue #4; decisioni del 25/11/2026 in `CLAUDE.md` |
+| 10.1, 10.2 e la guida di stile | issue #2 |
+| 11.3, 11.5 (rapporti) | issue #3 |
+| 11.4 | issue #8 |
+| 13.1, 13.2, 11.0, regole su riferimenti e siti bloccati | issue #7 parte A (= issue #6); note delle versioni 0.1.48 e 0.1.49 |
+| 12.1-12.6 | issue #7 parte B (= issue #5), `docs/mondo1_progetto.md` |
+
 ## Come si usa
 
 - Chi lavora sul progetto (Claude Code, anche su GitHub con "@claude") legge prima `CLAUDE.md` e questo file.
