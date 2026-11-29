@@ -54,6 +54,7 @@ const TORCE := [
 	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(560, 990),
 	Vector2(2120, 100),   # il bordo del forziere della torre era al buio (revisione 0.1.49)
 	Vector2(1880, 60),    # metà sinistra della cima della torre al buio (revisione 0.1.49)
+	Vector2(598, 985),    # sopra la vasca era tutto buio (revisione 0.1.49)
 ]
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
@@ -490,6 +491,27 @@ func _piattaforma(x: float, y: float, larghezza: float) -> void:
 	corpo.add_child(forma)
 	add_child(corpo)
 	_lastre(x, x + larghezza, y, -8)   # niente ombra: vista di taglio era una striscia scura
+	# Piano di pietra, spigolo chiaro, testate e ombra sotto sul muro (revisione 0.1.49: la faccia aveva il tono del
+	# muro e il piano a strisce, la piattaforma sembrava trasparente).
+	var piano := Sprite2D.new()
+	piano.centered = false
+	piano.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	SpriteAnimato.tela(piano, "fondamenta", Rect2(0, 0, larghezza, 8))
+	piano.position = Vector2(x, y - 8.0)
+	piano.modulate = Color(1.15, 1.15, 1.2)
+	piano.light_mask = Effetti.L_DAVANTI
+	piano.z_index = -7
+	add_child(piano)
+	for pezzo: Array in [[Rect2(x, y - 8.0, larghezza, 1), Color(1, 1, 1, 0.18)], [Rect2(x, y - 8.0, 1, 22), Color(0, 0, 0, 0.5)],
+			[Rect2(x + larghezza - 1.0, y - 8.0, 1, 22), Color(0, 0, 0, 0.5)], [Rect2(x, y + 11.0, larghezza, 3), Color(0, 0, 0, 0.45)],
+			[Rect2(x + 2.0, y + 14.0, larghezza - 4.0, 4), Color(0, 0, 0, 0.18)], [Rect2(x + 4.0, y + 18.0, larghezza - 8.0, 4), Color(0, 0, 0, 0.09)]]:
+		var l := ColorRect.new()
+		l.position = (pezzo[0] as Rect2).position
+		l.size = (pezzo[0] as Rect2).size
+		l.color = pezzo[1]
+		l.z_index = -7
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(l)
 
 
 func _lastre(x0: float, x1: float, y: float, z: int) -> void:
@@ -561,6 +583,51 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		Effetti.occlusore(self, Rect2(x - 11.0, sopra, 22.0, pil.y - sopra))
 
 
+func _porte_senza_pavimento(sostegni: Array[Rect2]) -> void:
+	# Archi e porte del muro di fondo alti come una persona stanno solo dove sotto c'è un pavimento o un bordo
+	# (revisione 0.1.49: porte a metà muro che non portano da nessuna parte). Le altre diventano muro.
+	for n: Node in get_children():
+		var t := n as SpriteAnimato
+		if t == null or not str(t._nome) in ["muro_arco", "muro_porta"]:
+			continue
+		var piede := t.position.y
+		var poggia := false
+		for b: Rect2 in sostegni:
+			if absf(b.position.y - piede) <= 8.0 and b.position.x <= t.position.x - 20.0 and b.end.x >= t.position.x + 20.0:
+				poggia = true
+				break
+		if not poggia:
+			t.carica("muro")
+
+
+func _pilastrino(x: float, cima: float, base: float) -> void:
+	var fusto := Sprite2D.new()
+	fusto.centered = false
+	fusto.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	SpriteAnimato.tela(fusto, "fondamenta", Rect2(0, 0, 16, base - cima))
+	fusto.position = Vector2(x - 8.0, cima)
+	fusto.light_mask = Effetti.L_DAVANTI
+	fusto.z_index = -21
+	add_child(fusto)
+	for pezzo: Array in [[Rect2(x - 8.0, cima, 1, base - cima), 0.5], [Rect2(x + 7.0, cima, 1, base - cima), 0.5]]:
+		var l := ColorRect.new()
+		l.position = (pezzo[0] as Rect2).position
+		l.size = (pezzo[0] as Rect2).size
+		l.color = Color(0, 0, 0, pezzo[1])
+		l.z_index = -20
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(l)
+	var capitello := Sprite2D.new()
+	capitello.centered = false
+	capitello.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	SpriteAnimato.tela(capitello, "fondamenta", Rect2(0, 0, 24, 5))
+	capitello.position = Vector2(x - 12.0, cima)
+	capitello.modulate = Color(1.3, 1.3, 1.35)
+	capitello.light_mask = Effetti.L_DAVANTI
+	capitello.z_index = -20
+	add_child(capitello)
+
+
 func _chiudi_blocchi_appesi() -> void:
 	# Muri stretti e pilastri che scendono dalla volta e finiscono a mezz'aria: in fondo una mensola di pietra più
 	# larga, col bordo chiaro e l'ombra sotto (revisione 0.1.49: finivano con un taglio dritto, come una toppa).
@@ -574,21 +641,24 @@ func _chiudi_blocchi_appesi() -> void:
 				break
 		if appoggiato:
 			continue
-		var mensola := Sprite2D.new()
-		mensola.centered = false
-		mensola.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		SpriteAnimato.tela(mensola, "fondamenta", Rect2(0, 0, r.size.x + 10.0, 8))
-		mensola.position = Vector2(r.position.x - 5.0, r.end.y - 6.0)
-		mensola.modulate = Color(1.35, 1.35, 1.4)
-		mensola.light_mask = Effetti.L_DAVANTI
-		mensola.z_index = -8
-		add_child(mensola)
-		var ombra := ColorRect.new()
-		ombra.position = Vector2(r.position.x - 5.0, r.end.y + 2.0)
-		ombra.size = Vector2(r.size.x + 10.0, 3)
-		ombra.color = Color(0, 0, 0, 0.4)
+		# Mensola a tronco di piramide: larga sotto il muro, si stringe verso il basso (finisce su qualcosa che regge).
+		var m := Polygon2D.new()
+		var l0 := r.position.x - 5.0
+		var l1 := r.end.x + 5.0
+		m.polygon = PackedVector2Array([Vector2(l0, r.end.y - 6.0), Vector2(l1, r.end.y - 6.0), Vector2(l1, r.end.y + 2.0),
+				Vector2(r.end.x - 4.0, r.end.y + 12.0), Vector2(r.position.x + 4.0, r.end.y + 12.0), Vector2(l0, r.end.y + 2.0)])
+		m.texture = SpriteAnimato.foglio("fondamenta")["texture"]
+		m.uv = m.polygon
+		m.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		m.color = Color(1.3, 1.3, 1.35)
+		m.light_mask = Effetti.L_DAVANTI
+		m.z_index = -8
+		add_child(m)
+		var ombra := Polygon2D.new()
+		ombra.polygon = PackedVector2Array([Vector2(r.position.x + 4.0, r.end.y + 12.0), Vector2(r.end.x - 4.0, r.end.y + 12.0),
+				Vector2(r.end.x - 6.0, r.end.y + 16.0), Vector2(r.position.x + 6.0, r.end.y + 16.0)])
+		ombra.color = Color(0, 0, 0, 0.35)
 		ombra.z_index = -8
-		ombra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(ombra)
 
 
@@ -656,6 +726,9 @@ func _appendi_edera() -> void:
 	var sostegni := _sostegni()
 	_alza_pilastri(sostegni)
 	_chiudi_blocchi_appesi()
+	_porte_senza_pavimento(sostegni)
+	for x: float in [1290.0, 1452.0]:   # la terrazza (36 di spessore, larga 384) poggia su due pilastrini (revisione 0.1.49)
+		_pilastrino(x, 420.0, PAVIMENTO)
 	for n: Node in get_children():
 		var s := n as SpriteAnimato
 		if s != null and str(s._nome) in ["gabbia", "lampadario"]:

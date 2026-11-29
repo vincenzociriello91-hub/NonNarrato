@@ -2317,6 +2317,19 @@ func _prova_disposizione() -> void:
 		if str(v["nome"]).begins_with("muro") and JSON.stringify(v.get("pezzi", [])).contains("rampicante"):
 			muri_edera.append(v["nome"])
 	_verifica("disposizione: nessun riquadro di muro ha edera disegnata dentro", muri_edera.is_empty(), str(muri_edera))
+	# Archi e porte del muro solo dove sotto c'è un pavimento (revisione 0.1.49: porte a metà muro).
+	var porte_sospese: Array = []
+	for n: Node in stanza.get_children():
+		var t := n as SpriteAnimato
+		if t == null or not str(t._nome) in ["muro_arco", "muro_porta"]:
+			continue
+		var poggia := false
+		for b: Rect2 in sostegni:
+			if absf(b.position.y - t.position.y) <= 8.0 and b.position.x <= t.position.x - 20.0 and b.end.x >= t.position.x + 20.0:
+				poggia = true
+		if not poggia:
+			porte_sospese.append("%s@%d,%d" % [t._nome, t.position.x, t.position.y])
+	_verifica("disposizione: archi e porte del muro hanno un pavimento sotto", porte_sospese.is_empty(), str(porte_sospese))
 	# Il montacarichi corre fra la trave e il pavimento: niente arredi nel suo pozzo (revisione: stendardo sulla corsa).
 	var monta: Node2D = stanza.meccanismi["montacarichi"]
 	var pozzo := Rect2(monta.global_position.x - 40.0, 20.0, 80.0, float(monta.get("basso")) - 20.0)
