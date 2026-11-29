@@ -856,3 +856,17 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Per misurare i nodi: script con `find_children` sulla stanza (nello scratchpad); per confrontare l'aspetto prima e dopo:
   `foto_zone.gd` col codice di prima (`git stash -u`) e di dopo, poi differenza dei pixel (le frasi delle nemesi, il numero
   del sogno e l'inquadratura cambiano da sole: si guardano le zone con la differenza, non il numero).
+
+## Oggetti e arredi rifiniti (0.1.56, ROADMAP 13.1)
+
+- `render_sprite.gd`: regola di colore `"pezzo"` (confronta i nomi dei nodi sopra la mesh: colora un pezzo solo, per esempio
+  i libri di una riga della libreria). Attenzione: la `"scala"` della voce scala anche i `pezzi` (sarcofago: misure dei pezzi
+  nelle unità del modello, in centimetri).
+- `crea_manichino.gd`, `SOSTITUZIONI`: per i modelli con texture `"tinta"` (moltiplica i colori), `"luce"` (fattore di
+  luminosità) e `"verde_in"` (porta i verdi accesi a un'altra tinta). Dopo una modifica: rifare il manichino e i fogli dei
+  nemici fatti col manichino (scheletro, mago, arciere, bestione, saltatore).
+- Prova `armi alla stessa scala del corpo`: lunghezza vera di ogni arma in mano per tipo (`LUNGHEZZE_ARMI` in `test/prova.gd`).
+- `Stanza.CANDELE_LAMPADARIO` (punte delle candele dal punto d'aggancio): fiammelle e luce alla loro altezza. Fessura del
+  montacarichi nel pavimento (rettangoli in `_rettangolo`). Chiodi di `Struttura` a caso col seme del nome, in un `Rettangoli`.
+- Aiutante per modificare `strumenti/render_sprite.json` voce per voce senza riformattare il file: nello scratchpad
+  (`voce.py NOME 'codice'`); attenzione ai nomi delle variabili nel codice passato (una `i` sovrascriveva l'indice della riga).

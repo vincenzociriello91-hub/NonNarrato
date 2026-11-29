@@ -83,27 +83,27 @@ const SOSTITUZIONI := {
 	"Barbaro__1H_Axe": ["ascia", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.7}],
 	"Barbaro__1H_Axe_Offhand": ["ascia_bronzo", "arma", {"punta": "+y", "presa": 0.15, "lungo": 0.65}],
 	"Barbaro__2H_Axe": ["bipenne", "arma", {"punta": "+z", "presa": 0.12, "lungo": 1.2}],
-	"Viandante__Knife": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4}],
-	"Viandante__Knife_Offhand": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4}],
-	"Ladro__Knife": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4}],
-	"Ladro__Knife_Offhand": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4}],
-	"Mago__2H_Staff": ["bastone", "arma", {"punta": "+z", "presa": 0.35, "lungo": 1.7}],
-	"Mago__1H_Wand": ["bacchetta", "arma", {"punta": "+z", "presa": 0.2, "lungo": 0.4}],
+	"Viandante__Knife": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4, "luce": 1.35}],
+	"Viandante__Knife_Offhand": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4, "luce": 1.35}],
+	"Ladro__Knife": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4, "luce": 1.35}],
+	"Ladro__Knife_Offhand": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4, "luce": 1.35}],
+	"Mago__2H_Staff": ["bastone", "arma", {"punta": "+z", "presa": 0.35, "lungo": 1.7, "verde_in": "#7a2a3a"}],
+	"Mago__1H_Wand": ["bacchetta", "arma", {"punta": "+z", "presa": 0.2, "lungo": 0.4, "luce": 1.45}],
 	"Sepolto__Lama": ["spada_bronzo", "arma", {"punta": "+y", "presa": 0.09, "lungo": 0.9}],
 	"Sepolto__Ascia": ["ascia_bronzo", "arma", {"punta": "+y", "presa": 0.15, "lungo": 0.75}],
 	"Sepolto__Bastone": ["bastone_sepolti", "arma", {"punta": "+y", "presa": 0.35, "lungo": 1.6, "colore": "#a89c88"}],
 	"Viandante__1H_Crossbow": ["balestra", "centro", {"faccia": true, "grande": 1.0}],
 	"Ladro__1H_Crossbow": ["balestra", "centro", {"faccia": true, "grande": 1.0}],
-	"Mago__Spellbook": ["grimorio", "centro", {"faccia": true, "grande": 0.9}],
-	"Cavaliere__Round_Shield": ["scudo_tondo", "centro", {"faccia": true, "grande": 1.0, "colore": "#6c6a70"}],
+	"Mago__Spellbook": ["grimorio", "centro", {"faccia": true, "grande": 0.9, "tinta": "#8a7262"}],
+	"Cavaliere__Round_Shield": ["scudo_tondo", "centro", {"faccia": true, "grande": 1.0, "colore": "#5a5560"}],
 	"Cavaliere__Badge_Shield": ["scudo_goccia", "centro", {"faccia": true, "grande": 1.15}],
 	"Cavaliere__Rectangle_Shield": ["scudo_torre", "centro", {"faccia": true, "grande": 1.1}],
-	"Cavaliere__Spike_Shield": ["scudo_chiodato", "centro", {"faccia": true, "grande": 1.0, "colore": "#5c5a62"}],
+	"Cavaliere__Spike_Shield": ["scudo_chiodato", "centro", {"faccia": true, "grande": 1.0, "colore": "#4a4650"}],
 	"Barbaro__Barbarian_Round_Shield": ["scudo_legno", "centro", {"faccia": true, "grande": 1.0}],
-	"Cavaliere__Knight_Helmet": ["elmo_chiuso", "centro", {"grande": 1.0}],
-	"Barbaro__Barbarian_Hat": ["elmo_corna", "centro", {"grande": 1.0, "colore": {"metal": "#5e5a5c", "horn": "#b8a888"}}],
+	"Cavaliere__Knight_Helmet": ["elmo_chiuso", "centro", {"grande": 1.0, "tinta": "#8e8c96"}],
+	"Barbaro__Barbarian_Hat": ["elmo_corna", "centro", {"grande": 1.0, "colore": {"metal": "#5e5a5c", "horn": "#8a7a60"}}],
 	"Mago__Mage_Hat": ["cappello_tesa", "centro", {"grande": 1.0, "colore": "#4a3c32"}],
-	"Sepolto__Skeleton_Warrior_Helmet": ["elmo_tondo", "centro", {"grande": 1.0}],
+	"Sepolto__Skeleton_Warrior_Helmet": ["elmo_tondo", "centro", {"grande": 1.0, "tinta": "#8e8a84"}],
 	"SepoltoLadro__Skeleton_Rogue_Hood": ["maschera_teschio", "centro", {"grande": 0.8, "colore": "#c8c0b0"}],
 	"SepoltoMago__Skeleton_Mage_Hat": ["cappello_punta", "centro", {"grande": 1.0, "colore": "#3c3048"}],
 }
@@ -318,6 +318,28 @@ func _avvia() -> void:
 				var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 				img.fill(Color(c))
 				m.albedo_texture = ImageTexture.create_from_image(img)
+		if regola[2].has("tinta") or regola[2].has("verde_in") or regola[2].has("luce"):
+			# Modelli con texture (0.1.56, revisione delle armi in mano): "tinta" moltiplica i colori (sotto 1 scurisce,
+			# sopra schiarisce: grimorio troppo acceso, elmi troppo chiari, pugnali e bacchetta quasi invisibili);
+			# "verde_in" porta i verdi accesi a un'altra tinta (la gemma del bastone: la palette non ha verdi accesi).
+			# Texture nuova per ogni pezzo: quelle in cache sono condivise.
+			for sup in vecchio.mesh.get_surface_count():
+				var m2 := vecchio.mesh.surface_get_material(sup) as StandardMaterial3D
+				if m2 == null or m2.albedo_texture == null:
+					continue
+				var img2 := m2.albedo_texture.get_image()
+				img2.decompress()
+				var tinta := Color(String(regola[2].get("tinta", "#ffffff")))
+				if regola[2].has("luce"):
+					tinta = tinta * float(regola[2]["luce"])
+				var verde_in: Variant = regola[2].get("verde_in", null)
+				for y in img2.get_height():
+					for x in img2.get_width():
+						var px := img2.get_pixel(x, y)
+						if verde_in != null and px.h > 0.22 and px.h < 0.47 and px.s > 0.35:
+							px = Color.from_hsv(Color(String(verde_in)).h, px.s * 0.8, px.v * 0.75, px.a)
+						img2.set_pixel(x, y, Color(px.r * tinta.r, px.g * tinta.g, px.b * tinta.b, px.a).clamp())
+				m2.albedo_texture = ImageTexture.create_from_image(img2)
 
 	# Mantelli.
 	for nome: String in MANTELLI:

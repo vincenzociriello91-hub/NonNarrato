@@ -79,7 +79,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 5. [x] 11.7 Revisione esterna (issue #9 e #11) e rapporti della Odin (issue #10): prova delle porte che non può fallire,
    troppi nodi per blocco e luci legate al profilo, colori delle munizioni nell'HUD; controlli sulla Odin. Fatta nella
    0.1.55, tranne i controlli sulla Odin (rapporto non ancora su Drive: si fanno appena arriva, fase 11.5).
-6. [ ] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1).
+6. [x] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1). Fatta nella 0.1.56 (i
+   difetti minori rimasti di armi e armature sono nella fase 10.2).
 7. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
    telecamera per stanza.
 8. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
@@ -261,7 +262,12 @@ Dalle partite complete della 0.1.53 sul computer (seme 4242, memoria pulita e me
 
 ### Fase 10.2, figure
 Posa in ginocchio appoggiato alla spada (rinascita, riposo, titolo), nemici che muoiono dissolvendosi in cenere o polvere,
-luce di taglio più marcata sui bordi delle armature. Le figure dei boss e degli NPC vanno con i punti 8, 9 e 12.
+luce di taglio più marcata sui bordi delle armature. Dalla revisione di armi e armature in mano della 0.1.56 (52 fogli, nessun difetto grave): scudo
+torre chiaro da fermo e scuro in corsa; nell'ultimo fotogramma dell'attacco spadone e bipenne restano sul petto; i tre volti
+(ladro, mago, cavaliere) quasi uguali e senza lineamenti leggibili; pelliccia del barbaro liscia e chiara; bracciali,
+brache, giubba, maniche e gambali poco riconoscibili dalla base; "nessun copricapo" mostra ancora il cappuccio (il
+cappuccio fa parte del mantello del viandante: da separare se si vuole la testa nuda); pugnale e bacchetta piccoli (misura
+vera di 40 cm su un uomo di 1,8 m: lama schiarita, non ingrandita); corna dell'elmo cornuto piccole. Le figure dei boss e degli NPC vanno con i punti 8, 9 e 12.
 
 ### Fase 5.1, suoni veri
 Pacchetti CC0 (per esempio Kenney) per colpi, passi, ossa, acqua, al posto di quelli fatti al computer; musica che segue
