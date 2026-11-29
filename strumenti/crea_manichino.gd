@@ -173,12 +173,12 @@ const COMPOSTE := {
 			"upperleg.r": [-0.05, -0.75, 0.65], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.8, -0.55], "lowerleg.l": [0, -0.85, -0.5]}},
 		{"t": 0.22, "bacino": [0, -0.04, 0.06], "ossa": {
 			"spine": [0, 1, -0.12], "chest": [0, 1, -0.15], "head": [0, 1, 0.05],
-			"upperarm.r": [-0.15, 0.55, 0.85], "lowerarm.r": [0, 0.75, 0.65], "hand.r": {"lama": [0, 0.9, 0.45]},
+			"upperarm.r": [-0.15, 0.35, 0.93], "lowerarm.r": [0, 0.5, 0.86], "hand.r": {"lama": [0, 0.7, 0.72]},
 			"upperarm.l": [0.4, -0.6, -0.5], "lowerarm.l": [0.2, -0.7, -0.4],
 			"upperleg.r": [-0.05, -0.85, 0.5], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.9, -0.42], "lowerleg.l": [0, -0.95, -0.3]}},
 		{"t": 0.36, "bacino": [0, -0.05, 0.05], "ossa": {
 			"spine": [0, 1, -0.08], "chest": [0, 1, -0.1], "head": [0, 1, 0.06],
-			"upperarm.r": [-0.15, 0.6, 0.78], "lowerarm.r": [0, 0.8, 0.6], "hand.r": {"lama": [0, 0.95, 0.3]},
+			"upperarm.r": [-0.15, 0.3, 0.95], "lowerarm.r": [0, 0.45, 0.89], "hand.r": {"lama": [0, 0.65, 0.76]},
 			"upperarm.l": [0.4, -0.65, -0.45], "lowerarm.l": [0.2, -0.75, -0.35],
 			"upperleg.r": [-0.05, -0.85, 0.5], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.9, -0.42], "lowerleg.l": [0, -0.95, -0.3]}},
 		{"t": 0.64, "bacino": [0, -0.05, 0.02], "ossa": {
@@ -232,8 +232,8 @@ const COMPOSTE := {
 	"Affondo": {"durata": 0.86, "mirata": true, "ciclo": false, "chiavi": [
 		{"t": 0.0, "bacino": [0, -0.15, -0.06], "ossa": {
 			"spine": [0, 1, -0.2], "chest": [0, 1, -0.2], "head": [0, 1, 0.15],
-			"upperarm.r": [-0.3, -0.45, -0.85], "lowerarm.r": [-0.05, -0.2, 1], "hand.r": {"lama": [0, -0.25, 0.97]},
-			"upperarm.l": [0.35, 0.3, 0.85], "lowerarm.l": [0.1, 0.75, 0.6],
+			"upperarm.r": [-0.35, 0.45, -0.82], "lowerarm.r": [-0.1, 0.55, 0.83], "hand.r": {"lama": [0, -0.2, 0.98]},
+			"upperarm.l": [0.35, -0.6, 0.7], "lowerarm.l": [0.15, -0.2, 0.95],
 			"upperleg.r": [-0.05, -0.8, 0.55], "lowerleg.r": [0, -1, -0.1], "upperleg.l": [0.05, -0.85, -0.5], "lowerleg.l": [0, -1, -0.3]}},
 		{"t": 0.08, "bacino": [0, -0.25, 0.05], "ossa": {
 			"spine": [0, 0.9, 0.42], "chest": [0, 0.9, 0.4], "head": [0, 1, 0.3],
@@ -307,9 +307,14 @@ const COMPOSTE := {
 			"upperarm.r": [-0.3, -0.6, 0.7], "lowerarm.r": [-0.1, 0.2, 1], "hand.r": {"lama": [0, 0.5, 0.85]},
 			"upperarm.l": [0.3, -0.9, 0.2], "lowerarm.l": [0.2, -0.6, 0.6],
 			"upperleg.r": [-0.05, -1, 0.25], "lowerleg.r": [0, -1, 0.05], "upperleg.l": [0.05, -1, -0.2], "lowerleg.l": [0, -1, -0.15]}},
+		{"t": 0.12, "bacino": [0, -0.14, -0.07], "ossa": {
+			"spine": [0, 1, -0.2], "chest": [0, 1, -0.18], "head": [0, 1, 0.08],
+			"upperarm.r": [-0.3, -0.6, 0.75], "lowerarm.r": [-0.15, 0.6, 0.78], "hand.r": {"lama": [0, 1, 0.1]},
+			"upperarm.l": [0.2, -0.85, 0.3], "lowerarm.l": [-0.35, 0.55, 0.6],
+			"upperleg.r": [-0.05, -0.8, 0.6], "lowerleg.r": [0, -1, -0.05], "upperleg.l": [0.05, -0.85, -0.5], "lowerleg.l": [0, -1, -0.3]}},
 		{"t": 0.4, "bacino": [0, -0.13, -0.04], "ossa": {
-			"spine": [0, 1, -0.14], "chest": [0, 1, -0.12], "head": [0, 1, 0.1],
-			"upperarm.r": [-0.3, -0.55, 0.78], "lowerarm.r": [-0.1, 0.3, 0.95], "hand.r": {"lama": [0, 0.78, 0.62]},
+			"spine": [0, 1, -0.12], "chest": [0, 1, -0.1], "head": [0, 1, 0.1],
+			"upperarm.r": [-0.3, -0.6, 0.75], "lowerarm.r": [-0.15, 0.6, 0.78], "hand.r": {"lama": [0, 1, 0.12]},
 			"upperarm.l": [0.2, -0.85, 0.3], "lowerarm.l": [-0.35, 0.55, 0.6],
 			"upperleg.r": [-0.05, -0.8, 0.6], "lowerleg.r": [0, -1, -0.05], "upperleg.l": [0.05, -0.85, -0.5], "lowerleg.l": [0, -1, -0.3]}},
 	]},

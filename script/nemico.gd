@@ -1368,7 +1368,7 @@ func _stoccata(dati_m: Dictionary, tempi: Array) -> void:
 		if not _segnale_dato:   # dal primo fotogramma della preparazione
 			_segnale_dato = true
 			var punta := global_position + Vector2(verso * 14.0, -22.0)   # la mano che stringe la lama
-			_stella_stoccata(Vector2(verso * 16.0, -13.0), carica)   # punta della lama tenuta bassa
+			_stella_stoccata(Vector2(verso * 22.0, -30.0), carica)   # punta della lama, mano accanto alla testa
 			Effetti.scoppio(get_parent(), punta, Color(1.0, 0.98, 0.94), 12, 55.0, 0.35, 0.0, true, 1.3)
 			Suoni.suona("carica", global_position, -6.0, 1.5)
 			if Dispositivo.profilo.get("luci_doppie", true):

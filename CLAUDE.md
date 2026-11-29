@@ -960,13 +960,17 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `segnali_stoccata`, `rotolate_schivate`; copertura della partita `mosse_nemici`.
 - Animazioni: le clip pronte non bastavano (revisione da critico: lama di taglio o dentro il corpo, affondo senza passo,
   schivata "seduta", rotolata alta con la lama nella testa). Pose su misura in `strumenti/crea_manichino.gd` (`COMPOSTE`,
-  "mirata"): Fendente, Affondo, Scatto_Basso (la "rotolata" si vede come uno scatto basso), Balzo_Lungo (schivata);
-  Guardia (parata) e Balzo_Indietro sono composte da clip KayKit. Nelle chiavi mirate: `"bacino": [x, y, z]` =
+  "mirata"): Colpo_Sepolto (montante dal basso che finisce a 45 gradi), Fendente (dall'alto), Affondo (preparazione con
+  la mano accanto alla testa e la punta verso chi gioca), Scatto_Basso (la "rotolata" si vede come uno scatto basso),
+  Balzo_Lungo (schivata), Guardia (lama verticale davanti al petto, piccolo rinculo). Ogni mossa ha una sagoma sua:
+  la revisione segnalava come grave ogni posa chiave uguale fra due mosse. Le clip non a ciclo si campionano 30 volte al
+  secondo interpolando le direzioni nel mondo (`_interpola_direzioni`): interpolando le rotazioni locali la lama
+  oscillava fra una chiave e l'altra. Sei giri di revisione (un Opus doppio, cinque Sonnet). Nelle chiavi mirate: `"bacino": [x, y, z]` =
   spostamento delle anche in frazione della loro altezza; `"hand.r": {"lama": [x, y, z]}` = verso della lama (la mano
   segue l'avambraccio per la parte perpendicolare alla lama: la lama sta di traverso alla mano, non darle la stessa
   direzione dell'avambraccio). `LAMA_RIPOSO` (0, 0, 1) = verso della lama a riposo, misurato sul manichino.
-- Colpo base: `"carica": 0.24` nella scheda = posa ferma della lama alzata prima del colpo (la clip `Sword_Attack` dal
-  secondo 0,3: niente più fotogrammi senza spada all'inizio né lama nella pancia alla fine). Ogni mossa con `carica`
+- Colpo base: `"carica": 0.24` nella scheda = posa ferma della lama bassa dietro prima del montante (prima la clip
+  `Sword_Attack` aveva fotogrammi senza spada all'inizio e la lama nella pancia alla fine). Ogni mossa con `carica`
   parte con `sprite.posa(anim, 0)` e si anima da `_attacca` quando il tempo passa (anche più veloce nelle combinazioni).
 - Misura con 16 Sepolti che sanno tutto (headless, questo computer): fisica 7-10 ms per fotogramma, come senza mosse
   nuove. Il primo fotogramma dopo averne creati 16 insieme misura oltre un secondo: è la misura del motore rimasta
