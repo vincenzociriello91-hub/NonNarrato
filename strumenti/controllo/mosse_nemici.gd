@@ -33,6 +33,11 @@ func _foto(strip: Array) -> void:
 	pezzo.resize(640, 360, Image.INTERPOLATE_NEAREST)   # ingrandita: si guarda a grandezza piena
 	strip.append(pezzo)
 func _nemico(stanza: Node, dx: float, mosse: Array) -> Node2D:
+	var script_nemico: Script = load("res://script/nemico.gd")
+	for x in stanza.find_children("*", "CharacterBody2D", true, false):
+		if x.get_script() == script_nemico:   # anche chi arriva dopo (ondate, vendette): uno alla volta
+			x.remove_from_group("nemici")
+			x.queue_free()
 	var n: Node2D = load("res://script/nemico.gd").new()
 	n.set("tipo", _arg("tipo", "scheletro"))
 	n.set("evocato", true)
@@ -65,11 +70,13 @@ func _vai() -> void:
 		await physics_frame
 	var stanza: Node = p.get("stanza")
 	stanza.set("ondate_attive", false)
-	for n in stanza.get_tree().get_nodes_in_group("nemici"):
-		n.remove_from_group("nemici")
-		n.queue_free()
+	var script_nemico: Script = load("res://script/nemico.gd")
+	for n in stanza.find_children("*", "CharacterBody2D", true, false):
+		if n.get_script() == script_nemico:   # anche quelli fuori dal gruppo (sotterraneo, addormentati)
+			n.remove_from_group("nemici")
+			n.queue_free()
 	g = stanza.get("giocatore")
-	g.position = Vector2(860, 480)   # sotto una torcia
+	g.position = Vector2(905, 480)   # sotto una torcia, lontano dal barile a x 812
 	g.set("velocity", Vector2.ZERO)
 	(g.get("camera") as Camera2D).reset_smoothing()
 	await _attendi(40)
@@ -83,7 +90,7 @@ func _vai() -> void:
 	n.set("_combo_rimasti", 2)
 	await _riga(n, 16, righe)
 	# 2) rotolata attraverso chi gioca
-	n = _nemico(stanza, 30.0, ["rotolata"])
+	n = _nemico(stanza, -30.0, ["rotolata"])   # da sinistra: rotola verso destra, dove c'è spazio
 	await _attendi(2)
 	n.call("_cambia", 4)   # INSEGUE
 	n.call("_inizia_rotolata")

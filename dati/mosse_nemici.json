@@ -4,12 +4,12 @@
 		"nome": "Sepolto",
 		"tetto": 2,
 		"mosse": {
-			"colpo": {"base": true, "animazione": "attacco", "tempi": [0.86, 0.40, 0.56], "danno": 1, "spinta": 190},
+			"colpo": {"base": true, "animazione": "attacco", "tempi": [0.86, 0.40, 0.56], "danno": 1, "spinta": 190, "carica": 0.24},
 			"schivata": {"base": true, "animazione": "schiva"},
 			"parata": {"base": true, "animazione": "parata"},
-			"fendente": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "attacco2", "tempi": [0.71, 0.32, 0.46], "danno": 1, "spinta": 170},
+			"fendente": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "attacco2", "tempi": [0.71, 0.36, 0.5], "danno": 1, "spinta": 170},
 			"rotolata": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "rotola", "durata": 0.4, "velocita": 190},
-			"stoccata": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "combo"}, "animazione": "stoccata", "tempi": [1.35, 0.6, 0.76], "danno": 2, "spinta": 240, "carica": 0.38, "affondo": 160, "portata": 30}
+			"stoccata": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "combo"}, "animazione": "stoccata", "tempi": [1.25, 0.58, 0.76], "danno": 2, "spinta": 240, "carica": 0.38, "affondo": 230, "portata": 10}
 		}
 	}
 }

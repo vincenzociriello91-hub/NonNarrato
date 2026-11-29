@@ -130,6 +130,7 @@ const DITA_DA := "Sword_Idle"
 const FPS_ADATTAMENTO := 30.0
 
 # Clip composte (sullo scheletro KayKit, poi adattate come le altre). Vedi 0.1.33 e 0.1.35 in CLAUDE.md.
+const LAMA_RIPOSO := Vector3(0, 0, 1)   # verso della lama impugnata nel manichino a riposo (mano destra)
 const COMPOSTE := {
 	"Arrampica": {"durata": 1.0, "mirata": true, "chiavi": [
 		{"t": 0.0, "ossa": {
@@ -152,6 +153,112 @@ const COMPOSTE := {
 			"gamba_l": ["Jump_Idle", 0.0], "gamba_r": ["Jump_Idle", 0.0]},
 		{"t": 0.5, "corpo": ["Jump_Idle", 0.53], "anche": ["Idle", 0.0], "braccio_l": ["Cheer", 0.83], "braccio_r": ["Cheer", 0.83],
 			"gamba_l": ["Jump_Idle", 0.53], "gamba_r": ["Jump_Idle", 0.53]},
+	]},
+	# Sepolto (0.1.61): pose su misura, di profilo (+Z avanti, +Y su, +X a sinistra del personaggio), gamba destra avanti.
+	"Fendente": {"durata": 0.71, "mirata": true, "ciclo": false, "chiavi": [
+		{"t": 0.0, "bacino": [0, -0.04, 0], "ossa": {
+			"spine": [0, 1, 0.1], "chest": [0, 1, 0.05], "head": [0, 1, 0.05],
+			"upperarm.r": [-0.3, -0.6, 0.7], "lowerarm.r": [-0.1, 0.2, 1], "hand.r": {"lama": [0, 0.5, 0.85]},
+			"upperarm.l": [0.3, -0.9, 0.2], "lowerarm.l": [0.2, -0.6, 0.6],
+			"upperleg.r": [-0.05, -1, 0.25], "lowerleg.r": [0, -1, 0.05], "upperleg.l": [0.05, -1, -0.2], "lowerleg.l": [0, -1, -0.15]}},
+		{"t": 0.24, "bacino": [0, -0.06, 0], "ossa": {
+			"spine": [0, 1, -0.15], "chest": [0, 1, -0.12], "head": [0, 1, 0.1],
+			"upperarm.r": [-0.2, 0.9, -0.2], "lowerarm.r": [0, 0.4, -0.9], "hand.r": {"lama": [0, -0.6, -0.8]},
+			"upperarm.l": [0.3, -0.2, 0.9], "lowerarm.l": [0.1, 0, 1],
+			"upperleg.r": [-0.05, -0.95, 0.3], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.95, -0.3], "lowerleg.l": [0, -1, -0.2]}},
+		{"t": 0.33, "bacino": [0, -0.08, 0.03], "ossa": {
+			"spine": [0, 1, 0.15], "chest": [0, 1, 0.12], "head": [0, 1, 0.15],
+			"upperarm.r": [-0.15, 0.85, 0.5], "lowerarm.r": [0, 0.7, 0.7], "hand.r": {"lama": [0, 0.8, 0.6]},
+			"upperarm.l": [0.35, -0.4, 0.6], "lowerarm.l": [0.2, -0.3, 0.8],
+			"upperleg.r": [-0.05, -0.85, 0.5], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.9, -0.4], "lowerleg.l": [0, -0.95, -0.3]}},
+		{"t": 0.42, "bacino": [0, -0.13, 0.06], "ossa": {
+			"spine": [0, 1, 0.45], "chest": [0, 1, 0.35], "head": [0, 1, 0.3],
+			"upperarm.r": [-0.15, -0.2, 1], "lowerarm.r": [0, -0.35, 1], "hand.r": {"lama": [0, -0.55, 0.85]},
+			"upperarm.l": [0.4, -0.5, -0.5], "lowerarm.l": [0.2, -0.6, -0.4],
+			"upperleg.r": [-0.05, -0.75, 0.65], "lowerleg.r": [0, -1, 0.05], "upperleg.l": [0.05, -0.8, -0.55], "lowerleg.l": [0, -0.8, -0.55]}},
+		{"t": 0.55, "bacino": [0, -0.12, 0.05], "ossa": {
+			"spine": [0, 1, 0.4], "chest": [0, 1, 0.3], "head": [0, 1, 0.25],
+			"upperarm.r": [-0.15, -0.4, 0.9], "lowerarm.r": [0, -0.5, 0.9], "hand.r": {"lama": [0, -0.6, 0.8]},
+			"upperarm.l": [0.4, -0.6, -0.4], "lowerarm.l": [0.2, -0.7, -0.3],
+			"upperleg.r": [-0.05, -0.75, 0.65], "lowerleg.r": [0, -1, 0.05], "upperleg.l": [0.05, -0.8, -0.55], "lowerleg.l": [0, -0.8, -0.55]}},
+		{"t": 0.71, "bacino": [0, -0.05, 0.02], "ossa": {
+			"spine": [0, 1, 0.15], "chest": [0, 1, 0.1], "head": [0, 1, 0.08],
+			"upperarm.r": [-0.3, -0.6, 0.7], "lowerarm.r": [-0.1, 0.1, 1], "hand.r": {"lama": [0, 0.4, 0.9]},
+			"upperarm.l": [0.3, -0.9, 0.2], "lowerarm.l": [0.2, -0.6, 0.6],
+			"upperleg.r": [-0.05, -0.95, 0.3], "lowerleg.r": [0, -1, 0.05], "upperleg.l": [0.05, -0.95, -0.25], "lowerleg.l": [0, -1, -0.15]}},
+	]},
+	"Affondo": {"durata": 0.86, "mirata": true, "ciclo": false, "chiavi": [
+		{"t": 0.0, "bacino": [0, -0.12, -0.03], "ossa": {
+			"spine": [0, 1, -0.12], "chest": [0, 1, -0.12], "head": [0, 1, 0.15],
+			"upperarm.r": [-0.45, -0.45, -0.75], "lowerarm.r": [-0.05, 0.05, 1], "hand.r": {"lama": [0, 0.08, 1]},
+			"upperarm.l": [0.25, 0.15, 1], "lowerarm.l": [0.05, 0.1, 1],
+			"upperleg.r": [-0.05, -0.8, 0.55], "lowerleg.r": [0, -1, -0.05], "upperleg.l": [0.05, -0.9, -0.4], "lowerleg.l": [0, -1, -0.25]}},
+		{"t": 0.18, "bacino": [0, -0.27, 0.1], "ossa": {
+			"spine": [0, 1, 0.5], "chest": [0, 1, 0.4], "head": [0, 1, 0.35],
+			"upperarm.r": [-0.05, 0.05, 1], "lowerarm.r": [0, 0.03, 1], "hand.r": {"lama": [0, 0.02, 1]},
+			"upperarm.l": [0.3, -0.35, -0.9], "lowerarm.l": [0.1, -0.5, -0.8],
+			"upperleg.r": [-0.05, -0.55, 0.85], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.7, -0.7], "lowerleg.l": [0, -0.7, -0.7]}},
+		{"t": 0.45, "bacino": [0, -0.25, 0.1], "ossa": {
+			"spine": [0, 1, 0.45], "chest": [0, 1, 0.35], "head": [0, 1, 0.3],
+			"upperarm.r": [-0.05, 0.02, 1], "lowerarm.r": [0, 0.0, 1], "hand.r": {"lama": [0, -0.02, 1]},
+			"upperarm.l": [0.3, -0.4, -0.85], "lowerarm.l": [0.1, -0.55, -0.75],
+			"upperleg.r": [-0.05, -0.55, 0.85], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.7, -0.7], "lowerleg.l": [0, -0.7, -0.7]}},
+		{"t": 0.86, "bacino": [0, -0.06, 0.03], "ossa": {
+			"spine": [0, 1, 0.15], "chest": [0, 1, 0.1], "head": [0, 1, 0.08],
+			"upperarm.r": [-0.3, -0.6, 0.7], "lowerarm.r": [-0.1, 0.1, 1], "hand.r": {"lama": [0, 0.4, 0.9]},
+			"upperarm.l": [0.3, -0.9, 0.2], "lowerarm.l": [0.2, -0.6, 0.6],
+			"upperleg.r": [-0.05, -0.9, 0.4], "lowerleg.r": [0, -1, 0.05], "upperleg.l": [0.05, -0.95, -0.3], "lowerleg.l": [0, -1, -0.2]}},
+	]},
+	"Scatto_Basso": {"durata": 0.4, "mirata": true, "ciclo": false, "chiavi": [
+		{"t": 0.0, "bacino": [0, -0.3, 0], "ossa": {
+			"spine": [0, 0.7, 0.7], "chest": [0, 0.6, 0.8], "head": [0, 0.8, 0.6],
+			"upperarm.r": [-0.2, -0.9, -0.3], "lowerarm.r": [0, -0.6, -0.8], "hand.r": {"lama": [0, 0.1, -1]},
+			"upperarm.l": [0.2, -0.6, 0.8], "lowerarm.l": [0.1, -0.3, 0.9],
+			"upperleg.r": [-0.05, -0.6, 0.8], "lowerleg.r": [0, -1, -0.3], "upperleg.l": [0.05, -0.6, -0.8], "lowerleg.l": [0, -0.5, -0.85]}},
+		{"t": 0.2, "bacino": [0, -0.45, 0], "ossa": {
+			"spine": [0, 0.4, 0.9], "chest": [0, 0.3, 0.95], "head": [0, 0.55, 0.85],
+			"upperarm.r": [-0.2, -0.7, -0.7], "lowerarm.r": [0, -0.3, -1], "hand.r": {"lama": [0, 0.15, -1]},
+			"upperarm.l": [0.2, -0.4, 0.9], "lowerarm.l": [0.1, -0.2, 1],
+			"upperleg.r": [-0.05, -0.35, 0.95], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.4, -0.9], "lowerleg.l": [0, -0.2, -1]}},
+		{"t": 0.4, "bacino": [0, -0.25, 0], "ossa": {
+			"spine": [0, 0.8, 0.55], "chest": [0, 0.75, 0.6], "head": [0, 0.9, 0.45],
+			"upperarm.r": [-0.25, -0.9, -0.1], "lowerarm.r": [0, -0.4, 0.9], "hand.r": {"lama": [0, 0.3, 0.95]},
+			"upperarm.l": [0.25, -0.7, 0.6], "lowerarm.l": [0.1, -0.4, 0.9],
+			"upperleg.r": [-0.05, -0.7, 0.7], "lowerleg.r": [0, -1, -0.2], "upperleg.l": [0.05, -0.75, -0.6], "lowerleg.l": [0, -0.7, -0.7]}},
+	]},
+	"Balzo_Lungo": {"durata": 0.33, "mirata": true, "ciclo": false, "chiavi": [
+		{"t": 0.0, "bacino": [0, -0.1, 0], "ossa": {
+			"spine": [0, 1, -0.3], "chest": [0, 1, -0.3], "head": [0, 1, 0.05],
+			"upperarm.r": [-0.3, 0.5, 0.8], "lowerarm.r": [0, 0.8, 0.5], "hand.r": {"lama": [0, 0.95, 0.3]},
+			"upperarm.l": [0.4, -0.3, 0.85], "lowerarm.l": [0.15, -0.1, 1],
+			"upperleg.r": [-0.05, -0.9, 0.4], "lowerleg.r": [0, -1, -0.3], "upperleg.l": [0.05, -0.95, 0.2], "lowerleg.l": [0, -1, -0.35]}},
+		{"t": 0.15, "bacino": [0, 0, 0], "ossa": {
+			"spine": [0, 1, -0.45], "chest": [0, 1, -0.4], "head": [0, 1, 0],
+			"upperarm.r": [-0.3, 0.6, 0.7], "lowerarm.r": [0, 0.9, 0.35], "hand.r": {"lama": [0, 1, 0.15]},
+			"upperarm.l": [0.45, -0.1, 0.9], "lowerarm.l": [0.15, 0.1, 1],
+			"upperleg.r": [-0.05, -0.3, 0.95], "lowerleg.r": [0, -1, 0.15], "upperleg.l": [0.05, -0.5, 0.85], "lowerleg.l": [0, -1, 0.1]}},
+		{"t": 0.33, "bacino": [0, -0.15, 0], "ossa": {
+			"spine": [0, 1, -0.05], "chest": [0, 1, -0.05], "head": [0, 1, 0.08],
+			"upperarm.r": [-0.3, 0.3, 0.9], "lowerarm.r": [0, 0.6, 0.8], "hand.r": {"lama": [0, 0.85, 0.5]},
+			"upperarm.l": [0.35, -0.5, 0.7], "lowerarm.l": [0.15, -0.3, 0.9],
+			"upperleg.r": [-0.05, -0.7, 0.7], "lowerleg.r": [0, -1, -0.2], "upperleg.l": [0.05, -0.8, 0.4], "lowerleg.l": [0, -1, -0.3]}},
+	]},
+	# Nemici (0.1.61, Sepolto): guardia con la lama alzata davanti al busto e balzo all'indietro con spinta e atterraggio.
+	"Guardia": {"durata": 0.4, "ciclo": false, "chiavi": [
+		{"t": 0.0, "corpo": ["Blocking", 0.0], "anche": ["Blocking", 0.0], "braccio_l": ["Blocking", 0.0], "braccio_r": ["Blocking", 0.0],
+			"gamba_l": ["Blocking", 0.0], "gamba_r": ["Blocking", 0.0]},
+		{"t": 0.4, "corpo": ["Dodge_Backward", 0.12], "anche": ["Blocking", 0.0], "braccio_l": ["Dodge_Backward", 0.12],
+			"braccio_r": ["Dodge_Backward", 0.12], "gamba_l": ["Blocking", 0.0], "gamba_r": ["Blocking", 0.0]},
+	]},
+	"Balzo_Indietro": {"durata": 0.6, "ciclo": false, "chiavi": [
+		{"t": 0.0, "corpo": ["Dodge_Backward", 0.0], "anche": ["Jump_Start", 0.25], "braccio_l": ["Dodge_Backward", 0.0],
+			"braccio_r": ["Dodge_Backward", 0.0], "gamba_l": ["Jump_Start", 0.25], "gamba_r": ["Jump_Start", 0.25]},
+		{"t": 0.25, "corpo": ["Dodge_Backward", 0.15], "anche": ["Idle", 0.0], "braccio_l": ["Dodge_Backward", 0.15],
+			"braccio_r": ["Dodge_Backward", 0.15], "gamba_l": ["Jump_Full_Short", 0.45], "gamba_r": ["Jump_Full_Short", 0.45]},
+		{"t": 0.45, "corpo": ["Dodge_Backward", 0.2], "anche": ["Idle", 0.0], "braccio_l": ["Dodge_Backward", 0.2],
+			"braccio_r": ["Dodge_Backward", 0.2], "gamba_l": ["Jump_Full_Short", 0.7], "gamba_r": ["Jump_Full_Short", 0.7]},
+		{"t": 0.6, "corpo": ["Blocking", 0.0], "anche": ["Jump_Land", 0.1], "braccio_l": ["Dodge_Backward", 0.25],
+			"braccio_r": ["Dodge_Backward", 0.25], "gamba_l": ["Jump_Land", 0.1], "gamba_r": ["Jump_Land", 0.1]},
 	]},
 	"Issata": {"durata": 1.0, "ciclo": false, "chiavi": [
 		{"t": 0.0, "corpo": ["Jump_Idle", 0.0], "anche": ["Idle", 0.0], "braccio_l": ["Cheer", 0.83], "braccio_r": ["Cheer", 0.83],
@@ -917,13 +1024,18 @@ func _componi_mirata(scheletro: Skeleton3D, ricetta: Dictionary) -> Animation:
 		var rotazioni := _mira(scheletro, direzioni)
 		for osso: String in tracce:
 			anim.rotation_track_insert_key(tracce[osso], float(chiave["t"]), rotazioni[osso])
-		anim.position_track_insert_key(anche, float(chiave["t"]), scheletro.get_bone_rest(scheletro.find_bone("hips")).origin)
+		var riposo := scheletro.get_bone_rest(scheletro.find_bone("hips")).origin
+		var sposta: Array = chiave.get("bacino", [0, 0, 0])
+		anim.position_track_insert_key(anche, float(chiave["t"]),
+				riposo + Vector3(float(sposta[0]), float(sposta[1]), float(sposta[2])) * riposo.y)
 	return anim
 
 
 static func _specchia(direzioni: Dictionary) -> Dictionary:
 	var fuori := {}
 	for osso: String in direzioni:
+		if direzioni[osso] is Dictionary:
+			continue   # la mano con l'arma non si specchia
 		var v: Array = direzioni[osso]
 		var nome := osso
 		if osso.ends_with(".l"):
@@ -948,7 +1060,26 @@ func _mira(scheletro: Skeleton3D, direzioni: Dictionary) -> Dictionary:
 		var genitore: Transform3D = voce[1]
 		var g := genitore * scheletro.get_bone_rest(i)
 		var nome := scheletro.get_bone_name(i)
-		if direzioni.has(nome):
+		if direzioni.has(nome) and direzioni[nome] is Dictionary:
+			# Mano con l'arma: direzione della lama ("lama"), così l'arma punta dove si vuole
+			# (la lama impugnata a riposo punta in avanti, LAMA_RIPOSO: misurata sul manichino, 0.1.61).
+			var voce_mano: Dictionary = direzioni[nome]
+			var riposo := scheletro.get_bone_global_rest(i).basis.orthonormalized()
+			var yr := riposo.y.normalized()
+			var br := (LAMA_RIPOSO - yr * yr.dot(LAMA_RIPOSO)).normalized()
+			# La lama sta di traverso alla mano: la mano segue l'avambraccio quanto può (la parte della sua
+			# direzione perpendicolare alla lama), così il polso si piega il meno possibile.
+			var bv: Array = voce_mano["lama"]
+			var bt := Vector3(float(bv[0]), float(bv[1]), float(bv[2])).normalized()
+			var yt := g.basis.y.normalized()
+			yt = yt - bt * bt.dot(yt)
+			if yt.length() < 0.2:
+				yt = Vector3(0, -bt.z, bt.y)   # avambraccio lungo la lama: pugno sotto la lama
+			yt = yt.normalized()
+			var da := Basis(yr.cross(br), yr, br)
+			var a := Basis(yt.cross(bt), yt, bt)
+			g.basis = (a * da.inverse()) * riposo
+		elif direzioni.has(nome):
 			var v: Array = direzioni[nome]
 			var d := Vector3(float(v[0]), float(v[1]), float(v[2])).normalized()
 			g.basis = Basis(Quaternion(g.basis.y.normalized(), d)) * g.basis

@@ -1152,8 +1152,8 @@ func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false, nuov
 	var anim := String(dati_m.get("animazione", "attacco"))
 	if not sprite.ha(anim):
 		anim = "attacco"
-	if mossa == "stoccata":
-		sprite.posa(anim, 0.0)   # la lama tirata indietro: resta ferma finché la stoccata non parte
+	if float(dati_m.get("carica", 0.0)) > 0.0:
+		sprite.posa(anim, 0.0)   # la lama tirata indietro: resta ferma finché il colpo non parte (vedi _attacca)
 	else:
 		sprite.riproduci(anim, true, 1.0 / COMBO_VELOCE if concatenato else 1.0)   # i colpi concatenati sono più rapidi: anche il disegno
 
@@ -1164,6 +1164,11 @@ func _attacca(g: Giocatore) -> void:
 	if _affondo and _t_stato < float(tempi[1]) and not (is_on_wall() or _vuoto_davanti()):
 		velocity.x = verso * AFFONDO_VELOCITA  # passo in avanti mentre carica il colpo
 	var dati_m := MosseNemici.mossa(tipo, mossa)
+	# Mosse con preparazione ("carica" nella scheda): la posa ferma della lama alzata, poi il colpo vero.
+	var carica := float(dati_m.get("carica", 0.0)) * (COMBO_VELOCE if _veloce else 1.0)
+	var anim := String(dati_m.get("animazione", "attacco"))
+	if carica > 0.0 and _t_stato >= carica and sprite.animazione == anim and not sprite.in_corso and sprite.fotogramma == 0:
+		sprite.riproduci(anim, true, 1.0 / COMBO_VELOCE if _veloce else 1.0)
 	if mossa == "stoccata":
 		_stoccata(dati_m, tempi)
 	if _finta and _t_stato >= FINTA_MOMENTO:
@@ -1286,9 +1291,13 @@ func _schiva_indietro(velocita: float, salto: float, durata: float) -> void:
 
 
 func _spazio_dietro(g: Giocatore) -> bool:
-	# Dietro chi gioca c'è pavimento e niente muro: ci si può rotolare.
+	# Dietro chi gioca c'è pavimento e niente muro, cassa o barile per tutta la strada: ci si può rotolare.
+	var m := MosseNemici.mossa(tipo, "rotolata")
+	var corsa := float(m.get("velocita", 190.0)) * float(m.get("durata", 0.4)) + mezza_larghezza() + 4.0
+	if verso * (g.global_position.x - global_position.x) + 20.0 > corsa:
+		return false   # chi gioca è troppo lontano: la rotolata finirebbe davanti a lui
 	var spazio := get_world_2d().direct_space_state
-	var arrivo := Vector2(g.global_position.x + verso * 36.0, global_position.y)
+	var arrivo := Vector2(global_position.x + verso * corsa, global_position.y)
 	var muro := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -16), arrivo + Vector2(verso * 10.0, -16),
 			Effetti.S_MONDO | Effetti.S_OGGETTI)
 	muro.exclude = [get_rid()]
@@ -1336,19 +1345,17 @@ func _stoccata(dati_m: Dictionary, tempi: Array) -> void:
 		if not _segnale_dato and _t_stato >= carica * 0.3:
 			_segnale_dato = true
 			var punta := global_position + Vector2(verso * 14.0, -22.0)   # la mano che stringe la lama
-			Effetti.scoppio(get_parent(), punta, Color(1.0, 0.92, 0.75), 7, 45.0, 0.3, 0.0, true, 0.8)
+			Effetti.scoppio(get_parent(), punta, Color(1.0, 0.98, 0.94), 12, 55.0, 0.35, 0.0, true, 1.3)
 			Suoni.suona("carica", global_position, -6.0, 1.5)
 			if Dispositivo.profilo.get("luci_doppie", true):
-				var lampo := Effetti.luce(Color(1.0, 0.9, 0.7), 22.0, 1.2, 12.0)
+				var lampo := Effetti.luce(Color(1.0, 0.97, 0.92), 30.0, 1.8, 12.0)
 				lampo.position = punta - global_position
 				add_child(lampo)
 				var tw := lampo.create_tween()
-				tw.tween_property(lampo, "energy", 0.0, 0.3)
+				tw.tween_property(lampo, "energy", 0.0, 0.35)
 				tw.tween_callback(lampo.queue_free)
 			Rapporto.conta("segnali_stoccata")
 		return
-	if sprite.animazione == "stoccata" and not sprite.in_corso and sprite.fotogramma == 0:
-		sprite.riproduci("stoccata", true)
 	if _t_stato < float(tempi[1]) + 0.05 and not (is_on_wall() or _vuoto_davanti() or _corpo_davanti()):
 		velocity.x = verso * float(dati_m.get("affondo", 160.0))
 
