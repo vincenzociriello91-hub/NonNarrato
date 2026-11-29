@@ -1337,6 +1337,29 @@ func _fine_rotolata() -> void:
 	_t_ricarica = 0.0         # e colpisce subito
 
 
+func _stella_stoccata(dove: Vector2, durata: float) -> void:
+	# Il segnale della stoccata: una stella bianca sulla punta della lama, che si accende e si spegne durante la
+	# preparazione. Senza luci (CanvasItemMaterial senza ombre): si legge anche al buio, come la scia di una lama.
+	var stella := Polygon2D.new()
+	var punti := PackedVector2Array()
+	for k in 8:
+		var r := 7.0 if k % 2 == 0 else 1.6
+		punti.append(Vector2.from_angle(TAU * k / 8.0 + PI / 4.0 * float(k % 2 == 0)) * r)
+	stella.polygon = punti
+	stella.color = Color(1.0, 0.97, 0.9)
+	stella.material = Catena.materiale()
+	stella.position = dove
+	stella.z_index = 3
+	stella.scale = Vector2.ONE * 0.2
+	add_child(stella)
+	var tw := stella.create_tween()
+	tw.tween_property(stella, "scale", Vector2.ONE * 1.2, durata * 0.45)
+	tw.parallel().tween_property(stella, "rotation", PI / 4.0, durata * 0.9)
+	tw.tween_property(stella, "scale", Vector2.ONE * 0.6, durata * 0.45)
+	tw.parallel().tween_property(stella, "modulate:a", 0.0, durata * 0.45)
+	tw.tween_callback(stella.queue_free)
+
+
 func _stoccata(dati_m: Dictionary, tempi: Array) -> void:
 	# Mossa firma del Sepolto: lama tirata indietro e un lampo (il suo segnale), poi un affondo lungo.
 	var carica := float(dati_m.get("carica", 0.38))
@@ -1345,6 +1368,7 @@ func _stoccata(dati_m: Dictionary, tempi: Array) -> void:
 		if not _segnale_dato and _t_stato >= carica * 0.3:
 			_segnale_dato = true
 			var punta := global_position + Vector2(verso * 14.0, -22.0)   # la mano che stringe la lama
+			_stella_stoccata(Vector2(verso * 16.0, -13.0), carica)   # punta della lama tenuta bassa
 			Effetti.scoppio(get_parent(), punta, Color(1.0, 0.98, 0.94), 12, 55.0, 0.35, 0.0, true, 1.3)
 			Suoni.suona("carica", global_position, -6.0, 1.5)
 			if Dispositivo.profilo.get("luci_doppie", true):
