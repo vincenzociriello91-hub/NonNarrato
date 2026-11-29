@@ -86,7 +86,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    `CLAUDE.md`; controllo in `test/prova.gd`. Insieme, i punti dei rapporti della Odin (issue #12 e #14, fase 11.5).
    Fatta nella 0.1.57 (provata sul computer; sulla Odin da provare quando è accesa: `--es nonnarrato_bot partita`).
 8. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
-   telecamera per stanza.
+   telecamera per stanza. Via di mezzo decisa da Vincenzo il 29/11/2026: stanze del tema di ogni livello mescolate solo
+   dentro quel livello, lungo una traccia con le parti fisse (ingresso, frammenti, mid boss, boss, storia).
 9. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
 10. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
@@ -388,9 +389,10 @@ passaggio) che porta al successivo; passaggio fra livelli e fra mondi (velo, car
 nemici che segue); salvataggio a metà mondo (si riprende dal livello raggiunto); mid boss alla fine di ogni livello e boss
 alla fine del mondo come "porte" da superare; schermata di passaggio col nome del livello. Da decidere con Vincenzo prima
 di partire, perché non è scritto da nessuna parte: livelli fatti a mano (come Blasphemous) o stanze messe insieme a caso a
-ogni sogno da pezzi fatti a mano (come Dead Cells). Scelta di Claude (29/11/2026), che Vincenzo può cambiare: il modello
-Dead Cells, perché è un roguelike (ogni sogno diverso) e il progetto del Mondo 1 regge così: i livelli hanno un tema fisso,
-le stanze sono fatte a mano e si mescolano, le stanze dei frammenti, dei mid boss e dei boss sono sempre presenti (fase 14.1).
+ogni sogno da pezzi fatti a mano (come Dead Cells). Decisione di Vincenzo (29/11/2026): la via di mezzo. Ogni livello
+ha il suo tema e le sue stanze fatte a mano (le stanze di un livello non finiscono mai in un altro livello o mondo); a ogni
+sogno si mescolano solo dentro lo stesso livello, lungo una traccia fissa: ingresso, stanze dei frammenti, mid boss, boss e
+passaggi della storia restano sempre al loro posto, cambia ciò che sta in mezzo (fase 14.1).
 
 ### Fase 9.2, sistema dei boss
 Su La Penitenza (8.1); il boss di prova esiste solo nelle prove automatiche, perché nella stanza di prova c'è solo La

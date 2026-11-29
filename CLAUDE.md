@@ -102,6 +102,9 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Nessun punto delle issue lasciato indietro: prima di passare oltre si controlla che ogni punto di ogni issue sia fatto o
   in roadmap prima del Mondo 1 (testi originali in `docs/comandi/`).
 - Il Mondo 1 si crea per ultimo, dopo tutte le basi; poi, uno alla volta, i mondi successivi.
+- Decisione di Vincenzo (29/11/2026, riga 8, fase 14.1): livelli "via di mezzo". Ogni mondo e ogni livello hanno il loro
+  tema e le loro stanze fatte a mano; a ogni sogno le stanze si mescolano solo dentro lo stesso livello, lungo una traccia
+  fissa (ingresso, frammenti, mid boss, boss, passaggi della storia sempre al loro posto). Un solo sistema per tutti i mondi.
 - Decisione di Vincenzo (29/11/2026): "andiamo avanti per tutta la coda fino al punto 44, non aspettiamo nessun
   report". Le righe 6-44 si fanno di fila senza fermarsi ad aspettare rapporti del Pixel o della Odin (si leggono se ci
   sono, ma non si aspettano). Ci si ferma comunque prima della riga 45 (Mondo 1) e per i motivi già scritti (dominio
