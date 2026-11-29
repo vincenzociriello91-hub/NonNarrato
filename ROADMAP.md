@@ -117,7 +117,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 42. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
 43. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
     rete, lingua inglese, licenze e riconoscimenti dentro il gioco.
-44. [ ] 13.2 Regole e controlli di composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
+44. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
+    composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
 45. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
 46. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
