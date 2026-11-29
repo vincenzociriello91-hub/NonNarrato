@@ -22,7 +22,13 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Consiglio accettato: una stanza perfetta, poi si cresce. Non accumulare funzioni prima che la base sia solida.
 - Nomi del gioco e del repository: provvisori.
 - Dispositivi di prova: AYN Odin 2 Portal (controller integrato) e Pixel 8 Pro (touch). La salute della Odin viene prima di tutto.
-- Decisione di Vincenzo (26/11/2026): "la Odin per il momento non la consideriamo". Niente prove a distanza sulla Odin finché non lo dice lui; si prova sul Pixel (rapporti da Drive).
+- Decisione di Vincenzo (29/11/2026, issue #10, sostituisce quella del 26/11 "la Odin per il momento non la consideriamo"):
+  la Odin è di nuovo inclusa. A ogni versione la chat di dialogo aggiorna l'app sulla Odin, fa girare il bot e passa il
+  rapporto con un'issue; i rapporti sono anche su Drive in `Odin2_report/NonNarrato` (`odin_rapporto_AAAAMMGG_HHMMSS.json`)
+  e si leggono come quelli del Pixel.
+- Revisione esterna (Vincenzo, 29/11/2026, issue #9): dopo ogni versione un'altra IA (Gemini) rivede le modifiche e i punti
+  arrivano in un'issue. Lezione: una prova non deve ripetere la stessa logica del codice che controlla (altrimenti non può
+  mai fallire).
 
 ## Decisioni di Vincenzo (26/11/2026, elenco da fare in tre versioni)
 
@@ -96,7 +102,7 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Nessun punto delle issue lasciato indietro: prima di passare oltre si controlla che ogni punto di ogni issue sia fatto o
   in roadmap prima del Mondo 1 (testi originali in `docs/comandi/`).
 - Il Mondo 1 si crea per ultimo, dopo tutte le basi; poi, uno alla volta, i mondi successivi.
-- Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 44 della roadmap) Claude si
+- Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 45 della roadmap) Claude si
   ferma, lo avvisa e aspetta il suo ok. Il "via per tutta la coda" non vale per quella riga.
 
 ## Procedura

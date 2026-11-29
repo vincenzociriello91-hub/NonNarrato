@@ -8,7 +8,7 @@ fasi (5.1, 11.4, 12.2...) sono gli stessi di prima: `CLAUDE.md`, le issue e le n
 ## Testi originali
 
 Questa roadmap riassume. I comandi di Vincenzo sono copiati interi, con i commenti di chiusura, in `docs/comandi/`
-(`issue_01.md` ... `issue_08.md`); il progetto del Mondo 1 anche in `docs/mondo1_progetto.md`. **Prima di ogni fase si
+(`issue_01.md` ... `issue_10.md`); il progetto del Mondo 1 anche in `docs/mondo1_progetto.md`. **Prima di ogni fase si
 rilegge per intero il testo da cui viene, e se un dettaglio manca qui vale il testo originale.**
 
 | Fasi | Testo originale |
@@ -18,6 +18,7 @@ rilegge per intero il testo da cui viene, e se un dettaglio manca qui vale il te
 | 10.1, 10.2 e la guida di stile | issue #2 |
 | 11.3, 11.5 (rapporti), 11.6 | issue #3 |
 | 11.4 | issue #8 |
+| 11.7, regola sulla Odin | issue #9 (revisione di Gemini), issue #10 (rapporto e regola della Odin) |
 | 13.1, 13.2, 11.0, regole su riferimenti e siti bloccati | issue #7 parte A (= issue #6); note delle versioni 0.1.48 e 0.1.49 |
 | 12.1-12.6 | issue #7 parte B (= issue #5), `docs/mondo1_progetto.md` |
 
@@ -38,10 +39,11 @@ rilegge per intero il testo da cui viene, e se un dettaglio manca qui vale il te
   nuova; si controllano le issue aperte, e le issue nuove entrano in questo elenco in ordine di numero, dopo aver
   controllato che il punto non ci sia già; nel commento di chiusura si scrive punto per punto "fatto", "messo in roadmap"
   o "già presente, saltato".
-- La Odin resta esclusa dalle prove finché Vincenzo non dice altrimenti. Mai provati: i tasti fisici di un controller vero
-  (sulla Odin solo tastiera simulata e tocco); si provano appena Vincenzo riammette la Odin o collega un controller al Pixel.
-  Quando la Odin torna: riverificare lì tutto ciò che è arrivato dopo la 0.1.4 (l'ultima provata a distanza), cioè
-  Vulkan, figure in doppia definizione, bagliore e raggi, livello "ultra" (pensato per GPU Adreno come la sua), plugin.
+- Dal 29/11/2026 la Odin è di nuovo inclusa (issue #10): a ogni versione la chat di dialogo aggiorna l'app sulla Odin, fa
+  girare il bot e passa il rapporto con un'issue; i rapporti sono anche su Drive in `Odin2_report/NonNarrato`
+  (`odin_rapporto_AAAAMMGG_HHMMSS.json`) e si leggono come quelli del Pixel (ciò che mostrano entra nella fase 11.5). Da
+  riverificare sulla Odin tutto ciò che è arrivato dopo la 0.1.4: Vulkan, figure in doppia definizione, bagliore e raggi,
+  livello "ultra" (pensato per GPU Adreno come la sua), plugin, e i tasti fisici del controller integrato (mai premuti).
 - Regola di Vincenzo (29/11/2026): le basi (tutti i sistemi e i pilastri del gioco) devono essere le più solide e complete
   possibili; ogni meccanica di un mondo diventa prima un sistema generico delle basi; nessun punto delle issue resta
   indietro; il Mondo 1 si crea per ultimo, poi i mondi successivi uno alla volta.
@@ -73,62 +75,64 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    raggiunge è nella riga 4.
 4. [ ] 11.6 Ciò che la partita completa del bot non raggiunge: arrivare alla quarta ondata e finire un sogno, ripiano
    in alto, armi e mosse usate solo in alcune partite.
-5. [ ] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1).
-6. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
+5. [ ] 11.7 Revisione esterna (issue #9) e rapporti della Odin (issue #10): prova delle porte che non può fallire,
+   troppi nodi per blocco e luci legate al profilo, colori delle munizioni nell'HUD; controlli sulla Odin.
+6. [ ] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1).
+7. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
    telecamera per stanza.
-7. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
-8. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
-9. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
-10. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
-11. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
-12. [ ] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
-13. [ ] 5.3 Ambiente come arma.
-14. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
-15. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
-16. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
-17. [ ] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
-18. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
-19. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
-20. [ ] 15.10 Arene che si chiudono e stanze a ondate.
-21. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
-22. [ ] 6.1 Quaderno di regole per ogni personaggio.
-23. [ ] 6.2 Nemici che si comportano da gruppo.
-24. [ ] 6.3 Nemesi più profonde.
-25. [ ] 6.4 Il protagonista impara.
-26. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
-27. [ ] 7.2 Albero delle abilità, armi che si evolvono.
-28. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
+8. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
+9. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
+10. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
+11. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
+12. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
+13. [ ] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
+14. [ ] 5.3 Ambiente come arma.
+15. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
+16. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
+17. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
+18. [ ] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
+19. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
+20. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
+21. [ ] 15.10 Arene che si chiudono e stanze a ondate.
+22. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
+23. [ ] 6.1 Quaderno di regole per ogni personaggio.
+24. [ ] 6.2 Nemici che si comportano da gruppo.
+25. [ ] 6.3 Nemesi più profonde.
+26. [ ] 6.4 Il protagonista impara.
+27. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
+28. [ ] 7.2 Albero delle abilità, armi che si evolvono.
+29. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
     equilibrio della crescita.
-29. [ ] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
-30. [ ] 8.1 Mid boss La Penitenza.
-31. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
-32. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
-33. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
-34. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
+30. [ ] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
+31. [ ] 8.1 Mid boss La Penitenza.
+32. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
+33. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
+34. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
+35. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
     versione all'altra.
-35. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
-36. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
-37. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
-38. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
+36. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
+37. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
+38. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
+39. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
     dopo, predisposizione del salvataggio nel cloud.
-39. [ ] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
-40. [ ] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
-41. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
-42. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
-43. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
+40. [ ] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
+41. [ ] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
+42. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
+43. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
+44. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
     rete, lingua inglese, licenze e riconoscimenti dentro il gioco.
-44. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
+45. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
-45. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-46. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-47. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-48. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-49. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-50. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
+46. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+47. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+48. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+49. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+50. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+51. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
     mid boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi, sulle basi già
     pronte.
-51. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
+52. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
 
 ---
 
@@ -207,6 +211,22 @@ Dalle partite complete della 0.1.53 sul computer (seme 4242, memoria pulita e me
 - Usate solo in alcune partite: alcune armi da mischia (bipenne, pugnale, mani nude), la parata con lo scudo, la presa della
   cassa, la lastra fragile "crollo1". In ogni partita completa il bot deve provare tutto almeno una volta.
 - La cassa della balconata a volte resta in alto (x 2569) con un mago vicino: il perché ora è nel rapporto.
+- Sulla Odin (issue #10) le morti del bot crescono di versione in versione mentre i nemici crescono con la memoria: 2 nella
+  0.1.45, 3 nella 0.1.46, 6 nella 0.1.52 (0 controlli falliti, 0 errori del motore, 61,9 FPS medi). Stessa domanda: equilibrio
+  o difetto.
+
+### Fase 11.7, revisione esterna di Gemini (issue #9) e controlli sulla Odin (issue #10)
+- La prova "archi e porte del muro hanno un pavimento sotto" ripete la condizione di `Stanza._porte_senza_pavimento` dopo che
+  questa ha già cambiato in muro le porte sbagliate: non può fallire. Rifarla con una condizione indipendente (quante porte
+  vengono cambiate e quali, prima della trasformazione; oppure il navigatore arriva davanti a ogni porta rimasta). Lezione
+  in `CLAUDE.md`: una prova non ripete la logica del codice che controlla.
+- `_bordi`, piattaforme, pilastri e lastre fragili creano 5-7 nodi ciascuno (ColorRect e Sprite2D) e la 0.1.49 ha aggiunto
+  5 luci: disegnarli con un solo nodo per blocco o per stanza (`_draw()` o shader) e legare le luci nuove a
+  `Dispositivo.profilo`; misurare FPS e fotogrammi peggiori prima e dopo (bot sul computer e rapporti) e scriverli nella nota.
+- `Hud._su_armi`: con l'arma scarica crea un tween nuovo senza fermare il vecchio (colore che trema o resta rosso cambiando
+  arma in fretta): tenere il riferimento e fermarlo, con un controllo in `test/prova.gd` (due cambi rapidi, alla fine bianco).
+- Odin: leggere i rapporti in `Odin2_report/NonNarrato`; riverificare Vulkan, figure in doppia definizione, bagliore, raggi,
+  livello "ultra", plugin e tasti fisici del controller (con l'aiuto della chat di dialogo, che ha il connettore Odin).
 
 ### Fase 13.1, oggetti e arredi; armi e armature in mano
 - Difetti segnalati come minori nella revisione della 0.1.48 e mai corretti: sarcofago ancora liscio; piattaforma del
@@ -384,7 +404,7 @@ Nomi del gioco e del repository oggi provvisori (decisione del 25/11/2026). Requ
 ---
 
 ## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
-Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte per ultimo, dopo tutte le basi (righe 1-43). **Il
+Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte per ultimo, dopo tutte le basi (righe 1-44). **Il
 progetto completo è in `docs/mondo1_progetto.md`** (copia fedele dell'issue #7 parte B): ogni fase si fa su quel testo,
 punto per punto (Cariddi Fame → Voracità, atmosfera di ogni livello, Camera della Morte, le tre Sirene con lira, flauto e
 voce, segnali e tintinnii di Colapesce, fasi dell'Olandese, comportamenti e virtù → vizio dei nemici deboli, effetti di
