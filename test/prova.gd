@@ -2853,6 +2853,13 @@ func _prova_figure() -> void:
 	await _fotogrammi(6)
 
 
+# Lunghezze vere delle armi in mano, in metri (umano di 1,8 m): spade a una mano 0,7-1,25, pugnali 0,25-0,55, spadoni
+# 1,1-1,9, asce a una mano 0,45-1,1, bipenni 0,8-1,7, bastoni 1,2-2,1, bacchette 0,25-0,7.
+const LUNGHEZZE_ARMI := {"spada": [0.7, 1.25], "stocco": [0.7, 1.3], "spada_bronzo": [0.6, 1.2], "pugnale": [0.25, 0.55],
+		"spadone": [1.1, 1.9], "ascia": [0.45, 1.1], "ascia_bronzo": [0.45, 1.1], "bipenne": [0.8, 1.7], "bastone": [1.2, 2.1],
+		"bacchetta": [0.25, 0.7]}
+
+
 func _prova_impugnature(sk: Skeleton3D) -> void:
 	# Issue #1 (Vincenzo, 0.1.40 sul Pixel): la spada era tenuta dalla punta. Ogni arma: manico in mano, punta verso
 	# fuori; la forma lo conferma (guardia delle lame vicino alla mano, testa di asce e bastoni dalla parte della punta).
@@ -2861,6 +2868,8 @@ func _prova_impugnature(sk: Skeleton3D) -> void:
 	var teste := ["ascia", "ascia_bronzo", "bipenne", "bastone"]
 	var armi := 0
 	var storte: Array = []
+	var misure: Array = []
+	var fuori_scala: Array = []
 	for mi: MeshInstance3D in sk.find_children("*", "MeshInstance3D", true, false):
 		if not mi.has_meta("punta"):
 			continue
@@ -2894,7 +2903,16 @@ func _prova_impugnature(sk: Skeleton3D) -> void:
 			ok = ok and (verso_punta if fonte in teste else not verso_punta)
 		if not ok:
 			storte.append("%s (%s) t %.2f asse %.2f" % [mi.name, fonte, t, dall_asse])
+		# Resto della 11.1 (riga 6 della roadmap): ogni arma alla stessa scala del corpo (umano di 1,8 m), con la sua
+		# lunghezza vera in metri dentro una tolleranza dichiarata per tipo (fonte del modello).
+		misure.append("%s %.2f" % [fonte, lungo])
+		if LUNGHEZZE_ARMI.has(fonte):
+			var limiti: Array = LUNGHEZZE_ARMI[fonte]
+			if lungo < float(limiti[0]) or lungo > float(limiti[1]):
+				fuori_scala.append("%s (%s) %.2f m, ammessi %.2f-%.2f" % [mi.name, fonte, lungo, limiti[0], limiti[1]])
 	_verifica("armi impugnate dal manico con la punta verso fuori", armi >= 16 and storte.is_empty(), "%d armi, storte %s" % [armi, storte])
+	_verifica("armi alla stessa scala del corpo (lunghezza vera per tipo)", fuori_scala.is_empty(),
+			"fuori scala %s; misure %s" % [str(fuori_scala), ", ".join(misure)])
 	# Elmi e cappelli sull'osso della testa e dritti (l'alto del modello verso l'alto a riposo); vestiti legati allo scheletro.
 	var fuori_posto: Array = []
 	for mi: MeshInstance3D in sk.find_children("*", "MeshInstance3D", true, false):

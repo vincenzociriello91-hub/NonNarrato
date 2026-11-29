@@ -144,7 +144,9 @@ func _crea_tavoletta() -> void:
 		var segno := Polygon2D.new()
 		segno.polygon = PackedVector2Array([Vector2(0, -7), Vector2(1, -3), Vector2(3, -5), Vector2(3, -1), Vector2(2, 2), Vector2(-2, 2),
 				Vector2(-3, -1), Vector2(-3, -4), Vector2(-1, -3)])   # tre lingue: una fiamma, non una goccia
-		segno.color = c.darkened(0.25)   # fiammella incisa e dipinta: niente più gocce luminose (revisione 0.1.48)
+		# Fiammella incisa e dipinta, con la vernice sbiadita sulla pietra (revisione 0.1.48: colori troppo accesi): il
+		# colore resta riconoscibile, ma metà è il grigio della pietra.
+		segno.color = c.lerp(Color(0.34, 0.32, 0.37), 0.45).darkened(0.15)
 		segno.material = Effetti.materiale_luminoso()
 		segno.light_mask = 0
 		segno.position = tavoletta + Vector2(-11.0 + 11.0 * i, -14.0)

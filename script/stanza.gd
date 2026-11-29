@@ -69,6 +69,10 @@ const ARREDI := [
 	["rocce", Vector2(470, 1040), Effetti.L_DAVANTI, -22], ["ossa_mucchio", Vector2(380, 1120), Effetti.L_DAVANTI, -22],
 	["sarcofago", Vector2(1170, 1040), Effetti.L_DAVANTI, -24], ["rocce", Vector2(100, 1040), Effetti.L_DAVANTI, -22],
 	["rampicante_corto", Vector2(1030, 700), Effetti.L_DAVANTI, -44],
+	# Sotterraneo meno vuoto (revisione 0.1.48): ossa sulla lastra sopra lo stanzino, una catena caduta prima della vasca,
+	# monete accanto al sarcofago della camera est.
+	["ossa", Vector2(262, 1040), Effetti.L_DAVANTI, -22], ["catena", Vector2(528, 1040), Effetti.L_DAVANTI, -22],
+	["monete", Vector2(1100, 1040), Effetti.L_DAVANTI, -22],
 ]
 # Galleria: piattaforme attraversabili (x, y, larghezza) e lastre che crollano (nome, x sinistra, y).
 const PIATTAFORME_GALLERIA := [[2016, 312, 64]]
@@ -657,6 +661,7 @@ func _chiudi_blocchi_appesi() -> void:
 		add_child(ombra)
 
 
+const CANDELE_LAMPADARIO := [-19.0, -14.0, -1.0, 14.0, 19.0]   # punte delle candele dal punto d'aggancio (foglio "lampadario")
 const LUCI_ATMOSFERA := "luci_atmosfera"   # luci che non vengono da una fiamma: legate al profilo (luce di riempimento)
 var _disegni := {}   # "z|maschera" -> Rettangoli (issue #9: un nodo per livello di disegno invece di un ColorRect a pezzo)
 
@@ -755,8 +760,11 @@ func _decorazioni() -> void:
 			# basso e piatta sembrava un cespuglio). La cella è ritagliata sul disegno: l'aggancio non cambia.
 			s.flip_v = true
 		if a[0] == "lampadario":
+			# Candele accese (revisione 0.1.48: erano spente) e la luce alla loro altezza, non sopra il lampadario.
+			for dx: float in CANDELE_LAMPADARIO:
+				_fiamma(a[1] + Vector2(dx, 31.0), 0.3)
 			var lume := Effetti.luce(Color(1.0, 0.72, 0.4), 120.0, 1.1, 50.0)
-			lume.position = a[1] + Vector2(0, -14)
+			lume.position = a[1] + Vector2(0, 26)
 			add_child(Ombra.luce(lume))
 		elif a[2] == Effetti.L_SFONDO:
 			s.modulate = Color(0.8, 0.8, 0.86)
@@ -924,6 +932,12 @@ func _galleria() -> void:
 	montacarichi.carrucola = 30.0
 	add_child(montacarichi)
 	meccanismi["montacarichi"] = montacarichi
+	# La fessura del montacarichi nel pavimento: in basso lo spessore delle assi ci sta dentro (revisione 0.1.48: le assi
+	# sembravano piantate nella pietra); quando sale resta il vano scuro, bordato di ferro.
+	var mezzo_vano := PiattaformaMobile.LARGHEZZA * 0.5 + 2.0
+	_rettangolo(Rect2(montacarichi.position.x - mezzo_vano, PAVIMENTO - 1.0, mezzo_vano * 2.0, 11.0), Color(0.03, 0.025, 0.04, 0.85), -8)
+	for lato: float in [-mezzo_vano - 1.0, mezzo_vano]:
+		_rettangolo(Rect2(montacarichi.position.x + lato, PAVIMENTO - 2.0, 1.0, 12.0), Color(0.3, 0.29, 0.33), -8, Effetti.L_DAVANTI)
 	# Trave di legno con due carrucole di ferro, una per corda (0.1.48, revisione: prima una barra grigia liscia).
 	var trave := Sprite2D.new()
 	trave.centered = false

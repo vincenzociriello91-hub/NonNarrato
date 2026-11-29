@@ -146,15 +146,23 @@ func _disegna_legno() -> void:
 	bordo.light_mask = Effetti.L_DAVANTI
 	_disegno.add_child(bordo)
 	if orizzontali:
+		# Chiodi messi a mano: un po' storti e non tutti uguali (revisione 0.1.48: troppo regolari), sempre gli stessi per
+		# ogni struttura (seme dal nome), tutti in un solo nodo.
+		var caso := RandomNumberGenerator.new()
+		caso.seed = hash(nome + "chiodi")
+		var chiodi_nodo := Rettangoli.new()
+		chiodi_nodo.light_mask = Effetti.L_DAVANTI
+		_disegno.add_child(chiodi_nodo)
 		for i in assi:
 			var mezzo := (misura.x / assi) * (i + 0.5)
 			for y: float in [3.0, misura.y - 4.0]:
-				var chiodo := Polygon2D.new()
-				chiodo.polygon = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
-				chiodo.color = Color(0.36, 0.34, 0.38)
-				chiodo.position = Vector2(roundf(mezzo), y)
-				chiodo.light_mask = Effetti.L_DAVANTI
-				_disegno.add_child(chiodo)
+				if caso.randf() < 0.15:
+					continue   # un chiodo perso
+				var dove := Vector2(roundf(mezzo + caso.randf_range(-2.5, 2.5)), y + float(caso.randi_range(-1, 1)))
+				var tono := caso.randf_range(0.28, 0.42)
+				chiodi_nodo.aggiungi(Rect2(dove, Vector2(1, 1)), Color(tono, tono * 0.92, tono * 0.9))
+				if caso.randf() < 0.3:
+					chiodi_nodo.aggiungi(Rect2(dove + Vector2(1, 0), Vector2(1, 1)), Color(0.25, 0.17, 0.12, 0.8))   # ruggine
 
 
 

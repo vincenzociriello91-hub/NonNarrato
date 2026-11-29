@@ -1,5 +1,18 @@
 # Novità di NonNarrato
 
+## 0.1 — Oggetti e arredi rifiniti
+
+- **Sarcofago scolpito**: sul coperchio c'è la figura distesa del defunto con la spada sul petto (prima era una cassa liscia).
+- **Libreria con libri di colori diversi** su ogni ripiano, un po' storti come in una libreria vera.
+- **Staffe degli stendardi in ferro scuro e in bronzo** (prima chiare e tutte uguali).
+- **Lampadario con le candele accese**, e la sua luce viene dalle candele.
+- **Montacarichi**: in basso le assi entrano nella fessura del pavimento, bordata di ferro, invece di sembrare piantate nella pietra.
+- **Chiodi delle assi messi a mano**, un po' storti, qualcuno arrugginito o perso.
+- **Segni della tavoletta dei bracieri** dipinti e sbiaditi sulla pietra, non più accesi come lampadine (il colore si riconosce ancora).
+- **Muro crepato rifatto**: una crepa vera e due mattoni caduti, al posto delle linee nere sottili.
+- **Forzieri un po' più leggibili al buio**, **dardi del ripiano più chiari** e **freccia in volo più leggibile** (punta di ferro, asta chiara, piume).
+- **Sotterraneo meno vuoto**: ossa, una catena caduta e qualche moneta.
+
 ## 0.1 — Stanza più leggera e controlli più onesti (revisioni esterne)
 
 - **Stanza più leggera da disegnare**: bordi, contorni e ombre di blocchi, piattaforme e pilastri, e le maglie delle catene, ora li disegnano pochi pezzi invece di uno per ogni rettangolo o maglia. La stanza è passata da circa 2200 a circa 1400 pezzi, con lo stesso aspetto: conta per i livelli grandi che arriveranno.

@@ -661,10 +661,12 @@ func _materiali(modello: Node3D, voce: Dictionary, normali: bool) -> void:
 		if mi.mesh == null:
 			continue
 		var attaccato := false
+		var antenati := PackedStringArray()   # nomi dei nodi sopra la mesh: la regola "pezzo" colora un pezzo solo (0.1.56)
 		var su: Node = mi
 		while su != null and su != modello:
 			if su.has_meta("attaccato"):
 				attaccato = true
+			antenati.append(String(su.name))
 			su = su.get_parent()
 		for s in mi.mesh.get_surface_count():
 			var mat := ShaderMaterial.new()
@@ -703,7 +705,8 @@ func _materiali(modello: Node3D, voce: Dictionary, normali: bool) -> void:
 					var nome_mat := String(orig.resource_name) if orig != null else ""
 					# Il materiale si confronta solo se la regola lo chiede: i materiali del manichino non hanno nome e
 					# "".matchn("*") è falso (fino alla 0.1.45 i colori dei nemici fatti col manichino non valevano).
-					if String(mi.name).matchn(r.get("mesh", "*")) and (not r.has("materiale") or nome_mat.matchn(r["materiale"])):
+					var del_pezzo := not r.has("pezzo") or Array(antenati).any(func(n: String) -> bool: return n.matchn(r["pezzo"]))
+					if del_pezzo and String(mi.name).matchn(r.get("mesh", "*")) and (not r.has("materiale") or nome_mat.matchn(r["materiale"])):
 						if r.has("tinta"):
 							mat.set_shader_parameter("tinta", Color(String(r["tinta"])))
 						if r.has("saturazione"):
