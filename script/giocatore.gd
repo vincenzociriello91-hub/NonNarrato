@@ -1647,8 +1647,9 @@ func _nuoto(delta: float) -> void:
 	var alla_superficie := testa <= _superficie + 4.0
 	var obiettivo_y := su_giu * NUOTO_VELOCITA
 	if absf(su_giu) < 0.1:
-		# Senza comandi si torna a galla e si resta con la testa fuori.
-		obiettivo_y = -80.0 if not alla_superficie else (testa - (_superficie - 2.0)) * 6.0
+		# Senza comandi si torna a galla e si resta con la testa fuori. (Fino alla 0.1.52 il segno era al contrario:
+		# a galla si restava con la testa 4 px sott'acqua, il respiro calava e il salto fuori dall'acqua non partiva.)
+		obiettivo_y = -80.0 if not alla_superficie else ((_superficie - 2.0) - testa) * 6.0
 	elif su_giu < 0.0 and alla_superficie:
 		obiettivo_y = 0.0
 	velocity.y = move_toward(velocity.y, obiettivo_y, NUOTO_SPINTA * delta)

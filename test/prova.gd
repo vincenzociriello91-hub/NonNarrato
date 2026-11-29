@@ -3473,6 +3473,13 @@ func _prova_sotterraneo() -> void:
 			break
 	await _fotogrammi(100)
 	_verifica("acqua: a galla il respiro torna", not _g().sott_acqua and _g().respiro > 90.0, "%.0f" % _g().respiro)
+	# A galla senza comandi si resta con la testa fuori, sempre (0.1.53: prima si restava 4 px sotto e si annegava piano).
+	var sotto_volte := 0
+	for i in 120:
+		await _fotogrammi(1)
+		if _g().sott_acqua:
+			sotto_volte += 1
+	_verifica("acqua: a galla la testa resta fuori", sotto_volte == 0 and _g().in_acqua, "sotto %d fotogrammi su 120" % sotto_volte)
 	_verifica("hud: barre di stamina e respiro", _principale.hud.fiato_visibile() or _g().respiro >= Giocatore.RESPIRO_MASSIMO)
 	# Tornati al pieno, le barre spariscono (prima la stamina restava appena sotto il pieno e la barra non spariva).
 	for parte: float in [0.99, 0.997]:

@@ -86,7 +86,26 @@ var _esito_armi := {}            # tipo di nemico -> famiglia d'arma -> [combatt
 var _pacchi_ignorati := {}        # oggetti a terra che non si è riusciti a prendere: lasciati stare per un po'
 var _ignorati := {}              # nemici che non si riesce a raggiungere: lasciati stare per un po'
 
-const DURATA_PARTITA := 420.0    # secondi di gioco della partita libera
+const DURATA_PARTITA := 1500.0   # 11.3: la partita completa finisce a sogno completato; questo è solo il tetto (secondi di gioco)
+const DOPO_IL_SOGNO := 120.0     # a sogno completato, ancora al massimo tanto per ciò che non ha visto o usato
+const PARTITA_BOT := "user://bot_partita.cfg"   # il sogno del bot: quello di chi gioca non si tocca mai
+const MOSSE_DA_USARE := ["ROTOLATA", "SCHIVATA", "SCAVALCO", "PRESA", "TIRO", "PARATA", "ARRAMPICATA", "NUOTO", "CARICA"]
+var _copertura := {}             # 11.3: cosa ha visto e usato nella partita completa (gruppo -> nome -> volte)
+var _attesi := {}                # cosa c'era da vedere e da usare (gruppo -> nome -> true), anche dalle stanze dei sogni nuovi
+var _saltati := {}               # gruppo/nome -> perché non l'ha visto o usato (quando lo sa)
+var _contati := {}               # id di nemici e tiri già contati
+var _posti_iniziali := {}        # id di casse -> dove stavano all'inizio
+var _lati := {}                  # trappola -> [visto a sinistra, visto a destra]
+var _tentativi_scoperta := {}    # zona -> tentativi falliti di arrivarci
+var _partita_di_chi_gioca := ""  # percorso del salvataggio di chi gioca (rimesso alla fine)
+var _salvataggio_prima := ""     # il file del sogno di chi gioca com'era all'inizio (deve restare uguale)
+var _salvataggio_di_chi_gioca := ""   # il suo percorso, per il controllo finale
+var _dal_titolo := ""            # come è entrato dalla schermata iniziale ("tocco", "tasto") o "" se non ci è riuscito
+var _cambi_dal_menu := 0
+var _sogni_giocati := 0
+var _sogni_completati := 0
+var _fine_partita := ""
+var _pozioni_inizio := {}
 # Prove tecniche: l'ordine cambia a ogni giro (ordine_prove), il bot non ripete mai la stessa sequenza.
 const PROVE := ["movimento", "oggetti", "tasti_a_schermo", "qualita", "menu_e_aspetto", "mosse_in_partita",
 		"ambiente", "sotterraneo", "bottino", "armi_da_mischia", "armi_a_distanza", "colpi"]
@@ -991,6 +1010,8 @@ func _scegli_arma(n: Nemico) -> String:
 	if not _usa_tiri:
 		return ""
 	var ordine: Array = ["magia", "frecce", "dardi"] if n.tipo == "bestione" else ["frecce", "dardi", "magia"]
+	if _in_partita and _tiro_da_provare() != "" and n.tipo != "bestione":
+		ordine.push_front(_tiro_da_provare())   # 11.3: nella partita completa si usano tutte le armi a distanza
 	for a: String in ordine:
 		if g.puo_tirare(a):
 			return a
@@ -1395,6 +1416,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 	var vita_nemico := n.vita
 	var vita_mia := _g().vita
 	var prossima_scelta := 0   # le mosse nuove si decidono una volta ogni tanto, non a ogni fotogramma
+	var andate := 0            # quante volte si è andati a cercare un pipistrello nascosto
 	for i in massimo:
 		if is_instance_valid(n) and (n.vita < vita_nemico or _g().vita < vita_mia):
 			vita_nemico = n.vita
@@ -1414,6 +1436,8 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 				Rapporto.conta("stalli_bot")
 				if Dispositivo.in_prova:
 					print("PROVA stallo contro %s" % (n.tipo if is_instance_valid(n) else "?"))
+				if is_instance_valid(n):
+					_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 20   # non lo si ri-sceglie subito
 				break
 			istantanea = ora
 		if not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO:
@@ -1431,6 +1455,17 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 			# Chi vola dietro un muro non si insegue: si lascia perdere dopo un po'.
 			nascosto = 0 if _visibile(n) else nascosto + 1
 			if nascosto > 90:
+				# 11.3: un pipistrello sveglio in un'altra zona (per esempio nel sotterraneo, sotto i piedi) si va a
+				# cercare là, come farebbe chi gioca; prima lo si lasciava e lo si ri-sceglieva all'infinito (la terza
+				# ondata non finiva mai).
+				var posto := _sotto_o_sopra(n)
+				if not gia_in_combattimento and andate < 2 and posto != Vector2.INF and posto.distance_to(g.global_position) > 80.0:
+					andate += 1
+					nascosto = 0
+					_rilascia_tutto()
+					await _vai_a(posto, 16.0)
+					continue
+				_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 20
 				break
 			if await _contro_pipistrello(n, t_tiro <= 0):
 				t_tiro = 36
@@ -1815,6 +1850,7 @@ func _process(delta: float) -> void:
 		_controlla_pause()
 	if _in_partita and Engine.get_process_frames() % 15 == 0 and not get_tree().paused:
 		_controlla_sovrapposti()
+		_osserva_copertura()
 	if foto_ogni > 0 and in_corso and Engine.get_physics_frames() % foto_ogni == 0 and not get_tree().paused:
 		_scatta("giro_" + fase_nome)
 	if Dispositivo.in_prova and in_corso and Engine.get_process_frames() % 600 == 0 and _principale.stanza != null:
@@ -2599,6 +2635,17 @@ func _rompi_struttura(s: Struttura, arma_tiro: String = "magia") -> bool:
 	if not is_instance_valid(s):
 		return false
 	if in_alto:
+		# Con l'arma chiesta se si può tirare, altrimenti con quella che ha colpi (11.3: nella partita la magia era
+		# spesso scarica e il ripiano restava intero); senza niente si aspetta che la magia si ricarichi.
+		for k in 300:
+			if _g().puo_tirare(arma_tiro):
+				break
+			var altra: String = Giocatore.ORDINE_ARMI.filter(func(a: String) -> bool: return _g().puo_tirare(a)).front() \
+					if Giocatore.ORDINE_ARMI.any(func(a: String) -> bool: return _g().puo_tirare(a)) else ""
+			if altra != "":
+				arma_tiro = altra
+				break
+			await _fotogrammi(1)
 		await _scegli_arma_col_tasto(arma_tiro)
 	else:
 		await _guarda(1 if c.x > _g().global_position.x else -1)
@@ -3138,13 +3185,32 @@ func _aggiorna_scritta() -> void:
 
 
 func _partita() -> void:
+	# 11.3 (issue #3): partita reale completa, come chi gioca. Dalla schermata iniziale e da un sogno nuovo, senza
+	# scorciatoie (le armi si cambiano dal menu di pausa); tutti i nemici di tutte le ondate; esplora e usa tutto;
+	# finisce a sogno completato (o al tetto di tempo); se muore ricomincia dal sogno nuovo, come chi gioca.
 	_nuova_fase("partita")
-	await _principale.ricomincia_con_velo("Partita libera: il bot gioca da solo")
-	await _fotogrammi(40)
-	Equipaggiamento.indossa("arma", "spada_viandante")
-	Equipaggiamento.indossa("mano_sinistra", "mano_vuota")
 	_ondate_permesse = true
+	var entrato: bool = await _entra_dal_titolo()
+	_verifica("partita completa: parte dalla schermata iniziale con «Nuovo sogno»", entrato, _dal_titolo)
+	if not entrato:
+		await _principale.ricomincia_con_velo("Partita libera: il bot gioca da solo")
+	await _fotogrammi(40)
 	_in_partita = true
+	_copertura = {}
+	_attesi = {}
+	_saltati = {}
+	_contati = {}
+	_posti_iniziali = {}
+	_lati = {}
+	_tentativi_scoperta = {}
+	_sogni_giocati = 1
+	_sogni_completati = 0
+	_fine_partita = ""
+	_pozioni_inizio = {}
+	for tipo: String in Bottino.TIPI_POZIONE:
+		_pozioni_inizio[tipo] = Rapporto.contatore("pozioni_" + tipo)
+	await _cambia_dal_menu("arma", "spada_viandante")
+	await _cambia_dal_menu("mano_sinistra", "mano_vuota")
 	_carica_cervello()
 	_umore = {"coraggio": _caso.randf_range(0.7, 1.3), "prudenza": _caso.randf_range(0.7, 1.3),
 			"curiosita": _caso.randf_range(0.7, 1.3), "avidita": _caso.randf_range(0.7, 1.3)}
@@ -3158,7 +3224,25 @@ func _partita() -> void:
 	var bot_prima := _colpi_bot.duplicate()
 	var inizio := Engine.get_physics_frames()
 	var ultimi: Array = []
-	while Engine.get_physics_frames() - inizio < int(DURATA_PARTITA * 60.0) and not _fermato:
+	var completato_a := -1.0
+	var stanza_ora: Node = _principale.stanza
+	while not _fermato:
+		var secondi := (Engine.get_physics_frames() - inizio) / 60.0
+		if secondi >= DURATA_PARTITA:
+			_fine_partita = "tempo finito"
+			break
+		if _principale.stanza != stanza_ora and is_instance_valid(_principale.stanza):
+			stanza_ora = _principale.stanza   # morto: sogno nuovo, si ricomincia come chi gioca
+			_sogni_giocati += 1
+			completato_a = -1.0
+		if is_instance_valid(_principale.stanza) and _principale.stanza.sogno_completato:
+			if completato_a < 0.0:
+				completato_a = secondi
+				_sogni_completati += 1
+				Rapporto.evento("bot_sogno_completato", {"secondi": roundi(secondi), "sogno": _principale.sogno})
+			if secondi - completato_a > DOPO_IL_SOGNO or (_prossima_scoperta().is_empty() and _da_rompere() == null):
+				_fine_partita = "sogno completato"
+				break
 		if _g().stato == Giocatore.Stato.MORTO or _principale._in_transizione:
 			# Chi l'ha ucciso? La prossima volta ci starà più attento (e ci ripenserà prima di affrontarlo).
 			var eventi: Array = Rapporto.get("_eventi")
@@ -3190,7 +3274,11 @@ func _partita() -> void:
 			Rapporto.conta("bot_ferite_gravi")
 	_in_partita = false
 	_obiettivo_ora = ""
+	if _fermato:
+		_fine_partita = "fermato da chi gioca"
+	var durata := (Engine.get_physics_frames() - inizio) / 60.0
 	_salva_cervello()
+	_rimetti_salvataggio()
 	await _scatta("partita")
 	# I controlli della partita: decide da solo, combatte, esplora, non resta bloccato. Il resto (forzieri,
 	# enigmi, ondate) dipende da come va: lo racconta il rapporto.
@@ -3217,7 +3305,16 @@ func _partita() -> void:
 	_verifica("partita: usa i colpi nuovi (colpo caricato, parata a tempo o deviazione)",
 			int(colpi_partita["colpi_caricati"]) + int(colpi_partita["bot_parate_provate"]) + int(colpi_partita["bot_deviazioni_provate"]) >= 1,
 			str(colpi_partita))
+	var copertura := _resoconto_copertura()
+	_verifica("partita completa: il sogno di chi gioca resta com'era", _leggi_file(_salvataggio_di_chi_gioca) == _salvataggio_prima,
+			_salvataggio_di_chi_gioca)
+	_verifica("partita completa: il rapporto dice cosa ha visto, usato e saltato",
+			not (copertura["visto_e_usato"] as Dictionary).is_empty(), str(copertura["mancano"]))
+	_verifica("partita completa: arriva alla fine di un sogno (tutte le ondate)", _sogni_completati > 0,
+			"%s dopo %.0f s, sogni %d" % [_fine_partita, durata, _sogni_giocati])
 	_partita_finale = {
+		"fine": _fine_partita, "secondi": roundi(durata), "dal_titolo": _dal_titolo, "sogni_giocati": _sogni_giocati,
+		"sogni_completati": _sogni_completati, "cambi_arma_dal_menu": _cambi_dal_menu, "copertura": copertura,
 		"carattere": _umore, "obiettivi": _obiettivi, "diario": _diario.slice(-60), "esiti": _esiti_partita, "perche_non_riusciti": _dettagli_partita,
 		"zone_viste": "%d su %d" % [viste, da_vedere.size()], "uccisi": Rapporto.contatore("nemici_uccisi") - uccisi_prima,
 		"morti": Rapporto.contatore("morti") - morti_prima, "ondate": Rapporto.contatore("ondate") - ondate_prima,
@@ -3229,6 +3326,308 @@ func _partita() -> void:
 	}
 	if Dispositivo.in_prova:
 		print("PROVA partita libera: %s" % JSON.stringify(_partita_finale))
+
+
+# ------------------------------------------------------------------ partita completa (11.3)
+
+func _leggi_file(percorso: String) -> String:
+	if percorso == "" or not FileAccess.file_exists(percorso):
+		return ""
+	return FileAccess.get_file_as_string(percorso)
+
+
+func _entra_dal_titolo() -> bool:
+	# Come chi gioca: schermata iniziale, tasto «Nuovo sogno» (e la conferma, se il bot ha un sogno in corso).
+	# Il bot usa un salvataggio suo: il sogno di chi gioca (salvato all'avvio del bot) non si tocca mai.
+	_partita_di_chi_gioca = Partita.percorso
+	_salvataggio_di_chi_gioca = Partita.percorso
+	_salvataggio_prima = _leggi_file(_partita_di_chi_gioca)
+	Partita.attiva = false
+	Partita.percorso = PARTITA_BOT
+	Partita.carica()
+	_rilascia_tutto()
+	_principale.mostra_titolo()
+	await _fotogrammi_in_pausa(70)   # il titolo compare in 0,8 s
+	var titolo: Node = _principale.titolo
+	var sogno_prima: int = _principale.sogno
+	await _premi_tasto_interfaccia(titolo.tasti["nuovo"])
+	if titolo.in_conferma():
+		await _premi_tasto_interfaccia(titolo.tasti["conferma_si"])
+	for i in 300:
+		if not titolo.visible and not _principale._in_transizione and not get_tree().paused:
+			break
+		await _fotogrammi_in_pausa(1)
+	return Partita.attiva and not titolo.visible and _principale.sogno != sogno_prima
+
+
+func _premi_tasto_interfaccia(tasto: Button) -> void:
+	# Un tocco sul tasto, come un dito; se il tocco non arriva (finestra minuscola senza schermo) il tasto «conferma»
+	# della tastiera o del controller sul tasto evidenziato.
+	var premuto := [false]
+	var segna := func() -> void: premuto[0] = true
+	tasto.pressed.connect(segna)
+	var centro := tasto.get_global_rect().get_center()
+	_tocco_schermo(0, centro, true)
+	await _fotogrammi_in_pausa(3)
+	_tocco_schermo(0, centro, false)
+	await _fotogrammi_in_pausa(4)
+	if premuto[0]:
+		_dal_titolo = "tocco"
+	elif is_instance_valid(tasto) and tasto.is_visible_in_tree():
+		tasto.grab_focus()
+		await _fotogrammi_in_pausa(2)
+		for giu: bool in [true, false]:
+			var e := InputEventAction.new()
+			e.action = "ui_accept"
+			e.pressed = giu
+			Input.parse_input_event(e)
+			await _fotogrammi_in_pausa(3)
+		if premuto[0]:
+			_dal_titolo = "tasto"
+	if is_instance_valid(tasto) and tasto.pressed.is_connected(segna):
+		tasto.pressed.disconnect(segna)
+
+
+func _rimetti_salvataggio() -> void:
+	# Fine della partita del bot (o bot fermato): torna il salvataggio di chi gioca.
+	if _partita_di_chi_gioca == "":
+		return
+	Partita.attiva = false
+	Partita.percorso = _partita_di_chi_gioca
+	Partita.carica()
+	_partita_di_chi_gioca = ""
+
+
+func _cambia_dal_menu(posto: String, id: String) -> bool:
+	# Nella partita completa le armi si cambiano come fa chi gioca: pausa, «Aspetto e mosse», scelta, si riprende.
+	if Equipaggiamento.indossati.get(posto, "") == id:
+		return true
+	if not _in_partita:
+		Equipaggiamento.indossa(posto, id)   # prove tecniche: cambio diretto, come prima
+		return true
+	var menu: Menu = _principale.menu
+	var scelta: OptionButton = (menu.get("_scelte_oggetto") as Dictionary).get(posto)
+	if scelta == null or _principale._in_transizione or _g().stato == Giocatore.Stato.MORTO:
+		return false
+	_rilascia_tutto()
+	if not menu.aperto:
+		_principale._alterna_pausa()
+	await _fotogrammi_in_pausa(4)
+	menu.mostra_scheda("aspetto")
+	await _fotogrammi_in_pausa(2)
+	for i in scelta.item_count:
+		if scelta.get_item_metadata(i) == id:
+			scelta.select(i)
+			scelta.item_selected.emit(i)
+	await _fotogrammi_in_pausa(3)
+	if menu.aperto:
+		_principale._alterna_pausa()
+	await _fotogrammi(2)
+	_cambi_dal_menu += 1
+	return Equipaggiamento.indossati.get(posto, "") == id
+
+
+func _segna(gruppo: String, nome: String) -> void:
+	if not _copertura.has(gruppo):
+		_copertura[gruppo] = {}
+	_copertura[gruppo][nome] = int((_copertura[gruppo] as Dictionary).get(nome, 0)) + 1
+
+
+func _atteso(gruppo: String, nome: String) -> void:
+	if not _attesi.has(gruppo):
+		_attesi[gruppo] = {}
+	_attesi[gruppo][nome] = true
+
+
+func _coperto(gruppo: String, nome: String) -> bool:
+	return (_copertura.get(gruppo, {}) as Dictionary).has(nome)
+
+
+func _osserva_copertura() -> void:
+	# Ogni quarto di secondo: dove è, cosa ha mosso, chi ha battuto, cosa ha usato.
+	var stanza: Stanza = _principale.stanza
+	var g := _g()
+	if not is_instance_valid(stanza) or not is_instance_valid(g):
+		return
+	var qui := g.global_position
+	for z: Array in Stanza.ZONE_FOTO:
+		_atteso("zone", z[0])
+		var vicino := qui.distance_to(z[1]) < (200.0 if z[0] == "sott_acqua" else 150.0)
+		if vicino and (z[0] != "sott_acqua" or g.stato == Giocatore.Stato.NUOTO):
+			if not _coperto("zone", z[0]):
+				_segna("zone", z[0])
+	for nome: String in stanza.meccanismi:
+		var m: Variant = stanza.meccanismi[nome]
+		if not is_instance_valid(m):
+			continue
+		var usato := false
+		if m is Leva:
+			usato = (m as Leva).accesa
+		elif m is Piastra:
+			usato = (m as Piastra).giu
+		elif m is Porta:
+			usato = (m as Porta).aperta
+		elif m is Forziere:
+			usato = (m as Forziere).aperto
+		elif m is PiattaformaFragile:
+			usato = not (m as PiattaformaFragile).presente
+		elif m is Struttura:
+			usato = not (m as Struttura).integra
+		elif m is EnigmaBracieri:
+			usato = (m as EnigmaBracieri).soluzione
+		elif m is PiattaformaMobile:
+			for i in g.get_slide_collision_count():
+				usato = usato or g.get_slide_collision(i).get_collider() == m
+		elif m is RigidBody2D:
+			var id := (m as Node).get_instance_id()
+			if not _posti_iniziali.has(id):
+				_posti_iniziali[id] = (m as Node2D).global_position
+			usato = (m as Node2D).global_position.distance_to(_posti_iniziali[id]) > 24.0
+		elif m is Spuntoni or m is Pendolo or m is Balestra:
+			var cx: float = (m as Node).call("zona").get_center().x if (m as Node).has_method("zona") else (m as Node2D).global_position.x
+			var lati: Array = _lati.get(nome, [false, false])
+			lati[0] = lati[0] or qui.x < cx - 60.0
+			lati[1] = lati[1] or qui.x > cx + 60.0
+			_lati[nome] = lati
+			usato = lati[0] and lati[1]   # superata: vista da tutti e due i lati
+		else:
+			continue
+		_atteso("meccanismi", nome)
+		if usato and not _coperto("meccanismi", nome):
+			_segna("meccanismi", nome)
+	for f: Node in get_tree().get_nodes_in_group("forzieri"):
+		var forziere := f as Forziere
+		if forziere.casuale:
+			_atteso("forzieri_a_caso", "forziere a caso")
+			if forziere.aperto:
+				_segna_una_volta("forzieri_a_caso", "forziere a caso", forziere)
+			if forziere.mimic:
+				_atteso("nemici", "mimic")
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var nemico := n as Nemico
+		_atteso("nemici", nemico.tipo)
+		if nemico.stato == Nemico.Stato.MORTO and not _contati.has(nemico.get_instance_id()):
+			_contati[nemico.get_instance_id()] = true
+			_segna("nemici", nemico.tipo)
+			var ultima := String(nemico.get("_ultima_arma")) if nemico.get("_ultima_arma") != null else ""
+			if ultima in Giocatore.ORDINE_ARMI:
+				_segna("colpi_finali_a_distanza", ultima)
+			else:
+				_segna("uccisi_con", g.famiglia_arma())
+	for t: Node in get_tree().get_nodes_in_group("tiri_eroe"):
+		if not _contati.has(t.get_instance_id()):
+			_contati[t.get_instance_id()] = true
+			_segna("armi_a_distanza", g.arma_distanza)
+	for famiglia: String in Armi.FAMIGLIE:
+		_atteso("armi_da_mischia", famiglia)
+	for arma: String in Giocatore.ORDINE_ARMI:
+		_atteso("armi_a_distanza", arma)
+	for tipo: String in Bottino.TIPI_POZIONE:
+		_atteso("pozioni", tipo)
+		if Rapporto.contatore("pozioni_" + tipo) > int(_pozioni_inizio.get(tipo, 0)) and not _coperto("pozioni", tipo):
+			_segna("pozioni", tipo)
+	for mossa: String in MOSSE_DA_USARE:
+		_atteso("mosse", mossa.to_lower())
+	var stato := String(Giocatore.Stato.keys()[g.stato])
+	if stato in MOSSE_DA_USARE and not _coperto("mosse", stato.to_lower()):
+		_segna("mosse", stato.to_lower())
+	if g.stato in [Giocatore.Stato.ATTACCO, Giocatore.Stato.CARICA] and not _coperto("armi_da_mischia", g.famiglia_arma()):
+		_segna("armi_da_mischia", g.famiglia_arma())
+	_atteso("mosse", "sott'acqua")
+	if g.respiro < Giocatore.RESPIRO_MASSIMO - 0.5 and not _coperto("mosse", "sott'acqua"):
+		_segna("mosse", "sott'acqua")
+	for o in range(1, Stanza.ONDATE + 1):
+		_atteso("ondate", str(o))
+	if not _coperto("ondate", str(stanza.ondata)):
+		_segna("ondate", str(stanza.ondata))
+	_atteso("ondate", "sogno completato")
+	if stanza.sogno_completato and not _coperto("ondate", "sogno completato"):
+		_segna("ondate", "sogno completato")
+
+
+func _segna_una_volta(gruppo: String, nome: String, cosa: Node) -> void:
+	if not _contati.has(cosa.get_instance_id()):
+		_contati[cosa.get_instance_id()] = true
+		_segna(gruppo, nome)
+
+
+func _prossima_scoperta() -> Dictionary:
+	# La zona più vicina non ancora vista dove il navigatore sa arrivare (ne lascia stare una dopo due tentativi falliti).
+	var g := _g()
+	var da := _nav.superficie_di(g.global_position)
+	var migliore := {}
+	var meglio := INF
+	for z: Array in Stanza.ZONE_FOTO:
+		var nome: String = z[0]
+		if _coperto("zone", nome) or nome == "sott_acqua" or int(_tentativi_scoperta.get(nome, 0)) >= 2:
+			continue
+		# La meta è il punto di una superficie più vicino a quello della zona (il punto della foto può stare sopra l'acqua).
+		var meta := Vector2.INF
+		var sup := ""
+		for id: String in _nav.superfici:
+			var s: Dictionary = _nav.superfici[id]
+			if s.get("isolata", false) or s.has("condizione") or s.get("fragile", false):
+				continue
+			var p := Vector2(clampf((z[1] as Vector2).x, float(s["x0"]) + 10.0, float(s["x1"]) - 10.0), float(s["y"]))
+			if p.distance_to(z[1]) < meta.distance_to(z[1]):
+				meta = p
+				sup = id
+		if sup == "" or meta.distance_to(z[1]) > 140.0 or da == "" or (sup != da and _nav.percorso(da, sup).is_empty()):
+			_saltati["zone/" + nome] = "il navigatore non trova la strada (da %s a %s)" % [da, sup]
+			continue
+		var d := g.global_position.distance_to(meta)
+		if d < meglio:
+			meglio = d
+			migliore = {"zona": nome, "dove": meta}
+	return migliore
+
+
+func _da_rompere() -> Struttura:
+	# Il muro crepato o le assi intere più vicine: dietro ci può essere un segreto.
+	var g := _g()
+	var migliore: Struttura = null
+	for st: Node in get_tree().get_nodes_in_group("strutture"):
+		var s := st as Struttura
+		if s.integra and int(_tentativi_scoperta.get("rompi:" + s.nome, 0)) < 2 \
+				and (migliore == null or s.centro().distance_to(g.global_position) < migliore.centro().distance_to(g.global_position)):
+			migliore = s
+	return migliore
+
+
+func _tiro_da_provare() -> String:
+	# Un'arma a distanza mai usata in questa partita, se ci sono munizioni (o energia).
+	for arma: String in Giocatore.ORDINE_ARMI:
+		if not _coperto("armi_a_distanza", arma) and _g().puo_tirare(arma):
+			return arma
+	return ""
+
+
+func _resoconto_copertura() -> Dictionary:
+	# Per il rapporto: cosa ha visto e usato (quante volte) e cosa manca, con il perché quando lo si sa.
+	var mancano := {}
+	for gruppo: String in _attesi:
+		for nome: String in _attesi[gruppo]:
+			if _coperto(gruppo, nome):
+				continue
+			var perche: String = _saltati.get(gruppo + "/" + nome, "")
+			if perche == "":
+				if gruppo == "nemici" and nome == "mimic":
+					perche = "il mimic non è comparso o non è stato battuto"
+				elif gruppo == "pozioni":
+					perche = "nessuna pozione di questo tipo trovata"
+				elif gruppo == "zone" and nome == "sott_acqua":
+					perche = "non è mai sceso sott'acqua"
+				else:
+					perche = "mai usato"
+			mancano[gruppo + "/" + nome] = perche
+	var conti := {}
+	for gruppo: String in _attesi:
+		var visti := 0
+		for nome: String in _attesi[gruppo]:
+			if _coperto(gruppo, nome):
+				visti += 1
+		conti[gruppo] = "%d su %d" % [visti, (_attesi[gruppo] as Dictionary).size()]
+	return {"conti": conti, "visto_e_usato": _copertura, "mancano": mancano}
 
 
 func _decidi(ultimi: Array) -> Dictionary:
@@ -3258,6 +3657,10 @@ func _decidi(ultimi: Array) -> Dictionary:
 	if not (mecc["forziere_oro"] as Forziere).aperto:
 		candidati.append({"nome": "bracieri", "punti": 40.0 * _umore["avidita"]})
 	var vivi := _nemici_vivi().filter(func(n: Nemico) -> bool: return not _ignorato(n) and _conosciuto(n))
+	var qui := g.global_position
+	vivi.sort_custom(func(a: Nemico, b: Nemico) -> bool:   # il più vicino (un'altra zona conta come più lontano)
+		return a.global_position.distance_to(qui) + (600.0 if a.has_meta("sotterraneo") != (qui.y > Stanza.SOTTO) else 0.0) \
+				< b.global_position.distance_to(qui) + (600.0 if b.has_meta("sotterraneo") != (qui.y > Stanza.SOTTO) else 0.0))
 	if not vivi.is_empty():
 		var bonus_ondate := 25.0 if vivi.size() <= 3 and not stanza.sogno_completato else 0.0
 		candidati.append({"nome": "caccia", "punti": 38.0 * _umore["coraggio"] + bonus_ondate - (25.0 if poca_vita else 0.0),
@@ -3279,21 +3682,35 @@ func _decidi(ultimi: Array) -> Dictionary:
 		candidati.append({"nome": "raccogli", "punti": 60.0 if munizioni_basse else (40.0 + cura * 0.3 if pozione else 26.0),
 				"dove": (pacchi[0] as Node2D).global_position, "pacco": pacchi[0]})
 	# Forzieri senza storia ancora chiusi (qualcuno può essere un mimic).
+	# 11.3: anche quelli con la storia che nessun enigma apre (il forziere dello stanzino del sotterraneo restava chiuso).
 	for f: Node in get_tree().get_nodes_in_group("forzieri"):
 		var forziere := f as Forziere
-		if forziere.casuale and not forziere.aperto and forziere.visible:
-			candidati.append({"nome": "forziere", "punti": 36.0 * _umore["avidita"] + cura * 0.5, "forziere": forziere})
-			break
+		if forziere.aperto or not forziere.visible or forziere.nome in ["forziere_alcova", "forziere_torre", "forziere_tesoro", "forziere_oro"]:
+			continue
+		if not forziere.casuale and (int(_tentativi_scoperta.get("forziere:" + forziere.nome, 0)) >= 2
+				or _nav.superficie_per(forziere.global_position) == ""):
+			continue
+		candidati.append({"nome": "forziere", "punti": 36.0 * _umore["avidita"] + cura * 0.5, "forziere": forziere})
+		break
 	if munizioni_basse:
 		var barili := get_tree().get_nodes_in_group("rompibili").filter(func(b: Node) -> bool:
 			return is_instance_valid(b) and (b as Node2D).global_position.distance_to(g.global_position) < 300.0)
 		if not barili.is_empty():
 			candidati.append({"nome": "rompi", "punti": 30.0, "barile": barili[0]})
 	# Un muro crepato o delle assi qui vicino: la curiosità di vedere cosa nascondono.
-	for st: Node in get_tree().get_nodes_in_group("strutture"):
-		if (st as Struttura).integra and (st as Struttura).centro().distance_to(g.global_position) < 240.0:
-			candidati.append({"nome": "rompi", "punti": 28.0 * _umore["curiosita"], "struttura": st})
-			break
+	# 11.3: anche quelli lontani (prima solo entro 240 px: il muro del ripiano e le assi del sotterraneo restavano interi).
+	var da_rompere := _da_rompere()
+	if da_rompere != null:
+		var vicina := da_rompere.centro().distance_to(g.global_position) < 240.0
+		candidati.append({"nome": "rompi", "punti": (28.0 if vicina else 20.0) * _umore["curiosita"], "struttura": da_rompere})
+	# 11.3: le zone mai viste (sotterraneo, acqua, cima della torre...) e le armi a distanza mai usate.
+	var scoperta := _prossima_scoperta()
+	if not scoperta.is_empty():
+		candidati.append({"nome": "scopri", "punti": (30.0 + (20.0 if stanza.sogno_completato else 0.0)) * _umore["curiosita"],
+				"zona": scoperta["zona"], "dove": scoperta["dove"]})
+	var tiro := _tiro_da_provare()
+	if tiro != "" and minaccia != null and _visibile(minaccia) and not poca_vita:
+		candidati.append({"nome": "prova_tiro", "punti": 70.0, "arma": tiro, "nemico": minaccia})
 	if minaccia == null and _armi_provate.size() < Armi.FAMIGLIE.size():
 		candidati.append({"nome": "prova_arma", "punti": 34.0 - 2.5 * _armi_provate.size()})
 	# Quello che ha imparato, un po' di caso, e niente ostinazione su ciò che è appena fallito.
@@ -3331,6 +3748,8 @@ func _agisci(scelta: Dictionary) -> bool:
 			var n: Nemico = scelta["nemico"]
 			if not is_instance_valid(n):
 				return false
+			if Dispositivo.in_prova:
+				print("PROVA %s: %s a %s %s" % [scelta["nome"], n.tipo, str(n.global_position.round()), Nemico.Stato.keys()[n.stato]])
 			await _arma_adatta(n)
 			var famiglia := _g().famiglia_arma()
 			var morti := Rapporto.contatore("morti")
@@ -3375,13 +3794,27 @@ func _agisci(scelta: Dictionary) -> bool:
 			var forziere: Forziere = scelta["forziere"]
 			if not is_instance_valid(forziere):
 				return false
+			var nome_forziere := forziere.nome
 			await _usa(forziere)
 			if is_instance_valid(forziere) and forziere.mimic and forziere.aperto:
 				_esiti_partita["un forziere era un mimic"] = true
-			return is_instance_valid(forziere) and forziere.aperto
+			var aperto := is_instance_valid(forziere) and forziere.aperto
+			if not aperto:
+				var chiave := "forziere:" + nome_forziere
+				_tentativi_scoperta[chiave] = int(_tentativi_scoperta.get(chiave, 0)) + 1
+				if int(_tentativi_scoperta[chiave]) >= 2:
+					_saltati["meccanismi/" + nome_forziere] = "due tentativi di aprirlo falliti"
+			return aperto
 		"rompi":
 			if scelta.has("struttura"):
-				return await _rompi_struttura(scelta["struttura"])
+				var s_rompi: Struttura = scelta["struttura"]
+				var rotta: bool = await _rompi_struttura(s_rompi)
+				if not rotta and is_instance_valid(s_rompi):
+					var chiave := "rompi:" + s_rompi.nome
+					_tentativi_scoperta[chiave] = int(_tentativi_scoperta.get(chiave, 0)) + 1
+					if int(_tentativi_scoperta[chiave]) >= 2:
+						_saltati["meccanismi/" + s_rompi.nome] = "due tentativi di romperla falliti"
+				return rotta
 			var barile: Node2D = scelta["barile"]
 			if not is_instance_valid(barile):
 				return false
@@ -3398,10 +3831,32 @@ func _agisci(scelta: Dictionary) -> bool:
 			if da_provare.is_empty():
 				return false
 			var arma: String = da_provare[_caso.randi() % da_provare.size()]
-			Equipaggiamento.indossa("arma", arma)
+			var cambiata: bool = await _cambia_dal_menu("arma", arma)
 			_armi_provate[Armi.famiglia(arma)] = true
 			await _fotogrammi(10)
-			return true
+			if cambiata and _minaccia() == null:
+				await _tocca("attacca")   # come chi prova un'arma nuova: un colpo a vuoto per sentirla
+				await _fotogrammi(30)
+			return cambiata
+		"scopri":
+			# Una zona mai vista: ci va. Dopo due tentativi falliti la lascia stare e lo scrive nel rapporto.
+			var zona: String = scelta["zona"]
+			await _vai_a(scelta["dove"], 14.0)
+			if _g().global_position.distance_to(scelta["dove"]) < 40.0 or _coperto("zone", zona):
+				if not _coperto("zone", zona):
+					_segna("zone", zona)   # arrivato sulla superficie più vicina alla zona
+				return true
+			_tentativi_scoperta[zona] = int(_tentativi_scoperta.get(zona, 0)) + 1
+			if int(_tentativi_scoperta[zona]) >= 2:
+				_saltati["zone/" + zona] = "due tentativi di arrivarci falliti (fermo a %s)" % str(_g().global_position.round())
+			return false
+		"prova_tiro":
+			var bersaglio: Nemico = scelta["nemico"]
+			var arma_tiro: String = scelta["arma"]
+			if not is_instance_valid(bersaglio) or not await _scegli_arma_col_tasto(arma_tiro):
+				_saltati["armi_a_distanza/" + arma_tiro] = "non è riuscito a sceglierla col tasto"
+				return false
+			return await _tira_contro(bersaglio, arma_tiro)
 		_:
 			await _veglia(60)
 			return true
@@ -3469,11 +3924,13 @@ func _arma_adatta(n: Nemico) -> void:
 	var con_scudo := _scudo_in_mano()
 	var parate: Array = _difese.get("parata", [0, 0, 0])
 	var bene := (1.0 + 0.5 * float(parate[1]) + 0.5 * float(parate[2] if parate.size() > 2 else 0)) / (2.0 + float(parate[0]))
+	if _in_partita and is_instance_valid(n) and n.global_position.distance_to(_g().global_position) < 140.0:
+		return   # troppo vicino per fermarsi al menu: si combatte con quel che si ha
 	if not con_scudo and n.tipo in Nemico.CORPO_A_CORPO and _caso.randf() < 0.1 + 0.3 * bene:
-		Equipaggiamento.indossa("mano_sinistra", "scudo_tondo")
+		await _cambia_dal_menu("mano_sinistra", "scudo_tondo")
 		await _fotogrammi(4)
 	elif con_scudo and _caso.randf() < 0.15:
-		Equipaggiamento.indossa("mano_sinistra", "mano_vuota")
+		await _cambia_dal_menu("mano_sinistra", "mano_vuota")
 		await _fotogrammi(4)
 	var conti: Dictionary = _esito_armi.get(n.tipo, {})
 	var migliore := ""
@@ -3490,7 +3947,7 @@ func _arma_adatta(n: Nemico) -> void:
 		return
 	for arma: String in Armi.FAMIGLIA_DI:
 		if Armi.famiglia(arma) == migliore:
-			Equipaggiamento.indossa("arma", arma)
+			await _cambia_dal_menu("arma", arma)
 			_armi_provate[migliore] = true
 			await _fotogrammi(6)
 			return
@@ -4200,6 +4657,7 @@ func _concludi(motivo: String) -> void:
 	_ondate_permesse = true
 	if is_instance_valid(_principale.stanza):
 		_principale.stanza.ondate_attive = true
+	_rimetti_salvataggio()   # bot fermato a metà della partita completa: torna il salvataggio di chi gioca
 	_memoria_bot = Memoria.descrizione()
 	_cresci()
 	_tesori_bot = {"colori": Equipaggiamento.trovati.duplicate(), "frammenti": Equipaggiamento.frammenti.size()}
