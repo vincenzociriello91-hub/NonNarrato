@@ -101,6 +101,9 @@ var _t_cassa_davanti := 0.0       # ha appena urtato una cassa nella direzione i
 var _verso_cassa := 0
 var _blocchi_di_fila := 0
 var _t_salto_cassa := 0.0
+var _x_ronda := 0.0                # dove stava la ronda all'ultimo spostamento vero (camminare sul posto)
+var _t_ronda_ferma := 0.0
+var _giri_ronda: Array = []        # fotogrammi degli ultimi giri della ronda (ronda chiusa in pochi pixel)
 var _ultimo_incastro := -100000   # fotogramma dell'ultimo incastro (ronda chiusa da due parti: 1,5 s = 90)
 var _t_ultimo_blocco := -99.0
 var _t_balzo := 0.0
@@ -774,6 +777,17 @@ func _pattuglia(allerta: bool) -> void:
 	var chiuso := false
 	if is_on_floor() and (is_on_wall() or _vuoto_davanti() or _corpo_davanti()):
 		verso = -verso   # anche contro un compagno: si torna indietro invece di spingerlo sul posto
+		# Tre giri in un secondo e mezzo = ronda chiusa in pochi pixel (saltatore fra il bordo della balconata e il
+		# mago, 0.1.58; issue #12): si sta fermi invece di camminare sul posto girandosi avanti e indietro.
+		_giri_ronda.append(Engine.get_physics_frames())
+		while not _giri_ronda.is_empty() and Engine.get_physics_frames() - int(_giri_ronda[0]) > 90:
+			_giri_ronda.pop_front()
+		if _giri_ronda.size() >= 3:
+			_giri_ronda.clear()
+			velocity.x = 0.0
+			_t_pausa = 1.5
+			sprite.riproduci("fermo")
+			return
 		velocity.x = verso * float(_dati["passo"])
 		if _vuoto_davanti() or _corpo_davanti() or test_move(global_transform, Vector2(verso * 2.0, 0.0)):
 			# Chiuso da tutte e due le parti (fra un barile e chi gioca, per esempio): si sta fermi
@@ -782,6 +796,19 @@ func _pattuglia(allerta: bool) -> void:
 			velocity.x = 0.0
 			chiuso = true
 			_t_pausa = 1.0   # chiuso da due parti: resta fermo davvero, poi riprova
+	# Ultima difesa della ronda (prova completa 0.1.58: saltatore spinto dal mago sul bordo della balconata, che
+	# camminava sul posto per secondi senza che le altre regole lo vedessero): se in 0,9 s non si è spostata di 6 px,
+	# si ferma un momento, qualunque sia la causa.
+	if absf(global_position.x - _x_ronda) >= 6.0 or chiuso:
+		_x_ronda = global_position.x
+		_t_ronda_ferma = 0.0
+	else:
+		_t_ronda_ferma += get_physics_process_delta_time()
+		if _t_ronda_ferma > 0.9:
+			_t_ronda_ferma = 0.0
+			velocity.x = 0.0
+			_t_pausa = 1.5
+			chiuso = true
 	sprite.riproduci("fermo" if chiuso else "cammina")
 
 

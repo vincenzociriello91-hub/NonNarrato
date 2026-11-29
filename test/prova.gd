@@ -3174,6 +3174,27 @@ func _prova_quaternius() -> void:
 	_verifica("quaternius: stoffa e pelle con i loro materiali, rilievo e pieghe", con_rilievo and due)
 
 
+func _secondi_sul_posto_lento(n: Nemico, fotogrammi: int) -> float:
+	# Come la partita del bot: cammina ma in un secondo non si è spostato di 3 px (anche girandosi avanti e indietro).
+	var storia: Array = []
+	var di_fila := 0
+	var massimo := 0
+	for i in fotogrammi:
+		await _fotogrammi(1)
+		if not is_instance_valid(n):
+			break
+		storia.append(n.global_position.x)
+		if storia.size() > 60:
+			storia.pop_front()
+		var cammina := n.sprite.animazione == "cammina" and absf(n.velocity.x) > 5.0
+		if cammina and storia.size() == 60 and absf(float(storia[0]) - n.global_position.x) < 3.0:
+			di_fila += 1
+			massimo = maxi(massimo, di_fila)
+		else:
+			di_fila = 0
+	return massimo / 60.0
+
+
 func _secondi_sul_posto(n: Nemico, fotogrammi: int) -> float:
 	# Quanto tempo, al massimo di fila, il nemico ha l'animazione di camminata senza spostarsi.
 	var di_fila := 0
@@ -3234,6 +3255,26 @@ func _prova_sul_posto(stanza: Stanza) -> void:
 		_verifica("da giocatore: un nemico dietro un compagno non cammina sul posto", fermo_dietro < 0.5,
 				"%.2f s" % fermo_dietro)
 		davanti.set_physics_process(true)
+	# Ronda chiusa in pochi pixel (prova completa della 0.1.58, issue #12): saltatore fra il bordo della balconata e il
+	# mago fermo. Prima si girava avanti e indietro camminando sul posto per 1,5 s e più.
+	var mago_b: Nemico = null
+	for n: Nemico in tutti:
+		if n.tipo == "mago" and mago_b == null:
+			mago_b = n
+	if mago_b != null:
+		g.global_position = Vector2(2700, Stanza.PAVIMENTO)
+		mago_b.global_position = Vector2(623, 290)
+		mago_b.set_physics_process(false)
+		saltatore.tregua(false)
+		saltatore.global_position = Vector2(594, 290)
+		saltatore.velocity = Vector2.ZERO
+		saltatore.dorme = false
+		saltatore.stato = Nemico.Stato.PATTUGLIA
+		var fermo_ronda := await _secondi_sul_posto_lento(saltatore, 300)
+		_verifica("da giocatore: una ronda chiusa fra un bordo e un compagno non cammina sul posto", fermo_ronda < 1.0,
+				"%.2f s, stato %s" % [fermo_ronda, Nemico.Stato.keys()[saltatore.stato]])
+		mago_b.set_physics_process(true)
+		saltatore.tregua(true)
 	# Contro una cassa o un compagno non trema: niente camminata/fermo alternati a ogni fotogramma.
 	_principale.ricomincia_stanza()
 	await _fotogrammi(20)
