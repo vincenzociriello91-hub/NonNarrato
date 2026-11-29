@@ -751,14 +751,34 @@ func _galleria() -> void:
 	add_child(trave)
 	for lato: float in [-1.0, 1.0]:   # mensoloni di pietra che reggono la trave
 		var mensolone := Polygon2D.new()
-		mensolone.polygon = PackedVector2Array([Vector2(-7, 0), Vector2(7, 0), Vector2(4, 12), Vector2(-3, 12)])
+		mensolone.polygon = PackedVector2Array([Vector2(-9, 0), Vector2(9, 0), Vector2(5, 16), Vector2(-4, 16)])
 		mensolone.texture = SpriteAnimato.foglio("fondamenta")["texture"]
 		mensolone.uv = mensolone.polygon
+		mensolone.modulate = Color(1.5, 1.5, 1.55)   # revisione 0.1.48: piccoli e bui, la trave sembrava appesa a niente
 		mensolone.position = Vector2(2320 + lato * 34.0, 30)
 		mensolone.light_mask = Effetti.L_DAVANTI
 		add_child(mensolone)
 	for x: float in [2320.0 - 26.0, 2320.0 + 26.0]:
 		Catena.carrucola(self, Vector2(x, 31), 5.0)
+	# Argano murato a sinistra: la corda passa sopra le due carrucole e scende a lui (revisione 0.1.48: le corde
+	# finivano sulle carrucole e non si capiva come si muove il montacarichi).
+	var argano := Vector2(2262, 82)
+	var corda := Line2D.new()
+	corda.width = 2.0
+	corda.default_color = Color(0.3, 0.26, 0.21)
+	corda.texture = PiattaformaMobile._corda()
+	corda.texture_mode = Line2D.LINE_TEXTURE_TILE
+	corda.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	corda.material = Catena.materiale()
+	corda.points = PackedVector2Array([Vector2(2346, 26), Vector2(2294, 26), Vector2(2289, 31), argano + Vector2(0, -7)])
+	add_child(corda)
+	Catena.carrucola(self, argano, 7.0)
+	var manovella := Line2D.new()
+	manovella.width = 2.0
+	manovella.default_color = Catena.FACCIA
+	manovella.material = Catena.materiale()
+	manovella.points = PackedVector2Array([argano, argano + Vector2(-9, 8), argano + Vector2(-13, 8)])
+	add_child(manovella)
 
 	# La sala: la cassa sulla balconata va spinta giù e poi sulla piastra, che tiene aperta la grata del tesoro.
 	meccanismi["cassa_enigma"] = _cassa(Vector2(2566, 352))
