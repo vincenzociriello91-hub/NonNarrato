@@ -890,23 +890,31 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 
 func _prova_riparo_bot() -> void:
 	# 0.1.52 (rapporto del Pixel 0.1.49: due morti contro il mago della cripta): ferito, il bot si ripara da chi tira da
-	# lontano dove non lo vede (qui dietro il muro della terrazza, col mago sulla balconata), invece di allontanarsi allo
-	# scoperto. I pilastri della sala sono solo disegnati e la balconata si attraversa: non fanno da riparo.
-	_g().global_position = Vector2(1060, Stanza.PAVIMENTO)
-	_g().velocity = Vector2.ZERO
-	await _fotogrammi(4)
-	var mago := _bersaglio_colpi("mago", -300.0)
-	mago.global_position = Vector2(640, 289)
-	await _fotogrammi(2)
+	# lontano dove non lo vede, invece di allontanarsi allo scoperto. Nella sala della cripta non c'è riparo raggiungibile
+	# dal mago della balconata (pilastri solo disegnati, balconata che si attraversa, sotto la terrazza l'alcova chiusa):
+	# lì il bot si allontana tirando. Qui si cercano nella stanza i posti dove un riparo c'è, e ogni riparo trovato deve
+	# essere davvero nascosto e sullo stesso piano.
 	var bot: Bot = _principale.bot
-	var riparo: float = bot.call("_riparo_da", mago)
-	var nascosto := false
-	if not is_nan(riparo):
-		var raggio := PhysicsRayQueryParameters2D.create(mago.centro(), Vector2(riparo, Stanza.PAVIMENTO - 22.0), Effetti.S_MONDO)
-		nascosto = not _g().get_world_2d().direct_space_state.intersect_ray(raggio).is_empty()
-	_verifica("bot: ferito trova un riparo dal mago della balconata", nascosto, "riparo %s" % riparo)
+	var trovati := 0
+	var sbagliati: Array = []
+	var mago := _bersaglio_colpi("mago", 200.0)
+	for x in range(200, int(Stanza.LARGHEZZA) - 200, 80):
+		for dx: float in [-260.0, 260.0]:
+			_g().global_position = Vector2(x, Stanza.PAVIMENTO)
+			mago.global_position = Vector2(x + dx, Stanza.PAVIMENTO)
+			var riparo: float = bot.call("_riparo_da", mago)
+			if is_nan(riparo):
+				continue
+			trovati += 1
+			var raggio := PhysicsRayQueryParameters2D.create(mago.centro(), Vector2(riparo, Stanza.PAVIMENTO - 22.0), Effetti.S_MONDO)
+			if _g().get_world_2d().direct_space_state.intersect_ray(raggio).is_empty():
+				sbagliati.append(Vector2(x, riparo))
 	mago.queue_free()
-	await _fotogrammi(2)
+	_g().global_position = Stanza.INIZIO
+	_g().velocity = Vector2.ZERO
+	_verifica("bot: ferito trova i ripari dai maghi, e sono davvero nascosti", trovati > 0 and sbagliati.is_empty(),
+			"trovati %d, sbagliati %s" % [trovati, str(sbagliati)])
+	await _fotogrammi(30)
 
 
 func _prova_navigatore_impara() -> void:
