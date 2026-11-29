@@ -929,9 +929,9 @@ func _prova_hud() -> void:
 		var nome := "grandezza %s%s" % [str(giro[0]), ", mancino" if giro[1] else ""]
 		var tutto_acceso: bool = hud.fiato_visibile() and hud.pozioni_visibili() == 4 and hud.didascalie_visibili() == 3
 		_verifica("hud (%s): tutto acceso insieme" % nome, tutto_acceso)
-		_verifica("hud (%s): nessuna scritta tagliata" % nome, hud.scritte_tagliate().is_empty() and hud.tasti_tagliati().is_empty(),
-				str(hud.scritte_tagliate()) + str(hud.tasti_tagliati()))
-		if grande:
+		_verifica("hud (%s): nessuna scritta dei tasti tagliata" % nome, hud.tasti_tagliati().is_empty(), str(hud.tasti_tagliati()))
+		if grande:   # senza schermo la finestra è minuscola: messaggio e didascalie vanno a capo per forza
+			_verifica("hud (%s): nessuna scritta tagliata" % nome, hud.scritte_tagliate().is_empty(), str(hud.scritte_tagliate()))
 			_verifica("hud (%s): nessuna parte ne copre un'altra" % nome, hud.sovrapposizioni().is_empty(), str(hud.sovrapposizioni()))
 			_verifica("hud (%s): tutto dentro lo schermo" % nome, hud.fuori_schermo().is_empty(), str(hud.fuori_schermo()))
 		g.effetti.clear()
@@ -3388,7 +3388,7 @@ func _prova_sotterraneo() -> void:
 		await _fotogrammi(2)
 	_g().stamina = Giocatore.STAMINA_MASSIMA
 	_g().respiro = Giocatore.RESPIRO_MASSIMO
-	await _fotogrammi(3)
+	await _fotogrammi(30)   # dalla 0.1.50 le barre svaniscono in 0,25 s invece di sparire di colpo
 	_verifica("hud: al pieno le barre spariscono", not _principale.hud.fiato_visibile())
 	# Assi di legno: si rompono e sotto c'è la fossa.
 	g = _g()

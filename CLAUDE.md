@@ -735,3 +735,24 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Dopo sette giri i revisori trovavano ancora 3-5 "gravi" per giro, quasi tutti scelte di composizione della stanza di prova:
   Vincenzo ha scelto di pubblicare e rifarle da zero nel Mondo 1.
 
+
+## HUD rifatto (0.1.50, issue #8, ROADMAP 11.4)
+
+- Stile in `Hud`: `ARGENTO`, `ARGENTO_SCURO`, `FONDO`, `TESTO`, un solo accento `ACCENTO` (cremisi della vita); stamina
+  `OSSO`, respiro `ACQUA`. Icone disegnate a mano in `Hud.disegna_icona(canvas, tipo, centro, colore)` (vita, stamina,
+  respiro, sogno, magia, dardi, frecce): un'icona nuova = un ramo lì.
+- `Hud.Barre`: vita (a tacche), stamina e respiro, stessa cornice, stesso posto (stamina e respiro svaniscono in 0,25 s
+  quando sono pieni). `imposta(nome, 0..1)`; la scia della parte persa resta `ATTESA_SCIA` s e cala di `CALO_SCIA` al
+  secondo. `Hud.Risorse`: sogno e armi a distanza (icona e numero, scelta incorniciata). `testo_armi()` resta in parole
+  ("[Frecce 5]") perché bot e prove lo leggono.
+- Grandezza: niente `scale` sui Control (le scritte verrebbero sfocate): `k` dentro le classi, `draw_set_transform` per
+  le forme e caratteri a grandezza `× k`. `scala_hud()` = `SCALA_HUD_CONSIGLIATA` (1,3) × `gioco/dimensione_hud`;
+  trasparenza `gioco/opacita_hud` (scheda Gioco, sezione "Interfaccia").
+- Posti: angolo in alto a sinistra (barre, risorse, pozioni a destra delle barre, scritta dell'oggetto sotto, larga
+  `LARGO_ANGOLO`), didascalie in alto a destra sotto la pausa (anche per i mancini), messaggio in una fascia fra l'angolo e
+  le didascalie, scritta del bot (in `bot.gd`) piccola in alto al centro su una striscia scura.
+- Prove: `Hud.rettangoli()`, `sovrapposizioni()`, `fuori_schermo()`, `scritte_tagliate()`, `barre_scia()`; `_prova_hud`
+  in `test/prova.gd` accende tutto insieme in quattro casi (normale, grande, mancino, grande e mancino). Sovrapposizioni e
+  bordi si controllano solo con lo schermo vero (`--resolution 1496x672`): senza schermo la finestra è troppo piccola.
+- Strumento nello scratchpad (da portare in `strumenti/`, riga 2 della roadmap): `strumenti/foto_hud.gd` (foto dell'HUD in
+  nove situazioni: base, ferito, esausto, sott'acqua, armi, messaggi, bot, luce, buio).
