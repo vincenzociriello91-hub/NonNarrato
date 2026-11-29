@@ -106,6 +106,10 @@ var _sogni_giocati := 0
 var _sogni_completati := 0
 var _fine_partita := ""
 var _pozioni_inizio := {}
+var _bersaglio_ora := ""          # il nemico che si sta combattendo adesso (per capire da chi arrivano i colpi, fase 11.6)
+var _vita_vista := 0
+var _ferite: Array = []           # per ogni colpo subito nella partita: obiettivo, bersaglio, chi ha colpito
+var _tempo_inizio_partita := 0.0
 # Prove tecniche: l'ordine cambia a ogni giro (ordine_prove), il bot non ripete mai la stessa sequenza.
 const PROVE := ["movimento", "oggetti", "tasti_a_schermo", "qualita", "menu_e_aspetto", "mosse_in_partita",
 		"ambiente", "sotterraneo", "bottino", "armi_da_mischia", "armi_a_distanza", "colpi"]
@@ -1416,6 +1420,8 @@ func _colpisci_stordito(n: Nemico) -> void:
 
 func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 	_lotte += 1
+	var bersaglio_prima := _bersaglio_ora
+	_bersaglio_ora = n.tipo
 	var gia_in_combattimento := _in_combattimento
 	_in_combattimento = true
 	var t_tiro := 0
@@ -1649,6 +1655,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 				await _fotogrammi(4)
 	_rilascia_tutto()
 	_in_combattimento = gia_in_combattimento
+	_bersaglio_ora = bersaglio_prima
 	await _fotogrammi(10)
 
 
@@ -1863,6 +1870,7 @@ func _process(delta: float) -> void:
 	if _in_partita and Engine.get_process_frames() % 15 == 0 and not get_tree().paused:
 		_controlla_sovrapposti()
 		_osserva_copertura()
+		_osserva_ferite()
 	if foto_ogni > 0 and in_corso and Engine.get_physics_frames() % foto_ogni == 0 and not get_tree().paused:
 		_scatta("giro_" + fase_nome)
 	if Dispositivo.in_prova and in_corso and Engine.get_process_frames() % 600 == 0 and _principale.stanza != null:
@@ -3222,6 +3230,9 @@ func _partita() -> void:
 	_sogni_giocati = 1
 	_sogni_completati = 0
 	_fine_partita = ""
+	_ferite = []
+	_vita_vista = _g().vita
+	_tempo_inizio_partita = float(Rapporto.get("_tempo"))
 	_pozioni_inizio = {}
 	for tipo: String in Bottino.TIPI_POZIONE:
 		_pozioni_inizio[tipo] = Rapporto.contatore("pozioni_" + tipo)
@@ -3338,6 +3349,7 @@ func _partita() -> void:
 	_partita_finale = {
 		"fine": _fine_partita, "secondi": roundi(durata), "dal_titolo": _dal_titolo, "sogni_giocati": _sogni_giocati,
 		"sogni_completati": _sogni_completati, "cambi_arma_dal_menu": _cambi_dal_menu, "copertura": copertura,
+		"colpi_subiti": _resoconto_ferite(),
 		"carattere": _umore, "obiettivi": _obiettivi, "diario": _diario.slice(-60), "esiti": _esiti_partita, "perche_non_riusciti": _dettagli_partita,
 		"zone_viste": "%d su %d" % [viste, da_vedere.size()], "uccisi": Rapporto.contatore("nemici_uccisi") - uccisi_prima,
 		"morti": Rapporto.contatore("morti") - morti_prima, "ondate": Rapporto.contatore("ondate") - ondate_prima,
@@ -3574,6 +3586,45 @@ func _segna_una_volta(gruppo: String, nome: String, cosa: Node) -> void:
 		_segna(gruppo, nome)
 
 
+func _osserva_ferite() -> void:
+	# Ogni colpo subito nella partita: cosa stava facendo il bot e chi stava combattendo (chi ha colpito lo dice il
+	# rapporto, evento "colpito"). Serve a capire se muore per errori suoi o per l'equilibrio dei nemici (fase 11.6).
+	var g := _g()
+	if not is_instance_valid(g):
+		return
+	if g.vita < _vita_vista:
+		var chi: Variant = g.get("_colpito_da")
+		_ferite.append({"obiettivo": _obiettivo_ora, "bersaglio": _bersaglio_ora,
+				"da": (chi as Nemico).tipo if is_instance_valid(chi) and chi is Nemico else "trappola",
+				"vicini": _nemici_vivi().filter(func(n: Nemico) -> bool:
+					return n.global_position.distance_to(g.global_position) < 260.0).size()})
+	_vita_vista = g.vita
+
+
+func _resoconto_ferite() -> Dictionary:
+	# Colpi subiti nella partita, contati per chi li ha dati, come (mischia, tiro), cosa faceva il bot (stato del
+	# personaggio e obiettivo), se arrivavano da un nemico diverso da quello che combatteva e quanti nemici aveva vicini.
+	var per_chi := {}
+	var per_stato := {}
+	var per_obiettivo := {}
+	var da_altri := 0
+	var in_gruppo := 0
+	for e: Dictionary in Rapporto.get("_eventi"):
+		if e.get("tipo", "") != "colpito" or float(e.get("t", 0.0)) < _tempo_inizio_partita:
+			continue
+		var chiave := "%s %s" % [e.get("da", "?"), e.get("modo", "?")]
+		per_chi[chiave] = int(per_chi.get(chiave, 0)) + 1
+		per_stato[e.get("stato", "?")] = int(per_stato.get(e.get("stato", "?"), 0)) + 1
+	for f: Dictionary in _ferite:
+		per_obiettivo[f["obiettivo"]] = int(per_obiettivo.get(f["obiettivo"], 0)) + 1
+		if f["bersaglio"] != "" and f["da"] != f["bersaglio"]:
+			da_altri += 1
+		if int(f["vicini"]) >= 2:
+			in_gruppo += 1
+	return {"totale": _ferite.size(), "per_chi": per_chi, "per_stato": per_stato, "per_obiettivo": per_obiettivo,
+			"da_un_altro_nemico": da_altri, "con_due_o_piu_nemici_vicini": in_gruppo}
+
+
 func _prossima_scoperta() -> Dictionary:
 	# La zona più vicina non ancora vista dove il navigatore sa arrivare (ne lascia stare una dopo due tentativi falliti).
 	var g := _g()
@@ -3658,6 +3709,11 @@ func _decidi(ultimi: Array) -> Dictionary:
 	var g := _g()
 	var candidati: Array = []
 	var minaccia := _minaccia()
+	if minaccia == null:
+		# 11.6: anche chi viene verso di te (entro 260 px) o tira da lontano, come prima delle prove tecniche. Prima
+		# il bot cominciava un enigma con un nemico che gli correva incontro: 34 colpi su 45 presi mentre camminava,
+		# 13 nella salita alla torre.
+		minaccia = _minaccia_vicina(260.0)
 	var vita := g.vita
 	var poca_vita := vita <= 3
 	var munizioni_basse := int(g.munizioni["dardi"]) + int(g.munizioni["frecce"]) < 5
@@ -3696,10 +3752,14 @@ func _decidi(ultimi: Array) -> Dictionary:
 		candidati.append({"nome": "esplora", "punti": 32.0 * _umore["curiosita"]})
 	# Solo quel che si può raggiungere e che non si è appena provato a prendere invano
 	# (una pozione caduta dove il navigatore non arriva faceva scegliere "raccogli" all'infinito).
+	# (11.6: niente munizioni che non si possono prendere perché già piene: nella partita completa il bot ci andava
+	# 124 volte di fila.)
 	var pacchi := get_tree().get_nodes_in_group("raccoglibili").filter(func(r: Node) -> bool:
 		return (r as Node2D).global_position.distance_to(g.global_position) < 400.0 \
 				and _nav.superficie_per((r as Node2D).global_position) != "" \
-				and int(_pacchi_ignorati.get(r.get_instance_id(), 0)) < Engine.get_physics_frames())
+				and int(_pacchi_ignorati.get(r.get_instance_id(), 0)) < Engine.get_physics_frames() \
+				and not ((r as Raccoglibile).cosa in Giocatore.MUNIZIONI_MASSIME \
+						and int(g.munizioni[(r as Raccoglibile).cosa]) >= int(Giocatore.MUNIZIONI_MASSIME[(r as Raccoglibile).cosa])))
 	if not pacchi.is_empty():
 		var pozione := pacchi.any(func(r: Node) -> bool: return (r as Raccoglibile).cosa == "pozione")
 		candidati.append({"nome": "raccogli", "punti": 60.0 if munizioni_basse else (40.0 + cura * 0.3 if pozione else 26.0),
@@ -3737,6 +3797,10 @@ func _decidi(ultimi: Array) -> Dictionary:
 	var tiro := _tiro_da_provare()
 	if tiro != "" and minaccia != null and _visibile(minaccia) and not poca_vita:
 		candidati.append({"nome": "prova_tiro", "punti": 70.0, "arma": tiro, "nemico": minaccia})
+	# 11.6: le mosse che nella partita non capitano da sole (parata con lo scudo, presa di una cassa) si provano apposta.
+	if minaccia == null and (not _coperto("mosse", "parata") or not _coperto("mosse", "presa")) \
+			and int(_tentativi_scoperta.get("mosse", 0)) < 3:
+		candidati.append({"nome": "prova_mossa", "punti": 30.0 * _umore["curiosita"]})
 	if minaccia == null and _armi_provate.size() < Armi.FAMIGLIE.size():
 		candidati.append({"nome": "prova_arma", "punti": 34.0 - 2.5 * _armi_provate.size()})
 	# Quello che ha imparato, un po' di caso, e niente ostinazione su ciò che è appena fallito.
@@ -3811,11 +3875,13 @@ func _agisci(scelta: Dictionary) -> bool:
 				_visitate[id] = true   # vista, oppure ora non ci si arriva (grata chiusa)
 			return arrivato
 		"raccogli":
-			var preso: bool = await _vai_a(scelta["dove"], 8.0)
+			var arrivato: bool = await _vai_a(scelta["dove"], 8.0)
+			await _fotogrammi(6)
 			var pacco: Variant = scelta.get("pacco")   # senza tipo: se è stato preso è già liberato
+			var preso := not is_instance_valid(pacco) or (pacco as Raccoglibile).get("_preso")
 			if not preso and is_instance_valid(pacco):
 				_pacchi_ignorati[(pacco as Node).get_instance_id()] = Engine.get_physics_frames() + 60 * 20
-			return preso
+			return arrivato and preso
 		"forziere":
 			var forziere: Forziere = scelta["forziere"]
 			if not is_instance_valid(forziere):
@@ -3864,6 +3930,38 @@ func _agisci(scelta: Dictionary) -> bool:
 				await _tocca("attacca")   # come chi prova un'arma nuova: un colpo a vuoto per sentirla
 				await _fotogrammi(30)
 			return cambiata
+		"prova_mossa":
+			_tentativi_scoperta["mosse"] = int(_tentativi_scoperta.get("mosse", 0)) + 1
+			if not _coperto("mosse", "parata"):
+				# Scudo dal menu, poi lo si alza una volta (tasto Schiva da fermi), come chi lo prova.
+				if not await _cambia_dal_menu("mano_sinistra", "scudo_tondo"):
+					return false
+				await _atterra()
+				_rilascia_tutto()
+				await _tocca("schiva")
+				await _fotogrammi(20)
+				return _g().stato == Giocatore.Stato.PARATA or Rapporto.contatore("parate_tentate") > 0
+			# Una cassa (non quella dell'enigma della balconata): la si afferra e la si tira un po'.
+			var casse := get_tree().get_nodes_in_group("casse").filter(func(c: Node) -> bool:
+				return c != (stanza_prima as Stanza).meccanismi.get("cassa_enigma") and _nav.superficie_per((c as Node2D).global_position) != "")
+			if casse.is_empty():
+				_saltati["mosse/presa"] = "nessuna cassa raggiungibile"
+				return false
+			casse.sort_custom(func(a: Node, b: Node) -> bool:
+				return (a as Node2D).global_position.distance_to(_g().global_position) < (b as Node2D).global_position.distance_to(_g().global_position))
+			var cassa: RigidBody2D = casse[0]
+			var lato := -26.0 if _g().global_position.x < cassa.global_position.x else 26.0
+			await _vai_a(Vector2(cassa.global_position.x + lato, cassa.global_position.y), 3.0)
+			if not is_instance_valid(cassa):
+				return false
+			await _guarda(1 if cassa.global_position.x > _g().global_position.x else -1)
+			Input.action_press("afferra")
+			await _fotogrammi(4)
+			var presa := _g().stato == Giocatore.Stato.PRESA
+			await _tieni("destra" if lato > 0.0 else "sinistra", 25)   # tira verso di sé
+			Input.action_release("afferra")
+			await _fotogrammi(6)
+			return presa
 		"scopri":
 			# Una zona mai vista: ci va. Dopo due tentativi falliti la lascia stare e lo scrive nel rapporto.
 			var zona: String = scelta["zona"]

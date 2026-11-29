@@ -1410,7 +1410,14 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 	_colpito_da = chi   # una trappola (chi = null) non lascia il merito a un nemico di prima
 	vita_cambiata.emit(vita, VITA_MASSIMA)
 	Rapporto.conta("colpi_subiti")
-	Rapporto.evento("colpito", {"vita": vita, "x": roundi(global_position.x), "y": roundi(global_position.y)})
+	# Chi ha colpito, come (da vicino o con un tiro) e cosa si stava facendo: serve a capire se il bot sbaglia (fase 11.6).
+	var autore := "trappola"
+	var modo := "ambiente"
+	if is_instance_valid(chi) and chi is Nemico:
+		autore = (chi as Nemico).tipo
+		modo = "tiro" if da.distance_to((chi as Nemico).global_position) > 50.0 else "mischia"
+	Rapporto.evento("colpito", {"vita": vita, "x": roundi(global_position.x), "y": roundi(global_position.y), "da": autore,
+			"modo": modo, "stato": String(Stato.keys()[stato])})
 	Controlli.vibra_ritmo("ferito")
 	regia.colpo(2.0)
 	scuoti(5.0)
