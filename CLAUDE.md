@@ -691,4 +691,18 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   stendardi ed edera a 8 px dalle aperture dei muri; aperture non tagliate da pietra davanti (soglia a terra fino a 14 px).
 - I revisori sbagliano anche: il "mimic diverso dal forziere" era la posa da sveglio (chiuso è il forziere vero). Ogni
   segnalazione si controlla nel gioco prima di correggere.
+- Dieci giri di revisione prima di pubblicare (finché due giri di fila non hanno trovato niente di grave). Ogni giro trovava
+  difetti nuovi fra quelli che prima erano minori: si guarda ogni oggetto toccato anche al buio, lontano dalle torce.
+- I colori senza luci (`CanvasItemMaterial` LIGHT_MODE_UNSHADED) sono già quelli dello schermo: la penombra della stanza
+  (CanvasModulate) non li tocca. Catene, carrucole, ganci e corde usano `Catena.materiale()` e i colori `Catena.FACCIA`,
+  `TAGLIO`, `STAFFA`: grigio ferro uguale al buio e sotto la torcia (con le luci al buio sparivano, alla torcia beige).
+- `render_sprite.gd` vuole i nomi delle voci separati da spazi: con le virgole non rifà niente e dice lo stesso
+  "RENDER FINE, errori: 0".
+- Il contorno scuro dei fogli stacca dal muro una cosa murata (balestra): per le cose incassate nella pietra `"contorno": false`.
+- I modelli possono avere l'origine fuori centro (la porta di legno sul cardine): misurare i limiti del glb prima di
+  metterlo dentro una cornice.
+- Edera: celle ritagliate sul disegno, nel gioco `flip_v` (folta sotto il bordo). Mai edera dentro i riquadri del muro.
+- Prove nuove: torce lontane dalla pietra piena, edera mai a terra, niente edera nei riquadri del muro, statue lontane dalle
+  colonne del muro, scure del pendolo mai davanti ad archi e finestre, oggetti coperti contati con lo z assoluto
+  (`_z_assoluto`: la torcia sta in un nodo a -30 e prima risultava davanti alla pietra).
 
