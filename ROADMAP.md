@@ -24,6 +24,8 @@ fasi (5.1, 11.4, 12.2...) sono gli stessi di prima: `CLAUDE.md`, le issue e le n
   o "già presente, saltato".
 - La Odin resta esclusa dalle prove finché Vincenzo non dice altrimenti. Mai provati: i tasti fisici di un controller vero
   (sulla Odin solo tastiera simulata e tocco); si provano appena Vincenzo riammette la Odin o collega un controller al Pixel.
+  Quando la Odin torna: riverificare lì tutto ciò che è arrivato dopo la 0.1.4 (l'ultima provata a distanza), cioè
+  Vulkan, figure in doppia definizione, bagliore e raggi, livello "ultra" (pensato per GPU Adreno come la sua), plugin.
 - Regola "una stanza perfetta, poi si cresce": prima tutto nella stanza di prova, poi il Mondo 1. Dove una cosa esiste già
   in parte (trappole, accessibilità, nemesi, calore, vibrazione) si completa e si migliora, non si rifà. Si corregge il
   difetto, non si toglie ciò che funziona.
@@ -115,6 +117,10 @@ Raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della 0.1.49 e dall
   48 rilanciata).
 - Da ricontrollare, perché sono stati difetti veri: nemici che camminano sul posto (0,5 s al massimo sulla 0.1.49, dentro
   il limite) e corpi sovrapposti (0 s).
+- Strumenti di controllo che oggi stanno fuori dal repository e si perdono con la sessione (`sul_posto.gd`,
+  `tremolio.gd`, `foto_punto.gd`, `foto_prova.gd`, `foto_avvio.sh`, `aspetti.gd`, `confronto.gd`, `figura.gd`,
+  `sequenza2.gd`, `armonia/tavola.py`, `armonia/croma.py`, `neri.py`, `itch_dl.sh`): portarli in `strumenti/` e scriverli
+  in `CLAUDE.md`, perché la revisione e la tavola di confronto di ogni versione li usano.
 - Le cinque foto del Pixel citate nell'issue #7 parte A non sono mai state trovate su Drive (i difetti sono stati corretti
   dalla descrizione e ora li controllano le prove automatiche): confrontarle col gioco quando Vincenzo le manda.
 
@@ -131,7 +137,8 @@ riga nuova. Restano le regole: nemici mai in pausa, memoria mai cancellata, il b
   montacarichi che in basso entra nel pavimento; staffe degli stendardi troppo chiare e tutte uguali; libreria con libri
   tutti uguali; segni della tavoletta dei bracieri ancora troppo colorati; base della statua poco netta; dardi sulla
   mensola troppo scuri; chiodi delle assi troppo regolari; candele del lampadario spente; forzieri poco leggibili al buio;
-  mattoni crepati da rifare nella texture del muro; zone del sotterraneo ancora vuote.
+  mattoni crepati da rifare nella texture del muro; zone del sotterraneo ancora vuote. In più (nota della 0.1.40): la
+  freccia in volo è ancora a forme semplici e a 25 pixel non si distingue.
 - Resto della fase 11.1: foto ingrandite di ogni arma e di ogni pezzo d'armatura in mano e indossato, fotogramma per
   fotogramma, guardate una per una, alla stessa scala del resto; prova automatica per ciò che si può misurare, con tolleranze dichiarate. Se una misura tocca
   il gioco (collisioni, salti, scavalchi, navigatore del bot) si corregge anche quello e si riprova tutto.
@@ -250,8 +257,12 @@ chiave segreta: mai la chiave di prova, mai toccare segreti o visibilità del re
 ---
 
 ## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
-Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-20. Progetto
-completo nell'issue #7 (parte B): va letto tutto prima di ogni fase. Testi scritti da zero; protetti e da non copiare né
+Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-20. **Il
+progetto completo è in `docs/mondo1_progetto.md`** (copia fedele dell'issue #7 parte B): ogni fase si fa su quel testo,
+punto per punto (Cariddi Fame → Voracità, atmosfera di ogni livello, Camera della Morte, le tre Sirene con lira, flauto e
+voce, segnali e tintinnii di Colapesce, fasi dell'Olandese, comportamenti e virtù → vizio dei nemici deboli, effetti di
+ogni reliquia, Glauco guida o mercante, esempi di boss da evitare, suoni con autori e licenze, grafica). Qui sotto c'è
+solo il riassunto per fasi: se un dettaglio manca qui, vale quel file. Testi scritti da zero; protetti e da non copiare né
 citare per nome: Calvino, D'Arrigo, Maria Costa, registrazioni di Lomax e Carpitella, Pirati dei Caraibi, One Piece. Il
 terremoto del 1908 solo come atmosfera di lutto, niente vittime riconoscibili.
 - Fase 12.1, base del mondo: Cariddi come motore dell'acqua (tre respiri per ciclo che alzano e abbassano l'acqua in tutto
