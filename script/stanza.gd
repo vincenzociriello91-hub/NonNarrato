@@ -53,6 +53,7 @@ const TORCE := [
 	Vector2(2560, 300), Vector2(2752, 420), Vector2(2366, 70), Vector2(2712, 80), Vector2(2604, -84),
 	Vector2(290, 990), Vector2(1150, 990), Vector2(116, 650), Vector2(560, 990),
 	Vector2(2120, 100),   # il bordo del forziere della torre era al buio (revisione 0.1.49)
+	Vector2(1880, 60),    # metà sinistra della cima della torre al buio (revisione 0.1.49)
 ]
 # Arredi (0.1.41): [foglio, piedi, maschera della luce, z]. Solo aspetto: nessun corpo, il bot non li vede.
 const ARREDI := [
@@ -466,6 +467,7 @@ func _blocco(rett: Rect2, con_lastra: bool, fa_ombra: bool) -> void:
 	if con_lastra:
 		pieno = Rect2(rett.position.x, rett.position.y + 6.0, rett.size.x, rett.size.y - 6.0)
 	_riempi("fondamenta", pieno, Effetti.L_DAVANTI, -10)
+	_bordi(rett, not con_lastra)
 	if con_lastra:
 		_lastre(rett.position.x, rett.end.x, rett.position.y, -9)
 	if fa_ombra and rett.size.y > 60.0:
@@ -516,15 +518,18 @@ func _riempi(nome: String, rett: Rect2, maschera: int, z: int) -> void:
 
 
 const PILASTRO_ALTO := 98.0       # altezza del foglio "pilastro" sopra il pavimento
-var _pilastri: Array[float] = []
+var _pilastri: Array[Vector2] = []   # x e quota del pavimento sotto
 
 
 func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 	# Ogni pilastro regge qualcosa (revisione 0.1.49: tutti alti uguali, finivano a mezz'aria): il fusto sale con gli
 	# stessi conci dei blocchi solidi fino al primo bordo o piattaforma sopra, o al soffitto, con un capitello sotto.
-	for x: float in _pilastri:
-		var cima := PAVIMENTO - PILASTRO_ALTO
+	for pil: Vector2 in _pilastri:
+		var x := pil.x
+		var cima := pil.y - PILASTRO_ALTO
 		var sopra := 0.0 if x < CRIPTA else float(CIELO)
+		if pil.y > SOTTO:
+			sopra = float(SOTTO)
 		for b: Rect2 in sostegni:
 			if b.end.y <= cima + 2.0 and b.position.x <= x - 8.0 and b.end.x >= x + 8.0:
 				sopra = maxf(sopra, b.end.y)
@@ -536,6 +541,14 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		fusto.light_mask = Effetti.L_DAVANTI
 		fusto.z_index = -21
 		add_child(fusto)
+		for lato: float in [x - 10.0, x + 9.0]:   # contorno come la parte di sotto
+			var l := ColorRect.new()
+			l.position = Vector2(lato, sopra)
+			l.size = Vector2(1, cima - sopra + 6.0)
+			l.color = Color(0, 0, 0, 0.5)
+			l.z_index = -20
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(l)
 		var capitello := Sprite2D.new()
 		capitello.centered = false
 		capitello.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -545,7 +558,39 @@ func _alza_pilastri(sostegni: Array[Rect2]) -> void:
 		capitello.light_mask = Effetti.L_DAVANTI
 		capitello.z_index = -20
 		add_child(capitello)
-		Effetti.occlusore(self, Rect2(x - 11.0, sopra, 22.0, PAVIMENTO - sopra))
+		Effetti.occlusore(self, Rect2(x - 11.0, sopra, 22.0, pil.y - sopra))
+
+
+func _bordi(r: Rect2, labbro: bool) -> void:
+	# Un blocco solido si stacca dal muro di fondo (revisione 0.1.49: a filo del muro sembrava una toppa): ombra
+	# morbida sul muro tutto intorno, contorno scuro, labbro chiaro in cima e fascia scura sotto.
+	for k in 3:
+		var alone := ColorRect.new()
+		alone.position = r.position - Vector2.ONE * (2.0 + 2.0 * k)
+		alone.size = r.size + Vector2.ONE * (4.0 + 4.0 * k)
+		alone.color = Color(0, 0, 0, 0.13)
+		alone.z_index = -12
+		alone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(alone)
+	for linea: Rect2 in [Rect2(r.position.x, r.position.y, 1, r.size.y), Rect2(r.end.x - 1.0, r.position.y, 1, r.size.y),
+			Rect2(r.position.x, r.end.y - 4.0, r.size.x, 4)]:
+		var l := ColorRect.new()
+		l.position = linea.position
+		l.size = linea.size
+		l.color = Color(0, 0, 0, 0.45 if linea.size.y > 4.0 else 0.32)
+		l.z_index = -9
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(l)
+	if labbro:
+		var cima := Sprite2D.new()
+		cima.centered = false
+		cima.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(cima, "fondamenta", Rect2(0, 0, r.size.x, 3))
+		cima.position = r.position
+		cima.modulate = Color(1.6, 1.6, 1.65)
+		cima.light_mask = Effetti.L_DAVANTI
+		cima.z_index = -9
+		add_child(cima)
 
 
 func _sostegni() -> Array[Rect2]:
@@ -612,7 +657,7 @@ func _decorazioni() -> void:
 			s.modulate = Color(0.8, 0.8, 0.86)
 	for x: float in [236.0, 716.0, 1124.0]:   # 1124: a 1052 stava dietro la piattaforma (revisione 0.1.49)
 		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
-		_pilastri.append(x)
+		_pilastri.append(Vector2(x, PAVIMENTO))
 	var stendardi := [["stendardo", Vector2(336, 330)], ["stendardo_scudo", Vector2(628, 150)], ["stendardo", Vector2(912, 300)]]
 	for voce: Array in stendardi:
 		var s := _sprite(voce[0], voce[1], Effetti.L_SFONDO, -45)
@@ -727,7 +772,7 @@ func _galleria() -> void:
 	# Decorazioni.
 	for x: float in [1495.0, 2382.0]:   # 1495: prima a 1530 dentro il forziere; 2382: fuori dal pozzo del montacarichi
 		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
-		_pilastri.append(x)
+		_pilastri.append(Vector2(x, PAVIMENTO))
 	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 15)], ["stendardo", Vector2(2196, 330)]]:
 		var s := _sprite(voce[0], voce[1], Effetti.L_SFONDO, -45)
 		s.modulate = Color(0.8, 0.8, 0.86)
@@ -1031,6 +1076,10 @@ func _sotterraneo() -> void:
 	_blocco(Rect2(150, 1120, 280, FONDO_SOTTO - 1120), true, false)         # fondo di stanzino, cunicolo e fossa
 	_blocco(Rect2(430, PAVIMENTO_SOTTO, 130, FONDO_SOTTO - PAVIMENTO_SOTTO), true, false)   # pavimento prima della vasca
 	_blocco(Rect2(560, 1240, 520, FONDO_SOTTO - 1240), false, false)        # fondo della vasca
+	# Una colonna che sale dal fondo della vasca fino alla volta: la camera sopra l'acqua era un muro vuoto
+	# (revisione 0.1.49). Solo aspetto: sott'acqua ci si passa accanto.
+	_sprite("pilastro", Vector2(632, 1243), Effetti.L_DAVANTI, -20)
+	_pilastri.append(Vector2(632, 1240))
 	_blocco(Rect2(700, SOTTO, 280, 500), false, true)                        # arco di roccia: si passa solo sott'acqua
 	_blocco(Rect2(1080, PAVIMENTO_SOTTO, 220, FONDO_SOTTO - PAVIMENTO_SOTTO), true, false)  # pavimento della camera est
 	_blocco(Rect2(1200, SOTTO, 36, 360), false, true)                        # pilastro della risalita (fino a 960)

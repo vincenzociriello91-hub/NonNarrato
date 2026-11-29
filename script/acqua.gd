@@ -16,7 +16,7 @@ void fragment() {
 	if (p.y < onda) {
 		discard;
 	}
-	vec4 c = mix(colore_alto, colore_basso, smoothstep(0.0, 1.0, clamp(p.y / misura.y, 0.0, 1.0)));
+	vec4 c = mix(colore_alto, colore_basso, smoothstep(0.0, 90.0, p.y));   // il muro sparisce entro 90 px sotto il pelo (revisione 0.1.49)
 	float bordo = 1.0 - clamp((p.y - onda) / 2.5, 0.0, 1.0);
 	c.rgb += vec3(0.32, 0.42, 0.46) * bordo;
 	c.a = max(c.a, bordo * 0.75);
