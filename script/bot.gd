@@ -3332,6 +3332,7 @@ func _partita() -> void:
 	if _sogni_completati == 0:
 		_dettagli_partita["completa un sogno (tutte le ondate)"] = "%s dopo %.0f s, sogni %d, morti %d" % [_fine_partita, durata,
 				_sogni_giocati, Rapporto.contatore("morti") - morti_prima]
+	_verifica("partita completa: cambia le armi dal menu di pausa, come chi gioca", _cambi_dal_menu >= 1, "cambi %d" % _cambi_dal_menu)
 	_verifica("partita completa: affronta più ondate", Rapporto.contatore("ondate") - ondate_prima >= 1 or _sogni_completati > 0,
 			"ondate %d, %s dopo %.0f s" % [Rapporto.contatore("ondate") - ondate_prima, _fine_partita, durata])
 	_partita_finale = {
@@ -4291,7 +4292,9 @@ func _galleria() -> void:
 	_verifica("dalla grata aperta si entra nell'alcova", int(_passaggi.get("passa", 0)) > passati
 			and _nav.superficie_di(_g().global_position) == "alcova", str(_passaggi))
 	_verifica("il forziere si apre col tasto, accanto", a_portata and forziere.aperto, str(forziere.contenuto))
-	_verifica("dentro c'è un frammento della storia", forziere.contenuto.has("frammento") and Equipaggiamento.frammenti.size() >= 1)
+	# (Finiti i frammenti della storia, il forziere non ne dà altri: nella partita completa, dopo una morte, è giusto così.)
+	_verifica("dentro c'è un frammento della storia", Equipaggiamento.frammenti.size() >= 1 and (forziere.contenuto.has("frammento")
+			or Equipaggiamento.frammenti.size() >= Equipaggiamento.FRAMMENTI.size()), "frammenti %d" % Equipaggiamento.frammenti.size())
 	# Il forziere ridà le frecce solo a chi le ha finite: nella partita libera il bot spesso ne ha ancora (rapporti del
 	# Pixel 0.1.41 e 0.1.49: il controllo risultava falso senza un difetto del gioco).
 	if frecce_prima == 0:

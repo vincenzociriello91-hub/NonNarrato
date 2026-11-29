@@ -789,3 +789,30 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   con un colpo subito durante il salto non contano.
 - Rapporti letti con un aiutante: il lettore di Drive scappa i trattini bassi (`\_`), quindi il JSON sembra rotto ma non lo è.
   Ogni dato sorprendente si ricontrolla sul testo (l'evento "aggiornamento riuscito" vecchio era una lettura sbagliata).
+
+## Partita completa del bot (0.1.53, ROADMAP 11.3)
+
+- `Bot._partita()`: dopo le prove tecniche il bot entra dalla schermata iniziale (`_entra_dal_titolo`: `mostra_titolo()`,
+  tocco sul tasto «Nuovo sogno», conferma se serve; ripiego col tasto «conferma» se il tocco non arriva) con un salvataggio
+  suo (`Bot.PARTITA_BOT`, `Partita.percorso` cambiato e rimesso da `_rimetti_salvataggio`, anche se il bot è fermato a metà).
+  Il sogno di chi gioca non si tocca: controllo "il sogno di chi gioca resta com'era" (file uguale prima e dopo).
+- Gioca fino a sogno completato (più al massimo `DOPO_IL_SOGNO` per ciò che manca) o al tetto `DURATA_PARTITA` (1500 s);
+  morendo ricomincia dal sogno nuovo come chi gioca (`_sogni_giocati`). Finire un sogno è un esito, non un errore.
+- Senza scorciatoie: le armi si cambiano dal menu di pausa (`_cambia_dal_menu`; nelle prove tecniche resta il cambio
+  diretto), mai se un nemico è entro 140 px.
+- Copertura (`_osserva_copertura`, ogni 15 fotogrammi): zone (`Stanza.ZONE_FOTO`), meccanismi per classe (leva accesa,
+  piastra giù, porta aperta, forziere aperto, lastra crollata, struttura rotta, bracieri risolti, montacarichi preso,
+  cassa spostata, trappola superata da tutti e due i lati), forzieri a caso, nemici per tipo, armi da mischia (un colpo),
+  armi a distanza (un tiro), pozioni, mosse (`MOSSE_DA_USARE`, sott'acqua), ondate. Rapporto: `bot.partita.copertura`
+  (`conti`, `visto_e_usato`, `mancano` con il perché). Una cosa nuova nella stanza = un ramo in `_osserva_copertura`.
+- Obiettivi nuovi: "scopri" (zona mai vista: meta sulla superficie più vicina al punto della zona), "prova_tiro" (arma a
+  distanza mai usata), "rompi" anche lontano, "forziere" anche per quelli della storia che nessun enigma apre (solo se
+  raggiungibili). Due tentativi falliti = lasciato stare e scritto in `mancano`.
+- Pipistrello in un'altra zona: lo si va a cercare (`_sotto_o_sopra`), poi lo si ignora 20 s; uno stallo contro un nemico
+  lo fa ignorare 20 s (prima lo si ri-sceglieva ogni 6 s all'infinito). "caccia" sceglie il nemico più vicino.
+- Difetto del gioco trovato così: a galla senza comandi la testa restava 4 px sott'acqua (segno sbagliato in
+  `Giocatore._nuoto`): respiro che calava e salto fuori dall'acqua che non partiva. Prova "a galla la testa resta fuori".
+- Strumento `strumenti/controllo/bot_punto.gd -- --da=x,y --a=x,y [--senza_nemici]`: il bot va da un punto a un altro
+  e stampa dove si trova (per capire i blocchi). Negli script lanciati con `-s` niente nomi di classe del gioco
+  (`Bot`, `Stanza`...): gli autoload non sono pronti quando lo script si compila; si usano `load(...)` e `get/call`.
+- Ciò che la partita non raggiunge va nella fase 11.6 della roadmap.
