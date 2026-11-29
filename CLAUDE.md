@@ -110,6 +110,8 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   alla riga 45 e il Mondo 1 è la riga 46.
 - Regola di Vincenzo (29/11/2026): ogni volta che una riga della roadmap è finita, nel messaggio a Vincenzo si mette
   l'elenco delle righe che restano da fare (numero e titolo breve, in ordine), per rinfrescare la memoria.
+  Precisazione (Vincenzo, 29/11/2026): dopo ogni versione pubblicata l'elenco è sempre completo, riga per riga, fino al
+  Mondo 1 compreso; mai riassunto con "il resto della coda".
 - Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 46 della roadmap dal 29/11/2026, prima 45) Claude si
   ferma, lo avvisa e aspetta il suo ok. Il "via per tutta la coda" non vale per quella riga.
 
