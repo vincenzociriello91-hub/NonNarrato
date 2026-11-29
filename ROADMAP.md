@@ -81,15 +81,22 @@ partita completa del bot (navigatore e trappole la falserebbero) e i punti 5-10 
 18. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
 19. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
 20. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
-21. [ ] 13.2 Regole e controlli di composizione per le stanze nuove, poi 12.1 Mondo 1, base.
-22. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-23. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-24. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-25. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-26. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-27. [ ] 9 Dopo il Mondo 1, solo col sì di Vincenzo punto per punto: mondi 2-6, Il Sogno e Il Dormiente con il finale a
-    scelta, boss preparati e alleanze, NPC con memoria, predisposizione del salvataggio nel cloud.
-28. [ ] Solo quando Vincenzo lo decide: nome definitivo del gioco e del repository (oggi provvisori) e pubblicazione vera
+21. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggio a metà mondo.
+22. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
+23. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta, boss di prova.
+24. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
+25. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
+    dopo, predisposizione del salvataggio nel cloud.
+26. [ ] 13.2 Regole e controlli di composizione per le stanze nuove, poi 12.1 Mondo 1, base.
+27. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+28. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+29. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+30. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+31. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+32. [ ] 9 Dopo il Mondo 1, solo col sì di Vincenzo punto per punto: i contenuti dei mondi 2-6 (livelli, nemici, mid
+    boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi. I sistemi su cui
+    poggiano sono già pronti dalle righe 21-25.
+33. [ ] Solo quando Vincenzo lo decide: nome definitivo del gioco e del repository (oggi provvisori) e pubblicazione vera
     sul Play Store con una chiave segreta (mai la chiave di prova).
 
 ---
@@ -252,29 +259,62 @@ restano versi, suoni ed effetti), finale a scelta. Riquadro dei dialoghi e delle
 versi e suoni al posto delle voci, introduzione del Non Narrato (l'ultima leggenda mai finita, che prende forma nei sogni
 del Dormiente e rinasce a ogni morte) e del Dormiente (il male più grande tenuto addormentato dalle leggende), frammenti
 della storia e indizi scritti. Serve al Mondo 1 (Glauco, "si racconta che", indizi dei frammenti). Il finale a scelta
-arriva con Il Sogno e Il Dormiente (riga 27).
+arriva con Il Sogno e Il Dormiente (riga 25).
 
-### 21 — Fase 13.2, composizione; poi Fase 12.1, base del Mondo 1
+### 21 — Fase 9.1, struttura della partita
+Lo scheletro che ogni mondo usa, provato con la stanza di prova divisa in livelli: livelli in fila con un'uscita (porta o
+passaggio) che porta al successivo; passaggio fra livelli e fra mondi (velo, caricamento senza scatti, la memoria dei
+nemici che segue); salvataggio a metà mondo (si riprende dal livello raggiunto); mid boss alla fine di ogni livello e boss
+alla fine del mondo come "porte" da superare; schermata di passaggio col nome del livello. Da decidere con Vincenzo prima
+di partire, perché non è scritto da nessuna parte: livelli fatti a mano (come Blasphemous) o stanze messe insieme a caso a
+ogni sogno da pezzi fatti a mano (come Dead Cells).
+
+### 22 — Fase 9.2, sistema dei boss
+Su La Penitenza (8.1) e un boss di prova: fasi con cambio di comportamento, barra della vita del boss nell'HUD, nome col
+concetto (virtù → vizio, "Colapesce, la Schiavitù"), sigillo che si rompe alla vittoria e resta nel salvataggio, boss
+preparati (leggono il quaderno dei nemici del loro mondo, fase 6.1), alleanze (un boss segreto lasciato in vita compare
+nello scontro dopo), ricompense per grado (fase 7.3), regole di combattimento per il telefono del punto 12.
+
+### 23 — Fase 9.3, boss segreti completi
+Il sistema intero (8.2 ne fa solo un esempio): tre frammenti per mondo con il loro indizio scritto (dietro un muro da
+rompere, in un passaggio sommerso o in cima a una parete, in fondo a una stanza sfida), porta sigillata visibile
+nell'arena del boss con un simbolo che si accende a ogni frammento, area segreta che si apre con tre frammenti dopo il
+boss, un boss segreto di prova, pagina segreta del diario. Il conto dei sei boss segreti apre il finale vero.
+
+### 24 — Fase 9.4, NPC con memoria
+Un NPC di prova nella stanza (figura velata e calda come vuole la guida di stile, dialoghi della 9.0, quaderno della 6.1):
+mercante coi prezzi che cambiano se torni spesso, una missione che sa se l'hai tradito, un NPC salvato che aiuta contro un
+boss, voci di corridoio su chi ti dà la caccia (le nemesi), mercante della nemesi che vende informazioni, magie insegnate
+(fase 7.3).
+
+### 25 — Fase 9.5, finali, difficoltà, salvataggio nel cloud
+Scheletro dei due finali: Il Sogno (finale normale, dopo i sei sigilli) e Il Dormiente (finale vero, dopo i sei boss
+segreti), con la scelta del finale (decisione del 25/11/2026) e i titoli di coda; modalità più difficile e aspetto speciale
+per la partita dopo (ricompensa del Dormiente, fase 7.3); predisposizione del salvataggio nel cloud fra dispositivi (solo il
+formato e il punto d'aggancio, niente server).
+
+### 26 — Fase 13.2, composizione; poi Fase 12.1, base del Mondo 1
 - 13.2 (rimandata al Mondo 1 da Vincenzo il 29/11/2026, quando ha scelto di pubblicare la 0.1.49): muri e pilastri che
   scendono dalla volta sopra i passaggi; cunicolo basso sotto la terrazza; lesene del muro di fondo poco leggibili; pareti
   grandi e vuote; raggi di luce dall'alto senza una finestra in vista; acqua con i bordi dritti. Prima della 12.1 diventano
   regole scritte e controlli automatici in `test/prova.gd` per ogni stanza nuova.
 - 12.1: vedi il punto 12 più sotto (Cariddi, accento, nemici deboli, grafica).
 
-### 22-26 — Fasi 12.2-12.6, livelli, mid boss e boss del Mondo 1
+### 27-31 — Fasi 12.2-12.6, livelli, mid boss e boss del Mondo 1
 Vedi il punto 12 più sotto.
 
-### 27 — Punto 9 dopo il Mondo 1
-Vedi il punto 9 più sotto. Ogni parte parte solo col sì di Vincenzo.
+### 32 — Punto 9 dopo il Mondo 1
+Vedi il punto 9 più sotto: i contenuti degli altri mondi, sui sistemi delle righe 21-25. Ogni parte parte solo col sì di
+Vincenzo.
 
-### 28 — Nome definitivo e Play Store
+### 33 — Nome definitivo e Play Store
 Nomi del gioco e del repository oggi provvisori (decisione del 25/11/2026). La pubblicazione vera sul Play Store vuole una
 chiave segreta: mai la chiave di prova, mai toccare segreti o visibilità del repository senza Vincenzo.
 
 ---
 
 ## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
-Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-20. **Il
+Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-25 (lo scheletro del gioco è pronto). **Il
 progetto completo è in `docs/mondo1_progetto.md`** (copia fedele dell'issue #7 parte B): ogni fase si fa su quel testo,
 punto per punto (Cariddi Fame → Voracità, atmosfera di ogni livello, Camera della Morte, le tre Sirene con lira, flauto e
 voce, segnali e tintinnii di Colapesce, fasi dell'Olandese, comportamenti e virtù → vizio dei nemici deboli, effetti di
@@ -317,7 +357,8 @@ terremoto del 1908 solo come atmosfera di lutto, niente vittime riconoscibili.
 - Ogni stanza del mondo: riferimenti raccolti prima (regola dell'issue #7), regole della 13.2, revisione da critico.
 
 ## 9. Progetto dei mondi, dei boss e degli NPC (issue #4 del 28/11/2026, che precisa e sostituisce l'issue #1)
-Si costruisce dopo il Mondo 1 e solo col sì di Vincenzo punto per punto (riga 27); il Mondo 1 ne usa già la struttura.
+I sistemi (struttura della partita, boss, boss segreti, NPC, finali) si fanno prima del Mondo 1, righe 21-25; i contenuti
+degli altri mondi dopo il Mondo 1 e solo col sì di Vincenzo punto per punto (riga 32).
 - Struttura: **6 mondi**, ognuno con un ambiente diverso; ambiente, nemici, suoni e colori rispecchiano il suo boss. Ogni
   mondo ha **3 livelli e un livello del boss**; ogni livello finisce con un **mid boss** (3 per mondo, 18 in tutto). Ogni
   boss sconfitto rompe un **sigillo** (6). Più avanti si possono aggiungere livelli (Vincenzo aveva pensato a 6 per mondo:
