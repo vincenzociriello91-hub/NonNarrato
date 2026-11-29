@@ -1288,8 +1288,8 @@ func _buco(r: Rect2) -> void:
 		stipite.light_mask = Effetti.L_DAVANTI
 		stipite.z_index = -44
 		add_child(stipite)
-	var luce := Effetti.luce(Color(0.5, 0.6, 0.85), 130.0, 0.7, 40.0)
-	luce.position = Vector2(r.get_center().x, SOTTO + 40.0)
+	var luce := Effetti.luce(Color(0.5, 0.6, 0.85), 220.0, 1.0, 40.0)
+	luce.position = Vector2(r.get_center().x, SOTTO + 120.0)
 	luce.range_item_cull_mask = Effetti.L_SFONDO | Effetti.L_DAVANTI
 	add_child(luce)
 
