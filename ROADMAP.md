@@ -57,63 +57,79 @@ solo con licenze compatibili con un repository pubblico.
 
 ## Ordine di lavoro
 
-Perché quest'ordine: prima l'interfaccia e i difetti che falsano le prove; poi la partita completa del bot, che misura
-tutto il resto; poi i difetti lasciati dalle revisioni e lo stile della stanza di prova; poi i sistemi (suoni, ambiente
-come arma, intelligenza, crescita, mid boss, segreti, sogno, testi) provati nella stanza di prova; solo alla fine il
-Mondo 1, che li usa tutti. Rispetto alla coda del 28/11 cambiano due cose: i difetti dei rapporti vengono prima della
-partita completa del bot (navigatore e trappole la falserebbero) e i punti 5-10 vengono prima del Mondo 1.
+Perché quest'ordine: prima l'interfaccia e i difetti che falsano le prove e la partita completa del bot, che misura
+tutto il resto; poi i pilastri tecnici su cui si appoggia ogni altra cosa (livelli e nemici come dati, livelli grandi,
+creature dai modelli 3D); poi lo stile; poi, uno alla volta, tutti i sistemi del gioco provati nella stanza di prova
+(suoni, ambiente, acqua e forze, combattimento in ogni stato, proiettili, eventi, arene, accessibilità, intelligenza,
+crescita, effetti di stato, mid boss, segreti, sogno, testi, struttura della partita, boss, NPC, finali, riposo, rifugio,
+mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno alla volta (regola di Vincenzo del
+29/11/2026). Ogni meccanica che il Mondo 1 usa ha la sua riga di basi: l'elenco del controllo è nel punto 15.
 
 1. [x] 11.4 HUD e tasti a schermo (issue #8), poi commento e chiusura dell'issue #8. Fatta nella 0.1.50 (il controllo sul
    Pixel si fa col prossimo rapporto).
 2. [ ] 11.5 Difetti dei rapporti del Pixel e delle prove.
 3. [ ] 11.3 Partita reale completa del bot.
 4. [ ] 13.1 Difetti minori di oggetti e arredi; armi e armature in mano (resto della 11.1).
-5. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
-6. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
-7. [ ] 5.1 Suoni veri e musica che segue le azioni.
-8. [ ] 5.3 Ambiente come arma.
-9. [ ] 5.4 Rifiniture: accessibilità completa, adattamento a calore e batteria.
-10. [ ] 6.1 Quaderno di regole per ogni personaggio.
-11. [ ] 6.2 Nemici che si comportano da gruppo.
-12. [ ] 6.3 Nemesi più profonde.
-13. [ ] 6.4 Il protagonista impara.
-14. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
-15. [ ] 7.2 Albero delle abilità, armi che si evolvono.
-16. [ ] 7.3 Oggetti, armature con effetti, magie, reliquie, altari; bottino per grado; equilibrio della crescita.
-17. [ ] 8.1 Mid boss La Penitenza.
-18. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
-19. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
-20. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
-21. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggio a metà mondo.
-22. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
-23. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta, boss di prova.
-24. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
-25. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
+5. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno,
+   telecamera per stanza.
+6. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
+7. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
+8. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
+9. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
+10. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
+11. [ ] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
+12. [ ] 5.3 Ambiente come arma.
+13. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
+14. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
+15. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
+16. [ ] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
+17. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
+18. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
+19. [ ] 15.10 Arene che si chiudono e stanze a ondate.
+20. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
+21. [ ] 6.1 Quaderno di regole per ogni personaggio.
+22. [ ] 6.2 Nemici che si comportano da gruppo.
+23. [ ] 6.3 Nemesi più profonde.
+24. [ ] 6.4 Il protagonista impara.
+25. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
+26. [ ] 7.2 Albero delle abilità, armi che si evolvono.
+27. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
+    equilibrio della crescita.
+28. [ ] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
+29. [ ] 8.1 Mid boss La Penitenza.
+30. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
+31. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
+32. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
+33. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
+    versione all'altra.
+34. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
+35. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
+36. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
+37. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
     dopo, predisposizione del salvataggio nel cloud.
-26. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno.
-27. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
-28. [ ] 14.3 Punti di riposo e rinascita, scorciatoie che si aprono, dove si rinasce dopo la morte.
-29. [ ] 14.4 Rifugio fra un sogno e l'altro: dove si spende l'essenza, NPC salvati, albero delle abilità, scelta del mondo.
-30. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
-31. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
-32. [ ] 14.7 Comandi riassegnabili, più posti di salvataggio, statistiche e traguardi senza rete, lingua inglese.
-33. [ ] 13.2 Regole e controlli di composizione per le stanze nuove, poi 12.1 Mondo 1, base.
-34. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-35. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-36. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-37. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-38. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-39. [ ] 9 Dopo il Mondo 1, solo col sì di Vincenzo punto per punto: i contenuti dei mondi 2-6 (livelli, nemici, mid
-    boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi. I sistemi su cui
-    poggiano sono già pronti dalle righe 21-32.
-40. [ ] Solo quando Vincenzo lo decide: nome definitivo del gioco e del repository (oggi provvisori) e pubblicazione vera
-    sul Play Store con una chiave segreta (mai la chiave di prova).
+38. [ ] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
+39. [ ] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
+40. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
+41. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
+42. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
+    rete, lingua inglese, licenze e riconoscimenti dentro il gioco.
+43. [ ] 13.2 Regole e controlli di composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
+    ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
+44. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+45. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+46. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+47. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+48. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+49. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
+    mid boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi, sulle basi già
+    pronte.
+50. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
 
 ---
 
 ## Le righe in dettaglio
 
-### 1 — Fase 11.4, revisione completa dell'HUD (issue #8, comando di Vincenzo del 28/11/2026)
+### Fase 11.4, revisione completa dell'HUD (issue #8, comando di Vincenzo del 28/11/2026)
 Tutto ciò che sta a schermo durante il gioco, nello stile della guida (nero, argento consumato, un solo accento, scritte
 sobrie) e leggibile su ogni schermo. Nessuna informazione di oggi va tolta: se serve, si rappresenta meglio.
 - Vita, stamina e respiro (oggi rombi rossi, barra verde, pallini azzurri): coerenti fra loro, stessa zona, stesso stile,
@@ -133,7 +149,7 @@ sobrie) e leggibile su ogni schermo. Nessuna informazione di oggi va tolta: se s
   diverse, bot acceso) e prova automatica (testi non tagliati, nessuna sovrapposizione, tasti dentro lo schermo).
 - Alla fine: commento punto per punto nell'issue #8 e chiusura (il punto 2, magie imparate dagli NPC, è già nella 7.3).
 
-### 2 — Fase 11.5, difetti dei rapporti e delle prove
+### Fase 11.5, difetti dei rapporti e delle prove
 Raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della 0.1.49 e dalle compilazioni 48 e 49.
 - Scatti di 130-148 ms a ogni cambio di stanza e di prova (in ogni fase del bot sulla 0.1.49) e all'avvio; avvio e cambio
   di qualità a 47 FPS medi.
@@ -158,7 +174,7 @@ Raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della 0.1.49 e dall
 - Le cinque foto del Pixel citate nell'issue #7 parte A non sono mai state trovate su Drive (i difetti sono stati corretti
   dalla descrizione e ora li controllano le prove automatiche): confrontarle col gioco quando Vincenzo le manda.
 
-### 3 — Fase 11.3, partita reale completa del bot (issue #3)
+### Fase 11.3, partita reale completa del bot (issue #3)
 Dopo le prove tecniche: dal titolo e da un sogno nuovo, senza scorciatoie né aiuti che un giocatore non ha; tutti i
 nemici di tutte le ondate (e il mid boss quando ci sarà); esplora tutto (zone, sotterraneo, acqua, pareti, segreti,
 strutture da rompere) e usa tutto (leve, piastre, forzieri e mimic, casse, bracieri, porte, pozioni, armi); finisce a
@@ -166,7 +182,7 @@ sogno completato o alla morte vera (e ricomincia come un giocatore). Il rapporto
 perché, blocchi, errori, FPS, tempo totale. Ciò che non raggiunge o non usa è un difetto da correggere e diventa una
 riga nuova. Restano le regole: nemici mai in pausa, memoria mai cancellata, il bot non fa sempre le stesse azioni.
 
-### 4 — Fase 13.1, oggetti e arredi; armi e armature in mano
+### Fase 13.1, oggetti e arredi; armi e armature in mano
 - Difetti segnalati come minori nella revisione della 0.1.48 e mai corretti: sarcofago ancora liscio; piattaforma del
   montacarichi che in basso entra nel pavimento; staffe degli stendardi troppo chiare e tutte uguali; libreria con libri
   tutti uguali; segni della tavoletta dei bracieri ancora troppo colorati; base della statua poco netta; dardi sulla
@@ -177,51 +193,56 @@ riga nuova. Restano le regole: nemici mai in pausa, memoria mai cancellata, il b
   fotogramma, guardate una per una, alla stessa scala del resto; prova automatica per ciò che si può misurare, con tolleranze dichiarate. Se una misura tocca
   il gioco (collisioni, salti, scavalchi, navigatore del bot) si corregge anche quello e si riprova tutto.
 
-### 5 — Fase 10.1, atmosfera della stanza di prova; resto del punto 4
+### Fase 10.1, atmosfera della stanza di prova; resto del punto 4
 - Tinta d'accento per zona (cripta, galleria, sotterraneo), desaturazione dei colori del film, cenere e corvi, interfaccia
   e titolo in nero e argento (guida di stile, punto 10).
 - Sfondi su più strati: oggi c'è uno strato `Parallax2D` lontano; controllare se basta o se servono più strati a
   profondità diverse, come Dead Cells. Nebbia e polvere in movimento dove mancano.
 
-### 6 — Fase 10.2, figure
+### Fase 10.2, figure
 Posa in ginocchio appoggiato alla spada (rinascita, riposo, titolo), nemici che muoiono dissolvendosi in cenere o polvere,
 luce di taglio più marcata sui bordi delle armature. Le figure dei boss e degli NPC vanno con i punti 8, 9 e 12.
 
-### 7 — Fase 5.1, suoni veri
+### Fase 5.1, suoni veri
 Pacchetti CC0 (per esempio Kenney) per colpi, passi, ossa, acqua, al posto di quelli fatti al computer; musica che segue
 le azioni (tamburi sui colpi riusciti, suono grave quando si è quasi morti); stile della guida (bordoni, cori lontani,
-campane, il silenzio come strumento). Mai Sonniss né file solo CC-BY.
+campane, il silenzio come strumento). Mai Sonniss né file solo CC-BY. Musica come dati: per livello, per zona e per fase
+dei boss (oggi tre strati fissi in `Suoni.STRATI`). Fonti: prima i pacchetti CC0 scaricabili davvero (Kenney,
+OpenGameArt); Freesound senza account dà solo anteprime compresse: se servono i suoi file pieni si chiede a Vincenzo un
+account o una chiave prima di partire.
 
-### 8 — Fase 5.3, ambiente come arma
+### Fase 5.3, ambiente come arma
 Trappole usate contro i nemici (spuntoni, lame, pavimenti che crollano: già li feriscono, completare), colpo critico al
 nemico spinto in acqua, sugli spuntoni o giù da una piattaforma, torce che si spengono con colpi o acqua (al buio si vede
 meno, nemici compresi).
 
-### 9 — Fase 5.4, rifiniture
-Accessibilità completa (daltonismo, sottotitoli dei suoni, mira assistita, velocità: c'è già in parte, completare);
+### Fase 5.4, rifiniture
+Accessibilità completa (daltonismo, sottotitoli dei suoni, mira assistita, velocità: c'è già in parte, completare) e una
+modalità che aiuta, come in Hades (danni ricevuti ridotti che crescono a ogni morte, scelta in un solo posto: oggi ci sono
+solo le voci sparse di Accessibilità);
 adattamento al telefono senza scatti con calore o batteria bassa (c'è già: completare).
 
-### 10 — Fase 6.1, quaderno di regole
+### Fase 6.1, quaderno di regole
 Dal bot di Minecraft le regole scritte dopo ogni scontro ("contro questo giocatore la schivata a sinistra fallisce"),
 rilette e usate la volta dopo; dal Nemesis System memoria personale, rancori, cicatrici, crescita. Un quaderno per ogni
 personaggio, mai cancellato, unito alla `Memoria` di adesso. Senza eccezioni (issue #4): protagonista, nemici semplici,
 mid boss, boss, boss segreti, il Sogno, il Dormiente e più avanti gli NPC, ognuno con la sua storia con chi gioca.
 
-### 11 — Fase 6.2, nemici che si comportano da gruppo
+### Fase 6.2, nemici che si comportano da gruppo
 Arciere indietro mentre lo scheletro blocca, mago che cura i feriti, paura (i deboli soli o feriti scappano e tornano con
 rinforzi), osservatori che scappano a "riferire", rivalità (chi è stato abbandonato non protegge il compagno).
 
-### 12 — Fase 6.3, nemesi più profonde
+### Fase 6.3, nemesi più profonde
 Prede che diventano predatori (chi ti uccide più volte sale di grado, cambia aspetto, diventa mini-boss con nome e
 cicatrice), vendette su misura (arma che contrasta la tua, evita il fuoco se l'hai bruciato), ferite che restano
 (protezione o meno uso della parte colpita, cicatrici visibili), leggende di chi gioca (dopo imprese rare alcuni nemici
 scappano al primo sguardo).
 
-### 13 — Fase 6.4, il protagonista impara
+### Fase 6.4, il protagonista impara
 Contro i nemici battuti spesso colpisce un po' più forte e legge prima i loro attacchi; il gioco mostra, senza numeri,
 quali mosse di chi gioca sono prevedibili.
 
-### 14 — Fase 7.1, essenza e livelli
+### Fase 7.1, essenza e livelli
 Obiettivo del punto 7: nemici intelligenti e duri, il gioco non si finisce alla prima partita, ma chi gioca cresce e
 combatte alla pari.
 - Essenza dai nemici (di più da nemesi e boss), livelli e punti in vita, forza, agilità, resistenza, mente.
@@ -232,10 +253,14 @@ combatte alla pari.
 - Fantasmi delle partite passate (issue #1, idea D19, che rimanda alla parte C): sagoma pallida che si dissolve in
   polvere, come nella guida di stile.
 
-### 15 — Fase 7.2, albero delle abilità
+### Fase 7.2, albero delle abilità
 Rami guerriero, cacciatore con l'arco, mistico, acrobata, mescolabili; armi che si evolvono con l'uso (mosse nuove).
 
-### 16 — Fase 7.3, oggetti, bottino, equilibrio
+### Fase 7.3, oggetti, bottino, equilibrio
+- Come si ottengono armi e armature (scelta di Claude, che Vincenzo può cambiare): si trovano nel sogno (forzieri, nemici
+  forti, mercanti) e una volta portate al rifugio restano sbloccate per sempre, come i progetti di Dead Cells; nel sogno si
+  usa ciò che si è trovato; la pagina "aspetto" del menu resta libera per l'aspetto di ciò che è già sbloccato (oggi lascia
+  scegliere tutto: con gli effetti romperebbe la crescita).
 - Armature ed elmi con effetti sul combattimento (dal 25/11/2026 sono solo aspetto) e più armature ed elmi dai pacchi CC0
   verificati; armi e armature migliorate coi materiali dei nemici; effetti (fuoco, sanguinamento, veleno); magie trovate o
   imparate dagli NPC (issue #8) che crescono con l'uso; reliquie a scelta che cambiano le regole del sogno (Hades); altari
@@ -248,31 +273,33 @@ Rami guerriero, cacciatore con l'arco, mistico, acrobata, mescolabili; armi che 
   più difficile o aspetto speciale); le nemesi più della loro versione normale, e meglio quanto più tornano e crescono.
 - Equilibrio: più si cresce, più i nemici si adattano; il gioco non diventa mai facile, ma la crescita si sente.
 
-### 17 — Fase 8.1, La Penitenza
+### Fase 8.1, La Penitenza
 Mid boss alla fine della quarta ondata (issue #4): un cavaliere in ginocchio che non ha mai finito la sua leggenda,
 riflesso del Non Narrato. Nella stanza di prova c'è solo lui.
 
-### 18 — Fase 8.2, segreti
+### Fase 8.2, segreti
 Un esempio del sistema dei boss segreti (un frammento di sigillo nascosto con il suo indizio e una porta segreta che si
 accende), mappa dei segreti che si disegna esplorando e segna i muri sospetti, stanze sfida (a tempo, senza danni, solo
 con l'arco) con ricompense rare. Quando si tocca la stanza di prova per 8.1-8.3 si correggono anche lì i difetti di
 composizione della fase 13.2.
 
-### 19 — Fase 8.3, il sogno
+### Fase 8.3, il sogno
 Statistiche di fine sogno (come sei morto, chi ti ha ucciso, cosa hanno imparato i nemici), diario del Non Narrato che si
 scrive da solo, meteo dei sogni (nebbia, pioggia, sangue, silenzio), il Dormiente che si agita (più resti, più il mondo
 trema e arrivano nemici strani), bot spettatore (replica accelerata con le scritte delle sue decisioni).
 
-### 20 — Fase 9.0, testi e storia
+### Fase 9.0, testi e storia
 Decisioni del 25/11/2026: narrativa nuova creata da zero, tono lovecraftiano, niente doppiaggio (i dialoghi si leggono,
 restano versi, suoni ed effetti), finale a scelta. Riquadro dei dialoghi e delle scritte nello stile dell'interfaccia,
 versi e suoni al posto delle voci, introduzione del Non Narrato (l'ultima leggenda mai finita, che prende forma nei sogni
 del Dormiente e rinasce a ogni morte) e del Dormiente (il male più grande tenuto addormentato dalle leggende), frammenti
 della storia e indizi scritti. Serve al Mondo 1 (Glauco, "si racconta che", indizi dei frammenti). Il finale a scelta
-arriva con Il Sogno e Il Dormiente (riga 25).
+arriva con Il Sogno e Il Dormiente (fase 9.5).
 
-### 21 — Fase 9.1, struttura della partita
-Lo scheletro che ogni mondo usa, provato con la stanza di prova divisa in livelli: livelli in fila con un'uscita (porta o
+### Fase 9.1, struttura della partita
+Lo scheletro che ogni mondo usa, provato con la stanza di prova divisa in livelli. Salvataggi che passano da una versione
+all'altra: oggi `Partita.VERSIONE` scarta i file diversi; essenza, reliquie, mappa e sigilli cambieranno il formato più
+volte, quindi serve la conversione dei vecchi salvataggi, provata in `test/prova.gd`. livelli in fila con un'uscita (porta o
 passaggio) che porta al successivo; passaggio fra livelli e fra mondi (velo, caricamento senza scatti, la memoria dei
 nemici che segue); salvataggio a metà mondo (si riprende dal livello raggiunto); mid boss alla fine di ogni livello e boss
 alla fine del mondo come "porte" da superare; schermata di passaggio col nome del livello. Da decidere con Vincenzo prima
@@ -281,55 +308,55 @@ ogni sogno da pezzi fatti a mano (come Dead Cells). Scelta di Claude (29/11/2026
 Dead Cells, perché è un roguelike (ogni sogno diverso) e il progetto del Mondo 1 regge così: i livelli hanno un tema fisso,
 le stanze sono fatte a mano e si mescolano, le stanze dei frammenti, dei mid boss e dei boss sono sempre presenti (fase 14.1).
 
-### 22 — Fase 9.2, sistema dei boss
-Su La Penitenza (8.1) e un boss di prova: fasi con cambio di comportamento, barra della vita del boss nell'HUD, nome col
+### Fase 9.2, sistema dei boss
+Su La Penitenza (8.1); il boss di prova esiste solo nelle prove automatiche, perché nella stanza di prova c'è solo La
+Penitenza (issue #4). Fasi con cambio di comportamento, barra della vita del boss nell'HUD, nome col
 concetto (virtù → vizio, "Colapesce, la Schiavitù"), sigillo che si rompe alla vittoria e resta nel salvataggio, boss
 preparati (leggono il quaderno dei nemici del loro mondo, fase 6.1), alleanze (un boss segreto lasciato in vita compare
 nello scontro dopo), ricompense per grado (fase 7.3), regole di combattimento per il telefono del punto 12.
 
-### 23 — Fase 9.3, boss segreti completi
+### Fase 9.3, boss segreti completi
 Il sistema intero (8.2 ne fa solo un esempio): tre frammenti per mondo con il loro indizio scritto (dietro un muro da
 rompere, in un passaggio sommerso o in cima a una parete, in fondo a una stanza sfida), porta sigillata visibile
 nell'arena del boss con un simbolo che si accende a ogni frammento, area segreta che si apre con tre frammenti dopo il
-boss, un boss segreto di prova, pagina segreta del diario. Il conto dei sei boss segreti apre il finale vero.
+boss, un boss segreto di prova (solo nelle prove automatiche, come sopra), pagina segreta del diario. Il conto dei sei boss segreti apre il finale vero.
 
-### 24 — Fase 9.4, NPC con memoria
+### Fase 9.4, NPC con memoria
 Un NPC di prova nella stanza (figura velata e calda come vuole la guida di stile, dialoghi della 9.0, quaderno della 6.1):
 mercante coi prezzi che cambiano se torni spesso, una missione che sa se l'hai tradito, un NPC salvato che aiuta contro un
 boss, voci di corridoio su chi ti dà la caccia (le nemesi), mercante della nemesi che vende informazioni, magie insegnate
 (fase 7.3).
 
-### 25 — Fase 9.5, finali, difficoltà, salvataggio nel cloud
+### Fase 9.5, finali, difficoltà, salvataggio nel cloud
 Scheletro dei due finali: Il Sogno (finale normale, dopo i sei sigilli) e Il Dormiente (finale vero, dopo i sei boss
 segreti), con la scelta del finale (decisione del 25/11/2026) e i titoli di coda; modalità più difficile e aspetto speciale
 per la partita dopo (ricompensa del Dormiente, fase 7.3); predisposizione del salvataggio nel cloud fra dispositivi (solo il
 formato e il punto d'aggancio, niente server).
 
-### 26-32 — Punto 14, scheletro tecnico e di genere
-Vedi il punto 14 più sotto.
+### Punti 14 e 15, scheletro tecnico, di genere e basi chieste dal Mondo 1
+Vedi i punti 14 e 15 più sotto.
 
-### 33 — Fase 13.2, composizione; poi Fase 12.1, base del Mondo 1
+### Fase 13.2, composizione; poi Fase 12.1, base del Mondo 1
 - 13.2 (rimandata al Mondo 1 da Vincenzo il 29/11/2026, quando ha scelto di pubblicare la 0.1.49): muri e pilastri che
   scendono dalla volta sopra i passaggi; cunicolo basso sotto la terrazza; lesene del muro di fondo poco leggibili; pareti
   grandi e vuote; raggi di luce dall'alto senza una finestra in vista; acqua con i bordi dritti. Prima della 12.1 diventano
   regole scritte e controlli automatici in `test/prova.gd` per ogni stanza nuova.
 - 12.1: vedi il punto 12 più sotto (Cariddi, accento, nemici deboli, grafica).
 
-### 34-38 — Fasi 12.2-12.6, livelli, mid boss e boss del Mondo 1
+### Fasi 12.2-12.6, livelli, mid boss e boss del Mondo 1
 Vedi il punto 12 più sotto.
 
-### 39 — Punto 9 dopo il Mondo 1
-Vedi il punto 9 più sotto: i contenuti degli altri mondi, sui sistemi delle righe 21-32. Ogni parte parte solo col sì di
+### Punto 9 dopo il Mondo 1
+Vedi il punto 9 più sotto: i contenuti degli altri mondi, sulle basi già pronte. Ogni parte parte solo col sì di
 Vincenzo.
 
-### 40 — Nome definitivo e Play Store
-Nomi del gioco e del repository oggi provvisori (decisione del 25/11/2026). La pubblicazione vera sul Play Store vuole una
-chiave segreta: mai la chiave di prova, mai toccare segreti o visibilità del repository senza Vincenzo.
+### Nome definitivo e Play Store
+Nomi del gioco e del repository oggi provvisori (decisione del 25/11/2026). Requisiti nella fase 16 più sotto.
 
 ---
 
 ## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
-Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-32 (lo scheletro del gioco è pronto). **Il
+Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte per ultimo, dopo tutte le basi (righe 1-42). **Il
 progetto completo è in `docs/mondo1_progetto.md`** (copia fedele dell'issue #7 parte B): ogni fase si fa su quel testo,
 punto per punto (Cariddi Fame → Voracità, atmosfera di ogni livello, Camera della Morte, le tre Sirene con lira, flauto e
 voce, segnali e tintinnii di Colapesce, fasi dell'Olandese, comportamenti e virtù → vizio dei nemici deboli, effetti di
@@ -363,6 +390,7 @@ terremoto del 1908 solo come atmosfera di lutto, niente vittime riconoscibili.
 - Fase 12.6, area segreta "Il gorgo di Cariddi" e boss segreto **L'Olandese Volante** (ponte che beccheggia a ritmo
   regolare, il giuramento che ferma il tempo, duello sull'albero maestro; lascia "Il Giuramento del Capo" e una pagina
   segreta del diario).
+- La cantilena dei pescatori calma i mirmidoni (meccanica dell'issue #7, B6): va fatta con la 12.1.
 - Suoni e musica originali (idee: cialoma della tonnara, marranzano, bordone di zampogna, cantilena dei pescatori di pesce
   spada da Pitrè); suoni CC0 verificati uno per uno (elenco nell'issue #7); mai Sonniss né solo CC-BY.
 - Regole di combattimento per il telefono (valgono per ogni boss): ogni attacco con segnale visivo e suono propri, segnali
@@ -372,8 +400,8 @@ terremoto del 1908 solo come atmosfera di lutto, niente vittime riconoscibili.
 - Ogni stanza del mondo: riferimenti raccolti prima (regola dell'issue #7), regole della 13.2, revisione da critico.
 
 ## 9. Progetto dei mondi, dei boss e degli NPC (issue #4 del 28/11/2026, che precisa e sostituisce l'issue #1)
-I sistemi (struttura della partita, boss, boss segreti, NPC, finali) si fanno prima del Mondo 1, righe 21-25; i contenuti
-degli altri mondi dopo il Mondo 1 e solo col sì di Vincenzo punto per punto (riga 39).
+I sistemi (struttura della partita, boss, boss segreti, NPC, finali) si fanno prima del Mondo 1 (fasi 9.1-9.5); i contenuti
+degli altri mondi dopo il Mondo 1 e solo col sì di Vincenzo punto per punto, un mondo alla volta.
 - Struttura: **6 mondi**, ognuno con un ambiente diverso; ambiente, nemici, suoni e colori rispecchiano il suo boss. Ogni
   mondo ha **3 livelli e un livello del boss**; ogni livello finisce con un **mid boss** (3 per mondo, 18 in tutto). Ogni
   boss sconfitto rompe un **sigillo** (6). Più avanti si possono aggiungere livelli (Vincenzo aveva pensato a 6 per mondo:
@@ -441,7 +469,7 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutto, dal 
   - suoni e musica: bordoni gravi, cori lontani, campane, archi bassi, metallo che stride, vento, braci; il silenzio come
     strumento (la musica sparisce prima dei momenti forti); solo CC0 o generato nel codice;
   - particelle: cenere, braci, neve, corvi, polvere di dissoluzione, legate a `Dispositivo.profilo`.
-- Fasi: 10.1 (riga 5) e 10.2 (riga 6).
+- Fasi: 10.1 e 10.2.
 - Controllo: a ogni versione grafica, foto confrontate con questa guida (vedi `CLAUDE.md`, controllo da giocatore).
 
 ---
@@ -459,7 +487,7 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutto, dal 
   e nella frenata, issata dal bordo, nemici che partono e frenano senza scatti. 0.1.35: arrampicata con un ciclo vero
   (mano e piede opposti, spinta a ogni presa, mani ferme sulla roccia), pose di passaggio fra tutte le azioni, mezzo giro
   di personaggio e nemici, slancio e schiacciamento nei salti, nuoto al passo.
-- **4. Grafica di qualità più alta** (resta la riga 5) — 0.1.36: bagliore di fiamme e magie, raggi di luce con la
+- **4. Grafica di qualità più alta** (resta la fase 10.1) — 0.1.36: bagliore di fiamme e magie, raggi di luce con la
   polvere, colori del film, livello "ultra". 0.1.37: figure in doppia definizione, mondo disegnato al doppio, fogli
   ritagliati. Decisione di Vincenzo (27/11/2026): stile Quaternius con proporzioni vere per tutto il gioco, coerente e
   omogeneo, con la libreria più ampia possibile. 0.1.38: il Non Narrato col corpo Quaternius, vestiti modulari, mantelli,
@@ -475,7 +503,7 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutto, dal 
   corrette, non tolte), oggetti sovrapposti o sospesi, tasto "Frecc", tasti sopra i nemici; foto di ogni zona a 1496x672
   e prove automatiche.
 - **11.1 Proporzioni** — 0.1.45: scala unica (25 pixel per metro) e prova automatica (resta la parte di armi e armature,
-  riga 4).
+  fase 13.1).
 - **11.2 Armonia** — 0.1.46: doppia definizione per tutto, colori dei nemici di nuovo applicati, legno, edera, statua,
   stendardi e ossa nella stessa famiglia, prova automatica; tavola di confronto a ogni versione grafica.
 - **Difetti visti con la 0.1.46 sulla Odin** — 0.1.47: leva e trappole fuori stile, sovrapposizioni di statua, scudo,
@@ -494,18 +522,21 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutto, dal 
 Vincenzo (29/11/2026): prima del primo mondo lo scheletro del gioco dev'essere pronto, e i punti non li deve nominare lui.
 Sono le parti che un gioco come Dead Cells, Blasphemous o Hades ha e che qui non c'erano da nessuna parte. Se Vincenzo
 non ne vuole una, la si toglie da qui.
-- Fase 14.1, livelli come dati: oggi la stanza di prova è scritta tutta in `stanza.gd`. Serve un formato di livello (pezzi di
+- Fase 14.1, livelli come dati: oggi la stanza di prova è scritta tutta in `stanza.gd`. Anche i limiti della telecamera
+  vanno nei dati della stanza (arene verticali, nemici e boss mai fuori schermo; oggi `_zona_telecamera` è scritta a mano). Serve un formato di livello (pezzi di
   stanza con uscite, nemici, oggetti, meccanismi, segreti) e un costruttore che li mette insieme a ogni sogno col seme del
   sogno, con le stanze fisse dove servono (frammenti, mid boss, boss). Il navigatore del bot (`Stanza.superfici()`), le
   foto delle zone, le prove di disposizione e la partita del bot devono funzionare su qualunque livello costruito così.
 - Fase 14.2, livelli grandi senza scatti: un livello è molte volte la stanza di prova. Caricamento a pezzi mentre si
   avanza, oggetti e nemici riusati invece di crearne di nuovi, luci, ombre e nemici attivi solo vicino a chi gioca, tutto
   legato a `Dispositivo.profilo`; misura degli FPS nel rapporto per ogni pezzo (aiuta anche gli scatti della 11.5).
-- Fase 14.3, punti di riposo e rinascita: altari (stile della guida: penitenza, candele) dove si recupera, si salva e si
+- Fase 14.3, punti di riposo e rinascita: una fiasca di cura che si ricarica agli altari (come Dead Cells e Blasphemous:
+  oggi ci sono solo le pozioni lasciate dai nemici, che restano); altari (stile della guida: penitenza, candele) dove si recupera, si salva e si
   sceglie dove ripartire; scorciatoie che si aprono da un lato e restano aperte; dove si rinasce dopo la morte (inizio del
   mondo o rifugio) e cosa resta, legato alla fase 7.1.
 - Fase 14.4, rifugio fra un sogno e l'altro: il posto dove si torna dopo una morte o un mondo finito, dove si spende
-  l'essenza (7.1), si sceglie l'albero delle abilità (7.2), si incontrano gli NPC salvati (9.4), si guarda il diario e si
+  l'essenza (7.1; scelta di Claude: l'essenza fa crescere, le monete trovate nel sogno pagano i mercanti e si perdono alla
+  morte), si sceglie l'albero delle abilità (7.2), si incontrano gli NPC salvati (9.4), si guarda il diario e si
   sceglie il mondo da cui ripartire.
 - Fase 14.5, mappa e schermate: mappa del mondo che si disegna esplorando (comprende la mappa dei segreti della 8.2),
   schermata di pausa con mappa, inventario di reliquie, magie e oggetti (serve alla 7.3), diario (8.3) e bestiario dei
@@ -513,5 +544,48 @@ non ne vuole una, la si toglie da qui.
 - Fase 14.6, primo avvio: chi gioca per la prima volta impara i comandi giocando, nella prima stanza, senza testi lunghi;
   suggerimenti brevi che spariscono quando la mossa è stata usata; si possono riaccendere dalle impostazioni.
 - Fase 14.7, rifiniture di sistema: comandi riassegnabili per tastiera e controller (ogni azione, col ritorno ai
-  predefiniti), più posti di salvataggio, statistiche e traguardi senza rete, lingua inglese oltre all'italiano (tutti i
+  predefiniti), tasti a schermo che chi gioca può spostare e ingrandire uno per uno (come Dead Cells sul telefono), licenze
+  e riconoscimenti dentro il gioco (la licenza di Godot e delle sue librerie va mostrata per forza; crediti dei pacchetti
+  CC0), più posti di salvataggio, statistiche e traguardi senza rete, lingua inglese oltre all'italiano (tutti i
   testi in un file solo, così si traducono).
+
+## 15. Basi chieste dal Mondo 1 e dal genere (controllo separato del 29/11/2026)
+Un revisore separato (Opus, impegno alto) ha confrontato ogni meccanica di `docs/mondo1_progetto.md`, i giochi del genere
+(Dead Cells, Blasphemous, Hades, Hollow Knight) e le decisioni di Vincenzo con il piano. Ogni meccanica del Mondo 1 diventa
+prima un sistema generico, provato nella stanza di prova e coperto dal bot e da `test/prova.gd`.
+- Fase 15.1, acqua che sale e scende: un solo sistema per tutto il livello (oggi `acqua.gd` fa solo vasche ferme,
+  `Stanza.ACQUE`): avviso prima (risacca, segno sulla parete), sacche d'aria, passaggi che si aprono e si chiudono, un
+  "pericolo che sale" che può anche ferire (il fuoco rosso di Colapesce); il navigatore del bot capisce le superfici che
+  cambiano. Lo usano Cariddi, l'onda del livello 1, la marea del livello 3, le arene di Sirene, Colapesce e Olandese.
+- Fase 15.2, forze esterne e tasto "àncora": trazione, corrente, gorgo, rete che trascina sott'acqua; un'azione nuova da
+  tenere premuta (tasto a schermo, tasto del controller, tastiera) che resiste. Lo usano Sirene, annegati con le reti, gorgo.
+- Fase 15.3, effetti di stato su chi gioca: trascinato, confuso, rallentato, tempo fermato; tipi di danno (schiacciamento,
+  annegamento, fuoco) e resistenze; rinascita una volta per partita (il Giuramento del Capo) con l'aggancio nella morte.
+  Lo usano la Cera di Ulisse, la Spalla di Cola, il giuramento dell'Olandese, le reti.
+- Fase 15.4, combattere in ogni stato: oggi si attacca solo da fermi o camminando (`giocatore.gd`); servono colpi e tiri
+  mentre si nuota e mentre si è aggrappati, con le loro animazioni, e il bot che li usa. Lo usano Colapesce (fase sott'acqua),
+  Scilla (teste colpite dalla parete), il duello sull'albero maestro.
+- Fase 15.5, nemici come dati: oggi `nemico.gd` ha 53 rami "se è questo tipo" scritti a mano; il Mondo 1 porta circa nove
+  tipi nuovi. Comportamenti da comporre: nuotare, sbucare da un buco, caricare in linea retta, lanciare una rete, fare da
+  capo che comanda gli altri, chiudere le porte, volare. Ogni attacco, anche dei nemici normali, ha un segnale proprio
+  (regola del punto 12 estesa a tutti). Memoria, veterani e nemesi restano validi (stessi nomi dei tipi).
+- Fase 15.6, creature non umane e figure grandi: il manichino è umano e il pipistrello ha mostrato che le animazioni
+  importate possono non funzionare. Serve una strada provata per pesci, granchi, meduse, tentacoli, donne-uccello e per
+  figure grandi o fatte di più pezzi (un gigante, sei teste), con le fonti CC0 cercate prima (dieci giri di Ricerca).
+- Fase 15.7, proiettili con comportamenti: arco con rimbalzo, ritorno come un boomerang, piccoli che passano nelle
+  fessure, lenti; armi da lancio che tornano in mano (la Coppa di Federico). Oggi `proiettile.gd` non li ha.
+- Fase 15.8, eventi di livello: terremoto con detriti che cadono e soffitti che crollano, luce che passa a tempo (il faro)
+  e mostra i nemici, ponte che beccheggia a ritmo con l'onda annunciata. La 8.3 ("il mondo trema") è solo atmosfera.
+- Fase 15.9, riflessi e finti: le cose vere si riflettono nell'acqua, i miraggi no; piattaforme, muri e figure finte;
+  un oggetto che per qualche secondo mostra ciò che è finto (il Sasso di Morgana).
+- Fase 15.10, arene e ondate: porte che si chiudono finché non si vince, stanze a ondate, una camera che si stringe, porte
+  chiuse dai nemici. Le usano ogni mid boss, la Camera della Morte, i tonnaroti.
+
+## 16. Pubblicazione sul Play Store (solo quando Vincenzo lo decide)
+- Formato Android App Bundle (oggi si esporta un APK: `gradle_build/export_format=0`), livello API richiesto dal Play
+  Store (oggi `target_sdk` vuoto), pagine di memoria da 16 KB, dimensioni sotto i limiti.
+- Informativa sulla privacy, modulo sulla sicurezza dei dati, classificazione per età, scheda del negozio.
+- Chiave segreta per la firma: mai la chiave di prova, mai toccare segreti o visibilità del repository senza Vincenzo.
+- L'aggiornamento dentro l'app (decisione di Vincenzo del 26/11/2026) usa permessi che le regole del Play Store vietano
+  (installare pacchetti da sé): la versione per il Play Store ne farà a meno, la versione di prova resta com'è. Da
+  confermare con Vincenzo quando si arriva qui.
