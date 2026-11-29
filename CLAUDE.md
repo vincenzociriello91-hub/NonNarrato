@@ -34,7 +34,8 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 6. Forzieri con oggetti a caso; alcuni sono mimic che, sconfitti, lasciano pozioni migliori; pozioni piccole, medie e grandi. (0.1.19)
 - Regola di lavoro: prima di ogni lavoro grosso Claude dice impegno, modello e Ricerca, poi aspetta la parola "via".
 - "Via per tutta la coda" (Vincenzo, 28/11/2026): Claude fa i punti della coda in ordine, una versione per punto, senza
-  chiedere il via a ogni punto. Ordine: difetti del Pixel e proporzioni (issue #7 parte A, ROADMAP 11.1; fatti nella 0.1.45), armonia (11.2; fatta nella 0.1.46),
+  chiedere il via a ogni punto. Dal 29/11/2026 l'ordine è la sezione "Ordine di lavoro" in testa a `ROADMAP.md`
+  (riorganizzata su richiesta di Vincenzo, senza saltare nulla); sotto, l'ordine del 28/11 com'era: difetti del Pixel e proporzioni (issue #7 parte A, ROADMAP 11.1; fatti nella 0.1.45), armonia (11.2; fatta nella 0.1.46),
   revisione dell'HUD (issue #8, 11.4), partita completa del bot (11.3), difetti dei rapporti, Mondo 1 (issue #7 parte B, ROADMAP 12), poi il resto della
   roadmap come è scritta. Si ferma solo per: dominio bloccato (vedi sotto), scelta di Vincenzo non scritta da nessuna
   parte, fonti non sicure dopo la Ricerca, correzione che toglierebbe qualcosa che funziona. A ogni uscita poche righe a

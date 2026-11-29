@@ -10,6 +10,55 @@ e cupezza dei movimenti, **Prince of Persia** (il primo) per arrampicate e aggra
 Dispositivo più debole su cui deve girare bene: **Pixel 8 Pro**. Livelli in più per i dispositivi più potenti.
 Si possono scaricare e installare risorse CC0 e librerie (solo licenze compatibili con un repository pubblico).
 
+## Ordine di lavoro (riorganizzato il 29/11/2026, richiesta di Vincenzo: "senza saltare nulla")
+
+Questo elenco è l'unico ordine da seguire. Contiene ogni punto ancora aperto di questo file, delle issue e delle note
+delle versioni ("Restano"): niente di aperto deve stare solo nelle note o nella chat. Una riga = una versione (una riga
+lunga può diventare più versioni, mai saltare). Una riga si spunta solo quando tutto ciò che dice è fatto, provato sul
+computer, rivisto da critico (vedi `CLAUDE.md`) e controllato nel rapporto del Pixel; ciò che resta scoperto diventa una
+riga nuova qui. Prima di ogni fase: Ricerca (dieci giri quando servono fonti nuove).
+
+Perché quest'ordine: prima l'interfaccia e i difetti che falsano le prove; poi la partita completa del bot, che misura
+tutto il resto; poi i difetti lasciati dalle revisioni e lo stile della stanza di prova; poi i sistemi (suoni, ambiente
+come arma, intelligenza, crescita, mid boss, segreti, sogno) provati nella stanza di prova; solo alla fine il Mondo 1,
+che li usa tutti (essenza, mid boss, frammenti di sigillo, stanze sfida, quaderni dei nemici). Rispetto alla coda del
+28/11 cambiano due cose: i difetti dei rapporti vengono prima della partita completa del bot (navigatore e trappole la
+falserebbero) e i punti 5-8 e 10 vengono prima del Mondo 1 (regola "una stanza perfetta, poi si cresce").
+
+1. [ ] 11.4 HUD e tasti a schermo (issue #8 punto 1); poi commento e chiusura dell'issue #8 (il punto 2, magie imparate
+   dagli NPC, è già nella fase 7.3).
+2. [ ] 11.5 Difetti dei rapporti del Pixel e delle prove (elenco nella fase 11.5).
+3. [ ] 11.3 Partita reale completa del bot; ciò che non raggiunge o non usa diventa una riga nuova qui.
+4. [ ] 13.1 Difetti minori lasciati dalle revisioni della 0.1.48 e resto della 11.1 (armi e armature in mano).
+5. [ ] 10.1 Atmosfera della stanza di prova e resto del punto 4 (sfondi su più strati, nebbia e polvere in movimento).
+6. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
+7. [ ] 5.1 Suoni veri e musica che segue le azioni.
+8. [ ] 5.3 Ambiente come arma.
+9. [ ] 5.4 Rifiniture: accessibilità completa, adattamento a calore e batteria.
+10. [ ] 6.1 Quaderno di regole per ogni personaggio.
+11. [ ] 6.2 Nemici che si comportano da gruppo.
+12. [ ] 6.3 Nemesi più profonde.
+13. [ ] 6.4 Il protagonista impara.
+14. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato.
+15. [ ] 7.2 Albero delle abilità, armi che si evolvono.
+16. [ ] 7.3 Oggetti, effetti, magie (trovate o imparate dagli NPC), reliquie, altari; bottino per grado ("Ognuno lascia
+    qualcosa") ed equilibrio della crescita.
+17. [ ] 8.1 Mid boss La Penitenza.
+18. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
+19. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
+20. [ ] 13.2 Regole e controlli automatici di composizione per le stanze nuove, poi 12.1 Mondo 1, base.
+21. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+22. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+23. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+24. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+25. [ ] 12.6 "Il gorgo di Cariddi" e L'Olandese Volante.
+26. [ ] Dopo il Mondo 1, solo col sì di Vincenzo punto per punto (punto 9): mondi 2-6 coi loro mid boss, boss e boss
+    segreti, Il Sogno e Il Dormiente, boss preparati e alleanze, NPC con memoria, predisposizione del salvataggio nel cloud.
+
+Sempre attivi, fuori dalle righe: le issue nuove entrano in questo elenco in ordine di numero (prima si controlla che il
+punto non ci sia già); a ogni versione si leggono i rapporti nuovi del Pixel e ciò che mostrano entra nella 11.5 o in una
+riga nuova; la Odin resta esclusa dalle prove finché Vincenzo non dice altrimenti.
+
 ## 1. Ombre giuste, senza coni neri — fatto (0.1.31 corpi, 0.1.32 muri e pilastri)
 Oggetti, personaggio e nemici devono avere di nuovo un'ombra (dalla 0.1.28 erano state tolte: errore).
 Corte e sfumate, dai piedi, dalla parte opposta alla torcia più vicina, più deboli lontano dalla luce.
@@ -39,7 +88,7 @@ Fatto nella 0.1.35: arrampicata con un ciclo vero (mano e piede opposti, spinta 
 pose di passaggio fra tutte le azioni del personaggio, mezzo giro di personaggio e nemici, slancio e schiacciamento nei
 salti, nuoto al passo.
 
-## 4. Grafica di qualità più alta — in corso
+## 4. Grafica di qualità più alta — quasi fatto (resta la riga 5 dell'ordine)
 "Sembra ancora tutto fatto male": più accattivante e di qualità.
 - personaggi e nemici più dettagliati (modelli CC0 migliori, per esempio Quaternius), più pixel per figura;
 - animazioni da archivi gratuiti di motion capture (aiutano anche il punto 3);
@@ -61,7 +110,11 @@ animazioni del protagonista (sepolto risorto, mago, balestriere, bestione incapp
 restano: il mimic nasce dal forziere e cambierà con gli ambienti. Tappa 2, quarta parte, fatta nella 0.1.40: armi, scudi, elmi, pozioni, pipistrello e munizioni dalle fonti CC0 verificate
 (dieci giri di ricerca). Tappa 2, quinta parte, fatta nella 0.1.41: gli ambienti (muri, pavimenti, colonne, casse, barili,
 forzieri e mimic, torce, bracieri, montacarichi, leve e balestre murate) e gli arredi (catene, gabbie, lampadario, stendardi,
-libri, statua, sarcofago, ossa, rocce, monete, edera). Restano a forme semplici le grate, gli spuntoni e la sega del pendolo.
+libri, statua, sarcofago, ossa, rocce, monete, edera). Restano a forme semplici le grate, gli spuntoni e la sega del pendolo (rifatti coi materiali da cripta e i modelli veri
+nella 0.1.47 e nella 0.1.48).
+Resta (riga 5 dell'ordine): sfondi su più strati (oggi c'è uno strato `Parallax2D` lontano: controllare se basta o se
+servono più strati a profondità diverse, come Dead Cells), nebbia e polvere in movimento dove mancano. Animazioni da
+archivi gratuiti di motion capture: fatte con le clip UAL di Quaternius (0.1.38).
 
 Spada capovolta (issue #1, priorità): corretta nella 0.1.42. Spade, pugnali e bacchetta si tengono dal manico, il verso
 della punta è scritto per ogni arma e una prova automatica controlla armi e armature.
@@ -213,7 +266,7 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
   stendardo, barili e candelabro ammassati, forziere tagliato dal bordo); tasto del cambio d'arma "Frecc" tagliato; tasti
   a schermo sopra nemici e oggetti importanti. Controllo fisso: foto di ogni zona anche a 1496x672 e prova automatica in
   `test/prova.gd` per oggetti sovrapposti o sospesi, rettangoli neri, testi dei tasti tagliati, nemici sotto i tasti.
-- Fase 11.1, proporzioni — FATTA nella 0.1.45 (scala unica e prova automatica; restano da guardare armi e armature in mano): una scala di riferimento unica (per esempio l'altezza del
+- Fase 11.1, proporzioni — FATTA nella 0.1.45 (scala unica e prova automatica; restano da guardare armi e armature in mano: fase 13.1, riga 4 dell'ordine): una scala di riferimento unica (per esempio l'altezza del
   protagonista in pixel) scritta in `CLAUDE.md`; controllo di tutto ciò che esiste (protagonista, nemici, armi, armature,
   casse, barili, forzieri, pozioni, porte, leve, piattaforme, pareti, arredi) con foto affiancate alla stessa scala e foto
   nella stanza vera; prova automatica in `test/prova.gd` con tolleranze dichiarate per tipo. Il comportamento non cambia:
@@ -240,14 +293,29 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutti i pun
   cosa ha visto, usato, saltato e perché, blocchi, errori, FPS, tempo totale. Ciò che non raggiunge o non usa è un difetto
   da correggere. Restano le regole: nemici mai in pausa, memoria mai cancellata.
 - Rapporti letti a ogni versione: regola scritta in `CLAUDE.md` (fatto il 28/11/2026).
-- Dai rapporti del Pixel del 28/11/2026 (0.1.41), ancora da correggere: scatti di 130-150 ms a ogni cambio di stanza e
-  all'avvio; navigatore del bot che corregge avanti e indietro lo stesso salto; trappole della galleria prese troppo spesso
-  dal bot (verificare che pendolo e spuntoni siano leggibili per chi gioca); "il forziere ridà le frecce finite" non
-  riuscito nella partita libera. Corretto nella 0.1.44: errore Vulkan "Attempted to free invalid ID".
+- Fase 11.5, difetti dei rapporti e delle prove (raccolti il 29/11/2026 dai rapporti del Pixel della 0.1.41 e della
+  0.1.49 e dalle compilazioni 48 e 49):
+  - scatti di 130-148 ms a ogni cambio di stanza e di prova (in ogni fase del bot sulla 0.1.49) e all'avvio; avvio e
+    cambio di qualità a 47 FPS medi;
+  - navigatore del bot: punto di stacco corretto avanti e indietro (pavimento>p4 e pavimento>terrazza, ±18 px); 314
+    passaggi falliti e 14 errori ripetuti in un giro della 0.1.49;
+  - trappole della galleria prese troppo spesso dal bot (8 colpi e 14 attese sulla 0.1.49): capire se sbaglia il bot o se
+    pendolo e spuntoni non si leggono bene anche per chi gioca, e correggere la causa;
+  - morti impreviste del bot: mimic nella galleria (x 1531) e mago della cripta (x 654-670, due volte) sulla 0.1.49;
+    scheletro veterano e mago fra x 740 e 760 sulla 0.1.41;
+  - esiti mancati nella partita libera: "il forziere ridà le frecce finite" (0.1.41 e 0.1.49), "spinge la cassa giù dalla
+    balconata" (0.1.49);
+  - evento "aggiornamento riuscito" vecchio nel rapporto (sulla 0.1.49 diceva 0.1.46 → 0.1.48): lo stato
+    dell'aggiornamento non si aggiorna a ogni installazione;
+  - prove instabili che fanno fallire la compilazione su GitHub: "colpi" e "sotterraneo" disturbate dai nemici
+    (compilazione 48 rilanciata);
+  - ricontrollare nemici che camminano sul posto (0,5 s al massimo sulla 0.1.49: dentro il limite) e corpi sovrapposti
+    (0 s), perché sono stati difetti veri nelle versioni passate.
+  Corretto nella 0.1.44: errore Vulkan "Attempted to free invalid ID".
 
 ## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
-Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo i punti 11 e i difetti
-dei rapporti. Progetto completo nell'issue #7 (parte B): va letto prima di ogni fase. Testi scritti da zero; protetti e da
+Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-19 dell'ordine di
+lavoro (punti 5-8, 10, 11 e 13.1). Progetto completo nell'issue #7 (parte B): va letto prima di ogni fase. Testi scritti da zero; protetti e da
 non copiare né citare per nome: Calvino, D'Arrigo, Maria Costa, registrazioni di Lomax e Carpitella, Pirati dei Caraibi,
 One Piece. Il terremoto del 1908 solo come atmosfera di lutto, niente vittime riconoscibili.
 - Fase 12.1, base del mondo: Cariddi come motore dell'acqua (tre respiri per ciclo che alzano e abbassano l'acqua in tutto
@@ -276,3 +344,16 @@ One Piece. Il terremoto del 1908 solo come atmosfera di lutto, niente vittime ri
   impossibili da evitare né fasi lunghe senza poter colpire, acqua che sale sempre avvisata con una sacca d'aria, solo
   azioni a un tocco, punti di ripresa fra le fasi lunghe, la nemesi anticipa la schivata preferita sempre con un segnale.
 
+## 13. Difetti rimasti dalle revisioni da critico (raccolti il 29/11/2026)
+- Fase 13.1, oggetti e arredi (segnalati come minori nella 0.1.48 e mai corretti): sarcofago ancora liscio; piattaforma
+  del montacarichi che in basso entra nel pavimento; staffe degli stendardi troppo chiare e tutte uguali; libreria con libri
+  tutti uguali; segni della tavoletta dei bracieri ancora troppo colorati; base della statua poco netta; dardi sulla mensola
+  troppo scuri; chiodi delle assi troppo regolari; candele del lampadario spente; forzieri poco leggibili al buio; mattoni
+  crepati da rifare nella texture del muro; zone del sotterraneo ancora vuote. Con questi, il resto della fase 11.1: foto
+  ingrandite di ogni arma e di ogni pezzo d'armatura in mano e indossato, fotogramma per fotogramma, guardate una per una,
+  e prova automatica per ciò che si può misurare.
+- Fase 13.2, composizione (rimandata al Mondo 1 da Vincenzo il 29/11/2026, quando ha scelto di pubblicare la 0.1.49): muri
+  e pilastri che scendono dalla volta sopra i passaggi; cunicolo basso sotto la terrazza; lesene del muro di fondo poco
+  leggibili; pareti grandi e vuote; raggi di luce dall'alto senza una finestra in vista; acqua con i bordi dritti. Prima
+  della 12.1 diventano regole scritte e controlli automatici in `test/prova.gd` per ogni stanza nuova; nella stanza di
+  prova si correggono quando la si tocca per i punti 8.1-8.3.
