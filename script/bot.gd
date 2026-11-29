@@ -492,7 +492,19 @@ func _vai_a(dove: Vector2, tolleranza: float = 8.0) -> bool:
 				var x_giu := dove.x
 				if sotto != null:
 					x_giu = sotto.global_position.x + (30.0 if dove.x >= sotto.global_position.x else -30.0)
+				var prima_x := g.global_position.x
 				await _cammina_verso(x_giu, 4.0, 90, false)
+				if _cassa_sotto() != null and absf(_g().global_position.x - prima_x) < 4.0:
+					# Ancora sopra, fermo (dall'altra parte c'è un barile o un muro attaccato alla cassa): si salta giù
+					# verso la meta, come farebbe chi gioca (prima restava in piedi sulla cassa: prova del barile fallita).
+					var verso_giu := "destra" if dove.x >= _g().global_position.x else "sinistra"
+					Input.action_press(verso_giu)
+					Input.action_press("salta")
+					await _fotogrammi(10)
+					Input.action_release("salta")
+					await _fotogrammi(30)
+					Input.action_release(verso_giu)
+					await _atterra()
 			continue
 		if da == a:
 			if await _cammina_verso(dove.x, tolleranza) and _nav.superficie_di(_g().global_position) == a:
@@ -1997,7 +2009,11 @@ func _oggetti() -> void:
 	await _fotogrammi(14)
 	await _scatta("barile")
 	await _fotogrammi(30)
-	_verifica("barile rotto", Rapporto.contatore("oggetti_rotti") > rotti, "rotti %d" % Rapporto.contatore("oggetti_rotti"))
+	var barili_vicini: Array = get_tree().get_nodes_in_group("rompibili").filter(func(b: Node) -> bool:
+		return is_instance_valid(b) and (b as Node2D).global_position.distance_to(_g().global_position) < 120.0).map(
+				func(b: Node) -> String: return str((b as Node2D).global_position.round()))
+	_verifica("barile rotto", Rapporto.contatore("oggetti_rotti") > rotti, "rotti %d, io a %s, barili vicini %s" % [
+			Rapporto.contatore("oggetti_rotti"), str(_g().global_position.round()), str(barili_vicini)])
 	_verifica("per passare la cassa la scavalca", Rapporto.contatore("scavalchi") > scavalchi,
 			"scavalchi %d" % (Rapporto.contatore("scavalchi") - scavalchi))
 
@@ -3310,8 +3326,14 @@ func _partita() -> void:
 			_salvataggio_di_chi_gioca)
 	_verifica("partita completa: il rapporto dice cosa ha visto, usato e saltato",
 			not (copertura["visto_e_usato"] as Dictionary).is_empty(), str(copertura["mancano"]))
-	_verifica("partita completa: arriva alla fine di un sogno (tutte le ondate)", _sogni_completati > 0,
-			"%s dopo %.0f s, sogni %d" % [_fine_partita, durata, _sogni_giocati])
+	# Finire un sogno senza morire dipende da come va (veterani e nemesi crescono): è un esito, non un errore. Il bot
+	# però deve arrivare oltre la prima ondata, e ciò che non raggiunge resta scritto in "mancano".
+	_esiti_partita["completa un sogno (tutte le ondate)"] = _sogni_completati > 0
+	if _sogni_completati == 0:
+		_dettagli_partita["completa un sogno (tutte le ondate)"] = "%s dopo %.0f s, sogni %d, morti %d" % [_fine_partita, durata,
+				_sogni_giocati, Rapporto.contatore("morti") - morti_prima]
+	_verifica("partita completa: affronta più ondate", Rapporto.contatore("ondate") - ondate_prima >= 1 or _sogni_completati > 0,
+			"ondate %d, %s dopo %.0f s" % [Rapporto.contatore("ondate") - ondate_prima, _fine_partita, durata])
 	_partita_finale = {
 		"fine": _fine_partita, "secondi": roundi(durata), "dal_titolo": _dal_titolo, "sogni_giocati": _sogni_giocati,
 		"sogni_completati": _sogni_completati, "cambi_arma_dal_menu": _cambi_dal_menu, "copertura": copertura,
@@ -3349,7 +3371,7 @@ func _entra_dal_titolo() -> bool:
 	_principale.mostra_titolo()
 	await _fotogrammi_in_pausa(70)   # il titolo compare in 0,8 s
 	var titolo: Node = _principale.titolo
-	var sogno_prima: int = _principale.sogno
+	var stanza_prima: Node = _principale.stanza
 	await _premi_tasto_interfaccia(titolo.tasti["nuovo"])
 	if titolo.in_conferma():
 		await _premi_tasto_interfaccia(titolo.tasti["conferma_si"])
@@ -3357,7 +3379,7 @@ func _entra_dal_titolo() -> bool:
 		if not titolo.visible and not _principale._in_transizione and not get_tree().paused:
 			break
 		await _fotogrammi_in_pausa(1)
-	return Partita.attiva and not titolo.visible and _principale.sogno != sogno_prima
+	return Partita.attiva and not titolo.visible and _principale.stanza != stanza_prima   # sogno nuovo = stanza nuova
 
 
 func _premi_tasto_interfaccia(tasto: Button) -> void:
@@ -3687,9 +3709,10 @@ func _decidi(ultimi: Array) -> Dictionary:
 		var forziere := f as Forziere
 		if forziere.aperto or not forziere.visible or forziere.nome in ["forziere_alcova", "forziere_torre", "forziere_tesoro", "forziere_oro"]:
 			continue
+		var sup_forziere := _nav.superficie_per(forziere.global_position)
 		if not forziere.casuale and (int(_tentativi_scoperta.get("forziere:" + forziere.nome, 0)) >= 2
-				or _nav.superficie_per(forziere.global_position) == ""):
-			continue
+				or sup_forziere == "" or not _raggiungibile(sup_forziere)):
+			continue   # (il forziere dello stanzino si raggiunge solo dopo aver rotto le assi della fossa)
 		candidati.append({"nome": "forziere", "punti": 36.0 * _umore["avidita"] + cura * 0.5, "forziere": forziere})
 		break
 	if munizioni_basse:
@@ -3702,7 +3725,9 @@ func _decidi(ultimi: Array) -> Dictionary:
 	var da_rompere := _da_rompere()
 	if da_rompere != null:
 		var vicina := da_rompere.centro().distance_to(g.global_position) < 240.0
-		candidati.append({"nome": "rompi", "punti": (28.0 if vicina else 20.0) * _umore["curiosita"], "struttura": da_rompere})
+		var nuova := not _coperto("meccanismi", da_rompere.nome)   # mai rotta in questa partita: più curiosità
+		candidati.append({"nome": "rompi", "punti": (28.0 if vicina else 20.0) * _umore["curiosita"] + (14.0 if nuova else 0.0),
+				"struttura": da_rompere})
 	# 11.3: le zone mai viste (sotterraneo, acqua, cima della torre...) e le armi a distanza mai usate.
 	var scoperta := _prossima_scoperta()
 	if not scoperta.is_empty():

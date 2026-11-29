@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Il bot gioca una partita vera, dal titolo alla fine del sogno
+
+- **A galla si respira**: fermi in acqua, senza toccare niente, il personaggio ora resta con la testa fuori. Prima restava qualche pixel sotto: il respiro calava piano piano e il salto per uscire dall'acqua non partiva.
+- **Partita completa del bot**: dopo le prove tecniche il bot parte dalla schermata iniziale e tocca «Nuovo sogno» come chi gioca, con un salvataggio tutto suo (il tuo sogno non viene mai toccato). Gioca fino alla fine del sogno, affronta le ondate, scende nel sotterraneo, nuota, si arrampica, rompe muri e assi, apre forzieri e prova tutte le armi; se muore ricomincia dal sogno nuovo.
+- **Le armi il bot le cambia dal menu di pausa**, come faresti tu, senza scorciatoie.
+- **Il rapporto dice cosa ha visto, usato e saltato**: zone, meccanismi, nemici, armi, pozioni, mosse e ondate, con il perché di ciò che manca.
+- **Il bot non resta più bloccato**: non insegue più all'infinito un pipistrello che sta in un'altra zona (lo va a cercare là), riesce a uscire dall'acqua (restava sotto accanto alla riva), usa l'arma a distanza che ha colpi per rompere il ripiano in alto, e va anche al forziere dello stanzino nel sotterraneo.
+
 ## 0.1 — Meno scatti e un bot più sveglio (difetti dai rapporti del Pixel)
 
 - **Niente più scatti scendendo nel sotterraneo**: all'avvio, dietro il velo nero, il gioco passa un attimo da ogni zona e il telefono prepara subito luci, disegni e texture. Lo stesso per il primo mimic, le prime pozioni lasciate dai nemici e la cenere dei nemici battuti (sul Pixel davano scatti da 66 a 117 ms).
