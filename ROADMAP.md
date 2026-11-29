@@ -87,16 +87,23 @@ partita completa del bot (navigatore e trappole la falserebbero) e i punti 5-10 
 24. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
 25. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
     dopo, predisposizione del salvataggio nel cloud.
-26. [ ] 13.2 Regole e controlli di composizione per le stanze nuove, poi 12.1 Mondo 1, base.
-27. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-28. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-29. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-30. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-31. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-32. [ ] 9 Dopo il Mondo 1, solo col sì di Vincenzo punto per punto: i contenuti dei mondi 2-6 (livelli, nemici, mid
+26. [ ] 14.1 Livelli come dati: formato di livello e costruttore, stanze fatte a mano messe insieme a caso a ogni sogno.
+27. [ ] 14.2 Livelli grandi senza scatti: caricamento a pezzi, oggetti riusati, limiti legati al profilo del telefono.
+28. [ ] 14.3 Punti di riposo e rinascita, scorciatoie che si aprono, dove si rinasce dopo la morte.
+29. [ ] 14.4 Rifugio fra un sogno e l'altro: dove si spende l'essenza, NPC salvati, albero delle abilità, scelta del mondo.
+30. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
+31. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
+32. [ ] 14.7 Comandi riassegnabili, più posti di salvataggio, statistiche e traguardi senza rete, lingua inglese.
+33. [ ] 13.2 Regole e controlli di composizione per le stanze nuove, poi 12.1 Mondo 1, base.
+34. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+35. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+36. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+37. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+38. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+39. [ ] 9 Dopo il Mondo 1, solo col sì di Vincenzo punto per punto: i contenuti dei mondi 2-6 (livelli, nemici, mid
     boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi. I sistemi su cui
-    poggiano sono già pronti dalle righe 21-25.
-33. [ ] Solo quando Vincenzo lo decide: nome definitivo del gioco e del repository (oggi provvisori) e pubblicazione vera
+    poggiano sono già pronti dalle righe 21-32.
+40. [ ] Solo quando Vincenzo lo decide: nome definitivo del gioco e del repository (oggi provvisori) e pubblicazione vera
     sul Play Store con una chiave segreta (mai la chiave di prova).
 
 ---
@@ -267,7 +274,9 @@ passaggio) che porta al successivo; passaggio fra livelli e fra mondi (velo, car
 nemici che segue); salvataggio a metà mondo (si riprende dal livello raggiunto); mid boss alla fine di ogni livello e boss
 alla fine del mondo come "porte" da superare; schermata di passaggio col nome del livello. Da decidere con Vincenzo prima
 di partire, perché non è scritto da nessuna parte: livelli fatti a mano (come Blasphemous) o stanze messe insieme a caso a
-ogni sogno da pezzi fatti a mano (come Dead Cells).
+ogni sogno da pezzi fatti a mano (come Dead Cells). Scelta di Claude (29/11/2026), che Vincenzo può cambiare: il modello
+Dead Cells, perché è un roguelike (ogni sogno diverso) e il progetto del Mondo 1 regge così: i livelli hanno un tema fisso,
+le stanze sono fatte a mano e si mescolano, le stanze dei frammenti, dei mid boss e dei boss sono sempre presenti (fase 14.1).
 
 ### 22 — Fase 9.2, sistema dei boss
 Su La Penitenza (8.1) e un boss di prova: fasi con cambio di comportamento, barra della vita del boss nell'HUD, nome col
@@ -293,28 +302,31 @@ segreti), con la scelta del finale (decisione del 25/11/2026) e i titoli di coda
 per la partita dopo (ricompensa del Dormiente, fase 7.3); predisposizione del salvataggio nel cloud fra dispositivi (solo il
 formato e il punto d'aggancio, niente server).
 
-### 26 — Fase 13.2, composizione; poi Fase 12.1, base del Mondo 1
+### 26-32 — Punto 14, scheletro tecnico e di genere
+Vedi il punto 14 più sotto.
+
+### 33 — Fase 13.2, composizione; poi Fase 12.1, base del Mondo 1
 - 13.2 (rimandata al Mondo 1 da Vincenzo il 29/11/2026, quando ha scelto di pubblicare la 0.1.49): muri e pilastri che
   scendono dalla volta sopra i passaggi; cunicolo basso sotto la terrazza; lesene del muro di fondo poco leggibili; pareti
   grandi e vuote; raggi di luce dall'alto senza una finestra in vista; acqua con i bordi dritti. Prima della 12.1 diventano
   regole scritte e controlli automatici in `test/prova.gd` per ogni stanza nuova.
 - 12.1: vedi il punto 12 più sotto (Cariddi, accento, nemici deboli, grafica).
 
-### 27-31 — Fasi 12.2-12.6, livelli, mid boss e boss del Mondo 1
+### 34-38 — Fasi 12.2-12.6, livelli, mid boss e boss del Mondo 1
 Vedi il punto 12 più sotto.
 
-### 32 — Punto 9 dopo il Mondo 1
-Vedi il punto 9 più sotto: i contenuti degli altri mondi, sui sistemi delle righe 21-25. Ogni parte parte solo col sì di
+### 39 — Punto 9 dopo il Mondo 1
+Vedi il punto 9 più sotto: i contenuti degli altri mondi, sui sistemi delle righe 21-32. Ogni parte parte solo col sì di
 Vincenzo.
 
-### 33 — Nome definitivo e Play Store
+### 40 — Nome definitivo e Play Store
 Nomi del gioco e del repository oggi provvisori (decisione del 25/11/2026). La pubblicazione vera sul Play Store vuole una
 chiave segreta: mai la chiave di prova, mai toccare segreti o visibilità del repository senza Vincenzo.
 
 ---
 
 ## 12. Mondo 1, "Lo Stretto sommerso" (issue #7 parte B, comando di Vincenzo del 28/11/2026)
-Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-25 (lo scheletro del gioco è pronto). **Il
+Si costruisce davvero solo questo mondo; gli altri cinque restano progetti (punto 9). Parte dopo le righe 1-32 (lo scheletro del gioco è pronto). **Il
 progetto completo è in `docs/mondo1_progetto.md`** (copia fedele dell'issue #7 parte B): ogni fase si fa su quel testo,
 punto per punto (Cariddi Fame → Voracità, atmosfera di ogni livello, Camera della Morte, le tre Sirene con lira, flauto e
 voce, segnali e tintinnii di Colapesce, fasi dell'Olandese, comportamenti e virtù → vizio dei nemici deboli, effetti di
@@ -358,7 +370,7 @@ terremoto del 1908 solo come atmosfera di lutto, niente vittime riconoscibili.
 
 ## 9. Progetto dei mondi, dei boss e degli NPC (issue #4 del 28/11/2026, che precisa e sostituisce l'issue #1)
 I sistemi (struttura della partita, boss, boss segreti, NPC, finali) si fanno prima del Mondo 1, righe 21-25; i contenuti
-degli altri mondi dopo il Mondo 1 e solo col sì di Vincenzo punto per punto (riga 32).
+degli altri mondi dopo il Mondo 1 e solo col sì di Vincenzo punto per punto (riga 39).
 - Struttura: **6 mondi**, ognuno con un ambiente diverso; ambiente, nemici, suoni e colori rispecchiano il suo boss. Ogni
   mondo ha **3 livelli e un livello del boss**; ogni livello finisce con un **mid boss** (3 per mondo, 18 in tutto). Ogni
   boss sconfitto rompe un **sigillo** (6). Più avanti si possono aggiungere livelli (Vincenzo aveva pensato a 6 per mondo:
@@ -474,3 +486,29 @@ ispirazione: niente copie, niente personaggi riconoscibili. Vale per tutto, dal 
   gioco); repository `NonNarrato-rapporti` vuoto.
 - **Decisioni del 26/11/2026** (impostazioni a linguette, aggiornamento dentro l'app, platform completo, stamina e
   respiro, bottino, forzieri e mimic) — 0.1.17-0.1.19.
+
+## 14. Scheletro tecnico e di genere (cercato da Claude il 29/11/2026, prima del Mondo 1)
+Vincenzo (29/11/2026): prima del primo mondo lo scheletro del gioco dev'essere pronto, e i punti non li deve nominare lui.
+Sono le parti che un gioco come Dead Cells, Blasphemous o Hades ha e che qui non c'erano da nessuna parte. Se Vincenzo
+non ne vuole una, la si toglie da qui.
+- Fase 14.1, livelli come dati: oggi la stanza di prova è scritta tutta in `stanza.gd`. Serve un formato di livello (pezzi di
+  stanza con uscite, nemici, oggetti, meccanismi, segreti) e un costruttore che li mette insieme a ogni sogno col seme del
+  sogno, con le stanze fisse dove servono (frammenti, mid boss, boss). Il navigatore del bot (`Stanza.superfici()`), le
+  foto delle zone, le prove di disposizione e la partita del bot devono funzionare su qualunque livello costruito così.
+- Fase 14.2, livelli grandi senza scatti: un livello è molte volte la stanza di prova. Caricamento a pezzi mentre si
+  avanza, oggetti e nemici riusati invece di crearne di nuovi, luci, ombre e nemici attivi solo vicino a chi gioca, tutto
+  legato a `Dispositivo.profilo`; misura degli FPS nel rapporto per ogni pezzo (aiuta anche gli scatti della 11.5).
+- Fase 14.3, punti di riposo e rinascita: altari (stile della guida: penitenza, candele) dove si recupera, si salva e si
+  sceglie dove ripartire; scorciatoie che si aprono da un lato e restano aperte; dove si rinasce dopo la morte (inizio del
+  mondo o rifugio) e cosa resta, legato alla fase 7.1.
+- Fase 14.4, rifugio fra un sogno e l'altro: il posto dove si torna dopo una morte o un mondo finito, dove si spende
+  l'essenza (7.1), si sceglie l'albero delle abilità (7.2), si incontrano gli NPC salvati (9.4), si guarda il diario e si
+  sceglie il mondo da cui ripartire.
+- Fase 14.5, mappa e schermate: mappa del mondo che si disegna esplorando (comprende la mappa dei segreti della 8.2),
+  schermata di pausa con mappa, inventario di reliquie, magie e oggetti (serve alla 7.3), diario (8.3) e bestiario dei
+  nemici (cosa sai di ognuno, nemesi comprese, con le loro cicatrici).
+- Fase 14.6, primo avvio: chi gioca per la prima volta impara i comandi giocando, nella prima stanza, senza testi lunghi;
+  suggerimenti brevi che spariscono quando la mossa è stata usata; si possono riaccendere dalle impostazioni.
+- Fase 14.7, rifiniture di sistema: comandi riassegnabili per tastiera e controller (ogni azione, col ritorno ai
+  predefiniti), più posti di salvataggio, statistiche e traguardi senza rete, lingua inglese oltre all'italiano (tutti i
+  testi in un file solo, così si traducono).
