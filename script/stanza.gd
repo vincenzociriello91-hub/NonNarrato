@@ -514,6 +514,39 @@ func _riempi(nome: String, rett: Rect2, maschera: int, z: int) -> void:
 	add_child(s)
 
 
+const PILASTRO_ALTO := 98.0       # altezza del foglio "pilastro" sopra il pavimento
+var _pilastri: Array[float] = []
+
+
+func _alza_pilastri(sostegni: Array[Rect2]) -> void:
+	# Ogni pilastro regge qualcosa (revisione 0.1.49: tutti alti uguali, finivano a mezz'aria): il fusto sale con gli
+	# stessi conci dei blocchi solidi fino al primo bordo o piattaforma sopra, o al soffitto, con un capitello sotto.
+	for x: float in _pilastri:
+		var cima := PAVIMENTO - PILASTRO_ALTO
+		var sopra := 0.0 if x < CRIPTA else float(CIELO)
+		for b: Rect2 in sostegni:
+			if b.end.y <= cima + 2.0 and b.position.x <= x - 8.0 and b.end.x >= x + 8.0:
+				sopra = maxf(sopra, b.end.y)
+		var fusto := Sprite2D.new()
+		fusto.centered = false
+		fusto.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(fusto, "fondamenta", Rect2(0, 0, 20, cima - sopra + 6.0))
+		fusto.position = Vector2(x - 10.0, sopra)
+		fusto.light_mask = Effetti.L_DAVANTI
+		fusto.z_index = -21
+		add_child(fusto)
+		var capitello := Sprite2D.new()
+		capitello.centered = false
+		capitello.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		SpriteAnimato.tela(capitello, "fondamenta", Rect2(0, 0, 30, 7))
+		capitello.position = Vector2(x - 15.0, sopra)
+		capitello.modulate = Color(1.3, 1.3, 1.35)
+		capitello.light_mask = Effetti.L_DAVANTI
+		capitello.z_index = -20
+		add_child(capitello)
+		Effetti.occlusore(self, Rect2(x - 11.0, sopra, 22.0, PAVIMENTO - sopra))
+
+
 func _sostegni() -> Array[Rect2]:
 	# Ciò da cui può pendere qualcosa: blocchi di pietra e piattaforme.
 	var r: Array[Rect2] = _rett_solidi.duplicate()
@@ -544,6 +577,7 @@ func _appendi_edera() -> void:
 	# L'edera pende da un bordo di pietra o da una piattaforma (0.1.48, revisione: ciuffi a metà muro, attaccati a
 	# niente). Si alza fino al primo sostegno sopra (al massimo 160 px); le sagome in primo piano restano dove sono.
 	var sostegni := _sostegni()
+	_alza_pilastri(sostegni)
 	for n: Node in get_children():
 		var s := n as SpriteAnimato
 		if s != null and str(s._nome) in ["gabbia", "lampadario"]:
@@ -575,9 +609,9 @@ func _decorazioni() -> void:
 			add_child(Ombra.luce(lume))
 		elif a[2] == Effetti.L_SFONDO:
 			s.modulate = Color(0.8, 0.8, 0.86)
-	for x: float in [236.0, 716.0, 1052.0]:
+	for x: float in [236.0, 716.0, 1124.0]:   # 1124: a 1052 stava dietro la piattaforma (revisione 0.1.49)
 		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
-		Effetti.occlusore(self, Rect2(x - 11.0, PAVIMENTO - 98.0, 22.0, 98.0))
+		_pilastri.append(x)
 	var stendardi := [["stendardo", Vector2(336, 330)], ["stendardo_scudo", Vector2(628, 150)], ["stendardo", Vector2(912, 300)]]
 	for voce: Array in stendardi:
 		var s := _sprite(voce[0], voce[1], Effetti.L_SFONDO, -45)
@@ -692,7 +726,7 @@ func _galleria() -> void:
 	# Decorazioni.
 	for x: float in [1495.0, 2382.0]:   # 1495: prima a 1530 dentro il forziere; 2382: fuori dal pozzo del montacarichi
 		_sprite("pilastro", Vector2(x, PAVIMENTO + 3), Effetti.L_DAVANTI, -20)
-		Effetti.occlusore(self, Rect2(x - 11.0, PAVIMENTO - 98.0, 22.0, 98.0))
+		_pilastri.append(x)
 	for voce: Array in [["stendardo", Vector2(1880, 300)], ["stendardo_scudo", Vector2(2560, 15)], ["stendardo", Vector2(2196, 330)]]:
 		var s := _sprite(voce[0], voce[1], Effetti.L_SFONDO, -45)
 		s.modulate = Color(0.8, 0.8, 0.86)
