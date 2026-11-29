@@ -156,31 +156,31 @@ const COMPOSTE := {
 	]},
 	# Sepolto (0.1.61): pose su misura, di profilo (+Z avanti, +Y su, +X a sinistra del personaggio), gamba destra avanti.
 	"Colpo_Sepolto": {"durata": 0.64, "mirata": true, "ciclo": false, "chiavi": [
-		{"t": 0.0, "bacino": [0, -0.08, -0.03], "ossa": {
-			"spine": [0, 1, -0.2], "chest": [0, 1, -0.18], "head": [0, 1, 0.1],
-			"upperarm.r": [-0.25, 0.7, -0.65], "lowerarm.r": [-0.05, 0.3, -0.95], "hand.r": {"lama": [0, 0.2, -1]},
-			"upperarm.l": [0.3, 0.0, 0.95], "lowerarm.l": [0.1, 0.1, 1],
-			"upperleg.r": [-0.05, -0.9, 0.42], "lowerleg.r": [0, -1, -0.05], "upperleg.l": [0.05, -0.92, -0.35], "lowerleg.l": [0, -1, -0.25]}},
-		{"t": 0.07, "bacino": [0, -0.09, 0], "ossa": {
-			"spine": [0, 1, -0.05], "chest": [0, 1, -0.05], "head": [0, 1, 0.12],
-			"upperarm.r": [-0.2, 0.95, -0.1], "lowerarm.r": [0, 0.9, 0.3], "hand.r": {"lama": [0, 0.95, -0.3]},
-			"upperarm.l": [0.3, -0.2, 0.9], "lowerarm.l": [0.15, -0.1, 1],
-			"upperleg.r": [-0.05, -0.85, 0.5], "lowerleg.r": [0, -1, -0.02], "upperleg.l": [0.05, -0.9, -0.42], "lowerleg.l": [0, -0.95, -0.3]}},
-		{"t": 0.13, "bacino": [0, -0.12, 0.04], "ossa": {
-			"spine": [0, 1, 0.2], "chest": [0, 1, 0.18], "head": [0, 1, 0.2],
-			"upperarm.r": [-0.15, 0.7, 0.7], "lowerarm.r": [0, 0.55, 0.85], "hand.r": {"lama": [0, 0.75, 0.65]},
-			"upperarm.l": [0.35, -0.45, 0.3], "lowerarm.l": [0.2, -0.5, 0.2],
+		{"t": 0.0, "bacino": [0, -0.14, -0.04], "ossa": {
+			"spine": [0, 0.95, 0.25], "chest": [0, 0.95, 0.2], "head": [0, 1, 0.2],
+			"upperarm.r": [-0.3, -0.75, -0.6], "lowerarm.r": [-0.1, -0.55, -0.8], "hand.r": {"lama": [0, -0.45, -0.9]},
+			"upperarm.l": [0.3, -0.1, 0.95], "lowerarm.l": [0.1, 0.1, 1],
+			"upperleg.r": [-0.05, -0.8, 0.6], "lowerleg.r": [0, -1, -0.1], "upperleg.l": [0.05, -0.85, -0.5], "lowerleg.l": [0, -1, -0.3]}},
+		{"t": 0.1, "bacino": [0, -0.14, 0.02], "ossa": {
+			"spine": [0, 0.95, 0.3], "chest": [0, 0.95, 0.25], "head": [0, 1, 0.2],
+			"upperarm.r": [-0.2, -0.95, 0.25], "lowerarm.r": [-0.05, -0.7, 0.7], "hand.r": {"lama": [0, -0.6, 0.8]},
+			"upperarm.l": [0.35, -0.3, 0.6], "lowerarm.l": [0.2, -0.3, 0.8],
+			"upperleg.r": [-0.05, -0.7, 0.7], "lowerleg.r": [0, -1, -0.05], "upperleg.l": [0.05, -0.8, -0.6], "lowerleg.l": [0, -0.85, -0.5]}},
+		{"t": 0.16, "bacino": [0, -0.1, 0.05], "ossa": {
+			"spine": [0, 1, 0.12], "chest": [0, 1, 0.05], "head": [0, 1, 0.12],
+			"upperarm.r": [-0.15, -0.3, 0.95], "lowerarm.r": [0, 0.15, 1], "hand.r": {"lama": [0, 0.25, 1]},
+			"upperarm.l": [0.4, -0.5, -0.3], "lowerarm.l": [0.2, -0.6, -0.3],
 			"upperleg.r": [-0.05, -0.75, 0.65], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.8, -0.55], "lowerleg.l": [0, -0.85, -0.5]}},
-		{"t": 0.2, "bacino": [0, -0.16, 0.07], "ossa": {
-			"spine": [0, 1, 0.42], "chest": [0, 1, 0.35], "head": [0, 1, 0.3],
-			"upperarm.r": [-0.1, 0.1, 1], "lowerarm.r": [0, 0.05, 1], "hand.r": {"lama": [0, 0.1, 1]},
-			"upperarm.l": [0.4, -0.5, -0.5], "lowerarm.l": [0.2, -0.6, -0.4],
-			"upperleg.r": [-0.05, -0.6, 0.8], "lowerleg.r": [0, -1, 0.02], "upperleg.l": [0.05, -0.7, -0.7], "lowerleg.l": [0, -0.7, -0.7]}},
-		{"t": 0.42, "bacino": [0, -0.15, 0.06], "ossa": {
-			"spine": [0, 1, 0.36], "chest": [0, 1, 0.3], "head": [0, 1, 0.26],
-			"upperarm.r": [-0.12, -0.05, 1], "lowerarm.r": [0, -0.1, 1], "hand.r": {"lama": [0, -0.08, 1]},
-			"upperarm.l": [0.4, -0.6, -0.4], "lowerarm.l": [0.2, -0.7, -0.3],
-			"upperleg.r": [-0.05, -0.62, 0.78], "lowerleg.r": [0, -1, 0.02], "upperleg.l": [0.05, -0.72, -0.68], "lowerleg.l": [0, -0.72, -0.68]}},
+		{"t": 0.22, "bacino": [0, -0.04, 0.06], "ossa": {
+			"spine": [0, 1, -0.12], "chest": [0, 1, -0.15], "head": [0, 1, 0.05],
+			"upperarm.r": [-0.15, 0.55, 0.85], "lowerarm.r": [0, 0.75, 0.65], "hand.r": {"lama": [0, 0.9, 0.45]},
+			"upperarm.l": [0.4, -0.6, -0.5], "lowerarm.l": [0.2, -0.7, -0.4],
+			"upperleg.r": [-0.05, -0.85, 0.5], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.9, -0.42], "lowerleg.l": [0, -0.95, -0.3]}},
+		{"t": 0.36, "bacino": [0, -0.05, 0.05], "ossa": {
+			"spine": [0, 1, -0.08], "chest": [0, 1, -0.1], "head": [0, 1, 0.06],
+			"upperarm.r": [-0.15, 0.6, 0.78], "lowerarm.r": [0, 0.8, 0.6], "hand.r": {"lama": [0, 0.95, 0.3]},
+			"upperarm.l": [0.4, -0.65, -0.45], "lowerarm.l": [0.2, -0.75, -0.35],
+			"upperleg.r": [-0.05, -0.85, 0.5], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.05, -0.9, -0.42], "lowerleg.l": [0, -0.95, -0.3]}},
 		{"t": 0.64, "bacino": [0, -0.05, 0.02], "ossa": {
 			"spine": [0, 1, 0.15], "chest": [0, 1, 0.1], "head": [0, 1, 0.08],
 			"upperarm.r": [-0.3, -0.6, 0.7], "lowerarm.r": [-0.1, 0.1, 1], "hand.r": {"lama": [0, 0.4, 0.9]},
@@ -307,10 +307,10 @@ const COMPOSTE := {
 			"upperarm.r": [-0.3, -0.6, 0.7], "lowerarm.r": [-0.1, 0.2, 1], "hand.r": {"lama": [0, 0.5, 0.85]},
 			"upperarm.l": [0.3, -0.9, 0.2], "lowerarm.l": [0.2, -0.6, 0.6],
 			"upperleg.r": [-0.05, -1, 0.25], "lowerleg.r": [0, -1, 0.05], "upperleg.l": [0.05, -1, -0.2], "lowerleg.l": [0, -1, -0.15]}},
-		{"t": 0.4, "bacino": [0, -0.12, -0.03], "ossa": {
-			"spine": [0, 1, -0.06], "chest": [0, 1, -0.05], "head": [0, 1, 0.12],
-			"upperarm.r": [-0.35, -0.2, 0.9], "lowerarm.r": [-0.1, 0.85, 0.5], "hand.r": {"lama": [0, 0.55, -0.83]},
-			"upperarm.l": [0.2, -0.3, 0.95], "lowerarm.l": [0.0, 0.3, 0.95],
+		{"t": 0.4, "bacino": [0, -0.13, -0.04], "ossa": {
+			"spine": [0, 1, -0.14], "chest": [0, 1, -0.12], "head": [0, 1, 0.1],
+			"upperarm.r": [-0.3, -0.55, 0.78], "lowerarm.r": [-0.1, 0.3, 0.95], "hand.r": {"lama": [0, 0.78, 0.62]},
+			"upperarm.l": [0.2, -0.85, 0.3], "lowerarm.l": [-0.35, 0.55, 0.6],
 			"upperleg.r": [-0.05, -0.8, 0.6], "lowerleg.r": [0, -1, -0.05], "upperleg.l": [0.05, -0.85, -0.5], "lowerleg.l": [0, -1, -0.3]}},
 	]},
 	"Balzo_Indietro": {"durata": 0.6, "ciclo": false, "chiavi": [
@@ -1082,16 +1082,52 @@ func _componi_mirata(scheletro: Skeleton3D, ricetta: Dictionary) -> Animation:
 			tracce[osso] = t
 	var anche := anim.add_track(Animation.TYPE_POSITION_3D)
 	anim.track_set_path(anche, NodePath("Rig/Skeleton3D:hips"))
+	# Fra una chiave e l'altra le direzioni si interpolano nel mondo (30 volte al secondo) e ogni campione si rifà con
+	# _mira: interpolando le rotazioni locali, mentre il braccio si muove la lama oscillava avanti e indietro (0.1.61).
+	var pose: Array = []
 	for chiave: Dictionary in chiavi:
 		var direzioni: Dictionary = chiave["ossa"] if chiave.has("ossa") else _specchia(per_tempo[float(chiave["specchio"])])
-		var rotazioni := _mira(scheletro, direzioni)
-		for osso: String in tracce:
-			anim.rotation_track_insert_key(tracce[osso], float(chiave["t"]), rotazioni[osso])
-		var riposo := scheletro.get_bone_rest(scheletro.find_bone("hips")).origin
-		var sposta: Array = chiave.get("bacino", [0, 0, 0])
-		anim.position_track_insert_key(anche, float(chiave["t"]),
-				riposo + Vector3(float(sposta[0]), float(sposta[1]), float(sposta[2])) * riposo.y)
+		pose.append([float(chiave["t"]), direzioni, chiave.get("bacino", [0, 0, 0])])
+	var riposo := scheletro.get_bone_rest(scheletro.find_bone("hips")).origin
+	for k in pose.size():
+		var da: Array = pose[k]
+		var a: Array = pose[mini(k + 1, pose.size() - 1)]
+		# Le clip a ciclo (arrampicata del protagonista) restano com'erano: solo le loro chiavi.
+		var campiona: bool = not ricetta.get("ciclo", true)
+		var passi := 1 if k == pose.size() - 1 or not campiona else maxi(1, ceili((float(a[0]) - float(da[0])) * 30.0))
+		for n in passi:
+			var f := float(n) / float(passi)
+			var tempo := lerpf(float(da[0]), float(a[0]), f)
+			var direzioni := _interpola_direzioni(da[1], a[1], f)
+			var rotazioni := _mira(scheletro, direzioni)
+			for osso: String in tracce:
+				anim.rotation_track_insert_key(tracce[osso], tempo, rotazioni[osso])
+			var s0: Array = da[2]
+			var s1: Array = a[2]
+			var sposta := Vector3(float(s0[0]), float(s0[1]), float(s0[2])).lerp(Vector3(float(s1[0]), float(s1[1]), float(s1[2])), f)
+			anim.position_track_insert_key(anche, tempo, riposo + sposta * riposo.y)
 	return anim
+
+
+static func _vettore(v: Array) -> Vector3:
+	return Vector3(float(v[0]), float(v[1]), float(v[2])).normalized()
+
+
+static func _interpola_direzioni(da: Dictionary, a: Dictionary, f: float) -> Dictionary:
+	# Direzioni a metà strada (slerp dei versi), anche il verso della lama.
+	if f <= 0.0:
+		return da
+	var fuori := {}
+	for osso: String in da:
+		if not a.has(osso):
+			fuori[osso] = da[osso]
+		elif da[osso] is Dictionary:
+			var v := _vettore(da[osso]["lama"]).slerp(_vettore(a[osso]["lama"]), f)
+			fuori[osso] = {"lama": [v.x, v.y, v.z]}
+		else:
+			var v := _vettore(da[osso]).slerp(_vettore(a[osso]), f)
+			fuori[osso] = [v.x, v.y, v.z]
+	return fuori
 
 
 static func _specchia(direzioni: Dictionary) -> Dictionary:
