@@ -39,7 +39,7 @@ falserebbero) e i punti 5-8 e 10 vengono prima del Mondo 1 (regola "una stanza p
 11. [ ] 6.2 Nemici che si comportano da gruppo.
 12. [ ] 6.3 Nemesi più profonde.
 13. [ ] 6.4 Il protagonista impara.
-14. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato.
+14. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
 15. [ ] 7.2 Albero delle abilità, armi che si evolvono.
 16. [ ] 7.3 Oggetti, effetti, magie (trovate o imparate dagli NPC), reliquie, altari; bottino per grado ("Ognuno lascia
     qualcosa") ed equilibrio della crescita.
@@ -57,7 +57,9 @@ falserebbero) e i punti 5-8 e 10 vengono prima del Mondo 1 (regola "una stanza p
 
 Sempre attivi, fuori dalle righe: le issue nuove entrano in questo elenco in ordine di numero (prima si controlla che il
 punto non ci sia già); a ogni versione si leggono i rapporti nuovi del Pixel e ciò che mostrano entra nella 11.5 o in una
-riga nuova; la Odin resta esclusa dalle prove finché Vincenzo non dice altrimenti.
+riga nuova; la Odin resta esclusa dalle prove finché Vincenzo non dice altrimenti. Mai provato: i tasti fisici di un
+controller vero (sulla Odin solo tastiera simulata e tocco): si provano appena Vincenzo riammette la Odin o collega un
+controller al Pixel.
 
 ## 1. Ombre giuste, senza coni neri — fatto (0.1.31 corpi, 0.1.32 muri e pilastri)
 Oggetti, personaggio e nemici devono avere di nuovo un'ombra (dalla 0.1.28 erano state tolte: errore).
@@ -161,7 +163,8 @@ Obiettivo: nemici intelligenti e duri, il gioco non si finisce alla prima partit
   resistenza, mente. Alla morte restano livelli, statistiche, abilità, magie e miglioramenti fissi; si perdono pozioni,
   reliquie, potenziamenti temporanei ed essenza non spesa, che resta dove si è morti: ritrovata, si recupera tutta oppure
   si libera il fantasma del Non Narrato (forza in proporzione all'essenza, combatte con lo stile imparato dalle partite e
-  dal bot, si può tenere da parte e chiamare dopo, per esempio contro il boss).
+  dal bot, si può tenere da parte e chiamare dopo, per esempio contro il boss). Anche i fantasmi delle partite passate
+  (issue #1, idea D19, che rimanda alla parte C): sagoma pallida che si dissolve in polvere, come nella guida di stile.
 - Fase 7.2, albero delle abilità: rami guerriero, cacciatore con l'arco, mistico, acrobata, mescolabili; armi che si
   evolvono con l'uso (mosse nuove).
 - Fase 7.3, oggetti: armi e armature migliorate coi materiali dei nemici, effetti (fuoco, sanguinamento, veleno), magie
@@ -337,6 +340,15 @@ One Piece. Il terremoto del 1908 solo come atmosfera di lutto, niente vittime ri
   lascia "La Coppa di Federico" o "La Spalla di Cola", una magia d'acqua e il primo sigillo).
 - Fase 12.6, area segreta "Il gorgo di Cariddi" e boss segreto **L'Olandese Volante** (ponte che beccheggia a ritmo
   regolare, il giuramento che ferma il tempo, duello sull'albero maestro; lascia "Il Giuramento del Capo").
+- Dettagli dell'issue #7 parte B da non perdere (oltre a leggerla tutta prima di ogni fase): il mimic cambia aspetto
+  col mondo; "le lenticchie che affiorano" segnalano le stanze segrete sommerse; il grande fico sullo scoglio di Cariddi
+  segna la stanza segreta; Cariddi nel livello del boss e nell'area segreta diventa un gorgo vivente da evitare; il rais
+  comanda gli altri e va battuto per primo, i tonnaroti chiudono le porte; la Marabbecca si presenta con "si racconta che";
+  Sirene: si resiste alla trazione tenendo un tasto "àncora"; Fata Morgana: copie di lei, solo la vera ha il riflesso
+  nell'acqua, e la piazza di cristallo che si frantuma fra le fasi; Scilla: le sei teste sono sei vittime e tagliandone una
+  si libera un marinaio fantasma, una testa che manca il morso resta fuori ed è la finestra per colpirla; Colapesce e
+  l'Olandese lasciano anche una pagina del diario (segreta per l'Olandese); coralli e meduse da OpenGameArt CC0 o fatti
+  con forme semplici e shader luminoso.
 - Suoni e musica originali (idee: cialoma della tonnara, marranzano, bordone di zampogna, cantilena dei pescatori di pesce
   spada da Pitrè); suoni CC0 verificati uno per uno (elenco nell'issue #7); mai Sonniss né solo CC-BY.
 - Regole di combattimento per il telefono (valgono per ogni boss): ogni attacco con segnale visivo e suono propri, segnali
