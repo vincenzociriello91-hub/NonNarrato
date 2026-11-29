@@ -663,27 +663,6 @@ func _chiudi_blocchi_appesi() -> void:
 		m.light_mask = Effetti.L_DAVANTI
 		m.z_index = -8
 		add_child(m)
-		# Sotto, il vano del passaggio attraverso il muro spesso: più buio, con gli spigoli, fino al pavimento.
-		var sotto := r.end.y + 140.0
-		for b: Rect2 in _sostegni():
-			if b.position.y >= r.end.y + 8.0 and b.position.x < r.end.x and b.end.x > r.position.x:
-				sotto = minf(sotto, b.position.y)
-		if sotto < r.end.y + 139.0:
-			var vano := ColorRect.new()
-			vano.position = Vector2(r.position.x, r.end.y + 12.0)
-			vano.size = Vector2(r.size.x, sotto - r.end.y - 12.0)
-			vano.color = Color(0, 0, 0, 0.32)
-			vano.z_index = -12
-			vano.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(vano)
-			for xl: float in [r.position.x, r.end.x - 1.0]:
-				var spigolo := ColorRect.new()
-				spigolo.position = Vector2(xl, r.end.y + 12.0)
-				spigolo.size = Vector2(1, sotto - r.end.y - 12.0)
-				spigolo.color = Color(0, 0, 0, 0.45)
-				spigolo.z_index = -12
-				spigolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				add_child(spigolo)
 		var ombra := Polygon2D.new()
 		ombra.polygon = PackedVector2Array([Vector2(r.position.x + 4.0, r.end.y + 12.0), Vector2(r.end.x - 4.0, r.end.y + 12.0),
 				Vector2(r.end.x - 6.0, r.end.y + 16.0), Vector2(r.position.x + 6.0, r.end.y + 16.0)])
