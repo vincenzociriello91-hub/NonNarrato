@@ -768,7 +768,7 @@ func _scopri_sotto_i_tasti() -> void:
 			sotto.append(principale.schermo_da_mondo(o.global_position + Vector2(0, -12)))
 	for azione: String in _pulsanti:
 		var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton
-		if not nodo.visible or azione == "pausa":   # la pausa sta in alto ed è piccola: resta sempre piena
+		if not nodo.visible:   # anche la pausa: in una salita copriva un nemico in alto a destra (revisione 0.1.58)
 			continue
 		var coperto := false
 		for punto: Vector2 in sotto:

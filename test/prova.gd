@@ -1052,6 +1052,22 @@ func _prova_livelli() -> void:
 			sbagliate.append("%s %s invece di %s" % [st["nome"], visto, atteso])
 	_verifica("livelli: la telecamera mostra la stanza dove sei", sbagliate.is_empty(), str(sbagliate))
 	_verifica("livelli: zone da fotografare = una per stanza", _principale.stanza.zone_foto().size() == l["stanze"].size())
+	# Muro di fondo (revisione 0.1.58): niente colonne d'un riquadro a metà parete, niente grate dietro le torce o a terra.
+	var muro_sbagliato: Array = []
+	for n: Node in _principale.stanza.get_children():
+		var sp := n as SpriteAnimato
+		if sp == null or not str(sp._nome) in ["muro_colonna", "muro_grata"]:
+			continue
+		if sp._nome == "muro_colonna":
+			muro_sbagliato.append("colonna a %s" % sp.position)
+			continue
+		var st := Livello.stanza_di(l, sp.position + Vector2(0, -48))
+		if not st.is_empty() and sp.position.y > (st["rett"] as Rect2).end.y - 96.0:
+			muro_sbagliato.append("grata a terra a %s" % sp.position)
+		for t: Vector2 in l["torce"]:
+			if absf(t.x - sp.position.x) < 60.0 and t.y > sp.position.y - 96.0 and t.y < sp.position.y:
+				muro_sbagliato.append("grata dietro la torcia a %s" % sp.position)
+	_verifica("livelli: muro di fondo senza colonne a metà, grate né a terra né dietro le torce", muro_sbagliato.is_empty(), str(muro_sbagliato.slice(0, 5)))
 	_principale.livello_attivo = {}
 	_principale.ricomincia_stanza()
 	await _fotogrammi(10)

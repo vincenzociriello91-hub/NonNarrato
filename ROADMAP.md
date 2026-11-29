@@ -279,6 +279,10 @@ Dalle partite complete della 0.1.53 sul computer (seme 4242, memoria pulita e me
   barile cadono sotto i tasti a schermo (i tasti sbiadiscono sopra i forzieri, non sopra casse e barili).
   Composizione, da rifare nel Mondo 1: muri vuoti nella torre e in fondo al sotterraneo, blocco di mattoni del
   salone, sosta del montacarichi in cima alla torre non allineata a un piano.
+- Resti della revisione dei livelli costruiti (0.1.58, minori): sarcofago sul rialzo della sala delle colonne circa 10 px
+  sopra la lastra; ripiano dell'ingresso della cripta dello stesso tono del muro, senza labbro né testata chiari; ghoul
+  poco leggibile nella nebbia sul bordo della fossa; alone rosso squadrato sopra la testa di alcuni nemici (da rendere
+  rotondo e morbido); grate del muro di fondo sotto i tasti a schermo; nella salita masse di mattoni piatte (composizione).
 - Sfondi su più strati: oggi c'è uno strato `Parallax2D` lontano; controllare se basta o se servono più strati a
   profondità diverse, come Dead Cells. Nebbia e polvere in movimento dove mancano.
 

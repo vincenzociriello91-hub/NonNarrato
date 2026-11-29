@@ -325,15 +325,20 @@ func _costruisci_livello() -> void:
 
 
 func _muro_della_stanza(r: Rect2, caso: RandomNumberGenerator) -> void:
-	# Muro di fondo a riquadri da 96, con qualche variante (crepe, colonne, grate) scelta col seme del sogno.
-	# Niente archi e porte: senza un pavimento sotto sarebbero varchi nel vuoto (vedi _porte_senza_pavimento).
-	var varianti := "mmmmmmcog"
+	# Muro di fondo a riquadri da 96, con qualche variante (crepe, grate) scelta col seme del sogno.
+	# Niente archi e porte (senza un pavimento sotto sarebbero varchi nel vuoto) e niente colonne (un riquadro solo
+	# fa un fusto che comincia e finisce a metà parete: revisione 0.1.58). Le grate mai nella fila in basso (una
+	# finestra appoggiata al pavimento) e mai dietro una torcia.
+	var varianti := "mmmmmmccg"
 	var colonne := ceili((r.size.x + 2.0 * Livello.MURO) / RIQUADRO)
 	var righe := ceili((r.size.y + Livello.MURO) / RIQUADRO)
 	for riga in righe:
 		for c in colonne:
 			var sigla := varianti[caso.randi() % varianti.length()]
 			var dove := Vector2(r.position.x - Livello.MURO + c * RIQUADRO + RIQUADRO * 0.5, r.position.y - Livello.MURO + (riga + 1) * RIQUADRO)
+			if sigla == "g" and (riga >= righe - 2 or livello["torce"].any(func(t: Vector2) -> bool:
+					return absf(t.x - dove.x) < RIQUADRO and t.y > dove.y - RIQUADRO - 40.0 and t.y < dove.y + 40.0)):
+				sigla = "m"
 			var sp := _sprite(SIGLE[sigla], dove, Effetti.L_SFONDO, -50)
 			sp.modulate = Color(0.66, 0.66, 0.76)
 
@@ -834,9 +839,9 @@ func _appendi_edera() -> void:
 	# L'edera pende da un bordo di pietra o da una piattaforma (0.1.48, revisione: ciuffi a metà muro, attaccati a
 	# niente). Si alza fino al primo sostegno sopra (al massimo 160 px); le sagome in primo piano restano dove sono.
 	var sostegni := _sostegni()
-	if livello.is_empty():   # pilastri, mensole e porte murate della stanza di prova
+	_chiudi_blocchi_appesi()   # anche gli architravi dei varchi fra le stanze di un livello (revisione 0.1.58)
+	if livello.is_empty():   # pilastri e porte murate della stanza di prova
 		_alza_pilastri(sostegni)
-		_chiudi_blocchi_appesi()
 		_porte_senza_pavimento(sostegni)
 		for x: float in [1290.0, 1452.0]:   # la terrazza (36 di spessore, larga 384) poggia su due pilastrini (revisione 0.1.49)
 			_pilastrino(x, 420.0, PAVIMENTO)

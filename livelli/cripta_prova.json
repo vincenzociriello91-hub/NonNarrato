@@ -10,7 +10,7 @@
 			"nemici": [], "forzieri": [], "inizio": [300, 432]},
 		{"nome": "ingresso_pozzo", "tipo": "ingresso", "largo": 768, "alto": 480, "uscite": {"dx": 432},
 			"blocchi": [[0, 432, 768, 96]], "piattaforme": [[96, 340, 96]],
-			"torce": [[300, 360], [600, 360]], "arredi": [["catena", 500, 432], ["libri", 640, 432]],
+			"torce": [[60, 300], [380, 360], [640, 360]], "arredi": [["catena", 500, 432], ["libri", 700, 432]],
 			"nemici": [], "forzieri": [], "inizio": [220, 432]},
 		{"nome": "sala_colonne", "tipo": "normale", "largo": 960, "alto": 480, "uscite": {"sx": 432, "dx": 432},
 			"blocchi": [[0, 432, 960, 96], [400, 384, 160, 48]], "piattaforme": [[220, 340, 96], [644, 340, 96]],
