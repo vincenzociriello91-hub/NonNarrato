@@ -311,6 +311,7 @@ func _esegui() -> void:
 	await _prova_hud()
 	_prova_riscaldo()
 	await _prova_trappole_bot()
+	_prova_navigatore_impara()
 	await _prova_ombre()
 	await _prova_movimenti()
 	await _prova_atmosfera()
@@ -884,6 +885,29 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prova_apk))
 	_verifica("aggiornamento: senza plugin sul computer (Android lo ha)", Aggiornatore.plugin == null and Aggiornatore.testo_pulsante() != "")
 	Impostazioni.ripristina()
+
+
+func _prova_navigatore_impara() -> void:
+	# 0.1.52 (rapporti del Pixel 0.1.41: punto di stacco che oscillava di ±18 px): uno scarto che riesce resta anche
+	# dopo un errore isolato, e un errore causato da un colpo nemico non cambia niente. Arco finto, tolto alla fine:
+	# l'esperienza vera del bot non cambia.
+	var nav := Navigatore.new(Stanza.superfici(), Stanza.passaggi_speciali())
+	var arco := {"da": "prova_a", "a": "prova_b", "tipo": "salto", "stacco": 100.0, "verso": 1, "altezza": 0.0}
+	var k := nav.chiave(arco)
+	nav.esito(arco, true)
+	nav.esito(arco, true)
+	nav.esito(arco, false)
+	var dopo_un_errore := float(nav.esperienza[k]["scarto"])
+	nav.esito(arco, false, true)
+	var dopo_un_colpo := float(nav.esperienza[k]["scarto"])
+	nav.esito(arco, false)
+	nav.esito(arco, false)
+	var dopo_tre := float(nav.esperienza[k]["scarto"])
+	nav.esperienza.erase(k)
+	nav.call("_salva")
+	_verifica("bot: il punto di stacco che riesce resta dopo un errore isolato e dopo un colpo nemico",
+			dopo_un_errore == 0.0 and dopo_un_colpo == 0.0 and dopo_tre != 0.0,
+			"%s %s %s" % [dopo_un_errore, dopo_un_colpo, dopo_tre])
 
 
 func _prova_trappole_bot() -> void:

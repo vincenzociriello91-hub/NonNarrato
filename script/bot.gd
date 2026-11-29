@@ -483,8 +483,9 @@ func _vai_a(dove: Vector2, tolleranza: float = 8.0) -> bool:
 		if cammino.is_empty():
 			return false
 		var arco: Dictionary = cammino[0]
+		var colpi_prima := Rapporto.contatore("colpi_subiti")
 		var riuscito := await _esegui_arco(arco)
-		_nav.esito(arco, riuscito)
+		_nav.esito(arco, riuscito, Rapporto.contatore("colpi_subiti") > colpi_prima)
 		if Dispositivo.in_prova:
 			print("PROVA passaggio: %s>%s %s %s -> %s" % [arco["da"], arco["a"], arco["tipo"], "ok" if riuscito else "NO",
 					str(_g().global_position.round())])

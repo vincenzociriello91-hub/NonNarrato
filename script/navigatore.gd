@@ -19,6 +19,7 @@ var condizione: Callable         # nome -> bool (se non c'è, tutto è sempre po
 var _speciali: Array = []
 var _vietati := {}
 var esperienza := {}             # chiave arco -> {prove, riuscite, scarto, errori_di_fila}
+const SCARTI := [0.0, -10.0, 10.0, -18.0, 18.0]   # scarti del punto di stacco provati, in px verso la meta
 var errori_ripetuti := 0
 var lezioni: Array = []
 
@@ -195,23 +196,40 @@ func chiave(arco: Dictionary) -> String:
 
 # ------------------------------------------------------------------ esperienza
 
-func esito(arco: Dictionary, riuscito: bool) -> void:
-	# Verifica e ricorda: se un passaggio fallisce, la prossima volta si stacca da un punto diverso.
+func esito(arco: Dictionary, riuscito: bool, disturbato: bool = false) -> void:
+	# Verifica e ricorda, punto di stacco per punto di stacco: si tiene il conto di come va ogni scarto provato e la
+	# volta dopo si usa quello che è riuscito di più. Prima, a ogni errore, si passava allo scarto seguente di un elenco
+	# fisso anche se quello di prima funzionava: il punto di stacco oscillava di ±18 px (rapporti del Pixel 0.1.41).
+	# Un errore causato da un colpo nemico a metà salto ("disturbato") non conta contro lo scarto.
 	var k := chiave(arco)
 	var e: Dictionary = esperienza.get(k, {"prove": 0, "riuscite": 0, "scarto": 0.0, "errori_di_fila": 0})
 	e["prove"] = int(e["prove"]) + 1
 	if riuscito:
 		e["riuscite"] = int(e["riuscite"]) + 1
 		e["errori_di_fila"] = 0
-	else:
+	elif not disturbato:
 		if int(e["errori_di_fila"]) > 0:
 			errori_ripetuti += 1
 		e["errori_di_fila"] = int(e["errori_di_fila"]) + 1
-		# Prima più vicino al bordo, poi più lontano, alternando.
-		var scarti := [-10.0, 10.0, -18.0, 18.0, 0.0]
-		e["scarto"] = scarti[(int(e["prove"]) - int(e["riuscite"]) - 1) % scarti.size()]
-		if lezioni.size() < 30:
-			lezioni.append("%s (%s): stacco corretto di %+.0f px" % [k, arco["tipo"], float(e["scarto"])])
+	var conti: Dictionary = e.get("per_scarto", {})
+	var ora := str(snappedf(float(e.get("scarto", 0.0)), 1.0))
+	var c: Array = conti.get(ora, [0, 0])
+	if not disturbato or riuscito:
+		c = [int(c[0]) + 1, int(c[1]) + (1 if riuscito else 0)]
+	conti[ora] = c
+	e["per_scarto"] = conti
+	if not riuscito and not disturbato:
+		var migliore := float(e.get("scarto", 0.0))
+		var punti_migliori := -1.0
+		for s: float in SCARTI:
+			var cs: Array = conti.get(str(snappedf(s, 1.0)), [0, 0])
+			var punti := (float(cs[1]) + 1.0) / (float(cs[0]) + 2.0)   # chi non è mai stato provato vale 0,5
+			if punti > punti_migliori + 0.0001:
+				punti_migliori = punti
+				migliore = s
+		if migliore != float(e.get("scarto", 0.0)) and lezioni.size() < 30:
+			lezioni.append("%s (%s): stacco corretto di %+.0f px" % [k, arco["tipo"], migliore])
+		e["scarto"] = migliore
 	esperienza[k] = e
 	_salva()
 
