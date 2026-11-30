@@ -56,6 +56,6 @@
 			"frenesia": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "pelle_dura"}, "animazione": "ulula", "tempi": [0.6, 0.6, 0.6], "salti": 3, "danno_ultimo": 2, "attesa": 7.0}
 		}
 	},
-	"tentacolo": {"nome": "Tentacolo", "tetto": 0, "mosse": {"sferza": {"base": true, "animazione": "sferza", "tempi": [0.8, 0.42, 0.6], "danno": 1, "spinta": 150}, "schianto": {"base": true, "animazione": "schianto", "tempi": [0.8, 0.48, 0.66], "danno": 1, "spinta": 200}, "punta": {"base": true, "animazione": "punta", "tempi": [0.8, 0.38, 0.55], "danno": 1, "spinta": 120}}},
-	"testa_idra": {"nome": "Testa dell'idra", "tetto": 0, "mosse": {"morso": {"base": true, "animazione": "morso", "tempi": [0.8, 0.42, 0.6], "danno": 1, "spinta": 140}, "affondo": {"base": true, "animazione": "affondo", "tempi": [0.8, 0.38, 0.55], "danno": 1, "spinta": 120}}}
+	"tentacolo": {"nome": "Tentacolo", "tetto": 0, "mosse": {"sferza": {"base": true, "animazione": "sferza", "tempi": [0.8, 0.42, 0.6], "danno": 1, "spinta": 150, "specchiata": true}, "schianto": {"base": true, "animazione": "schianto", "tempi": [0.8, 0.48, 0.66], "danno": 1, "spinta": 200}, "punta": {"base": true, "animazione": "punta", "tempi": [0.8, 0.38, 0.55], "danno": 1, "spinta": 120, "specchiata": true}}},
+	"testa_idra": {"nome": "Testa dell'idra", "tetto": 0, "mosse": {"morso": {"base": true, "animazione": "morso", "tempi": [0.8, 0.42, 0.6], "danno": 1, "spinta": 140, "specchiata": true}, "affondo": {"base": true, "animazione": "affondo", "tempi": [0.8, 0.38, 0.55], "danno": 1, "spinta": 120}}}
 }

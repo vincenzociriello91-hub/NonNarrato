@@ -825,7 +825,13 @@ func _aggiorna_giro(delta: float) -> void:
 		sprite.posa("giro", 1.0 - absf(1.0 - 2.0 * k))   # di profilo -> di fronte -> di profilo dall'altra parte
 		sprite.flip_h = (_giro_da if k < 0.5 else verso) < 0
 		return
-	sprite.flip_h = verso < 0
+	var al_contrario := false   # figure a più pezzi: alcuni disegni guardano a sinistra (riga 11b)
+	if tipo in RADICATI:
+		if stato == Stato.ATTACCO:
+			al_contrario = bool(MosseNemici.mossa(tipo, mossa).get("specchiata", false))
+		else:
+			al_contrario = tipo == "testa_idra"   # la testa, ferma, guarda a sinistra nel foglio
+	sprite.flip_h = (verso < 0) != al_contrario
 
 
 # ------------------------------------------------------------------ percezione
@@ -1315,7 +1321,8 @@ func _attacca(g: Giocatore) -> void:
 	if tipo in ["granchio", "tentacolo", "testa_idra"]:
 		# Chele alzate (o tentacolo e collo che si tirano indietro): si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
 		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
-		sprite.self_modulate = Color.WHITE.lerp(Color(1.75, 0.82, 0.82), carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
+		var rosso := Color(2.3, 0.7, 0.72) if tipo == "testa_idra" else Color(1.75, 0.82, 0.82)   # il collo grigio-verde ne chiede di più
+		sprite.self_modulate = Color.WHITE.lerp(rosso, carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
 		if _t_stato >= float(tempi[1]) and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
 			# Le chele calano: polvere e schegge di pietra dove battono (l'impatto si vede anche se va a vuoto).
 			Effetti.scoppio(get_parent(), global_position + Vector2(verso * 30.0, -2.0), Color(0.72, 0.68, 0.62, 0.85), 10, 70.0, 0.4,
@@ -2522,8 +2529,8 @@ func esposto() -> bool:
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
 	if stato == Stato.MORTO or stato == Stato.RISVEGLIO:
 		return false
-	if _ombra_sparito or sotto_terra():
-		return false   # passo d'ombra o sotto terra: non c'è
+	if _ombra_sparito or sotto_terra() or nascosto():
+		return false   # passo d'ombra, sotto terra, tentacolo nel buco, capo con i pezzi vivi: non si colpisce
 	if _t_rotola > 0.08 and tipo_colpo != "trappola":
 		Rapporto.conta("rotolate_schivate")   # rotolando non lo si prende (tranne nell'ultimo istante)
 		return false
@@ -2635,6 +2642,8 @@ func _muori(lato: float) -> void:
 	if tipo == "pipistrello":
 		motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
 		collision_mask = Effetti.S_MONDO | Effetti.S_PIATTAFORME
+	elif tipo in RADICATI:
+		_muori_pezzo()
 	elif tipo in ACQUATICI:
 		velocity = Vector2(lato * 30.0, -10.0)   # nell'acqua non vola via: si gira e sale a galla
 		if is_instance_valid(_lume):
@@ -3496,6 +3505,8 @@ func _prepara_figura() -> void:
 	else:
 		# Il buco nel pavimento da cui esce (tentacolo) o il punto del corpo da cui parte il collo.
 		if tipo == "tentacolo":
+			sprite.visible = false   # dentro il buco finché non arrivi
+			_bersaglio.set_deferred("monitorable", false)
 			var buco := Polygon2D.new()
 			var punti := PackedVector2Array()
 			for i in 14:
@@ -3506,6 +3517,26 @@ func _prepara_figura() -> void:
 			buco.z_index = -1
 			buco.show_behind_parent = true
 			add_child(buco)
+			# Un velo freddo nel fondo del buco e le schegge della lastra rotta davanti alla base (il tentacolo esce da sotto).
+			var fondo := Polygon2D.new()
+			fondo.polygon = PackedVector2Array([Vector2(-9, 1), Vector2(-4, -1), Vector2(4, -1), Vector2(9, 1), Vector2(4, 3), Vector2(-4, 3)])
+			fondo.color = Color(0.22, 0.28, 0.36, 0.55)
+			fondo.z_index = -1
+			fondo.show_behind_parent = true
+			add_child(fondo)
+			var caso := RandomNumberGenerator.new()
+			caso.seed = hash(id_posto) + int(position.x)
+			var schegge := Node2D.new()
+			schegge.z_index = 1   # davanti alla base del tentacolo
+			for k in 7:
+				var x := -16.0 + k * 5.3 + caso.randf_range(-1.5, 1.5)
+				var h := caso.randf_range(2.0, 5.0)
+				var w := caso.randf_range(3.5, 6.0)
+				var pietra := Polygon2D.new()
+				pietra.polygon = PackedVector2Array([Vector2(x, 3), Vector2(x + w * 0.2, 3 - h), Vector2(x + w * 0.8, 3 - h - caso.randf_range(-1.0, 1.0)), Vector2(x + w, 3)])
+				pietra.color = Color(0.36, 0.34, 0.38).darkened(caso.randf_range(0.0, 0.3))
+				schegge.add_child(pietra)
+			add_child(schegge)
 
 
 func _crea_pezzi() -> void:
@@ -3573,8 +3604,17 @@ func _capo(delta: float) -> void:
 	if tipo == "idra":
 		# Ogni testa tagliata ricresce una volta, se nel frattempo non sono state tagliate tutte.
 		for i in pezzi_figura.size():
-			if _morte_pezzo[i] >= 0.0 and _ricresciuti[i] == 0 and _t_figura - _morte_pezzo[i] >= RICRESCITA_IDRA:
+			if _morte_pezzo[i] < 0.0:
+				continue
+			_moncone(i, true)
+			var manca: float = RICRESCITA_IDRA - (_t_figura - float(_morte_pezzo[i]))
+			var ferita := (_monconi[i] as Node).get_node("Ferita") as Polygon2D
+			if _ricresciuti[i] == 0 and manca < 1.6:
+				# Sta per ricrescere: la ferita pulsa di cremisi (il segnale: tagliala un'altra volta o allontanati).
+				ferita.color = Color(0.62, 0.12, 0.16).lerp(Color(1.0, 0.3, 0.32), absf(sin(_t_figura * 9.0)))
+			if _ricresciuti[i] == 0 and manca <= 0.0:
 				_ricresciuti[i] = 1
+				_moncone(i, false)
 				_nasci_pezzo(i, true)
 
 
@@ -3583,9 +3623,17 @@ func _radicato(g: Giocatore, dx: float, dy: float) -> void:
 	velocity = Vector2.ZERO
 	if g == null:
 		return
+	if tipo == "tentacolo":
+		# Esce dal buco quando arrivi (mai se ci sei sopra), rientra quando te ne vai.
+		if not _emerso:
+			if absf(dx) < 190.0 and absf(dx) > 26.0 and absf(dy) < 90.0:
+				emergi()
+			return
+		if absf(dx) > 340.0 and _t_ricarica <= 0.0:
+			_rientra()
+			return
 	if absf(dx) > 2.0:
 		verso = 1 if dx > 0.0 else -1
-	sprite.flip_h = verso < 0
 	if sprite.animazione != "fermo":
 		sprite.riproduci("fermo")
 	if stato != Stato.INSEGUE:
@@ -3596,3 +3644,67 @@ func _radicato(g: Giocatore, dx: float, dy: float) -> void:
 		var m: String = MosseNemici.preferita(scelte, Memoria.tattiche.get(tipo, {}), _caso)
 		_inizia_attacco(false, false, false, m)
 		_t_ricarica = 1.1 + _caso.randf() * 0.6
+
+
+var _emerso := false       # tentacolo: fuori dal buco (dentro non si vede e non si colpisce)
+var _monconi := {}         # idra: posto -> moncone disegnato mentre la testa ricresce
+
+
+func nascosto() -> bool:
+	return (tipo == "tentacolo" and not _emerso and stato != Stato.MORTO) or (tipo in CAPI and pezzi_vivi() > 0)
+
+
+func emergi() -> void:
+	if _emerso or stato == Stato.MORTO:
+		return
+	_emerso = true
+	sprite.visible = true
+	_bersaglio.set_deferred("monitorable", true)
+	var piena := sprite.scala_base
+	sprite.scale = Vector2(piena.x, piena.y * 0.05)
+	sprite.create_tween().tween_property(sprite, "scale", piena, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Effetti.scoppio(get_parent(), global_position + Vector2(0, -2), Color(0.45, 0.42, 0.4, 0.9), 12, 90.0, 0.45, 260.0, false,
+			1.8, Vector2.UP, 50.0)   # schegge della lastra
+	_t_ricarica = 0.5   # appena uscito non colpisce subito: si vede prima
+	Rapporto.conta("tentacoli_emersi")
+
+
+func _rientra() -> void:
+	_emerso = false
+	_bersaglio.set_deferred("monitorable", false)
+	var tw := sprite.create_tween()
+	tw.tween_property(sprite, "scale", Vector2(sprite.scala_base.x, sprite.scala_base.y * 0.05), 0.35)
+	tw.tween_callback(func() -> void: sprite.visible = false)
+
+
+func _muori_pezzo() -> void:
+	# Un pezzo che muore non torna dritto: il tentacolo rientra nel buco, il collo dell'idra si affloscia nel corpo.
+	var tw := sprite.create_tween().set_parallel()
+	tw.tween_property(sprite, "scale", Vector2(sprite.scala_base.x * 1.1, sprite.scala_base.y * 0.08), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(sprite, "modulate", Color(0.35, 0.3, 0.32, 1.0), 0.7)
+	Effetti.scoppio(get_parent(), global_position + Vector2(0, -20), Color(0.55, 0.12, 0.16, 0.9), 10, 70.0, 0.5, 220.0, false, 1.6)
+
+
+func _moncone(i: int, mostra: bool) -> void:
+	# Idra: al posto della testa tagliata un moncone con la ferita cremisi, che pulsa prima della ricrescita.
+	if not mostra:
+		if _monconi.has(i):
+			(_monconi[i] as Node).queue_free()
+			_monconi.erase(i)
+		return
+	if _monconi.has(i):
+		return
+	var m := Node2D.new()
+	var base := Polygon2D.new()
+	base.polygon = PackedVector2Array([Vector2(-7, 0), Vector2(-6, -10), Vector2(-3, -14), Vector2(3, -13), Vector2(6, -9), Vector2(7, 0)])
+	base.color = Color(0.36, 0.4, 0.32)
+	var ferita := Polygon2D.new()
+	ferita.polygon = PackedVector2Array([Vector2(-5, -11), Vector2(-2, -15), Vector2(3, -14), Vector2(5, -10), Vector2(0, -9)])
+	ferita.color = Color(0.62, 0.12, 0.16)
+	ferita.name = "Ferita"
+	m.add_child(base)
+	m.add_child(ferita)
+	m.position = (PEZZI_FIGURA[tipo][i][1] as Vector2)
+	m.z_index = 1
+	add_child(m)
+	_monconi[i] = m

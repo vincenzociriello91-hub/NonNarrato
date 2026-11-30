@@ -4626,6 +4626,13 @@ func _prova_figure_composte(g: Giocatore) -> void:
 	kraken.set_physics_process(true)
 	await _fotogrammi(10)
 	var tentacoli: int = kraken.pezzi_vivi()
+	# Nascosto nel buco non si vede e non si colpisce; chi sta sopra il buco non lo fa uscire.
+	var centrale: Nemico = kraken.pezzi_figura[1]
+	g.global_position.x = centrale.global_position.x + 4.0
+	await _fotogrammi(40)
+	var non_esce_sotto: bool = not centrale.sprite.visible and not centrale.subisci(1, centrale.global_position, 0.0, "mischia")
+	g.global_position.x = kraken.global_position.x - 240.0
+	await _fotogrammi(10)
 	vita0 = g.vita
 	g.global_position.x = kraken.global_position.x - 60.0
 	for i in 240:
@@ -4633,13 +4640,18 @@ func _prova_figure_composte(g: Giocatore) -> void:
 		if g.vita < vita0:
 			break
 	var sferzato := g.vita < vita0
+	var uscito: bool = centrale.sprite.visible
 	for n: Variant in kraken.pezzi_figura:
 		if is_instance_valid(n):
+			(n as Nemico).emergi()
+			await _fotogrammi(2)
 			(n as Nemico).subisci(10, (n as Nemico).global_position + Vector2(-20, 0), 0.0, "mischia", {"famiglia": "spada"})
 	for i in 30:
 		await _fotogrammi(1)
 	_verifica("kraken: tre tentacoli, nascosto e invulnerabile, sferza chi passa, muore coi tentacoli",
 			tentacoli == 3 and not kraken.sprite.visible and sferzato and kraken.stato == Nemico.Stato.MORTO,
 			"tentacoli %d, visibile %s, sferzato %s, stato %s" % [tentacoli, kraken.sprite.visible, sferzato, kraken.stato])
+	_verifica("kraken: il tentacolo resta nel buco (e non si colpisce) se chi gioca ci sta sopra, esce quando arriva accanto",
+			non_esce_sotto and uscito, "non esce da sotto %s, uscito %s" % [non_esce_sotto, uscito])
 	await _fotogrammi(200)
 	g.vita = Giocatore.VITA_MASSIMA
