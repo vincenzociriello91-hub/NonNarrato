@@ -1382,6 +1382,12 @@ func intoccabile() -> bool:
 
 
 func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
+	# Issue #20: il modo detto da chi colpisce (i chiodi) si legge e si toglie subito, prima di ogni uscita: un colpo parato
+	# o evitato non deve lasciarlo al colpo dopo.
+	var modo_detto := ""
+	if has_meta("modo_colpo"):
+		modo_detto = String(get_meta("modo_colpo"))
+		remove_meta("modo_colpo")
 	if stato == Stato.MORTO:
 		return false
 	if sta_parando(da):
@@ -1416,9 +1422,8 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 	if is_instance_valid(chi) and chi is Nemico:
 		autore = (chi as Nemico).tipo
 		modo = "tiro" if da.distance_to((chi as Nemico).global_position) > 50.0 else "mischia"
-	if has_meta("modo_colpo"):   # issue #17: chi colpisce senza essere lì (i chiodi del Balestriere) lo dice da sé
-		modo = String(get_meta("modo_colpo"))
-		remove_meta("modo_colpo")
+	if modo_detto != "":   # issue #17: chi colpisce senza essere lì (i chiodi del Balestriere) lo dice da sé
+		modo = modo_detto
 	Rapporto.evento("colpito", {"vita": vita, "x": roundi(global_position.x), "y": roundi(global_position.y), "da": autore,
 			"modo": modo, "stato": String(Stato.keys()[stato])})
 	Controlli.vibra_ritmo("ferito")

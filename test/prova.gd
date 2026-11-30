@@ -221,6 +221,7 @@ func _esegui() -> void:
 		await _prova_mosse_in_partita(_g())
 		await _prova_creature(_g())
 		await _prova_gigante(_g())
+		await _prova_modo_colpo(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
@@ -2166,6 +2167,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_creature(g)
 	await _prova_figure_composte(g)
 	await _prova_gigante(g)
+	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -4654,6 +4656,32 @@ func _prova_creature(g: Giocatore) -> void:
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
 
+
+
+func _prova_modo_colpo(g: Giocatore) -> void:
+	# Issue #20: chiodi che pungono durante una rotolata (colpo evitato), poi un colpo di mischia: il secondo colpo deve
+	# risultare "mischia" nel rapporto, non "chiodi".
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var n := _bersaglio_colpi("scheletro", 30.0)
+	await _fotogrammi(2)
+	g.set_meta("modo_colpo", "chiodi")
+	g.set("_t_protetto", 1.0)   # intoccabile come in una rotolata
+	var evitato := not g.subisci(1, g.global_position, 100.0, null)
+	g.set("_t_protetto", 0.0)
+	var prima: int = (Rapporto.get("_eventi") as Array).size()
+	var preso := g.subisci(1, n.global_position, 100.0, n)
+	var modo := ""
+	var eventi: Array = Rapporto.get("_eventi")
+	for i in range(eventi.size() - 1, prima - 1, -1):
+		if (eventi[i] as Dictionary).get("tipo", "") == "colpito":
+			modo = String((eventi[i] as Dictionary).get("modo", ""))
+			break
+	_verifica("issue #20: dopo dei chiodi evitati il colpo seguente resta di mischia nel rapporto",
+			evitato and preso and modo == "mischia" and not g.has_meta("modo_colpo"), "evitato %s, preso %s, modo %s" % [evitato, preso, modo])
+	n.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(10)
 
 
 func _prova_gigante(g: Giocatore) -> void:
