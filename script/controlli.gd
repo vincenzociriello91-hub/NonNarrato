@@ -92,7 +92,8 @@ func _definisci_azioni() -> void:
 	_azione("schiva", [KEY_L], [JOY_BUTTON_Y])
 	_azione("afferra", [KEY_E], [JOY_BUTTON_LEFT_SHOULDER])
 	_azione("ancora", [KEY_F], [JOY_BUTTON_LEFT_STICK])   # riga 17: tenuto premuto resiste a correnti, gorghi e reti
-	_azione("fantasma", [KEY_G], [JOY_BUTTON_RIGHT_STICK])   # riga 28: chiama il fantasma del Non Narrato tenuto da parte
+	_azione("fantasma", [KEY_G], [JOY_BUTTON_RIGHT_STICK])
+	_azione("fiasca", [KEY_R], [JOY_BUTTON_DPAD_UP])   # riga 41: la fiasca di cura   # riga 28: chiama il fantasma del Non Narrato tenuto da parte
 	_azione("tira", [KEY_I], [JOY_BUTTON_RIGHT_SHOULDER], JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	_azione("cambia_arma", [KEY_Q], [], JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_azione("pausa", [KEY_ESCAPE], [JOY_BUTTON_START])

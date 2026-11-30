@@ -401,7 +401,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    nemici con +50% di vita e un po' più rapidi a ogni ciclo, e il colore "Velo del Dormiente" da indossare. Salvataggio
    nel cloud: solo il formato (`Salvataggio.pacchetto`, `da_pacchetto`) e il punto d'aggancio `invia_al_cloud`, che
    non fa niente (tutto offline).
-41. [ ] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
+41. [x] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
+   Fatta nella 0.1.103: fiasca di cura (tre sorsi, +3 vita, R o croce su, tasto a schermo "Fiasca" solo se serve): bere
+   è un impegno (si cammina piano e un colpo la fa perdere). Altare del riposo nella sala della cripta (piedistallo e
+   candele): vita piena, fiasche ricaricate, partita salvata, "Continua" riparte da lì. Morendo si rinasce all'inizio
+   del mondo (come oggi) e l'altare si scorda. Scorciatoia: in cima alla torre ovest si cala una catena (solo da
+   sopra) che poi resta per sempre: da sotto ci si arrampica (`Scorciatoia`, `Stanza.scalabili_extra`). Il rifugio
+   come posto dove si rinasce viene con la riga 42.
 42. [ ] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
 43. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
 44. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.

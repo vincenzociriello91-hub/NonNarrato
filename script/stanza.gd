@@ -554,7 +554,10 @@ func _controlla_ondate(delta: float) -> void:
 var _penitenza_chiamata := false
 const POSTO_PENITENZA := Vector2(720, 480)
 const POSTO_VELATA := Vector2(1165, 384)
-const POSTO_SOGLIA := Vector2(2600, 480)   # riga 40: nel salone   # riga 39: sulla terrazza, lontano da casse e forzieri
+const POSTO_SOGLIA := Vector2(2600, 480)   # riga 40: nel salone
+const POSTO_RIPOSO := Vector2(560, 480)    # riga 41: l'altare del riposo nella sala della cripta, sotto la lapide
+const CATENA_TORRE := Vector2(2216, 138)   # riga 41: in cima alla torre ovest; la catena scende lungo lo zoccolo
+var scalabili_extra: Array = []            # riga 41: pareti in più (catene calate delle scorciatoie)   # riga 39: sulla terrazza, lontano da casse e forzieri
 const AIUTO_VELATA := 6.0                  # secondi dopo l'arrivo del mid boss
 
 
@@ -673,7 +676,7 @@ func pareti_scalabili() -> Array:
 
 func zona_scalabile(punto: Vector2) -> Dictionary:
 	# La parete ruvida a cui ci si può aggrappare con il centro del corpo in "punto" ({} se nessuna).
-	for z: Dictionary in (SCALABILI if livello.is_empty() else livello.get("scalabili", [])):
+	for z: Dictionary in (SCALABILI if livello.is_empty() else livello.get("scalabili", [])) + scalabili_extra:
 		if (z["rett"] as Rect2).has_point(punto):
 			return z
 	return {}
@@ -1908,6 +1911,13 @@ func _segreti_della_cripta() -> void:
 		l.testo = String(voce[3])
 		l.position = voce[2]
 		add_child(l)
+	var riposo := Riposo.new()   # riga 41
+	riposo.position = POSTO_RIPOSO
+	add_child(riposo)
+	var catena := Scorciatoia.new()
+	catena.position = CATENA_TORRE
+	catena.fondo = PAVIMENTO - 10.0
+	add_child(catena)
 	var soglia := Soglia.new()   # riga 40: la soglia del Dormiente, dove si sceglie il finale
 	soglia.position = POSTO_SOGLIA
 	add_child(soglia)

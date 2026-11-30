@@ -29,6 +29,11 @@ static func disegna_icona(c: CanvasItem, tipo: String, centro: Vector2, colore: 
 		"respiro":
 			c.draw_arc(centro, 5.5, 0.0, TAU, 16, colore, 2.0)
 			c.draw_circle(centro + Vector2(-2, -2), 1.4, colore)
+		"fiasca":
+			# Riga 41: una fiasca panciuta col collo stretto.
+			c.draw_circle(centro + Vector2(0, 2), 5.0, colore)
+			c.draw_rect(Rect2(centro + Vector2(-1.5, -7), Vector2(3, 5)), colore)
+			c.draw_rect(Rect2(centro + Vector2(-2.5, -8), Vector2(5, 1.5)), colore)
 		"sogno":
 			c.draw_circle(centro, 6.5, colore)
 			c.draw_circle(centro + Vector2(3.2, -2.2), 5.6, FONDO)
@@ -256,7 +261,7 @@ const SCRITTA_MASSIMA := 112.0   # larghezza utile della scritta in un tasto (il
 const PULSANTI := [
 	["attacca", "Colpo", 46.0], ["salta", "Salto", 42.0], ["rotola", "Rotola", 36.0],
 	["schiva", "Schiva", 36.0], ["afferra", "Afferra", 34.0], ["tira", "Tira", 34.0],
-	["cambia_arma", "Arma", 32.0], ["ancora", "Àncora", 34.0], ["fantasma", "Fantasma", 30.0], ["pausa", "II", 28.0],
+	["cambia_arma", "Arma", 32.0], ["ancora", "Àncora", 34.0], ["fantasma", "Fantasma", 30.0], ["fiasca", "Fiasca", 32.0], ["pausa", "II", 28.0],
 ]
 
 var _centri := {}
@@ -529,7 +534,8 @@ func _disponi() -> void:
 		"tira": Vector2(bx - 318.0 * k, by - 212.0 * k),
 		"cambia_arma": Vector2(bx - 112.0 * k, by - 306.0 * k),
 		"ancora": Vector2(bx - 236.0 * k, by - 300.0 * k),   # compare solo dentro una corrente, un gorgo o una rete
-		"fantasma": Vector2(bx - 350.0 * k, by - 310.0 * k),   # compare solo col fantasma del Non Narrato tenuto da parte
+		"fantasma": Vector2(bx - 350.0 * k, by - 310.0 * k),
+		"fiasca": Vector2(bx - 470.0 * k, by - 40.0 * k),   # riga 41: compare solo con la fiasca piena e la vita non piena   # compare solo col fantasma del Non Narrato tenuto da parte
 		"pausa": Vector2(bx - 44.0, m[1] + 44.0),
 	}
 	if mancino:
@@ -653,7 +659,7 @@ func _su_armi() -> void:
 		return
 	var g := _stanza.giocatore
 	var parti := PackedStringArray()
-	var voci: Array = []
+	var voci: Array = [["fiasca", g.fiasche, false, g.fiasche > 0]]   # riga 41: la fiasca prima delle armi
 	for arma: String in Giocatore.ORDINE_ARMI:
 		var testo := "%s %d" % [Giocatore.ARMI_DISTANZA[arma]["nome"], g.colpi_rimasti(arma)]
 		parti.append("[%s]" % testo if arma == g.arma_distanza else testo)
@@ -877,6 +883,9 @@ func _process(delta: float) -> void:
 		(_pulsanti["ancora"]["nodo"] as TouchScreenButton).visible = _stanza.giocatore.in_forza
 	if _pulsanti.has("fantasma"):
 		(_pulsanti["fantasma"]["nodo"] as TouchScreenButton).visible = Crescita.fantasma > 0
+	if _pulsanti.has("fiasca") and is_instance_valid(_stanza) and is_instance_valid(_stanza.giocatore):
+		var gf := _stanza.giocatore
+		(_pulsanti["fiasca"]["nodo"] as TouchScreenButton).visible = gf.fiasche > 0 and gf.vita < gf.vita_massima()
 	# "Afferra" serve solo accanto a una cassa, a una leva o a un forziere, e dice cosa fa.
 	if _pulsanti.has("afferra"):
 		var cosa := ""

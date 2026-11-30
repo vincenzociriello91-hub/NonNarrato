@@ -202,6 +202,14 @@ var _tiro_alternato := false        # accessibilità "premi una volta": il tiro 
 var _resto_danni := 0.0             # accessibilità "danni ricevuti": le frazioni di danno si sommano
 var _resto_maestria := 0.0          # riga 27: contro chi conosci bene ogni tanto un punto in più
 var _uccisi_reliquia := 0
+# Riga 41: la fiasca di cura, che si ricarica agli altari del riposo (come l'estus di Dark Souls e la fiasca di Dead Cells).
+const FIASCHE := 3
+const FIASCA_CURA := 3
+const FIASCA_DURATA := 0.9          # bere è un impegno: si cammina piano e un colpo la fa perdere
+const FIASCA_EFFETTO := 0.55        # quando la cura arriva
+var fiasche := FIASCHE
+var _t_fiasca := 0.0
+var _fiasca_data := false
 # Riga 31: effetti di stato su chi gioca: nome -> {"tempo", ...}. rallentato (velocità ×0,6), confuso (sinistra e destra
 # scambiate), trascinato ("verso" e "forza": una spinta come le correnti), fermo (non si muove e non agisce).
 var stati_effetto := {}
@@ -342,6 +350,7 @@ func _physics_process(delta: float) -> void:
 
 	_controlla_acqua()
 	_aggiorna_stati(delta)
+	_aggiorna_fiasca(delta)   # riga 41
 	if ha_stato("fermo") and stato != Stato.MORTO:
 		velocity.x = 0.0   # riga 31: fermo nel tempo, solo la caduta continua
 		_gravita(delta)
@@ -504,6 +513,8 @@ func _normale(delta: float, a_terra: bool) -> void:
 		_inizia_tiro()
 	elif Input.is_action_just_pressed("fantasma"):
 		chiama_fantasma()
+	elif Input.is_action_just_pressed("fiasca"):
+		bevi_fiasca()
 
 
 func _inizia_attacco(numero: int, a_terra: bool, pesante: Dictionary = {}) -> void:
@@ -2328,3 +2339,41 @@ func _fendente() -> void:
 	var tw := arco.create_tween()
 	tw.tween_property(arco, "modulate:a", 0.0, 0.14)
 	tw.tween_callback(arco.queue_free)
+
+
+# ------------------------------------------------------------------ fiasca (riga 41)
+
+func fiasche_massime() -> int:
+	return FIASCHE
+
+
+func bevi_fiasca() -> bool:
+	if fiasche <= 0 or _t_fiasca > 0.0 or stato != Stato.NORMALE or vita >= vita_massima():
+		return false
+	fiasche -= 1
+	_t_fiasca = FIASCA_DURATA
+	_fiasca_data = false
+	sprite.riproduci("usa", true)
+	Suoni.suona("bevi", global_position)
+	armi_cambiate.emit()
+	Rapporto.conta("fiasche_bevute")
+	return true
+
+
+func sta_bevendo() -> bool:
+	return _t_fiasca > 0.0
+
+
+func _aggiorna_fiasca(delta: float) -> void:
+	if _t_fiasca <= 0.0:
+		return
+	if stato != Stato.NORMALE:
+		_t_fiasca = 0.0   # colpita mentre beve: la fiasca è persa
+		Rapporto.conta("fiasche_perse")
+		return
+	_t_fiasca -= delta
+	velocity.x *= 0.3
+	if not _fiasca_data and FIASCA_DURATA - _t_fiasca >= FIASCA_EFFETTO:
+		_fiasca_data = true
+		cura(FIASCA_CURA)
+		Effetti.scoppio(get_parent(), global_position + Vector2(0, -24), Color(1.0, 0.75, 0.45, 0.9), 10, 40.0, 0.6, -50.0)

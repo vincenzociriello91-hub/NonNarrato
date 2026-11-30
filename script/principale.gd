@@ -348,6 +348,10 @@ func _al_primo_livello() -> void:
 	livello_attivo = {}
 
 
+func _scordati_il_riposo() -> void:
+	punto_riposo = null
+
+
 func passa_livello() -> void:
 	# Riga 36: dal varco al livello dopo, dietro il velo col nome del livello. Chi gioca porta con sé vita, energia,
 	# munizioni e arma; la memoria dei nemici segue da sola (Memoria). Dopo l'ultimo livello il sogno è finito: si
@@ -383,6 +387,7 @@ func passa_livello() -> void:
 		nuovo.munizioni = (porta["munizioni"] as Dictionary).duplicate()
 		nuovo.arma_distanza = String(porta["arma"])
 	hud.messaggio(String(Percorso.livello(mondo_attuale, livello_attuale).get("nome", "")), 2.5)   # copre quello del varco
+	punto_riposo = null   # gli altari valgono per il loro livello
 	livelli_passati += 1
 	Rapporto.conta("livelli_passati")
 	Rapporto.evento("livello", {"mondo": mondo_attuale, "livello": livello_attuale, "sogno": sogno})
@@ -655,6 +660,7 @@ var livello_attuale := 0
 var seme_livello := 0
 var livelli_passati := 0
 var in_area_segreta := false   # riga 38
+var punto_riposo: Variant = null   # riga 41: l'ultimo altare del riposo (Continua riparte da lì); morendo si perde
 var _ritorno: Dictionary = {}
 var giri_interrotti := 0   # giri delle zone interrotti perché la stanza è cambiata (per le prove)
 signal riscaldo_finito
@@ -796,6 +802,7 @@ func _su_morte() -> void:
 	await tw.finished
 	_scritta_velo.text = riassunto + "\n\nIl Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
+	punto_riposo = null   # riga 41: morendo si rinasce all'inizio del mondo, non all'altare
 	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:
 		in_area_segreta = false
 		_ritorno = {}

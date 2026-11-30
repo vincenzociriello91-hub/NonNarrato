@@ -53,6 +53,7 @@ static var patti_sogno := 0           # riga 30: patti accettati in questo sogno
 static var sigilli: Array = []        # riga 33: frammenti di sigillo trovati (per sempre)
 static var mappa: Array = []          # riga 33: celle della stanza di prova già viste ("cx,cy", da 96 px)
 const CELLA_MAPPA := 96.0
+static var scorciatoie: Array = []    # riga 41: scorciatoie aperte (restano per sempre)
 static var finali: Array = []         # riga 40: i finali visti
 static var ciclo := 0                 # riga 40: quante volte il gioco è finito (ogni ciclo i nemici sono più duri)
 static var diario: Array = []         # riga 34: il diario del Non Narrato, si scrive da solo (ultime DIARIO_MASSIMO pagine)
@@ -98,7 +99,7 @@ static func stato() -> Dictionary:
 			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true), "abilita": abilita.duplicate(),
 			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno,
 			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
-			"ciclo": ciclo}
+			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate()}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -123,6 +124,7 @@ static func ripristina_stato(s: Dictionary) -> void:
 	diario = (s.get("diario", []) as Array).duplicate()
 	finali = (s.get("finali", []) as Array).duplicate()
 	ciclo = int(s.get("ciclo", 0))
+	scorciatoie = (s.get("scorciatoie", []) as Array).duplicate()
 
 
 static func raccogli_essenza(n: int) -> int:

@@ -2255,6 +2255,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_boss_segreto()
 	await _prova_npc()
 	await _prova_finali()
+	await _prova_riposo()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -6836,3 +6837,75 @@ func _prova_finali() -> void:
 	Equipaggiamento.trovati = colori_veri
 	Equipaggiamento.call("_salva")
 	await _fotogrammi(4)
+
+
+func _prova_riposo() -> void:
+	# Riga 41: la fiasca cura e si consuma (un colpo mentre si beve la fa perdere), l'altare del riposo la ricarica e
+	# segna il punto da cui riprendere, la catena della torre si cala solo da sopra e poi resta: da sotto si sale.
+	var crescita_vera := Crescita.stato()
+	var g := _g()
+	var st: Stanza = _principale.stanza
+	g.position = Vector2(470, Stanza.PAVIMENTO)
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(10)
+	g.fiasche = Giocatore.FIASCHE
+	g.vita = 2
+	var bevuta := g.bevi_fiasca()
+	await _fotogrammi(60)
+	var curato := bevuta and g.vita == mini(g.vita_massima(), 2 + Giocatore.FIASCA_CURA) and g.fiasche == Giocatore.FIASCHE - 1
+	g.vita = 2
+	g.bevi_fiasca()
+	await _fotogrammi(5)
+	g.subisci(1, g.global_position + Vector2(20, 0), 100.0)
+	await _fotogrammi(60)
+	var persa := g.vita < 2 + Giocatore.FIASCA_CURA - 1 and g.fiasche == Giocatore.FIASCHE - 2
+	g.fiasche = 0
+	g.vita = 2
+	var vuota := not g.bevi_fiasca()
+	_verifica("riposo: la fiasca cura e si consuma, un colpo mentre si beve la fa perdere, vuota non si beve", curato and persa and vuota,
+			"curato %s, persa %s (vita %d), vuota %s" % [curato, persa, g.vita, vuota])
+	await _fotogrammi(40)
+	var altare := get_tree().get_first_node_in_group("riposi") as Riposo
+	if altare != null:
+		g.position = altare.global_position + Vector2(-26, -4)
+		g.velocity = Vector2.ZERO
+		g.camera.reset_smoothing()
+		await _fotogrammi(20)
+		await _scatta("altare_del_riposo")
+		altare.interagisci(g)
+	await _fotogrammi(4)
+	var ricaricato := altare != null and g.fiasche == Giocatore.FIASCHE and g.vita == g.vita_massima() \
+			and _principale.punto_riposo is Vector2
+	var salvato := Partita.dati.duplicate(true)
+	var vero := Partita.percorso
+	Partita.percorso = "user://prova_partita_riposo.cfg"
+	Partita.salva(_principale)
+	var ricorda: bool = (Partita.dati.get("riposo", []) as Array).size() == 2
+	Partita.cancella()
+	Partita.percorso = vero
+	Partita.dati = salvato
+	_verifica("riposo: l'altare rimette vita e fiasche e la partita ricorda da dove riprendere", ricaricato and ricorda)
+	_principale.punto_riposo = null
+	Crescita.ripristina_stato({})
+	var catena: Scorciatoia = null
+	for s: Node in get_tree().get_nodes_in_group("scorciatoie"):
+		catena = s
+	var da_sotto := catena != null and not catena.puo_interagire()   # chi gioca è giù: non si cala
+	var nessuna_parete := st.zona_scalabile(Vector2(Stanza.CATENA_TORRE.x, 300.0)).is_empty()
+	if catena != null:
+		g.position = Stanza.CATENA_TORRE + Vector2(-14, -2)
+		g.velocity = Vector2.ZERO
+		g.camera.reset_smoothing()
+		await _fotogrammi(10)
+	var da_sopra := catena != null and catena.puo_interagire()
+	if catena != null:
+		catena.interagisci(g)
+	await _fotogrammi(10)
+	await _scatta("catena_calata")
+	var parete := not st.zona_scalabile(Vector2(Stanza.CATENA_TORRE.x, 300.0)).is_empty() and Scorciatoia.aperta("catena_torre")
+	_verifica("riposo: la catena della torre si cala solo da sopra, poi da sotto ci si arrampica e resta aperta",
+			da_sotto and nessuna_parete and da_sopra and parete, "da sotto %s, prima %s, da sopra %s, dopo %s" % [da_sotto, nessuna_parete, da_sopra, parete])
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)

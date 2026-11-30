@@ -1624,3 +1624,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   poi `Principale.finale(nome, al_titolo)` (`Dialogo.mostra_pagine`, poi titolo e partita cancellata).
 - `Salvataggio.pacchetto(cartella)` / `da_pacchetto(p, cartella)` (`FILE_CLOUD`, `VERSIONE_CLOUD`), `invia_al_cloud` =
   punto d'aggancio vuoto. Prova `_prova_finali`.
+
+## Riposo, fiasca, scorciatoie (0.1.103, riga 41, fase 14.3)
+
+- `Giocatore.fiasche` (`FIASCHE` 3, `FIASCA_CURA` 3), `bevi_fiasca()`, `sta_bevendo()`, `_aggiorna_fiasca` (cura a
+  `FIASCA_EFFETTO`; uno stato diverso da NORMALE la fa perdere). Azione "fiasca" (R, croce su), tasto a schermo "Fiasca"
+  (solo con fiasche e vita non piena), icona "fiasca" in `Hud.Risorse` (prima voce).
+- `Riposo` (`script/riposo.gd`, gruppo "riposi", `Stanza.POSTO_RIPOSO`): vita, fiasche, `Principale.punto_riposo`,
+  `Partita.salva`. `Partita` salva "fiasche" e "riposo"; `applica` rimette chi gioca all'altare. Morte e cambio di
+  livello scordano l'altare.
+- `Scorciatoia` (`script/scorciatoia.gd`, gruppo "scorciatoie"): "catena" che si cala solo da sopra, `Crescita.scorciatoie`
+  (per sempre), zona in `Stanza.scalabili_extra` (letta da `zona_scalabile`). Prova `_prova_riposo`.
