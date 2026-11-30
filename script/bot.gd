@@ -1013,7 +1013,8 @@ func _pericolo_da(n: Nemico) -> String:
 	var t := float(n.get("_t_stato"))
 	var tempi := n.tempi_attacco()
 	var portata := n.portata_pericolo()   # la stoccata del Sepolto arriva più lontano
-	if n.stato == Nemico.Stato.ATTACCO and n.mossa == "mazzata" and t > float(tempi[1]) - 0.3 and t < float(tempi[1]) + 0.05 \
+	var arrivo := float(tempi[1]) + absf(d.x) / Nemico.VELOCITA_ONDA   # quando il fronte dell'onda arriva qui
+	if n.stato == Nemico.Stato.ATTACCO and n.mossa == "mazzata" and t > arrivo - 0.25 and t < arrivo - 0.02 \
 			and absf(d.x) < portata and absf(d.y) < 40.0 and g.is_on_floor():
 		return "onda"   # la mazzata del bestione manda un'onda lungo il pavimento: si salta
 	if n.stato == Nemico.Stato.ATTACCO and not n.get("_in_balzo") and t < float(tempi[1]) - 0.06 \

@@ -993,4 +993,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Bot: pericolo "onda" in `_pericolo_da` (mazzata, a terra entro la portata) con difese salto o rotolo avanti;
   copertura `mosse_nemici` con carica di spalla, colpo di scudo, mazzata. Prove in `_prova_mosse_bestione`.
 - Foto: `strumenti/controllo/mosse_nemici.gd -- --tipo=bestione` (ritaglio più ampio).
+- Dopo la revisione (due Opus, 10 gravi): lo scudo ha `"con_profondita"` nella voce del foglio (`render_sprite.gd`:
+  i pezzi in mano elencati lì si disegnano con la profondità vera, dietro il corpo quando sono dietro); la faccia dello
+  scudo a riposo si dà con `"riposo": [1, 0, 0]` (provato: con [0, 0, 1] si vede di faccia, con [1, 0, 0] di taglio) e
+  `"lama": [0, y, 1]` = vista di tre quarti stretta. Da fermo il Boia usa Guardia_Ferma (di profilo, ascia visibile; la
+  clip Idle_Shield lo girava di fronte senza ascia). Preparazione della carica con l'animazione "raspa" (Raspa: piede che
+  gratta) e sbuffi grandi; la carica riparte con `riproduci("carica", true)`: dopo una `posa` la stessa animazione con
+  `riproduci` senza ricominciare restava ferma sul fotogramma (la prova ora controlla che la corsa si animi).
+- Onda della mazzata: fronte a `Nemico.VELOCITA_ONDA` (480 px/s) dai due lati con sbuffi a ogni passo e una crepa chiara
+  (`_crepa`, senza luci); colpisce chi è a terra quando il fronte arriva a lui. Il bot salta 0,25 s prima dell'arrivo.
 

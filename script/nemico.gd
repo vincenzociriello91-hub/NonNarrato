@@ -882,9 +882,10 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		# Prima della carica raspa il terreno a testa bassa, scudo avanti (il suo segnale); poi parte.
 		_t_prep_carica -= delta
 		velocity.x = 0.0
-		sprite.posa("carica" if sprite.ha("carica") else "fermo", 0.0)
-		if Engine.get_physics_frames() % 8 == 0:
-			Effetti.scoppio(get_parent(), global_position + Vector2(-verso * 12.0, -2.0), Color(0.6, 0.56, 0.52, 0.7), 4, 40.0, 0.35, 120.0, false)
+		sprite.riproduci("raspa" if sprite.ha("raspa") else "fermo")
+		if Engine.get_physics_frames() % 6 == 0:   # il piede dietro gratta il terreno: sbuffi a ogni grattata
+			Effetti.scoppio(get_parent(), global_position + Vector2(-verso * 16.0, -2.0), Color(0.72, 0.68, 0.62, 0.85), 7, 55.0, 0.45,
+					120.0, false, 1.8, Vector2(-verso, -0.6), 35.0)
 		if _t_prep_carica <= 0.0:
 			_carica = true
 			_colpo_dato = false
@@ -896,7 +897,11 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		_colpisci_a_contatto(g, 1, 260.0)
 		velocity.x = verso * 165.0
 		if sprite.ha("carica"):
-			sprite.riproduci("carica")   # di spalla, scudo avanti
+			if sprite.animazione != "carica":
+				sprite.riproduci("carica", true)   # di spalla, scudo avanti
+			if Engine.get_physics_frames() % 5 == 0:
+				Effetti.scoppio(get_parent(), global_position + Vector2(-verso * 10.0, -2.0), Color(0.66, 0.62, 0.58, 0.7), 4, 35.0, 0.35,
+						100.0, false, 1.4, Vector2(-verso, -0.4), 30.0)
 		else:
 			sprite.riproduci("cammina", false, 2.2)
 		if _t_tattica > 0.9 or is_on_wall() or _vuoto_davanti() or _colpo_dato or _corpo_davanti():
@@ -1402,6 +1407,23 @@ func _stella_stoccata(dove: Vector2, durata: float) -> void:
 	tw.tween_callback(stella.queue_free)
 
 
+const VELOCITA_ONDA := 480.0   # px/s del fronte dell'onda della mazzata: 150 px in 0,31 s, il tempo di saltare
+
+
+func _crepa(dove: Vector2) -> void:
+	# Lampo e crepa sul pavimento dove l'ascia tocca terra (senza luci: si vede anche al buio).
+	var crepa := Rettangoli.new()
+	crepa.material = Catena.materiale()
+	crepa.z_index = 4
+	crepa.position = dove
+	for k in 5:
+		crepa.aggiungi(Rect2(-18.0 + k * 8.0, -1.0 - float(k % 2), 6.0, 2.0), Color(0.95, 0.92, 0.85))
+	get_parent().add_child(crepa)
+	var tw := crepa.create_tween()
+	tw.tween_property(crepa, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(crepa.queue_free)
+
+
 func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
 	# Mossa firma del bestione: l'ascia alta dietro la testa con la stella (il segnale), poi giù a terra: un'onda corre
 	# lungo il pavimento e colpisce chi ci sta sopra entro il raggio. Si evita saltando (o rotolando).
@@ -1418,14 +1440,21 @@ func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
 	var raggio := float(dati_m.get("raggio", 150.0))
 	if not _onda_data and _t_stato >= float(tempi[1]):
 		_onda_data = true
-		for lato in [-1.0, 1.0]:
-			Effetti.scoppio(get_parent(), global_position + Vector2(lato * 20.0, -2.0), Color(0.62, 0.58, 0.55, 0.8), 14, raggio * 1.6,
-					0.5, 60.0, false, 1.3, Vector2(lato, -0.15), 12.0)
+		_crepa(global_position + Vector2(verso * 26.0, 0.0))
 		if g != null and g.global_position.distance_to(global_position) < 260.0:
 			g.scuoti(5.0)
 		Rapporto.conta("onde_mazzata")
-	if _onda_data and not _colpo_dato and g != null and _t_stato <= float(tempi[1]) + 0.12 and g.is_on_floor() \
-			and absf(g.global_position.x - global_position.x) < raggio and absf(g.global_position.y - global_position.y) < 26.0:
+	if not _onda_data:
+		return
+	# L'onda corre a velocità costante dai due lati: colpisce quando il suo fronte arriva a chi è a terra.
+	var fronte := (_t_stato - float(tempi[1])) * VELOCITA_ONDA
+	if fronte <= raggio and Engine.get_physics_frames() % 2 == 0:
+		for lato in [-1.0, 1.0]:
+			Effetti.scoppio(get_parent(), global_position + Vector2(lato * maxf(fronte, 14.0), -2.0), Color(0.78, 0.74, 0.68, 0.9), 5,
+					70.0, 0.35, 160.0, false, 2.0, Vector2(lato * 0.3, -1.0), 25.0)
+	if not _colpo_dato and g != null and g.is_on_floor() and fronte <= raggio + 16.0 \
+			and absf(g.global_position.x - global_position.x) <= fronte and absf(g.global_position.x - global_position.x) > fronte - 40.0 \
+			and absf(g.global_position.y - global_position.y) < 26.0:
 		_colpo_dato = true
 		if g.subisci(int(dati_m.get("danno", 2)), global_position, float(dati_m.get("spinta", 260.0)), self):
 			_danno_inflitto += int(dati_m.get("danno", 2))

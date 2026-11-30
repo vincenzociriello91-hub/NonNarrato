@@ -2187,19 +2187,25 @@ func _prova_mosse_bestione(g: Giocatore) -> void:
 	b.set("_t_tattica", 1.0)
 	b.set("_t_ricarica", 0.0)
 	var vista_prep := false
+	var raspa := false
 	var partita := false
 	var corre_prima := false
 	for i in 60:
 		await _fotogrammi(1)
 		if float(b.get("_t_prep_carica")) > 0.0:
 			vista_prep = true
+			raspa = raspa or b.sprite.animazione == "raspa"
 			corre_prima = corre_prima or bool(b.get("_carica"))
 		if bool(b.get("_carica")):
 			partita = true
 			break
-	_verifica("bestione: prima della carica raspa il terreno, poi parte di spalla",
-			vista_prep and partita and not corre_prima and b.sprite.animazione == "carica",
-			"preparazione %s, carica %s, animazione %s" % [vista_prep, partita, b.sprite.animazione])
+	await _fotogrammi(3)
+	var f0 := b.sprite.fotogramma
+	await _fotogrammi(8)
+	var animata := b.sprite.animazione == "carica" and b.sprite.in_corso and b.sprite.fotogramma != f0
+	_verifica("bestione: prima della carica raspa il terreno, poi parte di spalla e la corsa si anima",
+			vista_prep and raspa and partita and not corre_prima and animata,
+			"preparazione %s (raspa %s), carica %s, animazione %s in corso %s" % [vista_prep, raspa, partita, b.sprite.animazione, animata])
 	b.queue_free()
 	await _fotogrammi(2)
 	# Mazzata: l'onda prende chi sta a terra entro il raggio, non chi salta.

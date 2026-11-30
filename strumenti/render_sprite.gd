@@ -671,6 +671,9 @@ func _materiali(modello: Node3D, voce: Dictionary, normali: bool) -> void:
 		for s in mi.mesh.get_surface_count():
 			var mat := ShaderMaterial.new()
 			var sopra: bool = attaccato and bool(voce.get("armi_sopra", true))
+			for nome_vero: String in voce.get("con_profondita", []):   # il pezzo nella mano lontana (scudo): dietro il corpo quando è dietro
+				if String(mi.name).matchn(nome_vero):
+					sopra = false
 			if sopra:
 				mat.render_priority = 10
 			var orig := mi.mesh.surface_get_material(s) as BaseMaterial3D
