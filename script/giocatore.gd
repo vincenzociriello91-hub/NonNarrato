@@ -102,6 +102,8 @@ const EFFETTO_FORZA_MAX := 6.0
 const EFFETTO_TEMPO_MAX := 24.0
 const CURA_PER_FORZA := 0.4             # vita al secondo per ogni punto di forza
 const STAMINA_PER_FORZA := 30.0
+const STAMINA_ANCORA := 14.0        # al secondo tenendo l'àncora dentro una forza (riga 17)
+const ANCORA_RESTA := 0.12          # quanta forza passa con l'àncora
 const MANA_PER_FORZA := 22.0
 const VELOCITA_PER_FORZA := 0.1         # +10% per punto di forza...
 const VELOCITA_POZIONE_MASSIMA := 0.5   # ...fino a +50%
@@ -156,6 +158,9 @@ const LUCE_CARICA := Vector2(-2.0, -40.0)   # dove brilla l'arma alzata (verso d
 var _scatto_usato := false
 var _schivata_in_aria := false
 var _velocita_caduta := 0.0
+var in_forza := false              # riga 17: dentro una corrente, un gorgo, una trazione o una rete
+var ancorato := false              # tiene premuto "àncora": la forza quasi non lo sposta (consuma stamina)
+var _v_forza := Vector2.ZERO
 var in_ginocchio := 0.0            # riga 13b: in ginocchio (rinascita, riposo); ci si alza da soli o al primo comando
 var _scossa := 0.0                 # "trauma" della telecamera (0..1): ogni colpo ne aggiunge, cala da solo
 var _t_scossa := 0.0
@@ -349,7 +354,9 @@ func _physics_process(delta: float) -> void:
 		_spegni_carica()   # uscita dalla carica in qualunque modo (colpo, colpiti, acqua, morte, rotolo)
 
 	_velocita_caduta = velocity.y
+	_applica_forze(delta)
 	move_and_slide()
+	velocity -= _v_forza   # la spinta della forza non entra nei comandi
 	if stato == Stato.NORMALE and is_on_ceiling() and _velocita_caduta < -60.0:
 		_scansa_spigolo(_velocita_caduta)
 	_spingi_oggetti(delta)
@@ -1698,7 +1705,7 @@ func _nuoto(delta: float) -> void:
 
 func _aggiorna_fiato(delta: float) -> void:
 	# Stamina: torna con i piedi a terra (o a galla). Respiro: cala con la testa sott'acqua.
-	var a_terra := is_on_floor() and stato != Stato.ARRAMPICATA
+	var a_terra := is_on_floor() and stato != Stato.ARRAMPICATA and not ancorato   # ancorati la stamina non torna
 	_t_a_terra = _t_a_terra + delta if (a_terra or (in_acqua and not sott_acqua)) else 0.0
 	if _t_a_terra >= STAMINA_ATTESA and stamina < STAMINA_MASSIMA:
 		stamina = minf(STAMINA_MASSIMA, stamina + STAMINA_RECUPERO * delta)
@@ -1913,6 +1920,27 @@ func _aggiorna_aspetto() -> void:
 	else:
 		# In aria la posa segue la velocità verticale: slancio, gambe raccolte in cima, gambe tese prima di atterrare.
 		sprite.posa("arco", (velocity.y + SALTO) / (SALTO + 300.0))
+
+
+func _applica_forze(delta: float) -> void:
+	var stanza := get_parent() as Stanza
+	var f := stanza.forza_su(global_position + Vector2(0, -20), in_acqua) if stanza != null else Vector2.ZERO
+	in_forza = f.length() > 1.0 and stato != Stato.MORTO
+	ancorato = in_forza and Input.is_action_pressed("ancora") and not _esausto \
+			and stato in [Stato.NORMALE, Stato.NUOTO, Stato.ARRAMPICATA, Stato.PARATA]
+	if ancorato:
+		f *= ANCORA_RESTA
+		if is_on_floor():
+			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)   # piantato coi piedi
+		if not Impostazioni.leggi("acc/stamina_infinita"):
+			stamina = maxf(0.0, stamina - STAMINA_ANCORA * delta)
+			if stamina <= 0.0:
+				_esausto = true
+		Rapporto.conta("secondi_ancorati_x60")
+	# La forza dà una velocità sua (si avvicina a forza × 0,4 px/s), che si somma solo durante il movimento.
+	# Ancorati la spinta cala subito (non resta lo slancio di prima).
+	_v_forza = f * 0.4 if ancorato else _v_forza.move_toward(f * 0.4, 500.0 * delta)
+	velocity += _v_forza
 
 
 func inginocchia(secondi: float) -> void:

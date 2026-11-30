@@ -1331,3 +1331,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   "Identifier not declared" e la prova resta ferma.
 - Prova `_prova_marea`.
 
+
+## Forze esterne e tasto àncora (0.1.79, riga 17)
+
+- Forze come dati nella stanza del livello: `"forze": [{"tipo": "corrente"|"trazione"|"gorgo"|"rete", "rett": [x, y, w, h],
+  "verso": [x, y], "forza": N, "acqua": true?}]` (coordinate locali; `Livello` le porta nel mondo). `Stanza.forze_extra` =
+  forze aggiunte da eventi e prove. `Stanza.forza_su(punto, in_acqua)` = somma delle forze in quel punto.
+- `Giocatore._applica_forze(delta)` prima di `move_and_slide`: la forza dà una velocità sua (`_v_forza`, tolta dopo il
+  movimento: i comandi non la ereditano). `in_forza`, `ancorato` (azione "ancora": F, levetta sinistra premuta; tasto a
+  schermo visibile solo con `in_forza`): forza × `ANCORA_RESTA`, slancio azzerato, stamina −`STAMINA_ANCORA`/s e niente
+  recupero. Ogni forza si vede (`_forze_visibili`: particelle; la rete con `_maglie_rete`, corda annodata fra due pali).
+- Prova `_prova_forze`.

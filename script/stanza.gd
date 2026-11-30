@@ -380,6 +380,7 @@ func _costruisci_livello() -> void:
 			var forziere := _forziere("forziere_%d" % meccanismi.size(), f, false, true)
 			forziere.mimic = caso_forzieri.randf() < Bottino.MIMIC_PROBABILITA
 	_maree()
+	_forze_visibili()
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
@@ -634,6 +635,120 @@ func _maree() -> void:
 		bolle.material = Effetti.materiale_luminoso()
 		bolle.z_index = 16
 		add_child(bolle)
+
+
+var forze_extra: Array = []   # forze aggiunte da codice (prove, stanza di prova); quelle dei livelli stanno in livello["forze"]
+
+
+func forza_su(punto: Vector2, in_acqua: bool) -> Vector2:
+	# Riga 17: corrente (spinge in una direzione), trazione (tira verso un punto), gorgo (tira e fa girare), rete (sott'acqua
+	# trascina giù). Somma di tutte le forze che toccano il punto, in pixel al secondo al quadrato.
+	var f := Vector2.ZERO
+	for z: Dictionary in livello.get("forze", []) + forze_extra:
+		var r: Rect2 = z["rett"]
+		if not r.has_point(punto):
+			continue
+		var forza := float(z["forza"])
+		match String(z["tipo"]):
+			"corrente":
+				f += (z["verso"] as Vector2).normalized() * forza
+			"trazione":
+				f += ((z["centro"] as Vector2) - punto).normalized() * forza
+			"gorgo":
+				var d: Vector2 = (z["centro"] as Vector2) - punto
+				f += d.normalized() * forza * 0.7 + Vector2(-d.y, d.x).normalized() * forza * 0.5
+			"rete":
+				if in_acqua:
+					f += Vector2(0.0, forza)
+	return f
+
+
+func _forze_visibili() -> void:
+	# Ogni forza si vede: polvere o bolle che corrono nella sua direzione (o girano, nel gorgo).
+	for z: Dictionary in livello.get("forze", []):
+		var r: Rect2 = z["rett"]
+		var p := CPUParticles2D.new()
+		p.position = r.get_center()
+		p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		p.emission_rect_extents = r.size * 0.5
+		p.amount = Effetti.quantita(int(clampf(r.size.x * r.size.y / 900.0, 8.0, 40.0)))
+		p.lifetime = 1.4
+		p.gravity = Vector2.ZERO
+		p.scale_amount_min = 1.0
+		p.scale_amount_max = 2.0
+		p.color = Color(0.7, 0.72, 0.78, 0.5) if String(z["tipo"]) != "rete" else Color(0.6, 0.75, 0.8, 0.5)
+		p.light_mask = Effetti.L_DAVANTI
+		p.z_index = 20
+		match String(z["tipo"]):
+			"corrente":
+				p.direction = (z["verso"] as Vector2).normalized()
+				p.spread = 6.0
+				p.initial_velocity_min = 60.0
+				p.initial_velocity_max = 110.0
+			"rete":
+				_maglie_rete(r)
+				p.direction = Vector2.DOWN
+				p.spread = 8.0
+				p.initial_velocity_min = 30.0
+				p.initial_velocity_max = 50.0
+			_:
+				p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+				p.position = z["centro"]
+				p.emission_sphere_radius = minf(r.size.x, r.size.y) * 0.45
+				p.radial_accel_min = -60.0
+				p.radial_accel_max = -40.0
+				p.tangential_accel_min = 40.0 if String(z["tipo"]) == "gorgo" else 0.0
+				p.tangential_accel_max = 60.0 if String(z["tipo"]) == "gorgo" else 0.0
+		add_child(p)
+
+
+var _caso_rete := RandomNumberGenerator.new()
+
+func _maglie_rete(r: Rect2) -> void:
+	# La rete si vede: maglie di corda a rombi (senza luci, come catene e corde: si leggono anche al buio).
+	var nodo := Node2D.new()
+	nodo.z_index = 19
+	nodo.material = Catena.materiale()
+	_caso_rete.seed = int(r.position.x * 31.0 + r.position.y)
+	var passo := 20.0
+	var x := r.position.x - r.size.y
+	while x < r.end.x:
+		for verso in [1.0, -1.0]:
+			var da := Vector2(x, r.position.y) if verso > 0.0 else Vector2(x + r.size.y, r.position.y)
+			var a := da + Vector2(r.size.y * verso, r.size.y)
+			# tagliate dentro il rettangolo
+			var t0 := clampf((r.position.x - da.x) / (a.x - da.x), 0.0, 1.0) if a.x != da.x else 0.0
+			var t1 := clampf((r.end.x - da.x) / (a.x - da.x), 0.0, 1.0) if a.x != da.x else 1.0
+			var lo := minf(t0, t1)
+			var hi := maxf(t0, t1)
+			if hi - lo < 0.02:
+				continue
+			var linea := Line2D.new()
+			# Corda annodata a mano, non rete metallica: maglie storte e spessori diversi, un nodo a metà.
+			var p0 := da.lerp(a, lo) + Vector2(_caso_rete.randf_range(-3.0, 3.0), 0.0)
+			var p1 := da.lerp(a, hi) + Vector2(_caso_rete.randf_range(-3.0, 3.0), 0.0)
+			var meta := p0.lerp(p1, 0.5) + Vector2(_caso_rete.randf_range(-2.5, 2.5), _caso_rete.randf_range(0.0, 3.0))
+			linea.points = PackedVector2Array([p0, meta, p1])
+			linea.width = _caso_rete.randf_range(0.9, 1.7)
+			linea.use_parent_material = true
+			linea.default_color = Color(0.36, 0.31, 0.24, 0.7)
+			nodo.add_child(linea)
+		x += passo
+	# Tesa fra due pali piantati a terra: la corda di sopra e i pali di legno.
+	var bordo := Line2D.new()
+	bordo.points = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y)])
+	bordo.width = 2.0
+	bordo.use_parent_material = true
+	bordo.default_color = Color(0.34, 0.28, 0.21, 0.95)
+	nodo.add_child(bordo)
+	for px in [r.position.x, r.end.x]:
+		var palo := Line2D.new()
+		palo.points = PackedVector2Array([Vector2(px, r.end.y), Vector2(px, r.position.y - 6.0)])
+		palo.width = 4.0
+		palo.use_parent_material = true
+		palo.default_color = Color(0.27, 0.21, 0.16)
+		nodo.add_child(palo)
+	add_child(nodo)
 
 
 func sacca_in(punto: Vector2) -> bool:

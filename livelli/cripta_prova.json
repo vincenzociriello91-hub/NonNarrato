@@ -64,6 +64,8 @@
 			"nemici": [["scheletro", 760, 528, false]], "forzieri": [[584, 576]],
 			"marea": {"pozzo": [352, 608], "pavimento": 528, "fondo": 576, "basso": 560, "alto": 456, "tempi": [14, 2.5, 4, 7, 4],
 				"grate": [[548, 576, 44]]},
-			"sacche": [[356, 532, 40, 40]]}
+			"sacche": [[356, 532, 40, 40]],
+			"forze": [{"tipo": "corrente", "rett": [380, 360, 200, 88], "verso": [-1, 0], "forza": 120},
+				{"tipo": "rete", "rett": [608, 456, 340, 72], "forza": 140}]}
 	]
 }

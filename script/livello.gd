@@ -63,7 +63,7 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
 			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
-			"maree": [], "sacche": [], "acque": []}
+			"maree": [], "sacche": [], "acque": [], "forze": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -94,6 +94,15 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 					"pozzo": [o.x + float(m["pozzo"][0]), o.x + float(m["pozzo"][1])], "pavimento": o.y + float(m["pavimento"]),
 					"fondo": o.y + float(m["fondo"]), "basso": o.y + float(m["basso"]), "alto": o.y + float(m["alto"]),
 					"tempi": m.get("tempi", [12, 2.5, 4, 6, 4]), "danno": float(m.get("danno", 0.0)), "grate": grate})
+		for fz: Dictionary in s.get("forze", []):
+			# Riga 17: forze esterne (corrente, trazione, gorgo, rete), coordinate locali.
+			var r: Array = fz["rett"]
+			var voce := {"tipo": fz["tipo"], "rett": Rect2(o + Vector2(r[0], r[1]), Vector2(r[2], r[3])), "forza": float(fz["forza"])}
+			if fz.has("verso"):
+				voce["verso"] = Vector2(fz["verso"][0], fz["verso"][1])
+			if fz.has("centro"):
+				voce["centro"] = o + Vector2(fz["centro"][0], fz["centro"][1])
+			l["forze"].append(voce)
 		for sc: Array in s.get("sacche", []):
 			l["sacche"].append(Rect2(o + Vector2(sc[0], sc[1]), Vector2(sc[2], sc[3])))
 		if s.has("inizio"):

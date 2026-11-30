@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Correnti e reti
+
+- **Correnti, gorghi e reti** ti spingono o ti trattengono: si riconoscono dalla polvere o dalle bolle che corrono,
+  e la rete di corda è tesa fra due pali.
+- **Tasto Àncora** (F sulla tastiera, levetta sinistra premuta sul controller, o il tasto a schermo che compare
+  solo quando sei dentro una corrente): tienilo premuto e quasi non ti sposti, ma consuma la stamina.
+
 ## 0.1 — L'acqua che sale
 
 - **Una stanza nuova, la cisterna**: l'acqua del pozzo sale e scende. Prima di salire ti avvisa (si sente la risacca, la

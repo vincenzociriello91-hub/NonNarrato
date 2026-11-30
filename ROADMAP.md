@@ -218,7 +218,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    solo con l'acqua bassa; sacche d'aria (chiave "sacche") dove si riprende fiato anche sott'acqua. Stanza "cisterna" nel
    livello di prova. Resta: il navigatore del bot che aspetta l'acqua bassa per scendere nel pozzo (oggi passa sul ponte e
    lascia stare il forziere dietro la grata), con la riga 27.
-17. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
+17. [x] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
+   Fatta nella 0.1.79: forze come dati nella stanza del livello (chiave "forze": corrente, trazione, gorgo, rete) e
+   `Stanza.forze_extra` per gli eventi; `Stanza.forza_su(punto, in_acqua)`; ogni forza si vede (polvere, bolle, la rete
+   di corda tesa fra due pali). Tasto "àncora" (F, levetta sinistra premuta, tasto a schermo che compare solo dentro una
+   forza): tenuto premuto la forza quasi non sposta e la stamina cala e non torna. Nella cisterna una corrente sopra il
+   pozzo e una rete sulla riva est. Resta: il bot che usa l'àncora (con la riga 27, quando impara dalle stanze nuove).
 18. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
    Con l'issue #16 (punto 1, trovato al controllo di fine riga 10): anche i nemici umani si arrampicano sulle pareti, si
    aggrappano ai bordi e nuotano, con le mosse adatte (combattere da aggrappati, inseguire in acqua), come sistema generico

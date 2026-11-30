@@ -2194,6 +2194,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_suoni_14()
 	await _prova_ambiente_arma(g)
 	await _prova_marea(g)
+	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -5163,6 +5164,37 @@ func _prova_marea(g: Giocatore) -> void:
 			break
 	_verifica("marea: la cisterna del livello di prova ha marea e sacca d'aria, senza difetti", trovata)
 	await _fotogrammi(5)
+
+
+func _prova_forze(g: Giocatore) -> void:
+	# Riga 17: una corrente sposta chi gioca; tenendo "àncora" quasi non lo sposta e consuma stamina; il tasto a schermo
+	# compare solo dentro una forza.
+	var st: Stanza = _principale.stanza
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	_rilascia_tutto()
+	await _fotogrammi(10)
+	st.forze_extra = [{"tipo": "corrente", "rett": Rect2(300, 300, 600, 220), "verso": Vector2(1, 0), "forza": 600.0}]
+	var x0 := g.global_position.x
+	await _fotogrammi(40)
+	var spinto := g.global_position.x - x0
+	var dentro := g.in_forza
+	g.global_position.x = 600.0
+	g.velocity = Vector2.ZERO
+	g.stamina = Giocatore.STAMINA_MASSIMA
+	await _fotogrammi(2)
+	Input.action_press("ancora")
+	x0 = g.global_position.x
+	await _fotogrammi(40)
+	var con_ancora := g.global_position.x - x0
+	var stamina := g.stamina
+	Input.action_release("ancora")
+	st.forze_extra = []
+	await _fotogrammi(10)
+	_verifica("forze: la corrente spinge, con l'àncora quasi niente e cala la stamina", dentro and spinto > 20.0
+			and absf(con_ancora) < spinto * 0.35 and stamina < Giocatore.STAMINA_MASSIMA,
+			"spinto %.0f, con l'àncora %.0f, stamina %.0f" % [spinto, con_ancora, stamina])
+	_verifica("forze: fuori dalle forze niente àncora", not g.in_forza)
+	g.stamina = Giocatore.STAMINA_MASSIMA
 
 
 func _prova_figure_composte(g: Giocatore) -> void:
