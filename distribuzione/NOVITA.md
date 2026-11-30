@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — L'ascia che torna
+
+- **Ascia da lancio**: una nuova arma a distanza (tasto Arma). La tiri, colpisce tutti quelli che trova sulla strada
+  e torna in mano da sola; non servono munizioni, ma finché vola non puoi tirarla di nuovo.
+- **I dardi rimbalzano** una volta sui muri e passano fra le sbarre delle grate.
+- **Si tira anche nuotando e aggrappati alla parete**.
+
 ## 0.1 — Colpi in acqua e sulla parete
 
 - **Si combatte anche nuotando**: premi Colpo in acqua e il Non Narrato affonda la lama davanti a sé (l'acqua lo frena

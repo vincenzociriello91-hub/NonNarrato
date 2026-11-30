@@ -41,6 +41,11 @@ static func disegna_icona(c: CanvasItem, tipo: String, centro: Vector2, colore: 
 			c.draw_line(centro + Vector2(-4, 4), centro + Vector2(2, -2), colore, 3.2)
 			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(6, -6), centro + Vector2(-1, -4), centro + Vector2(4, 1)]), colore)
 			c.draw_line(centro + Vector2(-6, 2), centro + Vector2(-2, 6), colore, 2.2)
+		"ascia":
+			# Ascia da lancio: manico corto in diagonale, lama a mezzaluna in cima.
+			c.draw_line(centro + Vector2(-6, 6), centro + Vector2(3, -3), colore, 2.0)
+			c.draw_colored_polygon(PackedVector2Array([centro + Vector2(0, -7), centro + Vector2(5, -6), centro + Vector2(7, -1),
+					centro + Vector2(6, 3), centro + Vector2(2, -2)]), colore)
 		"frecce":
 			# Freccia: asta lunga e sottile, punta piccola, due penne a tacca sulla coda (non una seconda punta).
 			c.draw_line(centro + Vector2(-7, 7), centro + Vector2(5, -5), colore, 1.4)

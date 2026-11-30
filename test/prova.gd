@@ -225,6 +225,7 @@ func _esegui() -> void:
 		await _prova_modo_colpo(_g())
 		await _prova_colpi_in_stato(_g())
 		await _prova_nemici_acqua_parete(_g())
+		await _prova_proiettili(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
@@ -2198,6 +2199,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_marea(g)
 	await _prova_colpi_in_stato(g)
 	await _prova_nemici_acqua_parete(g)
+	await _prova_proiettili(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5457,3 +5459,113 @@ func _prova_nemici_acqua_parete(g: Giocatore) -> void:
 	g.call("_stacca", false)
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(30)
+
+
+func _prova_proiettili(g: Giocatore) -> void:
+	# Riga 19 (fase 15.7): l'ascia da lancio colpisce e torna in mano; il dardo rimbalza sui muri e passa fra le sbarre
+	# delle grate; nuotando si tira senza smettere di nuotare.
+	var st: Stanza = _principale.stanza
+	var mancano: Array = []
+	for nome in ["ascia_lancio", "ascia_lancio_x2"]:
+		if not FileAccess.file_exists("res://arte/sprite/%s.png" % nome):
+			mancano.append(nome)
+	_verifica("proiettili: foglio dell'ascia in volo", mancano.is_empty(), str(mancano))
+	# Ascia: parte, colpisce, e mentre vola non se ne tira un'altra; poi torna in mano.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	var arma_prima := g.arma_distanza
+	g.arma_distanza = "ascia"
+	g.ascia_in_volo = false
+	var bersaglio := _bersaglio_colpi("scheletro", 110.0)
+	await _fotogrammi(3)
+	var vita0 := bersaglio.vita
+	await _tieni("tira", 2)
+	var in_volo := false
+	var bloccata := false
+	var tornata := false
+	for i in 300:
+		await _fotogrammi(1)
+		if g.ascia_in_volo:
+			in_volo = true
+			if not g.puo_tirare():
+				bloccata = true
+		elif in_volo:
+			tornata = true
+			break
+	_verifica("proiettili: l'ascia colpisce, non se ne tira un'altra finché vola, poi torna in mano", in_volo and bloccata
+			and tornata and is_instance_valid(bersaglio) and bersaglio.vita < vita0 and g.puo_tirare("ascia"),
+			"in volo %s, bloccata %s, tornata %s, vita %d -> %d" % [in_volo, bloccata, tornata, vita0,
+			bersaglio.vita if is_instance_valid(bersaglio) else -1])
+	if is_instance_valid(bersaglio):
+		bersaglio.queue_free()
+	g.arma_distanza = arma_prima
+	# Dardo che rimbalza: lanciato contro un muro torna indietro invece di spegnersi.
+	var rimbalzi0 := Rapporto.contatore("rimbalzi_tiri")
+	var d := Proiettile.new()
+	d.tipo = "dardo"
+	d.rimbalzi = 1
+	d.gravita = 0.0
+	d.autore = g
+	d.velocita = Vector2(380, 0)
+	d.position = Vector2(2050, 440)   # contro lo zoccolo della torre (blocco da x 2112, y 384-480)
+	st.add_child(d)
+	var tornato := false
+	for i in 40:
+		await _fotogrammi(1)
+		if is_instance_valid(d) and d.velocita.x < 0.0:
+			tornato = true
+			break
+	_verifica("proiettili: il dardo rimbalza sul muro", tornato and Rapporto.contatore("rimbalzi_tiri") > rimbalzi0,
+			"tornato %s, rimbalzi %d" % [tornato, Rapporto.contatore("rimbalzi_tiri") - rimbalzi0])
+	# Piccolo: passa fra le sbarre di una grata chiusa; una freccia invece si ferma.
+	var grata: Porta = null
+	for m: Variant in st.meccanismi.values():
+		if m is Porta and (m as Porta).foglio != "" and not (m as Porta).aperta:
+			grata = m
+			break
+	if grata == null:
+		_verifica("proiettili: una grata chiusa per la prova", false, "nessuna grata chiusa")
+	else:
+		var y := grata.global_position.y - grata.misura.y * 0.5
+		var piccolo := Proiettile.new()
+		piccolo.tipo = "dardo"
+		piccolo.piccolo = true
+		piccolo.gravita = 0.0
+		piccolo.autore = g
+		piccolo.velocita = Vector2(300, 0)
+		piccolo.position = Vector2(grata.global_position.x - 40.0, y)
+		var freccia := Proiettile.new()
+		freccia.tipo = "freccia_eroe"
+		freccia.gravita = 0.0
+		freccia.autore = g
+		freccia.velocita = Vector2(300, 0)
+		freccia.position = Vector2(grata.global_position.x - 40.0, y + 6.0)
+		st.add_child(piccolo)
+		st.add_child(freccia)
+		var oltre := false
+		var freccia_oltre := false
+		for i in 30:
+			await _fotogrammi(1)
+			if is_instance_valid(piccolo) and piccolo.global_position.x > grata.global_position.x + 14.0:
+				oltre = true
+			if is_instance_valid(freccia) and freccia.global_position.x > grata.global_position.x + 14.0:
+				freccia_oltre = true
+		_verifica("proiettili: il dardo passa fra le sbarre della grata, la freccia no", oltre and not freccia_oltre,
+				"dardo oltre %s, freccia oltre %s (grata %s)" % [oltre, freccia_oltre, grata.nome])
+	# Nuotando si tira e si resta a nuotare.
+	await _sposta(Vector2(625, 1170), 1)
+	for i in 30:
+		await _fotogrammi(1)
+		if g.stato == Giocatore.Stato.NUOTO:
+			break
+	g.set("respiro", Giocatore.RESPIRO_MASSIMO)
+	g.arma_distanza = "magia"
+	g.energia = Giocatore.ENERGIA_MASSIMA
+	var tiri0 := Rapporto.contatore("tiri_nuoto")
+	await _fotogrammi(30)   # la pausa fra due tiri (0,4 s) e l'ingresso in acqua
+	await _tieni("tira", 2)
+	await _fotogrammi(3)
+	var partito := Rapporto.contatore("tiri_nuoto") > tiri0
+	_verifica("proiettili: nuotando si tira e si resta a nuotare", partito and g.stato == Giocatore.Stato.NUOTO,
+			"tiro partito %s, stato %s" % [partito, Giocatore.Stato.keys()[g.stato]])
+	g.arma_distanza = arma_prima
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)

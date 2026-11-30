@@ -240,7 +240,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    colpiti cadono. Fogli con "nuota" (Swim_Fwd), "arrampica" (Climb Wall di Mesh2Motion) e "colpo_parete".
    Il bot li colpisce con `_colpo_se_vicino` mentre nuota o scala. Resta: aggrapparsi ai bordi in salto (oggi solo pareti
    scalabili) con il navigatore dei nemici, riga 25 (nemici in gruppo).
-19. [ ] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
+19. [x] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
+   Fatta nella 0.1.81: comportamenti generici di `Proiettile` che si sommano a ogni tipo: `rimbalzi` (sui muri),
+   `ritorna` (come un boomerang: dritto, poi torna da chi l'ha lanciato attraversando i nemici, uno per tratto),
+   `piccolo` (passa fra le sbarre delle grate); i lenti sono già una velocità per dato (sfera che insegue del mago).
+   Arma nuova di chi gioca: l'ascia da lancio (torna in mano, niente munizioni: si tira di nuovo quando torna; modello
+   ascia.glb già nel progetto). I dardi rimbalzano una volta e passano fra le sbarre. Nuotando e aggrappati si tira
+   senza lasciare lo stato (niente carica; aggrappati verso fuori).
 20. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
 21. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
 22. [ ] 15.10 Arene che si chiudono e stanze a ondate.

@@ -3311,7 +3311,7 @@ func _armi_a_distanza() -> void:
 			viste[_g().arma_distanza] = true
 		await _tocca("cambia_arma")
 		await _fotogrammi(4)
-	_verifica("il tasto Arma scorre le tre armi e l'indicatore mostra quella scelta", viste.size() == Giocatore.ORDINE_ARMI.size(),
+	_verifica("il tasto Arma scorre tutte le armi e l'indicatore mostra quella scelta", viste.size() == Giocatore.ORDINE_ARMI.size(),
 			"%s — %s" % [str(viste.keys()), hud.testo_armi()])
 
 	# Una freccia rompe un barile da lontano.

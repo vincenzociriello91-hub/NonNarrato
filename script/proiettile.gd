@@ -8,7 +8,7 @@ extends Area2D
 const COLORE := Color(0.42, 0.86, 1.0)
 const COLORE_MAGIA := Color(0.74, 0.52, 1.0)
 const COLORE_CERCANTE := Color(0.58, 0.72, 0.86)   # azzurro spento, più freddo e meno acceso della sfera dritta
-const AMICI := ["magia_eroe", "dardo", "freccia_eroe"]
+const AMICI := ["magia_eroe", "dardo", "freccia_eroe", "ascia_eroe"]
 # Frecce e dardi cadono un po' mentre volano (traiettoria a parabola) e puntano sempre dove vanno.
 # Le sfere di magia volano dritte. Le balestre murate (senza autore) tirano dritto.
 const GRAVITA_TIPO := {"freccia": 150.0, "dardo": 90.0, "freccia_eroe": 140.0, "piuma": 60.0}
@@ -26,7 +26,15 @@ var cerca: Node2D                 # sfera che insegue del mago (riga 10c): vira 
 var virata := 0.0                 # radianti al secondo
 var durata := -1.0                # -1 = quella del tipo
 var _giro: Node2D                 # schegge che girano attorno alla sfera che insegue
-var pesante := false              # dardo mirato del balestriere: più spesso, con la scia
+var pesante := false
+# Riga 19 (fase 15.7): comportamenti che si sommano a ogni tipo.
+var rimbalzi := 0                 # quante volte rimbalza sui muri prima di spegnersi
+var ritorna := false              # torna da chi l'ha lanciato (passa attraverso i nemici, uno per volta per tratto)
+var piccolo := false              # passa fra le sbarre delle grate
+var andata := 0.42                # secondi prima di tornare indietro (se non sbatte prima)
+var tornando := false
+var _rimbalza_ora := false
+var _pos_prima := Vector2.ZERO              # dardo mirato del balestriere: più spesso, con la scia
 var _gia_colpiti: Array = []
 var _vita := 3.5
 var _spenta := false
@@ -59,6 +67,9 @@ func _ready() -> void:
 			"dardo":
 				_vita = 0.9
 				_aspetto_lungo("dardo", Vector2(12, 4))
+			"ascia_eroe":
+				_vita = 4.0
+				_aspetto_lungo("ascia_lancio", Vector2(12, 12))
 			_:
 				_vita = 1.4
 				_aspetto_lungo("freccia", Vector2(16, 4))
@@ -79,6 +90,18 @@ func _ready() -> void:
 	if durata > 0.0:
 		_vita = durata
 	body_entered.connect(func(corpo: Node2D) -> void:
+		if piccolo and corpo is Porta and (corpo as Porta).foglio != "":
+			return   # piccolo: passa fra le sbarre della grata
+		if ritorna and not tornando:
+			if corpo is Struttura:
+				_colpisci_nemico(corpo)   # crepa il muro o le assi, poi torna
+			_torna()   # sbatte su un muro: torna indietro
+			return
+		if ritorna:
+			return
+		if rimbalzi > 0 and not corpo is Struttura:
+			_rimbalza_ora = true   # il rimbalzo si calcola al passo dopo (durante i contatti non si interroga la fisica)
+			return
 		if amico() and corpo is Struttura:
 			_colpisci_nemico(corpo)   # un muro crepato o un ripiano di legno: anche un tiro lo crepa
 		elif _materiale_colpito == "":
@@ -237,14 +260,23 @@ func _physics_process(delta: float) -> void:
 	if virata > 0.0 and is_instance_valid(cerca):
 		var voluta := (cerca.global_position + Vector2(0.0, -22.0) - global_position).angle()
 		velocita = velocita.rotated(clampf(angle_difference(velocita.angle(), voluta), -virata * delta, virata * delta))
+	if _rimbalza_ora:
+		_rimbalza()
+	if ritorna:
+		_vola_e_torna(delta)
+		if _spenta:
+			return
 	velocita.y += gravita * delta
+	_pos_prima = global_position
 	position += velocita * delta
 	if amico() and Engine.get_physics_frames() % 2 == 0:
 		var stanza := get_parent() as Stanza
 		if stanza != null and stanza.spegni_torce_vicino(global_position, 10.0) > 0:
 			_svanisci()   # riga 15: un tiro sulla fiamma spegne la torcia
 			return
-	if LUNGHI.has(tipo) and velocita.length_squared() > 1.0:
+	if tipo == "ascia_eroe":
+		rotation += -signf(velocita.x if velocita.x != 0.0 else 1.0) * 16.0 * delta   # gira in volo
+	elif LUNGHI.has(tipo) and velocita.length_squared() > 1.0:
 		rotation = (-velocita).angle()
 	_vita -= delta
 	if _vita <= 0.0:
@@ -283,7 +315,7 @@ func _colpisci_nemico(chi: Variant) -> void:
 	if chi is Nemico:
 		a_segno = (chi as Nemico).subisci(danno, global_position - velocita.normalized() * 10.0, 110.0,
 				"magia" if tipo == "magia_eroe" else "tiro",
-				{"munizione": "magia" if tipo == "magia_eroe" else ("dardi" if tipo == "dardo" else "frecce")})
+				{"munizione": "magia" if tipo == "magia_eroe" else ("dardi" if tipo == "dardo" else ("ascia" if tipo == "ascia_eroe" else "frecce"))})
 		if a_segno:
 			Rapporto.conta("tiri_a_segno")
 	else:
@@ -292,6 +324,8 @@ func _colpisci_nemico(chi: Variant) -> void:
 		_materiale_colpito = Effetti.materiale_di(chi)
 	if a_segno and is_instance_valid(autore) and autore.has_method("scuoti"):
 		autore.call("scuoti", 1.5)
+	if ritorna:
+		return   # passa attraverso e prosegue (o torna)
 	if chi is Nemico and perfora > 0:
 		perfora -= 1   # trapassa e prosegue
 		Rapporto.conta("nemici_trapassati")
@@ -318,6 +352,52 @@ static func _esplodi(dove: Node, punto: Vector2, danno_esplosione: int, raggio: 
 	Effetti.scoppio(dove, punto, COLORE_MAGIA, 24, 160.0, 0.45, 0.0)
 	if is_instance_valid(chi) and chi.has_method("scuoti"):
 		chi.call("scuoti", 3.0)
+
+
+func _torna() -> void:
+	tornando = true
+	_gia_colpiti.clear()   # al ritorno può colpire di nuovo chi ha già colpito
+	collision_mask = Effetti.S_BERSAGLI   # tornando non si ferma sui muri: arriva sempre in mano
+	Suoni.suona("fendente", global_position, -8.0, 1.4)
+
+
+func _vola_e_torna(delta: float) -> void:
+	# Come un boomerang: dritto per "andata" secondi, poi frena e torna verso chi l'ha lanciato, sempre più veloce.
+	if not is_instance_valid(autore):
+		_svanisci()
+		return
+	if not tornando:
+		andata -= delta
+		if andata <= 0.0:
+			_torna()
+		return
+	var mano: Vector2 = (autore as Node2D).global_position + Vector2(0.0, -26.0)
+	var verso_mano := mano - global_position
+	if verso_mano.length() < 16.0:
+		if autore.has_method("riprendi_lancio"):
+			autore.call("riprendi_lancio")
+		_spenta = true
+		queue_free()
+		return
+	var v := maxf(velocita.length(), 260.0) + 300.0 * delta
+	velocita = velocita.lerp(verso_mano.normalized() * v, minf(1.0, 6.0 * delta))
+	_vita = maxf(_vita, 0.5)   # tornando non scade
+
+
+func _rimbalza() -> void:
+	_rimbalza_ora = false
+	var dir := velocita.normalized()
+	var q := PhysicsRayQueryParameters2D.create(_pos_prima - dir * 4.0, global_position + dir * 10.0, Effetti.S_MONDO)
+	var r := get_world_2d().direct_space_state.intersect_ray(q)
+	if r.is_empty():
+		return
+	var normale: Vector2 = r["normal"]
+	velocita = velocita.bounce(normale) * 0.8
+	global_position = (r["position"] as Vector2) + normale * 3.0
+	rimbalzi -= 1
+	Effetti.scoppio(get_parent(), global_position, Color(0.9, 0.8, 0.6, 0.9), 4, 50.0, 0.2, 0.0)
+	Suoni.suona("impatto_tiro", global_position, -8.0, 1.5)
+	Rapporto.conta("rimbalzi_tiri")
 
 
 func subisci(_danno: int, _da: Vector2, _spinta: float) -> bool:

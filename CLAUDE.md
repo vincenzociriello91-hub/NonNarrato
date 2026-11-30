@@ -1370,3 +1370,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   balzo sul bordo), `_lascia_parete` (in `_cambia` per ogni stato che non sia INSEGUE o ATTACCO: colpito, cade). Con chi
   gioca aggrappato la quota della vista sale a 320 px.
 - Prove `_prova_nemici_acqua_parete` (anche nel giro breve `--solo-mosse`, con `_prova_colpi_in_stato`).
+
+## Proiettili con comportamenti, ascia che torna (0.1.81, riga 19, fase 15.7)
+
+- `Proiettile.rimbalzi` (il rimbalzo si calcola al passo dopo il contatto con un raggio contro `S_MONDO`: durante i
+  contatti la fisica non si interroga), `ritorna` (`andata` s dritto, poi `_torna`: verso chi l'ha lanciato, maschera solo
+  `S_BERSAGLI`, chiama `riprendi_lancio()`; attraversa i nemici, `_gia_colpiti` azzerato al ritorno; un muro lo fa tornare
+  prima e una `Struttura` la crepa), `piccolo` (ignora le `Porta` con foglio, cioè le grate). Si sommano a ogni tipo.
+- Ascia da lancio: arma "ascia" in `Giocatore.ARMI_DISTANZA`/`ORDINE_ARMI` (tipo `ascia_eroe`, foglio `ascia_lancio`,
+  in mano `Barbaro__1H_Axe`, icona in `Hud.disegna_icona`). `ascia_in_volo`, `puo_tirare("ascia")` falso finché vola (e
+  torna vero se il nodo sparisce, per esempio cambiando stanza). Dardi: `rimbalzi` 1 e `piccolo`.
+- `Giocatore._tiro_in_stato(delta)` in `_nuoto` e `_arrampicata` (pausa `_t_tiro_stato` 0,4 s).
+- Prova `_prova_proiettili` (anche in `--solo-mosse`).

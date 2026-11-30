@@ -64,8 +64,10 @@ const ARMI_DISTANZA := {
 			"raffica": 4, "intervallo": 0.13},
 	"frecce": {"nome": "Frecce", "anim": "tiro_freccia", "durata": 0.5, "momento": 0.3, "velocita": 220.0, "danno": 1,
 			"carica": 0.9, "velocita_carica": 430.0, "danno_carica": 3},
+	# Riga 19: l'ascia da lancio torna in mano (non ha munizioni: si tira di nuovo quando è tornata).
+	"ascia": {"nome": "Ascia", "anim": "tiro_dardo", "durata": 0.36, "momento": 0.14, "velocita": 300.0, "danno": 1},   # colpisce all'andata e al ritorno
 }
-const ORDINE_ARMI: Array[String] = ["magia", "dardi", "frecce"]
+const ORDINE_ARMI: Array[String] = ["magia", "dardi", "frecce", "ascia"]
 const MIRA_CONO := 0.55            # aiuto alla mira: angolo (in radianti) entro cui il tiro si raddrizza
 const MIRA_PORTATA := 260.0
 const ENERGIA_MASSIMA := 100.0
@@ -75,7 +77,10 @@ const RICARICA_ENERGIA := 14.0        # al secondo
 const MUNIZIONI_MASSIME := {"dardi": 12, "frecce": 10}
 const MUNIZIONI_INIZIALI := {"dardi": 8, "frecce": 5}
 # Cosa tiene in mano mentre tira (pezzi del manichino).
-const IN_MANO := {"magia": [], "dardi": ["Viandante__Knife"], "frecce": ["Viandante__1H_Crossbow"]}
+const IN_MANO := {"magia": [], "dardi": ["Viandante__Knife"], "frecce": ["Viandante__1H_Crossbow"], "ascia": ["Barbaro__1H_Axe"]}
+var ascia_in_volo := false
+var _ascia_nodo: Node = null       # l'ascia in volo: se sparisce senza tornare (stanza nuova) torna disponibile
+var _t_tiro_stato := 0.0          # riga 19: pausa fra un tiro e l'altro nuotando o aggrappati
 
 # Arrampicata (pareti ruvide, vedi Stanza.SCALABILI) e stamina.
 const STAMINA_MASSIMA := 100.0
@@ -1090,6 +1095,10 @@ func puo_tirare(arma: String = "") -> bool:
 	var a := arma if arma != "" else arma_distanza
 	if a == "magia":
 		return energia >= costo_magia()
+	if a == "ascia":
+		if ascia_in_volo and not is_instance_valid(_ascia_nodo):
+			ascia_in_volo = false
+		return not ascia_in_volo
 	return int(munizioni.get(a, 0)) > 0
 
 
@@ -1097,6 +1106,8 @@ func colpi_rimasti(arma: String = "") -> int:
 	var a := arma if arma != "" else arma_distanza
 	if a == "magia":
 		return int(energia / costo_magia())
+	if a == "ascia":
+		return 0 if ascia_in_volo else 1
 	return int(munizioni.get(a, 0))
 
 
@@ -1215,7 +1226,7 @@ func _tiro(delta: float, a_terra: bool) -> void:
 func _spara() -> void:
 	var dati: Dictionary = ARMI_DISTANZA[arma_distanza]
 	var colpo := Proiettile.new()
-	colpo.tipo = {"magia": "magia_eroe", "dardi": "dardo", "frecce": "freccia_eroe"}[arma_distanza]
+	colpo.tipo = {"magia": "magia_eroe", "dardi": "dardo", "frecce": "freccia_eroe", "ascia": "ascia_eroe"}[arma_distanza]
 	colpo.danno = int(dati["danno"])
 	var velocita := float(dati["velocita"])
 	var k := carica_tiro() if dati.has("carica") else 0.0
@@ -1227,8 +1238,14 @@ func _spara() -> void:
 				colpo.danno = int(dati["danno_carica"])
 				colpo.raggio_esplosione = float(dati["raggio"])
 				Rapporto.conta("tiri_carichi")
+		"ascia":
+			ascia_in_volo = true
+			_ascia_nodo = colpo
+			colpo.ritorna = true
 		"dardi":
 			munizioni["dardi"] = int(munizioni["dardi"]) - 1
+			colpo.rimbalzi = 1   # riga 19: il dardo rimbalza una volta sui muri
+			colpo.piccolo = true  # e passa fra le sbarre delle grate
 			_raffica += 1
 			if _raffica > 1:
 				Rapporto.conta("dardi_in_raffica")
@@ -1248,7 +1265,8 @@ func _spara() -> void:
 	colpo.position = bocca()
 	colpo.autore = self
 	get_parent().add_child(colpo)
-	Suoni.suona({"magia": "magia", "dardi": "dardo", "frecce": "freccia"}[arma_distanza], bocca(), -3.0)
+	Suoni.suona({"magia": "magia", "dardi": "dardo", "frecce": "freccia", "ascia": "dardo"}[arma_distanza], bocca(), -3.0,
+			0.75 if arma_distanza == "ascia" else 1.0)
 	armi_cambiate.emit()
 	_conta("tiri")
 	Rapporto.conta("tiri_" + arma_distanza)
@@ -1564,6 +1582,7 @@ func _arrampicata(delta: float) -> void:
 		if not Impostazioni.leggi("acc/stamina_infinita"):
 			stamina = maxf(0.0, stamina - STAMINA_APPESO * delta)
 		return
+	_tiro_in_stato(delta)
 	if Input.is_action_just_pressed("attacca") and _t_stato > 0.15 and stamina > STAMINA_COLPO_PARETE:
 		if not Impostazioni.leggi("acc/stamina_infinita"):
 			stamina -= STAMINA_COLPO_PARETE
@@ -1641,6 +1660,35 @@ func _stacca(salto: bool) -> void:
 
 func aggrappato() -> bool:
 	return stato == Stato.ARRAMPICATA
+
+
+func riprendi_lancio() -> void:
+	# L'ascia torna in mano: si può tirare di nuovo.
+	ascia_in_volo = false
+	Suoni.suona("presa", global_position, -4.0, 1.2)
+	armi_cambiate.emit()
+	_conta("asce_riprese")
+
+
+func _tiro_in_stato(delta: float) -> bool:
+	# Riga 19: nuotando o aggrappati si tira senza lasciare lo stato (niente carica; aggrappati verso fuori).
+	_t_tiro_stato = maxf(0.0, _t_tiro_stato - delta)
+	if not Input.is_action_just_pressed("tira") or _t_tiro_stato > 0.0 or _t_colpo_stato >= 0.0:
+		return false
+	if not puo_tirare():
+		Suoni.suona("tiro_vuoto", global_position)
+		armi_cambiate.emit()
+		return false
+	var v := verso
+	verso = lato_colpo()
+	_mira_in_alto = Input.is_action_pressed("su")
+	_carica_piena = false
+	_raffica = 0
+	_spara()
+	verso = v
+	_t_tiro_stato = 0.4
+	_conta("tiri_parete" if stato == Stato.ARRAMPICATA else "tiri_nuoto")
+	return true
 
 
 func colpo_in_stato() -> bool:
@@ -1742,6 +1790,7 @@ func _nuoto(delta: float) -> void:
 	if _colpo_in_stato(delta):
 		velocity = velocity.move_toward(Vector2.ZERO, NUOTO_SPINTA * 0.6 * delta)   # l'acqua frena il colpo
 		return
+	_tiro_in_stato(delta)
 	if Input.is_action_just_pressed("attacca") and _t_stato > 0.1:
 		var leva := Input.get_axis("sinistra", "destra")
 		if absf(leva) > 0.01:
