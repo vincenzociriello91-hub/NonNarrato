@@ -123,6 +123,7 @@ var colonna_punto := Vector2.INF   # colonna di luce del mago: il segno a terra 
 var colonna_fissata := false       # il segno non segue più chi gioca: ora si deve uscire
 var _segno: Node2D                 # il segno disegnato
 var _cercante: Proiettile          # la sfera che insegue lanciata da questo mago (una alla volta)
+var _cercante_pronta := 0.0        # _t_vivo da cui può lanciarne un'altra (scheda: "attesa"; issue #17)
 
 var _dati := {}
 var _t_stato := 0.0
@@ -1010,7 +1011,7 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 	if pronto and ha_mossa("stoccata") and _t_firma <= 0.0:
 		var allungo := float(MosseNemici.mossa(tipo, "stoccata").get("portata", 30.0))
 		if distanza > portata + 10.0 and distanza < portata + allungo + 40.0:
-			_t_firma = 2.5
+			_t_firma = float(MosseNemici.mossa(tipo, "stoccata").get("attesa", 4.5))   # issue #17: prima 2,5 s, troppo spesso
 			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):
 				_inizia_attacco(false, false, false, "stoccata")
 				return
@@ -1914,7 +1915,7 @@ func _mossa_del_mago(g: Giocatore, dx: float, dy: float) -> String:
 	var candidate: Array = [base]
 	if ha_mossa("colonna") and _t_firma <= 0.0 and g != null and g.is_on_floor() and absf(dx) < 260.0 and absf(dy) < 120.0:
 		candidate.append("colonna")
-	if ha_mossa("sfera_cercante") and not is_instance_valid(_cercante):
+	if ha_mossa("sfera_cercante") and not is_instance_valid(_cercante) and _t_vivo >= _cercante_pronta:
 		candidate.append("sfera_cercante")
 	if candidate.size() == 1 or _caso.randf() < 0.4:
 		return base
@@ -2095,6 +2096,7 @@ func _lancia_cercante(g: Giocatore) -> void:
 	colpo.durata = float(dati_m.get("durata", 4.0))
 	colpo.danno = int(dati_m.get("danno", 1))
 	colpo.autore = self
+	_cercante_pronta = _t_vivo + float(dati_m.get("attesa", 6.0)) + float(dati_m.get("durata", 3.2))
 	colpo.tattica = "cercante"
 	get_parent().add_child(colpo)
 	_cercante = colpo

@@ -1028,7 +1028,9 @@ func _minaccia_in_partita() -> Nemico:
 				return n
 			continue
 		if n.tipo in Nemico.TIRATORI:
-			if all_attacco and d.length() < 380.0 and _visibile(n):
+			# Solo chi si raggiunge sullo stesso piano: inseguire il mago della balconata sotto le sue sfere era peggio
+			# (prima misura dell'issue #17: 110 colpi su 193 dal mago). Gli altri si schivano o si coprono (_riparo_da).
+			if all_attacco and absf(d.x) < 300.0 and absf(d.y) < 50.0 and _visibile(n):
 				return n
 			continue
 		if all_attacco and absf(d.x) < 240.0 and absf(d.y) < (120.0 if n.tipo in Nemico.SALTANO else 80.0) and _visibile(n):
@@ -1262,6 +1264,8 @@ func _difenditi(n: Node2D, pericolo: String, forzata: String = "") -> void:
 	var avanti := "destra" if v > 0 else "sinistra"
 	var indietro := "sinistra" if v > 0 else "destra"
 	var mossa := forzata if forzata != "" else _scegli_difesa(pericolo, n)
+	if forzata == "" and n is Node and (n as Node).is_in_group("sfere_cercanti"):
+		mossa = "colpisci"   # la sfera che insegue vira dietro a salti e rotoli: si spezza con un colpo (issue #17)
 	var vita_prima := g.vita
 	var origine := ""
 	if n is Proiettile:
