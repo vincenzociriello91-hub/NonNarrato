@@ -41,6 +41,7 @@ const TIPI := {
 	"arciere": {"foglio": "arciere", "vita": 3, "passo": 28.0, "corsa": 28.0, "vista": 260.0, "portata": 0.0},
 	"pipistrello": {"foglio": "pipistrello", "vita": 2, "passo": 34.0, "corsa": 190.0, "vista": 190.0, "portata": 0.0},
 	"bestione": {"foglio": "bestione", "vita": 8, "passo": 22.0, "corsa": 40.0, "vista": 190.0, "portata": 50.0},
+	"gigante": {"foglio": "gigante", "vita": 14, "passo": 16.0, "corsa": 30.0, "vista": 210.0, "portata": 66.0},   # riga 11c
 	"saltatore": {"foglio": "saltatore", "vita": 3, "passo": 44.0, "corsa": 88.0, "vista": 210.0, "portata": 30.0},
 	"mimic": {"foglio": "mimic", "vita": 6, "passo": 40.0, "corsa": 70.0, "vista": 240.0, "portata": 34.0},
 	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 58.0},
@@ -62,7 +63,7 @@ const PEZZI_FIGURA := {
 const RICRESCITA_IDRA := 7.0   # una testa tagliata ricresce una volta dopo tanti secondi, se ne resta un'altra viva
 const ACQUATICI := ["pesce", "medusa"]   # vivono solo nell'acqua dove nascono (Stanza.acqua_in): galleggiano, non cadono
 const SALTANO := ["saltatore", "mimic"]   # si muovono a balzi (stesso cervello)
-const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra"]   # non diventano nemesi (le creature: per ora niente frasi né titoli)
+const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra", "gigante"]   # non diventano nemesi (le creature: per ora niente frasi né titoli)
 const TIRATORI := ["mago", "arciere"]
 const GRAVITA := 1200.0
 const ATTACCO_DURATA := 0.86
@@ -82,7 +83,7 @@ const RICERCA_MASSIMA := 3.5
 const BALZO_DURATA := 0.86
 const CARICA_BALZO := 0.2   # il ghoul resta accucciato tanto prima di lanciarsi (il segnale del balzo)
 const GIRO_BESTIONE := 0.8      # secondi che il bestione impiega a girarsi
-const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio", "tentacolo", "testa_idra"]
+const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio", "tentacolo", "testa_idra", "gigante"]
 const RICHIAMO := 200.0          # chi ti vede chiama i compagni entro questa distanza
 const COMBO_VELOCE := 0.72       # i colpi concatenati partono prima
 const PARATA_NEMICO := 0.45
@@ -215,7 +216,7 @@ var _stelle_come := 0             # 0 nascoste, 1 gialle, 2 rosse (eseguibile)
 const FINESTRA_DEVIAZIONE := 0.12  # un colpo che arriva tanto prima del suo (o mentre fa male) lo devia
 const SOGLIA_ESECUZIONE := 0.4     # frazione della vita massima sotto cui uno stordito si giustizia
 # Dove sta la testa nella posa "colpito" (pixel sopra i piedi), se il foglio non è ritagliato: lì girano le stelle.
-const TESTA := {"scheletro": 43.0, "mago": 45.0, "arciere": 44.0, "bestione": 50.0, "saltatore": 40.0, "mimic": 50.0}
+const TESTA := {"scheletro": 43.0, "mago": 45.0, "arciere": 44.0, "bestione": 50.0, "saltatore": 40.0, "mimic": 50.0, "gigante": 78.0}
 # Barcollare secondo il peso del colpo (Armi.peso): secondi in COLPITO e quanto sposta.
 const BARCOLLA_DURATA := {"leggero": 0.18, "medio": 0.3, "pesante": 0.5}
 const BARCOLLA_SPINTA := {"leggero": 0.5, "medio": 1.0, "pesante": 1.5}
@@ -278,6 +279,10 @@ func _ready() -> void:
 			corpo = Vector2(30, 24)
 			bersaglio = Vector2(34, 28)
 			colpo = Vector2(40, 30)
+		"gigante":
+			corpo = Vector2(28, 76)
+			bersaglio = Vector2(34, 78)
+			colpo = Vector2(62, 60)   # il pugno arriva lontano: SPAZIO 26 + 14 di chi gioca = 40 px dal centro, poi il braccio
 		"granchio":
 			corpo = Vector2(30, 18)
 			bersaglio = Vector2(34, 22)
@@ -454,7 +459,7 @@ const ACCELERAZIONE_PASSO := 520.0   # camminando si parte e ci si ferma in circ
 const ACCELERAZIONE_PESANTE := 260.0 # ...il bestione ci mette il doppio: pesa
 const FORZIERE_MEZZO := 17.0   # metà della larghezza visibile di un forziere (36 px dalla 0.1.45)
 const CASSA_MEZZO := 17.0      # metà della cassa (Stanza._cassa: 34 px)
-const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 36.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
+const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 36.0, "gigante": 26.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
 
 
 func mezza_larghezza() -> float:
@@ -1188,7 +1193,7 @@ func _ammorbidisci_passo(delta: float) -> void:
 			or stato not in [Stato.PATTUGLIA, Stato.INSEGUE, Stato.FERMO] or sprite.animazione not in ["cammina", "fermo"]:
 		return
 	var voluta := velocity.x
-	velocity.x = move_toward(_vx_passo, voluta, (ACCELERAZIONE_PESANTE if tipo == "bestione" else ACCELERAZIONE_PASSO) * delta)
+	velocity.x = move_toward(_vx_passo, voluta, (ACCELERAZIONE_PESANTE if tipo in ["bestione", "gigante"] else ACCELERAZIONE_PASSO) * delta)
 	if sprite.animazione == "cammina" and absf(voluta) > 1.0:
 		sprite.velocita *= clampf(absf(velocity.x) / absf(voluta), 0.35, 1.0)
 	elif sprite.animazione == "fermo" and absf(velocity.x) > 8.0:
@@ -1325,8 +1330,8 @@ func _attacca(g: Giocatore) -> void:
 		return
 	var tempi := tempi_attacco()
 	velocity.x = 0.0
-	if tipo in ["granchio", "tentacolo", "testa_idra"]:
-		# Chele alzate (o tentacolo e collo che si tirano indietro): si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
+	if tipo in ["granchio", "tentacolo", "testa_idra", "gigante"]:
+		# Chele alzate (il pugno del gigante caricato dietro la spalla) (o tentacolo e collo che si tirano indietro): si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
 		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
 		var rosso := Color(1.3, 0.86, 0.86) if tipo == "testa_idra" else Color(1.45, 0.86, 0.9)
 		sprite.self_modulate = Color.WHITE.lerp(rosso, carica_k) if _t_stato < float(tempi[1]) else Color.WHITE

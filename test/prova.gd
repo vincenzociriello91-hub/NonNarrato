@@ -220,6 +220,7 @@ func _esegui() -> void:
 			(n as Nemico).tregua(true)
 		await _prova_mosse_in_partita(_g())
 		await _prova_creature(_g())
+		await _prova_gigante(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
@@ -2164,6 +2165,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mosse_in_partita(g)
 	await _prova_creature(g)
 	await _prova_figure_composte(g)
+	await _prova_gigante(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -4652,6 +4654,93 @@ func _prova_creature(g: Giocatore) -> void:
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
 
+
+
+func _prova_gigante(g: Giocatore) -> void:
+	# Gigante (0.1.70, riga 11c): fatto col manichino Quaternius ingrandito, pugno annunciato dal cremisi, schianto con l'onda.
+	var scheda := MosseNemici.di("gigante")
+	var mosse: Dictionary = scheda.get("mosse", {})
+	var mancano: Array = []
+	var tempi_storti: Array = []
+	for foglio in ["gigante", "gigante_x2"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % foglio))
+		var anims: Dictionary = d.get("animazioni", {})
+		for nome in ["fermo", "cammina", "giro", "colpito", "morte"]:
+			if not anims.has(nome):
+				mancano.append("%s:%s" % [foglio, nome])
+		for nome: String in mosse:
+			var m: Dictionary = mosse[nome]
+			var anim := String(m.get("animazione", ""))
+			if not anims.has(anim):
+				mancano.append("%s:%s" % [foglio, anim])
+				continue
+			var t: Array = m.get("tempi", [])
+			var dur := float((anims[anim]["frame"] as Array).size()) / float(anims[anim]["fps"])
+			if not (float(t[1]) <= float(t[2]) and float(t[2]) <= float(t[0]) and absf(dur - float(t[0])) < 0.15):
+				tempi_storti.append("%s %.2f/%s" % [nome, dur, t])
+	_verifica("gigante: fogli con tutte le animazioni e tempi delle mosse dentro le animazioni",
+			mancano.is_empty() and tempi_storti.is_empty(), "%s %s" % [mancano, tempi_storti])
+	var stanze := 0
+	for st: Dictionary in Livello.carica("cripta_prova").get("stanze", []):
+		for n: Array in st.get("nemici", []):
+			if n[0] == "gigante":
+				stanze += 1
+	_verifica("gigante: c'è una stanza col gigante nel livello di prova", stanze >= 1, str(stanze))
+	# Pugno: prima si accende di cremisi (il segnale), poi colpisce forte.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var n := _bersaglio_colpi("gigante", 56.0)
+	await _fotogrammi(2)
+	g.set("_t_protetto", 0.0)
+	var vita0 := g.vita
+	n.set_physics_process(true)
+	n.call("_inizia_attacco", false, false, false, "colpo")
+	var acceso := false
+	for i in 80:
+		await _fotogrammi(1)
+		if g.vita == vita0 and n.sprite.self_modulate.r > 1.2:
+			acceso = true
+		if g.vita < vita0:
+			break
+	_verifica("gigante: il pugno si accende di cremisi prima di colpire e toglie 2 di vita", acceso and vita0 - g.vita == 2,
+			"cremisi %s, vita %d -> %d" % [acceso, vita0, g.vita])
+	n.queue_free()
+	await _fotogrammi(60)
+	# Schianto: l'onda prende chi resta a terra, non chi salta.
+	for salta in [false, true]:
+		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+		g.vita = Giocatore.VITA_MASSIMA
+		g.set("_t_protetto", 0.0)
+		n = _bersaglio_colpi("gigante", 130.0)
+		await _fotogrammi(2)
+		vita0 = g.vita
+		n.set_physics_process(true)
+		n.call("_inizia_attacco", false, false, false, "mazzata")
+		var tempi: Array = MosseNemici.mossa("gigante", "mazzata")["tempi"]
+		var saltato := false
+		for i in 110:
+			await _fotogrammi(1)
+			if salta and not saltato and float(n.get("_t_stato")) >= float(tempi[1]) - 0.05:
+				saltato = true
+				Input.action_press("salta")
+		Input.action_release("salta")
+		await _fotogrammi(40)
+		if salta:
+			_verifica("gigante: chi salta lo schianto non è colpito", g.vita == vita0, "vita %d -> %d" % [vita0, g.vita])
+		else:
+			_verifica("gigante: lo schianto colpisce chi resta a terra", g.vita < vita0, "vita %d -> %d" % [vita0, g.vita])
+		n.queue_free()
+		await _fotogrammi(30)
+	# Muore ai colpi (vita alta: ne servono molti).
+	n = _bersaglio_colpi("gigante", 60.0)
+	await _fotogrammi(2)
+	var vita_g := n.vita
+	n.subisci(int(vita_g) + 2, g.global_position, 100.0, "mischia", {"famiglia": "spada"})
+	await _fotogrammi(2)
+	_verifica("gigante: vita alta e muore ai colpi", vita_g >= 12 and n.stato == Nemico.Stato.MORTO, "vita %d, stato %s" % [vita_g, n.stato])
+	n.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(10)
 
 
 func _prova_figure_composte(g: Giocatore) -> void:

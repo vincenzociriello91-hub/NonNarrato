@@ -47,6 +47,10 @@
 		{"nome": "tana_idra", "tipo": "normale", "largo": 960, "alto": 480, "uscite": {"sx": 432, "dx": 432},
 			"blocchi": [[0, 432, 960, 96]], "piattaforme": [],
 			"torce": [[180, 360], [780, 360]], "arredi": [["ossa_mucchio", 300, 432]],
-			"nemici": [["idra", 600, 432, false]], "forzieri": []}
+			"nemici": [["idra", 600, 432, false]], "forzieri": []},
+		{"nome": "sala_gigante", "tipo": "normale", "largo": 1008, "alto": 480, "uscite": {"sx": 432, "dx": 432},
+			"blocchi": [[0, 432, 1008, 96]], "piattaforme": [],
+			"torce": [[200, 352], [820, 352]], "arredi": [["rocce", 420, 432], ["ossa", 760, 432]],
+			"nemici": [["gigante", 640, 432, false]], "forzieri": []}
 	]
 }

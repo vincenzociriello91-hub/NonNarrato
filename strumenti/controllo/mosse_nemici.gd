@@ -28,7 +28,7 @@ func _foto(strip: Array) -> void:
 	if is_instance_valid(nem):
 		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
 	var sp := dove * (vp / tela)
-	var largo := 560 if _arg("tipo", "scheletro") == "figure" else (440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature"] else 320)   # il bestione è più alto: ritaglio più ampio
+	var largo := 560 if _arg("tipo", "scheletro") == "figure" else (440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature", "gigante"] else 320)   # il bestione è più alto: ritaglio più ampio
 	var alto := largo * 9 / 16
 	var c := Vector2i(clampi(int(sp.x), largo / 2, int(vp.x) - largo / 2), clampi(int(sp.y) + alto / 10, alto * 9 / 10, int(vp.y) - alto / 10))
 	var pezzo := im.get_region(Rect2i(c.x - largo / 2, c.y - alto * 9 / 10, largo, alto))   # spazio sopra per armi alzate
@@ -165,10 +165,32 @@ func _vai() -> void:
 		await _righe_creature(stanza, righe)
 	elif _arg("tipo", "scheletro") == "figure":
 		await _righe_figure(stanza, righe)
+	elif _arg("tipo", "scheletro") == "gigante":
+		await _righe_gigante(stanza, righe)
 	else:
 		await _righe_sepolto(stanza, righe)
 	_salva(righe)
 	quit(0)
+
+
+func _righe_gigante(stanza: Node, righe: Array) -> void:
+	# 1) cammina verso chi gioca; 2) pugno (si accende di cremisi, poi colpisce); 3) schianto a terra e onda; 4) colpito e morte
+	var n := _nemico(stanza, 200.0, [])
+	await _attendi(2)
+	n.call("_cambia", 4)
+	await _riga(n, 12, righe)
+	n = _nemico(stanza, 56.0, [])
+	await _attendi(2)
+	n.call("_inizia_attacco", false, false, false, "colpo")
+	await _riga(n, 14, righe)
+	n = _nemico(stanza, 120.0, [])
+	await _attendi(2)
+	n.call("_inizia_attacco", false, false, false, "mazzata")
+	await _riga(n, 18, righe)
+	n = _nemico(stanza, 70.0, [])
+	await _attendi(2)
+	n.call("subisci", 99, g.global_position, 100.0, "mischia", {"famiglia": "spada"})
+	await _riga(n, 12, righe)
 
 
 func _righe_bestione(stanza: Node, righe: Array) -> void:
