@@ -139,6 +139,12 @@ const STORIA_MASSIMA := 40
 const VITTORIE_CAPOBANDA := 3   # chi ti uccide tante volte sale di grado: capobanda (mini-boss con nome e cicatrice)
 const FERITE := {"mischia": "braccio", "tiro": "occhio", "magia": "ustione"}
 var esecuzioni_totali := 0
+# Riga 27: quanti nemici di ogni tipo chi gioca ha battuto (mai azzerato): la sua esperienza contro di loro.
+var battuti_per_tipo := {}
+const MAESTRIA_SOGLIE := [10, 30, 80]
+const NOMI_ABITUDINI := {"rotolate": "Rotoli spesso", "scatti_indietro": "Ti allontani con uno scatto",
+	"scatti_avanti": "Ti lanci in avanti", "salti": "Salti molto", "attacchi": "Attacchi per primo",
+	"tiri": "Tiri da lontano", "colpi_caricati": "Carichi i colpi"}
 const PROVE_PER_REGOLA := 3     # una regola vale quando è stata provata almeno tanto in quella situazione
 var _caso := RandomNumberGenerator.new()
 var _contatore_id := 0
@@ -163,6 +169,7 @@ func _ready() -> void:
 	cronaca = cfg.get_value("memoria", "cronaca", [])
 	quaderni = cfg.get_value("memoria", "quaderni", {})
 	esecuzioni_totali = int(cfg.get_value("memoria", "esecuzioni_totali", 0))
+	battuti_per_tipo = cfg.get_value("memoria", "battuti_per_tipo", {})
 
 
 # ------------------------------------------------------------------ abitudini
@@ -355,6 +362,8 @@ func nemico_sconfitto(n: Node, famiglia_arma: String = "") -> String:
 	# (la nemesi impara a difendersene).
 	if n != null and "tipo" in n:
 		racconta(String(n.get("tipo")), {"esito": "battuto da chi gioca", "arma": famiglia_arma, "abitudine": situazione()})
+		var tipo_n := String(n.get("tipo"))
+		battuti_per_tipo[tipo_n] = int(battuti_per_tipo.get(tipo_n, 0)) + 1   # riga 27
 	if n == null or not ("tipo" in n) or Nemico.SENZA_NEMESI.has(n.get("tipo")):
 		return ""
 	var rec: Dictionary = n.get("nemesi")
@@ -433,6 +442,33 @@ func leggenda() -> int:
 		battuti += int((veterani[p] as Dictionary).get("morti", 0))
 	var riposate := cronaca.filter(func(r: Dictionary) -> bool: return String(r.get("come", "")) == "riposa per sempre").size()
 	return int(battuti >= 300) + int(riposate >= 2) + int(esecuzioni_totali >= 30)
+
+
+func maestria(tipo: String) -> int:
+	# 0-3: quanto chi gioca conosce quel tipo di nemico (soglie di nemici battuti).
+	var n := int(battuti_per_tipo.get(tipo, 0))
+	var l := 0
+	for s: int in MAESTRIA_SOGLIE:
+		if n >= s:
+			l += 1
+	return l
+
+
+func abitudini_lette() -> Array:
+	# Le abitudini di chi gioca che i nemici hanno capito, in parole e senza numeri (per il menu): le più forti prima.
+	var voci: Array = []
+	for azione: String in PESI:
+		if not NOMI_ABITUDINI.has(azione):
+			continue
+		var p := float(abitudini.get(azione, 0.0)) * float(PESI[azione])
+		if p >= 3.0:
+			voci.append([p, azione])
+	voci.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var righe: Array = []
+	for v: Array in voci:
+		var quanto := "e lo sanno bene" if float(v[0]) >= 12.0 else ("e se ne sono accorti" if float(v[0]) >= 6.0 else "e cominciano a notarlo")
+		righe.append("%s %s." % [NOMI_ABITUDINI[v[1]], quanto])
+	return righe
 
 
 func esecuzione_fatta() -> void:
@@ -547,7 +583,7 @@ func stato() -> Dictionary:
 			"sogni": sogni, "contatore": _contatore_id, "armi": armi.duplicate(), "veterani": veterani.duplicate(true),
 			"sogni_completati": sogni_completati, "abitudini_totali": abitudini_totali.duplicate(), "morti_con_aiuto": morti_con_aiuto,
 			"armi_totali": armi_totali.duplicate(), "cronaca": cronaca.duplicate(true), "quaderni": quaderni.duplicate(true),
-			"esecuzioni_totali": esecuzioni_totali}
+			"esecuzioni_totali": esecuzioni_totali, "battuti_per_tipo": battuti_per_tipo.duplicate()}
 
 
 func ripristina_stato(s: Dictionary) -> void:
@@ -564,6 +600,7 @@ func ripristina_stato(s: Dictionary) -> void:
 	armi_totali = (s.get("armi_totali", {}) as Dictionary).duplicate()
 	quaderni = (s.get("quaderni", {}) as Dictionary).duplicate(true)
 	esecuzioni_totali = int(s.get("esecuzioni_totali", 0))
+	battuti_per_tipo = (s.get("battuti_per_tipo", {}) as Dictionary).duplicate()
 	cronaca = (s.get("cronaca", []) as Array).duplicate(true)
 	_salva()
 
@@ -652,5 +689,6 @@ func _salva() -> void:
 	cfg.set_value("memoria", "cronaca", cronaca)
 	cfg.set_value("memoria", "quaderni", quaderni)
 	cfg.set_value("memoria", "esecuzioni_totali", esecuzioni_totali)
+	cfg.set_value("memoria", "battuti_per_tipo", battuti_per_tipo)
 	Salvataggio.scrivi_cfg(cfg, PERCORSO)
 	cambiata.emit()

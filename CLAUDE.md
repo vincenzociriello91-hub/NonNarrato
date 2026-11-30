@@ -1465,3 +1465,11 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Leggenda: `Memoria.leggenda()` (0-3) da morti dei veterani (>= 300), nemesi a riposo (>= 2), `esecuzioni_totali` (>= 30,
   `esecuzione_fatta()` in `Giocatore._esegui`); un debole che ti vede la prima volta scappa con probabilità 0,2 × leggenda
   (`fughe_per_leggenda`). Prova `_prova_nemesi_profonde`.
+
+## Il protagonista impara (0.1.89, riga 27, fase 6.4)
+
+- `Memoria.battuti_per_tipo` (in `nemico_sconfitto`), `maestria(tipo)` 0-3 (`MAESTRIA_SOGLIE`), `abitudini_lette()`
+  (frasi da `NOMI_ABITUDINI`, intensità a parole). `Giocatore._resto_maestria` += `MAESTRIA_DANNO` × maestria a ogni colpo
+  da mischia su quel tipo: a 1 un punto in più (`colpi_da_maestria`). `Nemico._lampo_maestria()` in `_cambia` verso
+  ATTACCO con maestria >= 1 (`lampi_maestria`). Menu: sezione "Cosa i nemici sanno di te" (`_info["abitudini"]`).
+- Prova `_prova_impara`.

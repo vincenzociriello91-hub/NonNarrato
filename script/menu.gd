@@ -200,6 +200,8 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_nota(p, "Un piccolo zoom sui colpi forti, il tempo che rallenta all'ultimo nemico e, nei saloni più alti, più mondo in vista (quest'ultimo solo con la grafica alta).")
 	_interruttore(p, "Frasi delle nemesi e messaggi della storia", "gioco/messaggi")
 	_interruttore(p, "Schermata di debug (FPS e dispositivo)", "gioco/debug")
+	_sezione(p, "Cosa i nemici sanno di te")
+	_info["abitudini"] = _nota(p, "")
 	_sezione(p, "Il tuo dispositivo")
 	_info["dispositivo"] = _nota(p, "")
 	_sezione(p, "Aggiornamenti")
@@ -904,6 +906,8 @@ func _testi_informativi() -> void:
 		testo_grafica += "\nRisparmio energetico attivo: in automatico un livello in meno e 30 FPS."
 	(_info["grafica"] as Label).text = testo_grafica
 	(_info["dispositivo"] as Label).text = _testo_dispositivo()
+	var lette := Memoria.abitudini_lette()
+	(_info["abitudini"] as Label).text = "\n".join(lette) if not lette.is_empty() else "Ancora niente: i tuoi movimenti non hanno un'abitudine che spicca."
 	var uscite := {"altoparlante": "altoparlante del telefono", "cuffie": "cuffie con il filo", "bluetooth": "dispositivo Bluetooth",
 			"usb": "uscita USB", "hdmi": "schermo esterno (HDMI)", "altro": "altra uscita", "": "non rilevata (computer o versione senza plugin)"}
 	var suonerie := {0: "silenziosa", 1: "vibrazione", 2: "normale", -1: "non rilevata"}

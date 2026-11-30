@@ -295,7 +295,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    per esempio para il 30% dei tiri, e si usa meno: meno vista, meno corsa); leggende di chi gioca (0-3: tanti nemici
    battuti, due nemesi a riposo, trenta esecuzioni): i deboli, vedendoti, a volte scappano. La vendetta su misura
    c'era già (para l'arma con cui l'hai battuta); "evita il fuoco se l'hai bruciato" viene coi tipi di danno (riga 31).
-27. [ ] 6.4 Il protagonista impara.
+27. [x] 6.4 Il protagonista impara.
+   Fatta nella 0.1.89: maestria per tipo di nemico (`Memoria.battuti_per_tipo`, mai azzerata; livelli a 10, 30, 80
+   battuti): contro chi conosci ogni tanto un punto di danno in più (15% per livello, accumulato) e un lampo chiaro
+   sulla sua testa appena comincia l'attacco (lo leggi prima). Nel menu, scheda Gioco, "Cosa i nemici sanno di te": le
+   tue abitudini che hanno capito, a parole e senza numeri.
 28. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
 29. [ ] 7.2 Albero delle abilità, armi che si evolvono.
 30. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;

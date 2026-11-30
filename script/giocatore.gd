@@ -200,6 +200,8 @@ var _raffica := 0
 var _t_raffica := 0.0
 var _tiro_alternato := false        # accessibilità "premi una volta": il tiro si carica senza tenere premuto
 var _resto_danni := 0.0             # accessibilità "danni ricevuti": le frazioni di danno si sommano
+var _resto_maestria := 0.0          # riga 27: contro chi conosci bene ogni tanto un punto in più
+const MAESTRIA_DANNO := 0.15        # per livello di maestria: un colpo su sette in più al primo, quasi uno su due al terzo
 var _t_passo := 0.0
 var stamina := STAMINA_MASSIMA
 var respiro := RESPIRO_MASSIMO
@@ -721,6 +723,11 @@ func _colpisci() -> void:
 				dettagli["devia"] = true
 				deviato = true
 				Rapporto.conta("deviazioni")
+			_resto_maestria += MAESTRIA_DANNO * Memoria.maestria(nemico.tipo)
+			if _resto_maestria >= 1.0:
+				_resto_maestria -= 1.0
+				danno += 1   # riga 27: lo conosci, sai dove colpirlo
+				Rapporto.conta("colpi_da_maestria")
 			riuscito = nemico.subisci(danno, global_position, float(_colpo_ora["spinta"]), "mischia", dettagli)
 		else:
 			riuscito = chi.subisci(danno, global_position, float(_colpo_ora["spinta"]))

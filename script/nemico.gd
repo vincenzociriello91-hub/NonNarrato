@@ -448,6 +448,23 @@ func _cicatrice(ferita: String) -> void:
 	add_child(segno)
 
 
+func _lampo_maestria() -> void:
+	# Un lampo chiaro sulla testa appena comincia l'attacco: chi gioca, che lo conosce, lo legge prima.
+	var lampo := Polygon2D.new()
+	lampo.polygon = PackedVector2Array([Vector2(0, -4), Vector2(2, 0), Vector2(0, 4), Vector2(-2, 0)])
+	lampo.color = Color(1.0, 0.95, 0.85)
+	lampo.material = Effetti.materiale_luminoso()
+	lampo.light_mask = 0
+	lampo.position = Vector2(0, _centro_locale.y * 2.0 - 8.0)
+	lampo.z_index = 6
+	add_child(lampo)
+	var tw := lampo.create_tween()
+	tw.tween_property(lampo, "scale", Vector2(2.2, 2.2), 0.18)
+	tw.parallel().tween_property(lampo, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(lampo.queue_free)
+	Rapporto.conta("lampi_maestria")
+
+
 func _compagni_vicini(raggio: float) -> Array:
 	var vicini: Array = []
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
@@ -2800,6 +2817,8 @@ func _cambia(nuovo: Stato) -> void:
 		_applica_contorno()
 		sprite.self_modulate = Color.WHITE
 	# Suoni che servono a giocare: il colpo in carica si sente prima di vederlo, il bestione ruggisce quando ti scopre.
+	if nuovo == Stato.ATTACCO and stato != Stato.ATTACCO and Memoria.maestria(tipo) >= 1:
+		_lampo_maestria()   # riga 27: chi gioca lo conosce e lo vede partire prima
 	if nuovo == Stato.ATTACCO and stato != Stato.ATTACCO:
 		var avviso := "avviso_attacco"
 		match tipo:

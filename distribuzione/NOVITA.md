@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Anche tu impari
+
+- **Più ne batti, meglio li conosci**: contro i tipi di nemico che hai battuto tante volte colpisci un po' più
+  forte e vedi un lampo sulla loro testa appena cominciano ad attaccare.
+- **Cosa i nemici sanno di te** (menu, scheda Gioco): le tue abitudini che hanno capito.
+
 ## 0.1 — Le nemesi crescono
 
 - **Chi ti uccide tre volte diventa un capobanda**: più grande, più forte, con il suo nome.

@@ -2230,6 +2230,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_quaderni()
 	await _prova_gruppo(g)
 	await _prova_nemesi_profonde(g)
+	await _prova_impara(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5987,3 +5988,25 @@ func _nemesi_di_prova(rec: Dictionary, dx: float) -> Nemico:
 	_principale.stanza.add_child(n)
 	n.set_physics_process(false)
 	return n
+
+
+func _prova_impara(g: Giocatore) -> void:
+	# Riga 27 (fase 6.4): maestria per tipo (soglie 10/30/80), colpi in più contro chi si conosce, lampo all'inizio dei
+	# loro attacchi, abitudini lette senza numeri.
+	var vera := Memoria.stato()
+	Memoria.ripristina_stato({})
+	var m0 := Memoria.maestria("scheletro")
+	Memoria.battuti_per_tipo = {"scheletro": 80}
+	var m3 := Memoria.maestria("scheletro")
+	Memoria.abitudini = {"rotolate": 14.0, "salti": 2.0}
+	var lette := Memoria.abitudini_lette()
+	var lampi0 := Rapporto.contatore("lampi_maestria")
+	var s := _bersaglio_colpi("scheletro", 80.0)
+	await _fotogrammi(2)
+	s.call("_cambia", Nemico.Stato.ATTACCO)
+	var lampo := Rapporto.contatore("lampi_maestria") > lampi0
+	s.queue_free()
+	Memoria.ripristina_stato(vera)
+	_verifica("impara: la maestria cresce coi nemici battuti, il loro attacco si vede prima, le abitudini si leggono senza numeri",
+			m0 == 0 and m3 == 3 and lampo and lette.size() == 1 and String(lette[0]).begins_with("Rotoli spesso") and not String(lette[0]).contains("14"),
+			"maestria %d -> %d, lampo %s, lette %s" % [m0, m3, lampo, lette])
