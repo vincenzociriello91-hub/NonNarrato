@@ -884,8 +884,8 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		velocity.x = 0.0
 		sprite.riproduci("raspa" if sprite.ha("raspa") else "fermo")
 		if Engine.get_physics_frames() % 6 == 0:   # il piede dietro gratta il terreno: sbuffi a ogni grattata
-			Effetti.scoppio(get_parent(), global_position + Vector2(-verso * 16.0, -2.0), Color(0.72, 0.68, 0.62, 0.85), 7, 55.0, 0.45,
-					120.0, false, 1.8, Vector2(-verso, -0.6), 35.0)
+			Effetti.scoppio(get_parent(), global_position + Vector2(verso * 4.0, -2.0), Color(0.72, 0.68, 0.62, 0.85), 7, 55.0, 0.45,
+					120.0, false, 1.8, Vector2(-verso, -0.6), 35.0)   # dal piede che striscia, lanciata all'indietro
 		if _t_prep_carica <= 0.0:
 			_carica = true
 			_colpo_dato = false
@@ -1448,10 +1448,10 @@ func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
 		return
 	# L'onda corre a velocità costante dai due lati: colpisce quando il suo fronte arriva a chi è a terra.
 	var fronte := (_t_stato - float(tempi[1])) * VELOCITA_ONDA
-	if fronte <= raggio and Engine.get_physics_frames() % 2 == 0:
+	if fronte <= raggio:
 		for lato in [-1.0, 1.0]:
-			Effetti.scoppio(get_parent(), global_position + Vector2(lato * maxf(fronte, 14.0), -2.0), Color(0.78, 0.74, 0.68, 0.9), 5,
-					70.0, 0.35, 160.0, false, 2.0, Vector2(lato * 0.3, -1.0), 25.0)
+			Effetti.scoppio(get_parent(), global_position + Vector2(lato * maxf(fronte, 14.0), -2.0), Color(0.9, 0.86, 0.8, 0.95), 8,
+					110.0, 0.4, 220.0, false, 2.6, Vector2(lato * 0.25, -1.0), 22.0)
 	if not _colpo_dato and g != null and g.is_on_floor() and fronte <= raggio + 16.0 \
 			and absf(g.global_position.x - global_position.x) <= fronte and absf(g.global_position.x - global_position.x) > fronte - 40.0 \
 			and absf(g.global_position.y - global_position.y) < 26.0:
