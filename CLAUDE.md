@@ -172,6 +172,23 @@ Ripiego: menu di pausa, tasto «Bot: solo partita». Sul computer: `-- --bot-par
 e lo toglie dopo la prima lettura: il bot non riparte da solo.
 Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi` = ["partita"]) va in Download.
 
+## Prima cercare, poi fare a mano (regola di Vincenzo, 30/11/2026: "Non fare più questo errore!")
+
+- Errore da non ripetere (0.1.61-0.1.70): le pose dei nemici e del protagonista sono state fatte a mano una per una, con
+  molti giri di revisione, mentre Mesh2Motion (sito già consentito, funzione `animazioni_da` già pronta) aveva animazioni
+  pronte, libere (CC0) e con lo stesso scheletro del manichino.
+- Prima di fare a mano una posa, un'animazione, un modello, un effetto o uno strumento si cerca se esiste già pronto e
+  libero: nel repository, nelle fonti già verificate (Quaternius, Mesh2Motion, KayKit, Poly Haven, OpenGameArt, Kenney,
+  ambientCG) e poi in rete. Si fa a mano solo ciò che non esiste, e lo si scrive nella nota della versione.
+- Se una fonte utile non si apre (formato nuovo, compressione, programma troppo vecchio), si cerca il modo di aprirla
+  (versione nuova del programma, conversione) invece di lasciarla perdere; se non si può, lo si dice a Vincenzo.
+- Mesh2Motion: file in `https://app.mesh2motion.org/assets/<rig>/animations/<nome>.glb` (elenco nel bundle JS del sito),
+  licenza CC0 nel `LICENSE` di `Mesh2Motion/mesh2motion-assets` (non CC0 solo 4 personaggi di prova: Sophia, Carrot e due
+  CC-BY). I glb sono compressi (`EXT_meshopt_compression`, che Godot e Blender 4.2 non leggono) e i .blend sono di Blender
+  5: si riesportano con Blender 5.2 (`/opt/blender/blender-5.2.5-linux-x64`, da download.blender.org). Lo scheletro umano
+  ha le stesse 65 ossa del manichino (più `head` e `head_leaf`). Rig anche per uccello, drago, volpe, cavallo, kaiju,
+  squalo, serpente, ragno.
+
 ## Grafica dai modelli 3D
 
 - Modelli in `sorgenti3d/` (CC0: KayKit, Quaternius in `sorgenti3d/quaternius` (protagonista e nemici umani dalla 0.1.39), materiali ambientCG in `sorgenti3d/ambientcg`, ognuno con LICENZA.txt). Mai modelli Mixamo o con licenze che vietano la ridistribuzione (né la QAL di Quaternius): il repository è pubblico.

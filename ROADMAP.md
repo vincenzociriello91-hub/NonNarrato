@@ -161,6 +161,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    `PEZZI_FIGURA` e muore con loro): kraken nascosto con tre tentacoli dal pavimento (stanza "voragine") e idra a tre
    teste con ricrescita (stanza "tana_idra") nel livello di prova; tentacolo del Pirate Kit Quaternius (CC0), testa
    dell'idra fatta di forme attaccate all'ultimo osso del collo (`render_sprite.gd`, "osso" nei pezzi).
+11b. [ ] Ripasso delle animazioni (scelta di Claude dopo la regola di Vincenzo del 30/11/2026 "prima cercare, poi fare
+   a mano"), subito dopo la 11d: per ogni mossa di nemici e protagonista fatta a mano si confronta con l'animazione
+   Mesh2Motion simile (foto affiancate) e si tiene la migliore; i tempi di gioco non cambiano (il colpo fa male nello
+   stesso istante). Si tengono le pose che non hanno un equivalente (tana, passo d'ombra, chiodi...).
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono
    sul muro (luce di taglio o filo chiaro sulle armi, luminosità dei nemici rispetto al protagonista).
