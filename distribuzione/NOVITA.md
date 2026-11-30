@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Armi da trovare, reliquie e patti
+
+- **Armi e armature si trovano nel sogno**: si comincia col viandante; i forzieri danno armi, armature ed elmi che
+  poi restano tuoi per sempre (pagina Aspetto).
+- **Le armature contano**: una corazza ti protegge ma ti rallenta, un cappello da eremita fa costare meno la magia.
+- **Reliquie**: il forziere d'oro ne dà una che cambia le regole fino alla prossima morte.
+- **Altari del patto**: un cuore in meno in cambio di colpi più forti, fino al prossimo sogno.
+
 ## 0.1 — Abilità e armi che crescono
 
 - **Albero delle abilità** (menu, scheda Gioco): guerriero, cacciatore, mistico e acrobata, tre abilità per ramo.

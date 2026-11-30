@@ -23,6 +23,19 @@ const ALBERO := {
 }
 const EVOLUZIONE := [120, 400]       # attacchi con una famiglia d'arma: colpo finale, poi carica più rapida
 const NOMI_EVOLUZIONE := ["colpo finale nella combinazione", "colpo caricato più rapido"]
+# Riga 30: ciò che si ha all'inizio (il resto si trova nel sogno e poi resta sbloccato, come i progetti di Dead Cells).
+const BASE_SBLOCCATI := ["cappuccio_viandante", "volto_ladro", "volto_cavaliere", "volto_barbaro", "volto_mago", "nessun_copricapo",
+	"giubba_viandante", "maniche_viandante", "brache_viandante", "nessun_mantello", "mantello_viandante", "spada_viandante",
+	"mani_nude", "mano_vuota"]
+# Reliquie: una alla volta per sogno (la dà il forziere d'oro), cambiano le regole finché non si muore.
+const RELIQUIE := {
+	"dente_lupo": ["Dente di lupo", "+1 ai colpi su chi non è ancora ferito"],
+	"piuma_corvo": ["Piuma di corvo", "si salta un po' più in alto"],
+	"cuore_cenere": ["Cuore di cenere", "ogni otto nemici battuti torna un cuore"],
+	"occhio_chiuso": ["Occhio chiuso", "i nemici ti vedono meno da lontano"],
+	"moneta_sogno": ["Moneta del sogno", "metà essenza in più"],
+	"sale_lume": ["Sale del lume", "le pozioni durano la metà in più"],
+}
 
 static var livello := 1
 static var punti := 0                 # punti da assegnare
@@ -33,6 +46,9 @@ static var fantasma := 0              # forza del fantasma del Non Narrato tenut
 static var morti_passate: Array = []  # dove si è morti nelle partite passate (per i fantasmi pallidi)
 static var abilita: Array = []        # riga 29: abilità sbloccate
 static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (le armi si evolvono con l'uso)
+static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati (restano per sempre)
+static var reliquia := ""             # riga 30: la reliquia di questo sogno
+static var patti_sogno := 0           # riga 30: patti accettati in questo sogno (un cuore in meno, +1 da vicino ciascuno)
 static var percorso := PERCORSO       # le prove ne usano uno a parte
 static var _caricata := false
 
@@ -72,7 +88,7 @@ static func stato() -> Dictionary:
 	carica()
 	return {"livello": livello, "punti": punti, "stat": stat.duplicate(), "essenza": essenza, "resto": resto.duplicate(),
 			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true), "abilita": abilita.duplicate(),
-			"usi_armi": usi_armi.duplicate()}
+			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -89,6 +105,9 @@ static func ripristina_stato(s: Dictionary) -> void:
 	morti_passate = (s.get("morti_passate", []) as Array).duplicate(true)
 	abilita = (s.get("abilita", []) as Array).duplicate()
 	usi_armi = (s.get("usi_armi", {}) as Dictionary).duplicate()
+	sbloccati = (s.get("sbloccati", []) as Array).duplicate()
+	reliquia = String(s.get("reliquia", ""))
+	patti_sogno = int(s.get("patti_sogno", 0))
 
 
 static func raccogli_essenza(n: int) -> int:
@@ -152,7 +171,7 @@ static func chiama_fantasma() -> int:
 # Effetti delle statistiche (piccoli: la crescita è lenta).
 static func bonus_vita() -> int:
 	carica()
-	return int(stat["vita"]) / 2
+	return int(stat["vita"]) / 2 - patti_sogno   # riga 30: ogni patto toglie un cuore
 
 
 static func moltiplicatore_danno() -> float:
@@ -227,3 +246,45 @@ static func registra_uso(famiglia: String, anche_in_prova: bool = false) -> int:
 	if dopo > prima or int(usi_armi[famiglia]) % 20 == 0:
 		salva()
 	return dopo if dopo > prima else 0
+
+
+# ------------------------------------------------------------------ oggetti, reliquie, patti (riga 30)
+
+static func sbloccato(id: String) -> bool:
+	carica()
+	return BASE_SBLOCCATI.has(id) or sbloccati.has(id)
+
+
+static func trova_oggetto(caso: RandomNumberGenerator) -> String:
+	# Un'arma, un'armatura o un elmo non ancora trovato (\"\" se ormai si ha tutto); resta sbloccato per sempre.
+	carica()
+	var mancano: Array = []
+	for id: String in Equipaggiamento.OGGETTI:
+		if not sbloccato(id):
+			mancano.append(id)
+	if mancano.is_empty():
+		return ""
+	var id: String = mancano[caso.randi() % mancano.size()]
+	sbloccati.append(id)
+	salva()
+	return id
+
+
+static func nuova_reliquia(caso: RandomNumberGenerator) -> String:
+	carica()
+	var altre: Array = RELIQUIE.keys().filter(func(k: String) -> bool: return k != reliquia)
+	reliquia = altre[caso.randi() % altre.size()]
+	salva()
+	return reliquia
+
+
+static func nuovo_sogno() -> void:
+	# Reliquia e patti valgono un sogno solo.
+	carica()
+	reliquia = ""
+	patti_sogno = 0
+	salva()
+
+
+static func essenza_con_reliquia(n: int) -> int:
+	return roundi(n * 1.5) if reliquia == "moneta_sogno" else n

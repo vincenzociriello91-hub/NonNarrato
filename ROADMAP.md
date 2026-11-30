@@ -318,6 +318,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    per arma (una per famiglia) vengono con le armi trovate nel sogno (riga 30).
 30. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
     equilibrio della crescita.
+   A tappe (scelta di Claude): 30a fatta nella 0.1.92: all'inizio si hanno solo i vestiti e la spada del viandante; i
+   forzieri (sempre quello d'oro, gli altri il 30%) danno un'arma, un'armatura o un elmo nuovo che resta sbloccato per
+   sempre (con la riga 42 si dovranno portare al rifugio); la pagina "aspetto" mostra solo ciò che è trovato (col bot
+   tutto), con gli effetti nel nome. Armature ed elmi con effetti (danni presi in meno, velocità, costo della magia,
+   stamina, respiro: chi pesa rallenta). Reliquie (una per sogno, dal forziere d'oro): dente di lupo, piuma di corvo,
+   cuore di cenere, occhio chiuso, moneta del sogno, sale del lume. Altari del patto (uno nella cappella del livello di
+   prova): un cuore in meno e +1 da vicino fino al sogno nuovo. 30b: magie che crescono con l'uso, materiali dei
+   nemici e miglioramenti, bottino per grado dei mid boss e dei boss (con le righe 32, 37 e 38), equilibrio.
 31. [ ] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
 32. [ ] 8.1 Mid boss La Penitenza.
 33. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.

@@ -1500,3 +1500,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Armi: `Crescita.usi_armi`, `registra_uso(famiglia)` in `_inizia_attacco` (non col bot né nelle prove),
   `evoluzione(famiglia)` 0-2 (`EVOLUZIONE` 120/400): `Armi.attuali()` aggiunge il colpo finale ("finale": true),
   `Armi.tempo_carica` ×0,75 al livello 2. Menu: sezione "Abilità" (un pulsante per ramo). Prova `_prova_abilita`.
+
+## Armi da trovare, effetti, reliquie, patti (0.1.92, riga 30a, fase 7.3)
+
+- `Crescita.BASE_SBLOCCATI`, `sbloccati`, `sbloccato(id)`, `trova_oggetto(caso)` (forziere: d'oro sempre, gli altri 30%;
+  `contenuto["oggetto"]`). Menu aspetto: `_aggiorna_sbloccati()` disabilita ciò che manca (col bot tutto libero) e
+  scrive gli effetti nel nome. `Equipaggiamento.indossa` non è limitato (bot e prove scelgono tutto).
+- `Equipaggiamento.EFFETTI` (riduzione, velocita, magia, stamina, respiro), `effetto(nome)` (somma di ciò che si indossa;
+  nelle prove 0 se `effetti_in_prova` è falso), `descrivi_effetti(id)`. Usati in `Giocatore.subisci`/`ferita_ambiente`
+  (riduzione fino al 60%), `moltiplicatore_velocita`, `costo_magia`, stamina dell'arrampicata, respiro.
+- Reliquie `Crescita.RELIQUIE`, `reliquia` (dal forziere d'oro, `nuova_reliquia`), patti `patti_sogno` (`Altare`,
+  interagibile "Patto": `bonus_vita` -1 e +1 ai colpi da mischia ciascuno). `Crescita.nuovo_sogno()` (da
+  `Memoria.nuovo_sogno`) le scioglie. Nei livelli chiave "altari" della stanza. Prova `_prova_oggetti`.

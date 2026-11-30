@@ -201,6 +201,7 @@ var _t_raffica := 0.0
 var _tiro_alternato := false        # accessibilità "premi una volta": il tiro si carica senza tenere premuto
 var _resto_danni := 0.0             # accessibilità "danni ricevuti": le frazioni di danno si sommano
 var _resto_maestria := 0.0          # riga 27: contro chi conosci bene ogni tanto un punto in più
+var _uccisi_reliquia := 0
 var _furia := false                 # riga 29: dopo un nemico battuto (abilità "furia") il colpo seguente fa +1
 var _contrattacco := false          # riga 29: dopo un colpo evitato (abilità "contrattacco") il seguente fa +1
 const MAESTRIA_DANNO := 0.15        # per livello di maestria: un colpo su sette in più al primo, quasi uno su due al terzo
@@ -463,7 +464,7 @@ func _normale(delta: float, a_terra: bool) -> void:
 			set_collision_mask_value(2, false)
 			position.y += 2.0
 		else:
-			velocity.y = -SALTO
+			velocity.y = -SALTO * (1.06 if Crescita.reliquia == "piuma_corvo" else 1.0)   # riga 30
 			_conta("salti")
 			_polvere(5)
 			# Slancio: un attimo allungato verso l'alto (lo schiacciamento lo fa l'atterraggio).
@@ -736,6 +737,9 @@ func _colpisci() -> void:
 				_resto_maestria -= 1.0
 				danno += 1   # riga 27: lo conosci, sai dove colpirlo
 				Rapporto.conta("colpi_da_maestria")
+			danno += Crescita.patti_sogno   # riga 30: il patto
+			if Crescita.reliquia == "dente_lupo" and nemico.vita >= nemico._vita_massima:
+				danno += 1
 			if _furia or _contrattacco:
 				danno += 1
 				Rapporto.conta("colpi_furia" if _furia else "contrattacchi")
@@ -746,6 +750,10 @@ func _colpisci() -> void:
 			riuscito = nemico.subisci(danno, global_position, float(_colpo_ora["spinta"]), "mischia", dettagli)
 			if riuscito and nemico.stato == Nemico.Stato.MORTO and Crescita.ha("furia"):
 				_furia = true
+			if riuscito and nemico.stato == Nemico.Stato.MORTO and Crescita.reliquia == "cuore_cenere":
+				_uccisi_reliquia += 1
+				if _uccisi_reliquia % 8 == 0:
+					cura(1)
 		else:
 			riuscito = chi.subisci(danno, global_position, float(_colpo_ora["spinta"]))
 		if deviato:
@@ -1113,7 +1121,7 @@ func _dote_magia(chiave: String) -> float:
 
 
 func costo_magia(caricata: bool = false) -> float:
-	return (COSTO_MAGIA_CARICA if caricata else COSTO_MAGIA) * _dote_magia("magia_costo") * Crescita.risparmio_magia()
+	return (COSTO_MAGIA_CARICA if caricata else COSTO_MAGIA) * _dote_magia("magia_costo") * Crescita.risparmio_magia() * (1.0 - Equipaggiamento.effetto("magia"))
 
 
 func puo_tirare(arma: String = "") -> bool:
@@ -1323,7 +1331,9 @@ func bevi(tipo: String, taglia: String) -> void:
 	# Ogni pozione aggiunge forza e secondi all'effetto dello stesso tipo già in corso.
 	if stato == Stato.MORTO or not Bottino.TIPI_POZIONE.has(tipo):
 		return
-	var t: Array = POZIONE_TAGLIE.get(taglia, POZIONE_TAGLIE["piccola"])
+	var t: Array = (POZIONE_TAGLIE.get(taglia, POZIONE_TAGLIE["piccola"]) as Array).duplicate()
+	if Crescita.reliquia == "sale_lume":
+		t[1] = float(t[1]) * 1.5   # riga 30: le pozioni durano di più
 	var e: Dictionary = effetti.get(tipo, {"forza": 0.0, "tempo": 0.0, "durata": 0.0})
 	var sommato := float(e["tempo"]) > 0.0
 	e["forza"] = minf(EFFETTO_FORZA_MAX, float(e["forza"]) + float(t[0]))
@@ -1350,7 +1360,8 @@ func forza_effetto(tipo: String) -> float:
 
 
 func moltiplicatore_velocita() -> float:
-	return (1.0 + minf(VELOCITA_POZIONE_MASSIMA, VELOCITA_PER_FORZA * forza_effetto("velocita"))) * Crescita.moltiplicatore_velocita()
+	return (1.0 + minf(VELOCITA_POZIONE_MASSIMA, VELOCITA_PER_FORZA * forza_effetto("velocita"))) * Crescita.moltiplicatore_velocita() \
+			* (1.0 + Equipaggiamento.effetto("velocita"))
 
 
 func vita_massima() -> int:
@@ -1509,7 +1520,7 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 				_contrattacco = true
 		return false
 	# Accessibilità "danni ricevuti": si toglie solo la parte scelta (0 = invincibile); le frazioni si sommano.
-	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto())   # riga 23
+	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto()) * (1.0 - clampf(Equipaggiamento.effetto("riduzione"), 0.0, 0.6))   # righe 23 e 30
 	_resto_danni += float(danno) * quota
 	var tolti := floori(_resto_danni + 0.0001)
 	_resto_danni -= tolti
@@ -1669,7 +1680,7 @@ func _arrampicata(delta: float) -> void:
 	velocity.y = su_giu * ARRAMPICATA_VELOCITA * moltiplicatore_velocita() * profilo_scalata(_fase_scalata)
 	var spesa := STAMINA_SCALA if absf(su_giu) > 0.1 else STAMINA_APPESO
 	if not Impostazioni.leggi("acc/stamina_infinita"):
-		stamina = maxf(0.0, stamina - spesa * Crescita.risparmio_stamina() * delta)
+		stamina = maxf(0.0, stamina - spesa * Crescita.risparmio_stamina() * (1.0 - Equipaggiamento.effetto("stamina")) * delta)
 	var zona: Dictionary = _stanza().zona_scalabile(global_position + Vector2(0.0, -ALTO.y * 0.5))
 	if Input.is_action_just_pressed("salta"):
 		# Salto dal muro: sempre lontano dalla parete (costa stamina).
@@ -1918,7 +1929,7 @@ func _aggiorna_fiato(delta: float) -> void:
 		respiro = minf(RESPIRO_MASSIMO, respiro + RESPIRO_RECUPERO * delta)
 	if sott_acqua and stato != Stato.MORTO and not in_sacca:
 		if not Impostazioni.leggi("acc/respiro_infinito"):
-			respiro = maxf(0.0, respiro - RESPIRO_CONSUMO * delta)
+			respiro = maxf(0.0, respiro - RESPIRO_CONSUMO * (1.0 - Equipaggiamento.effetto("respiro")) * delta)
 		if respiro <= 0.0:
 			_t_annega += delta
 			if _t_annega >= ANNEGA_OGNI:
@@ -1938,7 +1949,7 @@ func ferita_ambiente(danno: int, causa: String) -> void:
 	# Danno senza spinta (annegamento): stessa regola dei "danni ricevuti" e della protezione dopo un colpo.
 	if stato == Stato.MORTO or _t_protetto > 0.0:
 		return
-	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto())   # riga 23
+	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto()) * (1.0 - clampf(Equipaggiamento.effetto("riduzione"), 0.0, 0.6))   # righe 23 e 30
 	_resto_danni += float(danno) * quota
 	var tolti := floori(_resto_danni + 0.0001)
 	_resto_danni -= tolti

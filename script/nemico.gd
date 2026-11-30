@@ -4561,5 +4561,7 @@ func _vista_efficace(g: Giocatore) -> float:
 	var st := get_parent() as Stanza
 	if st != null and is_instance_valid(g) and not st.illuminato(g.global_position) and not st.illuminato(global_position):
 		vista *= VISTA_AL_BUIO
+	if Crescita.reliquia == "occhio_chiuso":
+		vista *= 0.8   # riga 30
 	return vista
 

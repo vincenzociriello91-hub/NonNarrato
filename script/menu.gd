@@ -371,6 +371,7 @@ func _costruisci_aspetto(sinistra: VBoxContainer, colonna: VBoxContainer) -> voi
 		for id: String in Equipaggiamento.oggetti_del_posto(posto):
 			oggetto.add_item(Equipaggiamento.nome(id))
 			oggetto.set_item_metadata(oggetto.item_count - 1, id)
+		_oggetti_menu[posto] = oggetto
 		oggetto.item_selected.connect(func(i: int) -> void:
 			Equipaggiamento.indossa(posto, String(oggetto.get_item_metadata(i))))
 		riga.add_child(oggetto)
@@ -915,6 +916,7 @@ func _testi_informativi() -> void:
 	(_info["grafica"] as Label).text = testo_grafica
 	(_info["dispositivo"] as Label).text = _testo_dispositivo()
 	_testi_crescita()
+	_aggiorna_sbloccati()
 	var lette := Memoria.abitudini_lette()
 	(_info["abitudini"] as Label).text = "\n".join(lette) if not lette.is_empty() else "Ancora niente: i tuoi movimenti non hanno un'abitudine che spicca."
 	var uscite := {"altoparlante": "altoparlante del telefono", "cuffie": "cuffie con il filo", "bluetooth": "dispositivo Bluetooth",
@@ -934,6 +936,21 @@ func _testi_informativi() -> void:
 
 
 var _crescita_pulsanti := {}
+var _oggetti_menu := {}
+
+
+func _aggiorna_sbloccati() -> void:
+	# Riga 30: nella pagina "aspetto" si sceglie solo fra ciò che è già stato trovato (col bot tutto); gli effetti nel nome.
+	for posto: String in _oggetti_menu:
+		var o: OptionButton = _oggetti_menu[posto]
+		for i in o.item_count:
+			var id := String(o.get_item_metadata(i))
+			var libero := Crescita.sbloccato(id) or Dispositivo.bot_attivo
+			var effetti := Equipaggiamento.descrivi_effetti(id)
+			o.set_item_text(i, (Equipaggiamento.nome(id) + (" (%s)" % effetti if effetti != "" else "")) if libero else "— da trovare nel sogno —")
+			o.set_item_disabled(i, not libero)
+
+
 var _abilita_pulsanti := {}
 
 
@@ -955,6 +972,10 @@ func _testi_crescita() -> void:
 		return
 	var testo := "Livello %d · essenza %d su %d" % [Crescita.livello, Crescita.essenza, Crescita.costo_livello()]
 	testo += " · punti da assegnare: %d" % Crescita.punti if Crescita.punti > 0 else ""
+	if Crescita.reliquia != "":
+		testo += "\nReliquia: %s — %s" % Crescita.RELIQUIE[Crescita.reliquia]
+	if Crescita.patti_sogno > 0:
+		testo += "\nPatti: %d (un cuore in meno e +%d da vicino, fino al prossimo sogno)" % [Crescita.patti_sogno, Crescita.patti_sogno]
 	if Crescita.fantasma > 0:
 		testo += "\nIl fantasma del Non Narrato ti aspetta: chiamalo col tasto Fantasma (G)."
 	(_info["crescita"] as Label).text = testo

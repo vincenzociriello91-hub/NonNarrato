@@ -3021,6 +3021,8 @@ func _bottino() -> void:
 	await _scatta("mimic")
 	if mimic == null:
 		return
+	# Contate da qui: una pozione lasciata dal mimic può finire sotto i piedi del bot e bersi prima della raccolta.
+	var bevute_mimic := Rapporto.contatore("pozioni_bevute")
 	await _affronta(mimic)
 	for i in 6:
 		if not is_instance_valid(mimic) or mimic.stato == Nemico.Stato.MORTO or _g().stato == Giocatore.Stato.MORTO:
@@ -3033,15 +3035,14 @@ func _bottino() -> void:
 	var migliori := lasciato.filter(func(v: Dictionary) -> bool: return v["cosa"] == "pozione" and v["taglia"] in ["media", "grande"])
 	_verifica("bottino: il mimic si batte", battuto, "vita %d" % (mimic.vita if is_instance_valid(mimic) else -1))
 	_verifica("bottino: il mimic lascia pozioni migliori", migliori.size() >= 2, str(lasciato))
-	bevute = Rapporto.contatore("pozioni_bevute")
 	var punto := mimic.global_position if is_instance_valid(mimic) else _g().global_position
 	await _fotogrammi(30)
 	await _raccogli_vicini(punto, 200.0)
 	if _interrotta(stanza_fase):
 		return
 	# Almeno le due promesse (una può finire vicino a una trappola, dove il bot non va a prenderla).
-	_verifica("bottino: le pozioni del mimic si raccolgono", Rapporto.contatore("pozioni_bevute") >= bevute + mini(2, migliori.size()),
-			"bevute %d" % (Rapporto.contatore("pozioni_bevute") - bevute))
+	_verifica("bottino: le pozioni del mimic si raccolgono", Rapporto.contatore("pozioni_bevute") >= bevute_mimic + mini(2, migliori.size()),
+			"bevute %d" % (Rapporto.contatore("pozioni_bevute") - bevute_mimic))
 	await _scatta("pozioni_in_corso")
 	await _principale.ricomincia_con_velo("La stanza torna com'era")
 	await _fotogrammi(30)

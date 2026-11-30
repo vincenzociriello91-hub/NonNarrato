@@ -390,6 +390,8 @@ func _costruisci_livello() -> void:
 		aggiungi_veggente(v)
 	for ar: Dictionary in livello.get("arene", []):
 		aggiungi_arena(ar)
+	for al: Vector2 in livello.get("altari", []):
+		aggiungi_altare(al)
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
@@ -2253,6 +2255,13 @@ func rivela_finti(secondi: float) -> int:
 			(f as Finto).rivela(secondi)
 			quanti += 1
 	return quanti
+
+
+func aggiungi_altare(dove: Vector2) -> Altare:
+	var a := Altare.new()
+	a.position = dove
+	add_child(a)
+	return a
 
 
 func aggiungi_arena(d: Dictionary) -> Arena:

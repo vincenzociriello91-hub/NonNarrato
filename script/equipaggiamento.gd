@@ -80,6 +80,20 @@ const OGGETTI := {
 	"grimorio": ["mano_sinistra", "Grimorio", ["Mago__Spellbook"]],
 }
 
+# Riga 30: effetti sul combattimento (prima erano solo aspetto). riduzione = parte dei danni tolta; velocita = in più o in
+# meno; magia = costo in meno; stamina e respiro = consumo in meno. Piccoli e con un prezzo: chi pesa rallenta.
+const EFFETTI := {
+	"elmo_cavaliere": {"riduzione": 0.15, "velocita": -0.03}, "elmo_cornuto": {"riduzione": 0.1},
+	"elmo_sepolti": {"riduzione": 0.1, "respiro": 0.2}, "cappuccio_sepolti": {"stamina": 0.1},
+	"cappello_eremita": {"magia": 0.15}, "cappello_negromante": {"magia": 0.1, "riduzione": 0.05},
+	"corazza_cavaliere": {"riduzione": 0.2, "velocita": -0.05}, "pelliccia_barbaro": {"riduzione": 0.1},
+	"veste_eremita": {"magia": 0.1}, "bracciali_cavaliere": {"riduzione": 0.05},
+	"gambali_cavaliere": {"riduzione": 0.05}, "stivali_barbaro": {"velocita": 0.04},
+	"mantello_barbaro": {"stamina": 0.1}, "mantello_eremita": {"magia": 0.05}, "mantello_sepolti": {"respiro": 0.3},
+	"mantello_cavaliere": {"riduzione": 0.05},
+}
+var effetti_in_prova := false   # nelle prove gli effetti valgono solo se la prova li chiede (i danni esatti cambierebbero)
+
 # Colori: tingono la texture nello shader della figura. id -> [nome, colore, saturazione, luminosità]
 const COLORI := {
 	"naturale": ["Naturale", Color(1, 1, 1), 1.0, 1.0],
@@ -177,6 +191,27 @@ func _predefiniti() -> void:
 	colori = {}
 	for posto in POSTI:
 		colori[posto] = "naturale"
+
+
+func effetto(nome_effetto: String) -> float:
+	# La somma di quell'effetto in ciò che si indossa.
+	if Dispositivo.in_prova and not effetti_in_prova:
+		return 0.0
+	var somma := 0.0
+	for posto: String in indossati:
+		somma += float((EFFETTI.get(String(indossati[posto]), {}) as Dictionary).get(nome_effetto, 0.0))
+	return somma
+
+
+func descrivi_effetti(id: String) -> String:
+	var e: Dictionary = EFFETTI.get(id, {})
+	var parti: Array = []
+	var nomi := {"riduzione": "danni presi", "velocita": "velocità", "magia": "costo della magia", "stamina": "stamina", "respiro": "respiro"}
+	for k: String in e:
+		var v := float(e[k])
+		var segno := "-" if k != "velocita" or v < 0.0 else "+"
+		parti.append("%s %s%d%%" % [nomi[k], segno, roundi(absf(v) * 100.0)])
+	return ", ".join(parti)
 
 
 func oggetti_del_posto(posto: String) -> Array:

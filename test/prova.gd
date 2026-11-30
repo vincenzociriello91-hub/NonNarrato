@@ -2233,6 +2233,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_impara(g)
 	await _prova_crescita(g)
 	await _prova_abilita(g)
+	await _prova_oggetti(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -6101,3 +6102,49 @@ func _prova_abilita(g: Giocatore) -> void:
 			fuori_ordine and primo and altro_ramo and faretra and punti_ok and nuova == 1 and colpi1 == colpi0 + 1 and carica1 < carica0,
 			"fuori ordine rifiutata %s, portata %s, faretra %s/%s, punti %s, evoluta %d, colpi %d -> %d, carica %.2f -> %.2f" % [
 			fuori_ordine, primo, altro_ramo, faretra, punti_ok, nuova, colpi0, colpi1, carica0, carica1])
+
+
+func _prova_oggetti(g: Giocatore) -> void:
+	# Riga 30a (fase 7.3): all'inizio si ha poco; i forzieri danno armi e armature nuove (restano); le armature hanno
+	# effetti (una corazza toglie il 20% dei danni e rallenta); la reliquia cambia le regole fino al sogno nuovo; il patto
+	# toglie un cuore e dà +1 da vicino.
+	var vera := Crescita.stato()
+	var aspetto := Equipaggiamento.stato()
+	Crescita.ripristina_stato({})
+	var base := Crescita.sbloccato("spada_viandante") and not Crescita.sbloccato("spadone")
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 7
+	var trovato := Crescita.trova_oggetto(caso)
+	var resta := trovato != "" and Crescita.sbloccato(trovato)
+	Equipaggiamento.effetti_in_prova = true
+	Equipaggiamento.indossa("busto", "corazza_cavaliere")
+	var rid := Equipaggiamento.effetto("riduzione")
+	var lento := g.moltiplicatore_velocita() < 1.0
+	g.vita = g.vita_massima()
+	g.set("_resto_danni", 0.0)
+	var tolti := 0
+	for i in 10:
+		var v := g.vita
+		g.set("_t_protetto", 0.0)
+		g.subisci(1, g.global_position + Vector2(20, 0), 0.0, null)
+		tolti += v - g.vita
+		g.vita = g.vita_massima()
+	Equipaggiamento.effetti_in_prova = false
+	Equipaggiamento.ripristina_stato(aspetto)
+	Crescita.nuova_reliquia(caso)
+	var con_reliquia := Crescita.reliquia != ""
+	var v0 := g.vita_massima()
+	var altare: Node = _principale.stanza.aggiungi_altare(g.global_position + Vector2(30, 0))
+	await _fotogrammi(20)
+	await _scatta("altare")
+	altare.interagisci(g)
+	var patto: bool = g.vita_massima() == v0 - 1 and Crescita.patti_sogno == 1 and not altare.puo_interagire()
+	Crescita.nuovo_sogno()
+	var sciolti := Crescita.reliquia == "" and Crescita.patti_sogno == 0 and g.vita_massima() == v0
+	altare.queue_free()
+	Crescita.ripristina_stato(vera)
+	Crescita.salva()
+	_verifica("oggetti: si trovano e restano, la corazza toglie il 20% dei danni e rallenta, reliquia e patto durano un sogno",
+			base and resta and is_equal_approx(rid, 0.2) and lento and tolti == 8 and con_reliquia and patto and sciolti,
+			"base %s, trovato %s, riduzione %.2f, lento %s, 10 colpi tolgono %d, reliquia %s, patto %s, sciolti %s" % [base, trovato, rid,
+			lento, tolti, con_reliquia, patto, sciolti])

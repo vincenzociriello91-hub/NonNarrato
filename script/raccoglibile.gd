@@ -121,7 +121,7 @@ func _su_corpo(corpo: Node2D) -> void:
 		return
 	if cosa == "essenza":
 		_preso = true
-		var livelli := Crescita.raccogli_essenza(quante)
+		var livelli := Crescita.raccogli_essenza(Crescita.essenza_con_reliquia(quante))
 		Rapporto.conta("essenza_raccolta", quante)
 		Effetti.scoppio(get_parent(), global_position + Vector2(0, -8), Color(0.8, 0.8, 1.0), 8, 50.0, 0.4, -60.0)
 		if livelli > 0:

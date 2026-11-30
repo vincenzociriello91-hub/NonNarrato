@@ -44,7 +44,7 @@
 		{"nome": "cappella", "tipo": "frammento", "largo": 768, "alto": 480, "uscite": {"sx": 432, "dx": 432},
 			"blocchi": [[0, 432, 768, 96], [320, 384, 128, 48]], "piattaforme": [],
 			"torce": [[200, 360], [568, 360]], "arredi": [["candele", 290, 432], ["candele", 478, 432], ["libri", 600, 432]],
-			"nemici": [], "forzieri": [[384, 384]]},
+			"nemici": [], "forzieri": [[384, 384]], "altari": [[120, 432]]},
 		{"nome": "uscita_arco", "tipo": "uscita", "largo": 768, "alto": 480, "uscite": {"sx": 432},
 			"blocchi": [[0, 432, 768, 96]], "piattaforme": [],
 			"torce": [[220, 360], [440, 360]], "arredi": [["piedistallo", 540, 432], ["statua", 540, 420]],

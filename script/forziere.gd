@@ -75,6 +75,10 @@ func interagisci(g: Node) -> void:
 		oggetti.append(Bottino.descrizione(voce))
 	if contenuto.has("colore"):
 		oggetti.append("nuovo colore: %s" % Equipaggiamento.COLORI[contenuto["colore"]][0])
+	if contenuto.has("oggetto"):
+		oggetti.append("trovato: %s" % Equipaggiamento.nome(String(contenuto["oggetto"])))
+	if contenuto.has("reliquia"):
+		oggetti.append("reliquia: %s (%s)" % Crescita.RELIQUIE[String(contenuto["reliquia"])])
 	var righe: Array = []
 	if not oggetti.is_empty():
 		var riga := " · ".join(oggetti)
@@ -129,6 +133,15 @@ func _premio(g: Node) -> Dictionary:
 			dati["dardi"] = presi_dardi
 		if prese_frecce > 0:
 			dati["frecce"] = prese_frecce
+	# Riga 30: a volte un'arma, un'armatura o un elmo nuovo (resta sbloccato); il forziere d'oro dà una reliquia.
+	if giocatore != null and (oro or _caso.randf() < 0.3):
+		var nuovo := Crescita.trova_oggetto(_caso)
+		if nuovo != "":
+			dati["oggetto"] = nuovo
+			Rapporto.conta("oggetti_trovati")
+	if giocatore != null and oro:
+		dati["reliquia"] = Crescita.nuova_reliquia(_caso)
+		Rapporto.conta("reliquie_trovate")
 	if not pozioni.is_empty():
 		dati["pozioni"] = pozioni
 		pozioni_uscite = Bottino.lascia(get_parent(), global_position + Vector2(0, -18), pozioni, true, _caso)

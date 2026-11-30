@@ -222,6 +222,7 @@ func lezione_arma() -> String:
 
 func nuovo_sogno() -> void:
 	sogni += 1
+	Crescita.nuovo_sogno()   # riga 30: reliquia e patti finiscono col sogno
 	for azione: String in abitudini.keys():
 		abitudini[azione] = float(abitudini[azione]) * DECADIMENTO
 	for f: String in armi.keys():

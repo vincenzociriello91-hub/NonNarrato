@@ -63,7 +63,7 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
 			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
-			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": []}
+			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": [], "altari": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -143,6 +143,8 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 				voce["stringe"] = {"lato": int(st["lato"]), "x": o.x + float(st["x"]), "fino": o.x + float(st["fino"]),
 						"velocita": float(st.get("velocita", 8.0))}
 			l["arene"].append(voce)
+		for alt: Array in s.get("altari", []):
+			l["altari"].append(o + Vector2(alt[0], alt[1]))
 		for vg: Array in s.get("veggenti", []):
 			l["veggenti"].append(o + Vector2(vg[0], vg[1]))
 		for sc: Array in s.get("sacche", []):
