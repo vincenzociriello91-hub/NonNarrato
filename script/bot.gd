@@ -1905,7 +1905,7 @@ func _contro_pipistrello(n: Nemico, puo_tirare: bool) -> bool:
 		var posto := _sotto_o_sopra(n)
 		if posto != Vector2.INF:
 			var arrivato := await _vai_a(posto, 12.0)
-			if not arrivato:
+			if not arrivato and is_instance_valid(n):   # nel frattempo può essere morto (0.1.89: istanza già liberata)
 				# Non ci si arriva da qui: lo si lascia stare per un po' (0.1.81: 133 s fermo sullo zoccolo della torre a
 				# riprovare un pipistrello appeso irraggiungibile).
 				_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 30
