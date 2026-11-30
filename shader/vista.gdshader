@@ -132,7 +132,7 @@ vec3 nitido(sampler2D tex, vec2 uv) {
 vec3 colori_del_film(vec3 c, vec2 uv) {
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	c *= mix(vec3(0.86, 0.93, 1.1), vec3(1.07, 1.0, 0.9), smoothstep(0.12, 0.65, l));   // ombre fredde, luci calde
-	c = mix(vec3(l), c, 0.88);                                                          // colori più uniformi
+	c = mix(vec3(l), c, 0.8);   // riga 12b: base più spenta, l'accento della zona spicca                                                          // colori più uniformi
 	vec2 d = uv - 0.5;
 	c *= 1.0 - dot(d, d) * 0.6;                                                         // bordi più scuri
 	return c;

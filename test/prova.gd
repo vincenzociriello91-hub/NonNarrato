@@ -2189,6 +2189,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_gigante(g)
 	await _prova_arpia(g)
 	await _prova_taglio(g)
+	await _prova_atmosfera_zone(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -4998,6 +4999,36 @@ func _prova_taglio(g: Giocatore) -> void:
 			"taglio %s, uguale %s, senza luci %s" % [t != null, uguale, senza_luci])
 	n.queue_free()
 	await _fotogrammi(5)
+
+
+func _prova_atmosfera_zone(g: Giocatore) -> void:
+	# Riga 12b: una tinta d'accento per zona nella nebbia, cenere che cade, corvi che volano via quando ti avvicini.
+	var st: Stanza = _principale.stanza
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	await _fotogrammi(20)
+	var cripta := st.zona_tinta
+	await _sposta(Vector2(1700, Stanza.PAVIMENTO), 1)
+	await _fotogrammi(20)
+	var galleria := st.zona_tinta
+	var colore: Color = ((st._nebbie[0] as ColorRect).material as ShaderMaterial).get_shader_parameter("colore")
+	await _fotogrammi(120)
+	colore = ((st._nebbie[0] as ColorRect).material as ShaderMaterial).get_shader_parameter("colore")
+	_verifica("atmosfera: la nebbia prende la tinta della zona (cripta blu, galleria brace)",
+			cripta == "cripta" and galleria == "galleria" and colore.r > colore.b,
+			"%s -> %s, colore %s" % [cripta, galleria, colore])
+	var cenere := st.get_node_or_null("Cenere") as CPUParticles2D
+	_verifica("atmosfera: cade la cenere", cenere != null and cenere.amount > 0 and cenere.emitting, str(cenere != null))
+	var corvi := get_tree().get_nodes_in_group("corvi")
+	var c := Corvo.new()
+	c.position = g.global_position + Vector2(200.0, 0.0)
+	st.add_child(c)
+	await _fotogrammi(5)
+	var posato := not c.in_volo
+	c.global_position = g.global_position + Vector2(60.0, 0.0)
+	await _fotogrammi(10)
+	_verifica("atmosfera: ci sono corvi posati e volano via quando ti avvicini", corvi.size() >= 1 and posato and c.in_volo,
+			"corvi %d, posato %s, in volo %s" % [corvi.size(), posato, c.in_volo])
+	await _fotogrammi(10)
 
 
 func _prova_figure_composte(g: Giocatore) -> void:

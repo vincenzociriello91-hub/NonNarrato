@@ -85,6 +85,7 @@ const RAGGIO_TORCIA := 250.0
 const FIAMMA_TORCIA := 14.0   # altezza della fiamma sopra il piede della torcia (0.1.45: torcia in scala, alta 13 px)
 const ENERGIA_TORCIA := 2.3
 const PULVISCOLO := 170
+const CENERE := 40               # fiocchi di cenere che cadono (riga 12b)
 # Sotterraneo (0.1.18): da y 600 (sotto il pavimento) a 1300, da x 0 a 1344.
 const SOTTO := 600
 const PAVIMENTO_SOTTO := 1040
@@ -157,6 +158,11 @@ var _mondo: StaticBody2D
 var _torce: Array = []
 const MURO_FONDO := "muro_fondo"   # gruppo: ciò che riceve le ombre corte di muri e pilastri
 var _nebbie: Array = []
+# Riga 12b (guida di stile): una sola tinta d'accento per zona, nella nebbia e nel pulviscolo. La cripta è blu notte, la
+# galleria (le fiaccole, il tesoro) arancio di brace spenta, il sotterraneo (l'acqua ferma, il Dormiente vicino) verde malato.
+const COLORI_ZONA := {"cripta": Color(0.30, 0.36, 0.58), "galleria": Color(0.50, 0.36, 0.26), "sotterraneo": Color(0.26, 0.44, 0.34)}
+var zona_tinta := ""
+var _cenere: CPUParticles2D
 var _pulviscolo: CPUParticles2D
 var _rett_solidi: Array[Rect2] = []   # blocchi di pietra (i raggi non escono da una finestra coperta)
 var raggi: Array[Node2D] = []         # raggi di luce dalle finestre (0.1.36)
@@ -205,6 +211,7 @@ func _ready() -> void:
 	_atmosfera()
 	_raggi()
 	_primo_piano()
+	_corvi()
 	Dispositivo.profilo_cambiato.connect(_applica_profilo)
 	_applica_profilo()
 
@@ -228,11 +235,42 @@ func _process(delta: float) -> void:
 	if _t_luci <= 0.0:
 		_t_luci = 0.25
 		_aggiorna_luci()
+		_tinta_per_zona()
 	_controlla_ondate(delta)
 	_zona_telecamera()
 	if not _stanza_vista.is_empty():
 		var t: Array = _tempi_stanze.get(_stanza_vista["nome"], [0.0, 0, 0.0])
 		_tempi_stanze[_stanza_vista["nome"]] = [float(t[0]) + delta, int(t[1]) + 1, maxf(float(t[2]), delta)]
+
+
+func zona_di(punto: Vector2) -> String:
+	if not livello.is_empty():
+		return "cripta"   # i livelli hanno il loro tema (oggi tutti cripta)
+	if sotto_terra or (punto.y > float(PAVIMENTO) + 20.0 and punto.x < LARGHEZZA_SOTTO):
+		return "sotterraneo"
+	return "cripta" if punto.x < CRIPTA else "galleria"
+
+
+func _tinta_per_zona(subito: bool = false) -> void:
+	if not is_instance_valid(giocatore):
+		return
+	var zona := zona_di(giocatore.global_position)
+	if zona == zona_tinta:
+		return
+	zona_tinta = zona
+	var c: Color = COLORI_ZONA[zona]
+	for velo: ColorRect in _nebbie:
+		var m := velo.material as ShaderMaterial
+		var letto: Variant = m.get_shader_parameter("colore")
+		var da: Color = letto if letto != null else COLORI_ZONA["cripta"]   # mai impostato: il valore di serie dello shader
+		if subito:
+			m.set_shader_parameter("colore", c)
+		else:
+			var tw := velo.create_tween()
+			tw.tween_method(func(x: Color) -> void: m.set_shader_parameter("colore", x), da, c, 1.6)
+	var luce := c.lerp(Color.WHITE, 0.55)
+	if is_instance_valid(_pulviscolo):
+		_pulviscolo.color = Color(luce, _pulviscolo.color.a)
 
 
 func _zona_telecamera() -> void:
@@ -330,6 +368,7 @@ func _costruisci_livello() -> void:
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
+	_corvi()
 	_aggiorna_pezzi(Livello.stanza_di(livello, livello["inizio"] + Vector2(0, -20)), true)
 
 
@@ -1608,6 +1647,31 @@ func _crea_giocatore(dove: Vector2 = INIZIO) -> void:
 	giocatore.limiti(Rect2i(estensione()))
 
 
+const CORVI := 4   # quanti corvi posati per stanza (riga 12b)
+
+
+func _corvi() -> void:
+	# Su piani rialzati e larghi abbastanza (non il pavimento, dove si combatte), lontano dall'inizio; col seme del sogno.
+	var caso := RandomNumberGenerator.new()
+	caso.seed = int(Memoria.sogni) * 7919 + 13
+	var adatti: Array = []
+	var inizio := giocatore.global_position if is_instance_valid(giocatore) else Vector2.ZERO
+	for sup: Dictionary in superfici_qui():
+		var largo := float(sup["x1"]) - float(sup["x0"])
+		var x := (float(sup["x0"]) + float(sup["x1"])) * 0.5
+		if largo < 60.0 or sup.get("isolata", false) or sup.has("condizione") or String(sup.get("id", "")).contains("pavimento"):
+			continue
+		if Vector2(x, float(sup["y"])).distance_to(inizio) < 200.0:
+			continue
+		adatti.append(sup)
+	for k in mini(CORVI, adatti.size()):
+		var sup: Dictionary = adatti.pop_at(caso.randi() % adatti.size())
+		var corvo := Corvo.new()
+		corvo.position = Vector2(caso.randf_range(float(sup["x0"]) + 16.0, float(sup["x1"]) - 16.0), float(sup["y"]))
+		corvo.verso = 1 if caso.randf() < 0.5 else -1
+		add_child(corvo)
+
+
 func _atmosfera() -> void:
 	var nuvola: Texture2D = load("res://arte/ambiente/rumore.png")
 	var shader: Shader = load("res://shader/nebbia.gdshader")
@@ -1659,6 +1723,29 @@ func _atmosfera() -> void:
 	_pulviscolo.light_mask = 0
 	_pulviscolo.z_index = 25
 	add_child(_pulviscolo)
+	_cenere = CPUParticles2D.new()
+	_cenere.name = "Cenere"
+	_cenere.position = Vector2(zona.get_center().x, zona.position.y)
+	_cenere.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_cenere.emission_rect_extents = Vector2(zona.size.x * 0.5, 4.0)
+	_cenere.amount = Effetti.quantita(CENERE)
+	_cenere.lifetime = maxf(8.0, zona.size.y / 14.0)
+	_cenere.preprocess = _cenere.lifetime
+	_cenere.direction = Vector2(0.15, 1.0)
+	_cenere.spread = 12.0
+	_cenere.initial_velocity_min = 9.0
+	_cenere.initial_velocity_max = 16.0
+	_cenere.gravity = Vector2(0, 1.5)
+	_cenere.angular_velocity_min = -40.0
+	_cenere.angular_velocity_max = 40.0
+	_cenere.scale_amount_min = 1.0
+	_cenere.scale_amount_max = 2.0
+	_cenere.color = Color(0.62, 0.6, 0.62, 0.7)
+	_cenere.color_ramp = respiro
+	_cenere.light_mask = Effetti.L_DAVANTI
+	_cenere.z_index = 24
+	add_child(_cenere)
+	_tinta_per_zona(true)
 
 
 func _raggi() -> void:
@@ -1871,6 +1958,8 @@ func _applica_profilo() -> void:
 		primo.visible = profilo.get("primo_piano", true)
 	if _pulviscolo != null:
 		_pulviscolo.amount = Effetti.quantita(PULVISCOLO)
+	if _cenere != null:
+		_cenere.amount = Effetti.quantita(CENERE)
 	_aggiorna_luci()
 
 

@@ -22,6 +22,16 @@ void fragment() {
 	c.a = max(c.a, bordo * 0.75);
 	float luce = sin(p.x * 0.05 + p.y * 0.08 + TIME) * sin(p.x * 0.07 - p.y * 0.05 - TIME * 0.7);
 	c.rgb += vec3(0.03, 0.05, 0.06) * max(luce, 0.0);
+	// Riga 12b: una fascia di luce fredda appena sotto il pelo, con riflessi che si muovono (la vasca era un buco nero).
+	float sotto = p.y - onda;
+	float fascia = 1.0 - smoothstep(3.0, 46.0, sotto);
+	float guizzi = 0.5 + 0.5 * sin(p.x * 0.31 + TIME * 1.7) * sin(p.x * 0.13 - TIME * 0.9 + sotto * 0.2);
+	c.rgb += vec3(0.10, 0.17, 0.21) * fascia * (0.55 + 0.45 * guizzi);
+	// Schiuma dove l'acqua tocca i muri: pochi pixel chiari che respirano sul pelo.
+	float muro = max(1.0 - smoothstep(0.0, 7.0, p.x), 1.0 - smoothstep(0.0, 7.0, misura.x - p.x));
+	float schiuma = muro * (1.0 - smoothstep(0.0, 9.0, sotto)) * (0.6 + 0.4 * sin(TIME * 2.3 + p.y * 0.7));
+	c.rgb = mix(c.rgb, vec3(0.72, 0.8, 0.84), schiuma * 0.6);
+	c.a = max(c.a, schiuma * 0.8);
 	COLOR = c;
 }
 """
