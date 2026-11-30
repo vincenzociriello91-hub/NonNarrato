@@ -51,6 +51,8 @@ var fps_obiettivo := 60
 var stato_termico := -1          # 0 nessuno ... 6 spegnimento; -1 = non disponibile
 var margine_termico := -1.0      # 1.0 = soglia "grave"; -1 = non disponibile
 var batteria := -1
+var in_carica := false
+const BATTERIA_BASSA := 15        # riga 23: sotto questa carica (e non in carica) si risparmia come col risparmio energetico
 var riduzione_caldo := 0
 var riduzione_scatti := 0
 var letture_android := false
@@ -178,6 +180,9 @@ func _leggi_android() -> void:
 			var carica: Variant = gestore_batteria.call("getIntProperty", 4)  # BATTERY_PROPERTY_CAPACITY
 			if typeof(carica) == TYPE_INT:
 				batteria = carica
+			var carica_ora: Variant = gestore_batteria.call("isCharging")
+			if typeof(carica_ora) == TYPE_BOOL:
+				in_carica = carica_ora
 		if not info.has("poca_memoria"):
 			# Android dichiara da sé se il dispositivo è "a poca memoria".
 			var gestore_attivita: Variant = attivita.call("getSystemService", "activity")
@@ -291,10 +296,22 @@ static func consiglia_da(dati: Dictionary) -> Array:
 	return ["media", "dispositivo di fascia media"]
 
 
+static func energia_da(risparmio: int, modo: int, carica: int, caricando: bool) -> int:
+	# 1 = si risparmia: risparmio energetico, modalità gioco "batteria" o batteria sotto BATTERIA_BASSA senza caricatore.
+	# La modalità "prestazioni" scelta per il gioco vince su tutto.
+	if modo == 2:
+		return 0
+	if risparmio == 1 or modo == 3:
+		return 1
+	if carica >= 0 and carica <= BATTERIA_BASSA and not caricando:
+		return 1
+	return 0
+
+
 func aggiorna_energia(risparmio: int, modo: int) -> void:
 	# Risparmio energetico o modalità gioco "batteria": un livello in meno e 30 FPS (solo con le scelte
 	# automatiche). La modalità "prestazioni" scelta per il gioco vince sul risparmio.
-	var nuova := 1 if (risparmio == 1 or modo == 3) and modo != 2 else 0
+	var nuova := energia_da(risparmio, modo, batteria, in_carica)
 	var cambiato := risparmio != risparmio_energetico or modo != modalita_gioco
 	risparmio_energetico = risparmio
 	modalita_gioco = modo
@@ -642,6 +659,7 @@ func _controllo_periodico() -> void:
 		riduzione_caldo = nuova
 		_evento("termico", {"stato": stato_termico, "margine": snappedf(margine_termico, 0.01), "riduzione": nuova})
 		applica()
+	aggiorna_energia(risparmio_energetico, modalita_gioco)   # riga 23: la batteria che cala conta come il risparmio
 
 
 func _evento(tipo: String, dati: Dictionary) -> void:

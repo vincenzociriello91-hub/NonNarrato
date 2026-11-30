@@ -2226,6 +2226,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
+	await _prova_aiuto(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5803,3 +5804,33 @@ func _prova_arena(g: Giocatore) -> void:
 		if String(p.get("nome")).begins_with("arena_"):
 			p.queue_free()
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _prova_aiuto(g: Giocatore) -> void:
+	# Riga 23 (fase 5.4): la modalità che aiuta toglie il 20% dei danni, +2% a ogni morte, al massimo l'80%; la batteria
+	# bassa senza caricatore fa risparmiare come il risparmio energetico (la modalità "prestazioni" vince).
+	var curva := is_equal_approx(Memoria.aiuto_per(0), 0.2) and is_equal_approx(Memoria.aiuto_per(10), 0.4) \
+			and is_equal_approx(Memoria.aiuto_per(100), 0.8)
+	var prima: Variant = Impostazioni.leggi("acc/aiuto")
+	var morti0 := Memoria.morti_con_aiuto
+	Impostazioni.scrivi("acc/aiuto", true)
+	Memoria.morti_con_aiuto = 0
+	g.vita = Giocatore.VITA_MASSIMA
+	g.set("_resto_danni", 0.0)
+	g.set("_t_protetto", 0.0)
+	var tolti := 0
+	for i in 10:
+		var v := g.vita
+		g.set("_t_protetto", 0.0)
+		g.set("_t_giustizia", 0.0)
+		g.subisci(1, g.global_position + Vector2(20, 0), 0.0, null)
+		tolti += v - g.vita
+		g.vita = Giocatore.VITA_MASSIMA
+	Impostazioni.scrivi("acc/aiuto", prima)
+	Memoria.morti_con_aiuto = morti0
+	_verifica("aiuto: la modalità che aiuta toglie il 20% dei danni e cresce con le morti fino all'80%", curva and tolti == 8,
+			"curva %s, 10 colpi da 1 tolgono %d" % [curva, tolti])
+	var e := Dispositivo.energia_da(0, 1, 10, false) == 1 and Dispositivo.energia_da(0, 1, 10, true) == 0 \
+			and Dispositivo.energia_da(0, 1, 60, false) == 0 and Dispositivo.energia_da(0, 2, 5, false) == 0 \
+			and Dispositivo.energia_da(1, 1, 90, true) == 1 and Dispositivo.energia_da(0, 0, -1, false) == 0
+	_verifica("aiuto: batteria bassa senza caricatore = risparmio, la modalità prestazioni vince", e)

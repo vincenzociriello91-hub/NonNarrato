@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — La modalità che aiuta
+
+- **Modalità che aiuta** (Impostazioni, Accessibilità): i danni che ricevi calano del 20%, e un po' di più a ogni
+  morte, fino all'80%. Una sola voce, da accendere quando vuoi.
+- **Batteria quasi scarica**: sotto il 15% (senza caricatore) il gioco abbassa da solo la grafica per durare di più.
+
 ## 0.1 — Le arene
 
 - **Arene**: in certe stanze, appena entri, grate di ferro chiudono le uscite e arrivano i nemici a ondate. Le porte

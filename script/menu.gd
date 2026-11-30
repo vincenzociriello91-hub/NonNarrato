@@ -297,6 +297,8 @@ func _costruisci_audio(p: VBoxContainer) -> void:
 
 func _costruisci_accessibilita(p: VBoxContainer) -> void:
 	_sezione(p, "Difficoltà su misura")
+	_interruttore(p, "Modalità che aiuta (danni ricevuti ridotti del %d%%, che crescono a ogni morte)" % roundi(
+			Memoria.aiuto_per(Memoria.morti_con_aiuto) * 100.0), "acc/aiuto")
 	_cursore(p, "Velocità del gioco", "acc/velocita", 0.5, 1.0, 0.1, "%d%%", false, 100.0,
 			"Rallenta tutto (nemici, trappole, personaggio) per avere più tempo per reagire.")
 	_scelta(p, "Danni ricevuti", "acc/danni", [[1.0, "Normali"], [0.75, "75%"], [0.5, "Metà"], [0.25, "Un quarto"], [0.0, "Nessuno (invincibile)"]])

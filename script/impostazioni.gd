@@ -70,6 +70,7 @@ const PREDEFINITE := {
 	"audio/pausa_attenua": true,         # in pausa la musica si abbassa
 	# --- Accessibilità
 	"acc/velocita": 1.0,                 # velocità del gioco (0,5-1)
+	"acc/aiuto": false,                  # riga 23: modalità che aiuta (danni ridotti che crescono a ogni morte)
 	"acc/danni": 1.0,                    # danni ricevuti (1, 0,75, 0,5, 0,25, 0 = invincibile)
 	"acc/mira": 1,                       # aiuto alla mira: 0 spento, 1 normale, 2 forte
 	"acc/scuotimento": 1.0,              # scosse dello schermo

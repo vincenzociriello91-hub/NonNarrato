@@ -1444,7 +1444,7 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 			Rapporto.conta("colpi_evitati")
 		return false
 	# Accessibilità "danni ricevuti": si toglie solo la parte scelta (0 = invincibile); le frazioni si sommano.
-	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0)
+	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto())   # riga 23
 	_resto_danni += float(danno) * quota
 	var tolti := floori(_resto_danni + 0.0001)
 	_resto_danni -= tolti
@@ -1498,6 +1498,8 @@ func _muori() -> void:
 		_imposta_forma(ALTO)  # sotto un soffitto basso si resta bassi anche da morti
 	stato = Stato.MORTO
 	_t_stato = 0.0
+	if bool(Impostazioni.leggi("acc/aiuto")) and not Dispositivo.bot_attivo:
+		Memoria.morte_con_aiuto()   # la modalità che aiuta cresce a ogni morte
 	_bersaglio.set_deferred("monitorable", false)
 	sprite.riproduci("morte", true)
 	Rapporto.conta("morti")
@@ -1868,7 +1870,7 @@ func ferita_ambiente(danno: int, causa: String) -> void:
 	# Danno senza spinta (annegamento): stessa regola dei "danni ricevuti" e della protezione dopo un colpo.
 	if stato == Stato.MORTO or _t_protetto > 0.0:
 		return
-	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0)
+	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto())   # riga 23
 	_resto_danni += float(danno) * quota
 	var tolti := floori(_resto_danni + 0.0001)
 	_resto_danni -= tolti

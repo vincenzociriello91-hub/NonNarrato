@@ -268,7 +268,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    schiaccia); con "custode" le porte le tiene chiuse il primo nemico; vinta l'ultima ondata le porte si riaprono.
    Stanza "arena_cripta" (tipo "arena") pronta nel livello di prova: entra in una traccia con uno slot "arena"
    (le tracce dei mondi, riga 36).
-23. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
+23. [x] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
+   Fatta nella 0.1.85: "Modalità che aiuta" (una sola voce in Accessibilità, come in Hades): danni ricevuti ridotti
+   del 20%, +2% a ogni morte con la modalità accesa, al massimo 80% (`Memoria.morti_con_aiuto`, mai azzerato); si somma
+   alle voci di prima (danni, velocità, mira, stamina e respiro infiniti, daltonismo, didascalie, contorni, lampi,
+   scosse, testi). Batteria: sotto il 15% senza caricatore il gioco risparmia come col risparmio energetico (un livello
+   in meno e 30 FPS, solo con le scelte automatiche); la modalità gioco "prestazioni" vince; il caldo lo faceva già.
 24. [ ] 6.1 Quaderno di regole per ogni personaggio.
 25. [ ] 6.2 Nemici che si comportano da gruppo.
 26. [ ] 6.3 Nemesi più profonde.

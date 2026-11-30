@@ -121,6 +121,10 @@ var sogni := 0
 var armi := {}                  # famiglia d'arma di chi gioca -> quanto la usa (con decadimento)
 var veterani := {}              # posto nella stanza -> {xp, morti, uccisioni, ondate}
 var sogni_completati := 0       # sogni finiti superando tutte le ondate
+var morti_con_aiuto := 0        # riga 23: morti con la modalità che aiuta accesa (fanno crescere l'aiuto)
+const AIUTO_BASE := 0.2
+const AIUTO_PER_MORTE := 0.02
+const AIUTO_MASSIMO := 0.8
 # Niente si cancella mai (decisione di Vincenzo, 27/11/2026): le abitudini recenti pesano di più nelle scelte,
 # ma lo storico completo resta; le nemesi che non tornano più finiscono nella cronaca, non spariscono.
 var abitudini_totali := {}      # azione -> conteggio di sempre (senza decadimento)
@@ -142,6 +146,7 @@ func _ready() -> void:
 	armi = cfg.get_value("memoria", "armi", {})
 	veterani = cfg.get_value("memoria", "veterani", {})
 	sogni_completati = int(cfg.get_value("memoria", "sogni_completati", 0))
+	morti_con_aiuto = int(cfg.get_value("memoria", "morti_con_aiuto", 0))
 	_contatore_id = int(cfg.get_value("memoria", "contatore", 0))
 	abitudini_totali = cfg.get_value("memoria", "abitudini_totali", {})
 	armi_totali = cfg.get_value("memoria", "armi_totali", {})
@@ -404,6 +409,20 @@ func veterano_morto(posto: String, xp: float, ondata: int) -> void:
 	_salva()
 
 
+static func aiuto_per(morti: int) -> float:
+	# Quanto si toglie ai danni ricevuti: 20% subito, +2% a ogni morte, al massimo 80% (come la modalità di Hades).
+	return minf(AIUTO_MASSIMO, AIUTO_BASE + AIUTO_PER_MORTE * morti)
+
+
+func riduzione_aiuto() -> float:
+	return aiuto_per(morti_con_aiuto) if bool(Impostazioni.leggi("acc/aiuto")) else 0.0
+
+
+func morte_con_aiuto() -> void:
+	morti_con_aiuto += 1
+	_salva()
+
+
 func sogno_completato() -> void:
 	sogni_completati += 1
 	_salva()
@@ -433,7 +452,7 @@ func _metti(rec: Dictionary) -> void:
 func stato() -> Dictionary:
 	return {"nemesi": nemesi.duplicate(true), "abitudini": abitudini.duplicate(), "tattiche": tattiche.duplicate(true),
 			"sogni": sogni, "contatore": _contatore_id, "armi": armi.duplicate(), "veterani": veterani.duplicate(true),
-			"sogni_completati": sogni_completati, "abitudini_totali": abitudini_totali.duplicate(),
+			"sogni_completati": sogni_completati, "abitudini_totali": abitudini_totali.duplicate(), "morti_con_aiuto": morti_con_aiuto,
 			"armi_totali": armi_totali.duplicate(), "cronaca": cronaca.duplicate(true)}
 
 
@@ -446,6 +465,7 @@ func ripristina_stato(s: Dictionary) -> void:
 	armi = (s.get("armi", {}) as Dictionary).duplicate()
 	veterani = (s.get("veterani", {}) as Dictionary).duplicate(true)
 	sogni_completati = int(s.get("sogni_completati", 0))
+	morti_con_aiuto = int(s.get("morti_con_aiuto", 0))
 	abitudini_totali = (s.get("abitudini_totali", {}) as Dictionary).duplicate()
 	armi_totali = (s.get("armi_totali", {}) as Dictionary).duplicate()
 	cronaca = (s.get("cronaca", []) as Array).duplicate(true)
@@ -517,6 +537,7 @@ func _salva() -> void:
 	cfg.set_value("memoria", "armi", armi)
 	cfg.set_value("memoria", "veterani", veterani)
 	cfg.set_value("memoria", "sogni_completati", sogni_completati)
+	cfg.set_value("memoria", "morti_con_aiuto", morti_con_aiuto)
 	cfg.set_value("memoria", "nemesi", nemesi)
 	cfg.set_value("memoria", "abitudini", abitudini)
 	cfg.set_value("memoria", "tattiche", tattiche)

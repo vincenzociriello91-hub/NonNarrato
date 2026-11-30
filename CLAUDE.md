@@ -1422,3 +1422,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `-- --prova --solo-prova=_prova_nome` (anche con `--schermate=`): una sola prova, in pochi secondi.
 - `Stanza.aggiungi_arena(d)`; nei livelli chiave "arena" della stanza (tipo "arena", usata solo se la traccia la chiede).
 - Prova `_prova_arena` (anche in `--solo-mosse`).
+
+## Modalità che aiuta e batteria bassa (0.1.85, riga 23, fase 5.4)
+
+- `acc/aiuto` (interruttore in Accessibilità, con la percentuale di adesso nel testo): `Memoria.aiuto_per(morti)` = 20% +
+  2% a morte, massimo 80%; `Memoria.riduzione_aiuto()` moltiplica la quota di `acc/danni` in `Giocatore.subisci`;
+  `Memoria.morte_con_aiuto()` in `_muori` (non col bot), `morti_con_aiuto` nel salvataggio della memoria.
+- `Dispositivo.energia_da(risparmio, modo, batteria, in_carica)` (statica): 1 con risparmio, modalità "batteria" o
+  batteria <= `BATTERIA_BASSA` (15) senza caricatore; "prestazioni" vince. `in_carica` da `BatteryManager.isCharging()` in
+  `_leggi_android`; `_controllo_periodico` ricalcola l'energia a ogni lettura.
+- Prova `_prova_aiuto`.
