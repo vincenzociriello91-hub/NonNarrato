@@ -718,6 +718,41 @@ func didascalie_visibili() -> int:
 	return _didascalie.get_child_count() if _didascalie != null else 0
 
 
+var _barra_boss: Control
+var boss_nome := ""
+var boss_vita := -1.0
+
+
+func barra_boss(nome_boss: String, frazione: float) -> void:
+	# Riga 32: nome e vita del mid boss, in basso al centro (frazione < 0 = nascosta).
+	boss_nome = nome_boss if frazione >= 0.0 else ""
+	boss_vita = frazione
+	if _barra_boss == null:
+		_barra_boss = Control.new()
+		_barra_boss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_barra_boss.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_barra_boss.draw.connect(_disegna_barra_boss)
+		add_child(_barra_boss)
+	_barra_boss.visible = frazione >= 0.0
+	_barra_boss.queue_redraw()
+
+
+func _disegna_barra_boss() -> void:
+	var area := _barra_boss.size
+	var k := scala_hud()
+	var largo := minf(area.x * 0.5, 520.0 * k)
+	var alto := 10.0 * k
+	var x := (area.x - largo) * 0.5
+	var y := area.y - 46.0 * k
+	_barra_boss.draw_rect(Rect2(x - 2.0, y - 2.0, largo + 4.0, alto + 4.0), ARGENTO_SCURO)
+	_barra_boss.draw_rect(Rect2(x, y, largo, alto), FONDO)
+	_barra_boss.draw_rect(Rect2(x, y, largo * clampf(boss_vita, 0.0, 1.0), alto), ACCENTO)
+	var font := ThemeDB.fallback_font
+	var dim := roundi(18.0 * k)
+	var w := font.get_string_size(boss_nome, HORIZONTAL_ALIGNMENT_LEFT, -1, dim).x
+	_barra_boss.draw_string(font, Vector2((area.x - w) * 0.5, y - 8.0 * k), boss_nome, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, TESTO)
+
+
 func messaggio(testo: String, durata: float, storia: bool = false) -> void:
 	if storia and not Impostazioni.leggi("gioco/messaggi"):
 		return  # frasi delle nemesi spente; restano i messaggi che servono per giocare

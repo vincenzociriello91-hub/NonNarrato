@@ -740,6 +740,16 @@ func _prova_ondate() -> void:
 			if (n as Nemico).stato != Nemico.Stato.MORTO:
 				massima = maxi(massima, int(n.get("_forza")))
 		forze.append(massima)
+	# Riga 32: dopo l'ultima ondata arriva La Penitenza; battuta lei, il sogno si quieta.
+	var penitenza := false
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var nemico := n as Nemico
+		if nemico.get_parent() == stanza and nemico.stato != Nemico.Stato.MORTO:
+			penitenza = penitenza or nemico.tipo == "penitenza"
+			nemico.vita = 0
+			nemico.call("_muori", 1.0)
+	await _fotogrammi(60)
+	_verifica("ondate: dopo l'ultima ondata arriva La Penitenza", penitenza)
 	_verifica("ondate: i caduti tornano, ogni volta più forti, e dopo la quarta il sogno si quieta",
 			stanza.sogno_completato and stanza.ondata == Stanza.ONDATE and stanza.nemici_vivi() == 0
 			and forze.size() >= 3 and int(forze[1]) > int(forze[0]) and int(forze[2]) > int(forze[1]),
@@ -2235,6 +2245,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_abilita(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
+	await _prova_penitenza(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -6202,3 +6213,43 @@ func _prova_stati(g: Giocatore) -> void:
 			lento and confuso and fermo and trascinato and is_equal_approx(res, 0.8) and rinato and una_volta,
 			"lento %s, confuso %s, fermo %s, trascinato %s, resistenza %.2f, rinato %s" % [lento, confuso, fermo, trascinato, res, rinato])
 	g.set("_rinascita_usata", false)
+
+
+func _prova_penitenza(g: Giocatore) -> void:
+	# Riga 32 (fase 8.1): dopo l'ultima ondata arriva La Penitenza (barra in basso); a metà vita si inginocchia e si cura;
+	# colpita si interrompe e resta scoperta; battuta la barra sparisce.
+	var st: Stanza = _principale.stanza
+	var mancano: Array = []
+	for nome in ["penitenza", "penitenza_x2"]:
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % nome))
+		for anim in ["fermo", "cammina", "attacco", "stoccata", "mazzata", "inginocchio", "risveglio", "colpito", "morte"]:
+			if d == null or not ((d as Dictionary).get("animazioni", {}) as Dictionary).has(anim):
+				mancano.append("%s:%s" % [nome, anim])
+	_verifica("penitenza: foglio del cavaliere con tutte le sue animazioni", mancano.is_empty(), str(mancano))
+	await _sposta(Vector2(500, Stanza.PAVIMENTO), 1)
+	var p := st.chiama_penitenza()
+	await _fotogrammi(10)
+	await _scatta("penitenza_arriva")
+	var hud: Node = _principale.hud
+	var barra := String(hud.get("boss_nome")) == "La Penitenza" and is_equal_approx(float(hud.get("boss_vita")), 1.0)
+	p.set_physics_process(false)
+	p.subisci(p.vita - p._vita_massima / 2, g.global_position, 0.0, "tiro")
+	await _fotogrammi(3)
+	p.set_physics_process(true)
+	await _fotogrammi(40)
+	var vita_prima := p.vita
+	var giura := float(p.get("_giuramento")) > 0.0
+	await _scatta("penitenza_giuramento")
+	await _fotogrammi(40)
+	var si_cura := p.vita > vita_prima
+	p.subisci(1, g.global_position, 0.0, "tiro")
+	var interrotta := float(p.get("_giuramento")) <= 0.0 and p.stordito()
+	p.subisci(99, g.global_position, 0.0, "tiro")
+	await _fotogrammi(5)
+	var nascosta := float(hud.get("boss_vita")) < 0.0
+	_verifica("penitenza: barra in basso, giuramento a metà vita che cura, colpita si interrompe, battuta la barra sparisce",
+			barra and giura and si_cura and interrotta and nascosta, "barra %s, giuramento %s, si cura %s, interrotta %s, nascosta %s" % [
+			barra, giura, si_cura, interrotta, nascosta])
+	if is_instance_valid(p):
+		p.queue_free()
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)

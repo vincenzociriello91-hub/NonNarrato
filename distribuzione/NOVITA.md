@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — La Penitenza
+
+- **Il primo mid boss**: dopo l'ultima ondata, al centro della cripta si alza La Penitenza, un cavaliere che non ha mai
+  finito la sua leggenda. A metà vita si inginocchia per curarsi: colpiscila subito per interromperla.
+
 ## 0.1 — Veleni, fuoco e un giuramento
 
 - **Effetti su di te**: la puntura della medusa ti rallenta per qualche secondo; un segno colorato sulla testa ti

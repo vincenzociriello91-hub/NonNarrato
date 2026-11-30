@@ -334,7 +334,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    delle mazzate, sudario dei sepolti contro l'annegamento). Rinascita una volta per sogno con la reliquia del
    Giuramento (l'aggancio è nella morte, `_rinasci_se_puoi`). Il fuoco dei nemici e chi lo evita (nemesi bruciate)
    vengono con le armi di fuoco (riga 30b).
-32. [ ] 8.1 Mid boss La Penitenza.
+32. [x] 8.1 Mid boss La Penitenza.
+   Fatta nella 0.1.94: dopo la quarta ondata della stanza di prova arriva La Penitenza (cavaliere col manichino: elmo,
+   spadone, mantello), al centro della cripta; barra della vita in basso al centro col nome. Mosse: colpo, stoccata e
+   mazzata (con l'onda), più lenta e più forte dei nemici normali; a metà vita il giuramento (si inginocchia e si cura un
+   punto ogni 0,6 s: colpendola si interrompe e resta scoperta), poi la seconda fase (più veloce). Battuta, il sogno si
+   quieta. Il "riflesso del Non Narrato" (mosse copiate da chi gioca) e i premi del mid boss vengono col sistema dei
+   boss (riga 37) e il bottino per grado (30b).
 33. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
 34. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
 35. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.

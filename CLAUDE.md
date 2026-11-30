@@ -1524,3 +1524,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Rinascita: reliquia "giuramento" (`Crescita.RELIQUIE`), `_rinasci_se_puoi()` prima di `_muori` (metà vita, 1,5 s
   protetto, una volta per sogno: `_rinascita_usata`, il giocatore nuovo a ogni sogno la rimette a falso).
 - Prova `_prova_stati`.
+
+## La Penitenza, primo mid boss (0.1.94, riga 32, fase 8.1)
+
+- Tipo "penitenza" (voce del foglio col manichino, scala 1,25; scheda in `dati/mosse_nemici.json`: colpo, stoccata,
+  mazzata), `Nemico.MID_BOSS` (nome per la barra), `fase_boss`, `_giuramento` (a metà vita, una volta: in ginocchio, +1
+  vita ogni 0,6 s; un colpo lo interrompe, `apri_guardia(1,2)`), seconda fase ×1,3 di passo e corsa.
+- `Hud.barra_boss(nome, frazione)` (frazione < 0 nasconde; `boss_nome`, `boss_vita`), disegnata in basso al centro.
+- `Stanza.chiama_penitenza()` (a `POSTO_PENITENZA`): in `_controlla_ondate`, nella stanza di prova, dopo l'ultima ondata
+  (`_penitenza_chiamata`); battuta, il sogno si completa come prima. Prova `_prova_penitenza`.

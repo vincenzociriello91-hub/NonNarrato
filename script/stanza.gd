@@ -134,7 +134,7 @@ const ZONE_FOTO := [
 const PIXEL_PER_METRO := 25.0
 const MISURE_VERE := {
 	"mago": [1.6, 2.0], "arciere": [1.6, 2.0], "bestione": [2.1, 2.6], "scheletro": [1.3, 2.0], "saltatore": [0.8, 1.6],
-	"mimic": [0.7, 1.1], "pipistrello": [0.4, 1.0], "granchio": [0.6, 1.1], "gigante": [2.6, 3.6], "arpia": [0.9, 1.8], "pesce_abissale": [0.7, 1.3], "medusa": [0.8, 1.4], "tentacolo": [1.8, 3.2], "collo_idra": [1.8, 3.4], "corpo_idra": [0.9, 2.2], "forziere": [0.7, 1.1], "forziere_oro": [0.7, 1.1],
+	"penitenza": [2.0, 2.6], "mimic": [0.7, 1.1], "pipistrello": [0.4, 1.0], "granchio": [0.6, 1.1], "gigante": [2.6, 3.6], "arpia": [0.9, 1.8], "pesce_abissale": [0.7, 1.3], "medusa": [0.8, 1.4], "tentacolo": [1.8, 3.2], "collo_idra": [1.8, 3.4], "corpo_idra": [0.9, 2.2], "forziere": [0.7, 1.1], "forziere_oro": [0.7, 1.1],
 	"cassa": [1.1, 1.6], "barile": [0.9, 1.3], "barile_grande": [1.3, 1.8], "braciere": [1.2, 1.7], "libreria": [1.9, 2.6],
 	"torcia": [0.4, 0.8], "candele": [0.5, 1.0], "statua": [2.0, 3.5], "piedistallo": [0.3, 0.8], "sarcofago": [0.8, 1.5], "leva": [0.8, 1.8],
 	"tavoletta": [0.8, 1.5], "libri": [0.2, 0.6], "pozione_salute": [0.25, 0.5], "pilastro": [3.5, 4.5],
@@ -520,6 +520,10 @@ func _controlla_ondate(delta: float) -> void:
 	_t_controllo_ondata = 0.5
 	if nemici_vivi() > 0:
 		return
+	if ondata >= ONDATE and livello.is_empty() and not _penitenza_chiamata:
+		_penitenza_chiamata = true
+		chiama_penitenza()
+		return
 	if ondata >= ONDATE:
 		sogno_completato = true
 		Memoria.sogno_completato()
@@ -533,6 +537,25 @@ func _controlla_ondate(delta: float) -> void:
 	var curati := giocatore.cura(2)   # un respiro fra un'ondata e l'altra
 	get_tree().call_group("hud", "messaggio", "%s ondata: i caduti si rialzano, e ricordano.%s" % [nomi[ondata],
 			"\nIl sogno ti ridà un po' di forza." if curati > 0 else ""], 3.5)
+
+
+var _penitenza_chiamata := false
+const POSTO_PENITENZA := Vector2(720, 480)
+
+
+func chiama_penitenza() -> Nemico:
+	# Riga 32: il mid boss della stanza di prova, in ginocchio al centro della cripta, si alza quando arrivi.
+	var n := Nemico.new()
+	n.tipo = "penitenza"
+	n.position = POSTO_PENITENZA
+	n.add_to_group("nemici")
+	add_child(n)
+	n.call_deferred("_cambia", Nemico.Stato.INSEGUE)
+	Effetti.scoppio(self, POSTO_PENITENZA + Vector2(0, -30), Color(1.0, 0.85, 0.55, 0.8), 30, 80.0, 1.0, -30.0)
+	Suoni.suona("tamburo", POSTO_PENITENZA, 0.0, 0.6)
+	get_tree().call_group("hud", "messaggio", "La Penitenza: una leggenda che non è mai finita.", 3.0)
+	Rapporto.conta("mid_boss")
+	return n
 
 
 func _nuova_ondata() -> void:

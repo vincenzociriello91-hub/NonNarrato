@@ -43,6 +43,7 @@ const TIPI := {
 	"arpia": {"foglio": "arpia", "vita": 7, "passo": 40.0, "corsa": 300.0, "vista": 280.0, "portata": 0.0},
 	"bestione": {"foglio": "bestione", "vita": 8, "passo": 22.0, "corsa": 40.0, "vista": 190.0, "portata": 50.0},
 	"gigante": {"foglio": "gigante", "vita": 14, "passo": 16.0, "corsa": 30.0, "vista": 210.0, "portata": 66.0},   # riga 11c
+	"penitenza": {"foglio": "penitenza", "vita": 24, "passo": 26.0, "corsa": 52.0, "vista": 420.0, "portata": 52.0},   # riga 32: mid boss
 	"saltatore": {"foglio": "saltatore", "vita": 3, "passo": 44.0, "corsa": 88.0, "vista": 210.0, "portata": 30.0},
 	"mimic": {"foglio": "mimic", "vita": 6, "passo": 40.0, "corsa": 70.0, "vista": 240.0, "portata": 34.0},
 	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 58.0},
@@ -65,7 +66,8 @@ const RICRESCITA_IDRA := 7.0   # una testa tagliata ricresce una volta dopo tant
 const VOLANTI := ["pipistrello", "arpia"]   # volano: posizione al centro del corpo, niente gravità finché sono vivi
 const ACQUATICI := ["pesce", "medusa"]   # vivono solo nell'acqua dove nascono (Stanza.acqua_in): galleggiano, non cadono
 const SALTANO := ["saltatore", "mimic"]   # si muovono a balzi (stesso cervello)
-const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra", "gigante", "arpia"]   # non diventano nemesi (le creature: per ora niente frasi né titoli)
+const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra", "gigante", "arpia", "penitenza"]
+const MID_BOSS := {"penitenza": "La Penitenza"}   # riga 32: barra della vita in basso, giuramento a metà vita   # non diventano nemesi (le creature: per ora niente frasi né titoli)
 const TIRATORI := ["mago", "arciere"]
 const GRAVITA := 1200.0
 const ATTACCO_DURATA := 0.86
@@ -85,7 +87,7 @@ const RICERCA_MASSIMA := 3.5
 const BALZO_DURATA := 0.86
 const CARICA_BALZO := 0.2   # il ghoul resta accucciato tanto prima di lanciarsi (il segnale del balzo)
 const GIRO_BESTIONE := 0.8      # secondi che il bestione impiega a girarsi
-const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio", "tentacolo", "testa_idra", "gigante"]
+const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio", "tentacolo", "testa_idra", "gigante", "penitenza"]
 const RICHIAMO := 200.0          # chi ti vede chiama i compagni entro questa distanza
 const COMBO_VELOCE := 0.72       # i colpi concatenati partono prima
 const PARATA_NEMICO := 0.45
@@ -218,7 +220,7 @@ var _stelle_come := 0             # 0 nascoste, 1 gialle, 2 rosse (eseguibile)
 const FINESTRA_DEVIAZIONE := 0.12  # un colpo che arriva tanto prima del suo (o mentre fa male) lo devia
 const SOGLIA_ESECUZIONE := 0.4     # frazione della vita massima sotto cui uno stordito si giustizia
 # Dove sta la testa nella posa "colpito" (pixel sopra i piedi), se il foglio non è ritagliato: lì girano le stelle.
-const TESTA := {"scheletro": 43.0, "mago": 45.0, "arciere": 44.0, "bestione": 50.0, "saltatore": 40.0, "mimic": 50.0, "gigante": 78.0}
+const TESTA := {"scheletro": 43.0, "mago": 45.0, "arciere": 44.0, "bestione": 50.0, "saltatore": 40.0, "mimic": 50.0, "gigante": 78.0, "penitenza": 54.0}
 # Barcollare secondo il peso del colpo (Armi.peso): secondi in COLPITO e quanto sposta.
 const BARCOLLA_DURATA := {"leggero": 0.18, "medio": 0.3, "pesante": 0.5}
 const BARCOLLA_SPINTA := {"leggero": 0.5, "medio": 1.0, "pesante": 1.5}
@@ -294,6 +296,10 @@ func _ready() -> void:
 			corpo = Vector2(30, 24)
 			bersaglio = Vector2(34, 28)
 			colpo = Vector2(40, 30)
+		"penitenza":
+			corpo = Vector2(18, 52)
+			bersaglio = Vector2(24, 54)
+			colpo = Vector2(48, 44)
 		"gigante":
 			corpo = Vector2(28, 76)
 			bersaglio = Vector2(34, 78)
@@ -351,6 +357,8 @@ func _ready() -> void:
 		occhi.position = Vector2(0, -float(TESTA["gigante"]) + 4.0)
 		add_child(occhi)
 	Impostazioni.cambiata.connect(_su_impostazione)
+	if MID_BOSS.has(tipo):
+		_barra_boss()
 
 	_bersaglio = Area2D.new()
 	_bersaglio.collision_layer = Effetti.S_BERSAGLI
@@ -463,6 +471,48 @@ func _lampo_maestria() -> void:
 	tw.parallel().tween_property(lampo, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(lampo.queue_free)
 	Rapporto.conta("lampi_maestria")
+
+
+# ------------------------------------------------------------------ mid boss (riga 32)
+
+var fase_boss := 1
+var _giuramento := 0.0            # > 0: in ginocchio a curarsi (colpendola si interrompe)
+var _t_cura_giuramento := 0.0
+
+
+func _barra_boss() -> void:
+	get_tree().call_group("hud", "barra_boss", String(MID_BOSS[tipo]), float(vita) / float(maxi(1, _vita_massima)) if stato != Stato.MORTO else -1.0)
+
+
+func _boss_dopo_colpo() -> void:
+	# A metà vita, una volta: il giuramento (si inginocchia e si cura), poi la seconda fase.
+	_barra_boss()
+	if fase_boss == 1 and vita <= _vita_massima / 2 and vita > 0:
+		fase_boss = 2
+		_giuramento = 2.6
+		_t_cura_giuramento = 0.0
+		velocity = Vector2.ZERO
+		sprite.riproduci("inginocchio", true)
+		get_tree().call_group("hud", "messaggio", "La Penitenza si inginocchia e rinnova il giuramento: interrompila.", 2.5)
+		Rapporto.conta("giuramenti_boss")
+
+
+func _giuramento_in_corso(delta: float) -> bool:
+	if _giuramento <= 0.0:
+		return false
+	_giuramento -= delta
+	_t_cura_giuramento -= delta
+	velocity.x = 0.0
+	if _t_cura_giuramento <= 0.0:
+		_t_cura_giuramento = 0.6
+		vita = mini(_vita_massima, vita + 1)
+		_barra_boss()
+		Effetti.scoppio(get_parent(), centro(), Color(1.0, 0.85, 0.55, 0.8), 8, 30.0, 0.6, -40.0)
+	if _giuramento <= 0.0:
+		_dati["corsa"] = float(_dati["corsa"]) * 1.3   # seconda fase: più veloce
+		_dati["passo"] = float(_dati["passo"]) * 1.3
+		sprite.riproduci("risveglio", true)
+	return true
 
 
 func _compagni_vicini(raggio: float) -> Array:
@@ -811,7 +861,7 @@ const ACCELERAZIONE_PASSO := 520.0   # camminando si parte e ci si ferma in circ
 const ACCELERAZIONE_PESANTE := 260.0 # ...il bestione ci mette il doppio: pesa
 const FORZIERE_MEZZO := 17.0   # metà della larghezza visibile di un forziere (36 px dalla 0.1.45)
 const CASSA_MEZZO := 17.0      # metà della cassa (Stanza._cassa: 34 px)
-const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 36.0, "gigante": 26.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
+const SPAZIO := {"penitenza": 16.0, "scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 36.0, "gigante": 26.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
 
 
 func mezza_larghezza() -> float:
@@ -1055,6 +1105,10 @@ func _physics_process(delta: float) -> void:
 	if not vola:
 		velocity.y = minf(velocity.y + GRAVITA * delta, 500.0)
 
+	if _giuramento > 0.0 and stato != Stato.MORTO:
+		_giuramento_in_corso(delta)
+		move_and_slide()
+		return
 	if _tana_fase != "":
 		_tana(delta)   # sotto terra: la terra si muove verso chi gioca, poi esce
 		move_and_slide()
@@ -3063,6 +3117,14 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 		danno += 1   # stordito: incassa di più
 		Rapporto.conta("colpi_su_storditi")
 	vita -= danno
+	if _giuramento > 0.0 and tipo_colpo in ["mischia", "tiro", "magia"]:
+		_giuramento = 0.0   # giuramento interrotto: resta scoperta
+		_dati["corsa"] = float(_dati["corsa"]) * 1.3
+		_dati["passo"] = float(_dati["passo"]) * 1.3
+		apri_guardia(1.2)
+		Rapporto.conta("giuramenti_interrotti")
+	if MID_BOSS.has(tipo):
+		_boss_dopo_colpo.call_deferred()
 	if tipo_colpo in ["mischia", "tiro", "magia"]:
 		_t_spinto = SPINTO_PER   # riga 15: per un attimo, se finisce in una trappola, in acqua o giù di sotto, è colpa tua
 	Effetti.lampo(sprite)
@@ -3127,6 +3189,9 @@ func _muori(lato: float) -> void:
 	Suoni.suona("tamburo", global_position, -7.0 if tipo not in ["bestione", "gigante"] and nemesi.is_empty() else -3.0)   # riga 14
 	_cambia(Stato.MORTO)
 	_t_stordito = 0.0
+	if MID_BOSS.has(tipo):
+		get_tree().call_group("hud", "barra_boss", "", -1.0)
+		Rapporto.conta("mid_boss_battuti")
 	_aggiorna_stelle()
 	_controlla_ultimo()
 	velocity = Vector2(lato * 60.0, -80.0)
