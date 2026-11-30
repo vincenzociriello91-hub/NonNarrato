@@ -3999,8 +3999,13 @@ func _decidi(ultimi: Array) -> Dictionary:
 	# pensa a loro (o ci si ritira se sono più d'uno e la vita è poca); gli enigmi aspettano.
 	# Un tiratore su un altro piano non si va a inseguire (0.1.67: sotto le sue sfere andava peggio): rende solo più cauti.
 	var insidie := _insidie()
+	# Un tiratore che si può raggiungere (il mago della cripta sulla sua piattaforma) si va a prendere: lasciato lì tirava
+	# addosso a chi faceva gli enigmi (63 colpi su 153 in una partita della 0.1.69 in prova).
 	var affrontabili := insidie.filter(func(n: Nemico) -> bool:
-		return n.tipo not in Nemico.TIRATORI or absf(n.global_position.y - g.global_position.y) < 50.0)
+		if n.tipo not in Nemico.TIRATORI or absf(n.global_position.y - g.global_position.y) < 50.0:
+			return true
+		var sup := _nav.superficie_per(n.global_position)
+		return sup != "" and _raggiungibile(sup))
 	var calma := 1.0
 	if not affrontabili.is_empty():
 		calma = 0.25

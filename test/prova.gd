@@ -219,6 +219,7 @@ func _esegui() -> void:
 		for n: Node in get_tree().get_nodes_in_group("nemici"):
 			(n as Nemico).tregua(true)
 		await _prova_mosse_in_partita(_g())
+		await _prova_creature(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
@@ -2573,6 +2574,9 @@ func _prova_mosse_in_partita(g: Giocatore) -> void:
 	# partire entro 60 s.
 	var caso := RandomNumberGenerator.new()
 	caso.seed = 19
+	var casse := {}   # i nemici spingono le casse: alla fine si rimettono dov'erano (le prove dopo le danno per ferme)
+	for c: Node in get_tree().get_nodes_in_group("casse"):
+		casse[c] = (c as Node2D).global_position
 	var mai: Array = []
 	var provate := 0
 	for tipo: String in ["scheletro", "bestione", "mago", "arciere", "saltatore"]:
@@ -2627,6 +2631,11 @@ func _prova_mosse_in_partita(g: Giocatore) -> void:
 			if is_instance_valid(n):
 				n.queue_free()
 			await _fotogrammi(10)
+	for c: Node in casse:
+		if is_instance_valid(c):
+			(c as RigidBody2D).linear_velocity = Vector2.ZERO
+			(c as Node2D).global_position = casse[c]
+	await _fotogrammi(5)
 	g.vita = Giocatore.VITA_MASSIMA
 	_verifica("issue #19: ogni mossa dei nemici parte da sola nel gioco vero (scelta dal cervello, chi gioca si muove)",
 			mai.is_empty() and provate >= 14, "mai viste: %s su %d" % [mai, provate])
@@ -4620,6 +4629,8 @@ func _prova_creature(g: Giocatore) -> void:
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 	g.vita = Giocatore.VITA_MASSIMA
 	var granchio := _bersaglio_colpi("granchio", 110.0)
+	await _fotogrammi(1)
+	granchio.tattica = "diretto"   # con "attesa" aspetta che chi gioca si scopra: qui chi gioca sta fermo
 	granchio.set_physics_process(true)
 	vita0 = g.vita
 	var attacco := false
