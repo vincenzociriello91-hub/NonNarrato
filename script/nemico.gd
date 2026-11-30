@@ -3329,6 +3329,13 @@ func _muori(lato: float) -> void:
 		e.position = global_position + Vector2(0, -6)
 		e.lancio = Vector2(_caso.randf_range(-40.0, 40.0), -160.0)
 		get_parent().add_child.call_deferred(e)
+		if Bottino.forte(tipo, _forza, not nemesi.is_empty()):
+			var m := Raccoglibile.new()   # riga 42: i forti lasciano anche monete (i deboli niente)
+			m.cosa = "monete"
+			m.quante = _caso.randi_range(2, 5) + (3 if not nemesi.is_empty() else 0)
+			m.position = global_position + Vector2(0, -6)
+			m.lancio = Vector2(_caso.randf_range(-60.0, 60.0), -180.0)
+			get_parent().add_child.call_deferred(m)
 	if not evocato:
 		var xp := 1.0 + _danno_inflitto * 2.0 + minf(4.0, _t_vivo / 20.0) + _schivate * 0.5 + (ondata - 1) * 0.5
 		Memoria.veterano_morto(id_posto, xp, ondata)

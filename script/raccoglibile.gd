@@ -9,7 +9,7 @@ const DURATA_POZIONE := 22.0
 const ATTESA := 0.35               # appena lanciata non si raccoglie: si vede volare fuori
 const GRAVITA := 640.0
 
-var cosa := "dardi"                # "dardi", "frecce", "pozione" o "essenza" (riga 28)
+var cosa := "dardi"                # "dardi", "frecce", "pozione", "essenza" (riga 28) o "monete" (riga 42)
 var quante := 3
 var tipo_pozione := ""             # solo per le pozioni
 var taglia := ""
@@ -37,6 +37,10 @@ func _ready() -> void:
 		_sprite.carica("pozione_" + tipo_pozione)
 		_sprite.riproduci(taglia if taglia != "" else "piccola")
 		colore_luce = Bottino.COLORI_POZIONE.get(tipo_pozione, colore_luce)
+	elif cosa == "monete":
+		_sprite.carica("monete")   # riga 42: un mucchietto di monete
+		_sprite.scale = Vector2.ONE * _sprite.scala_base * 0.6
+		colore_luce = Color(1.0, 0.82, 0.4)
 	elif cosa == "essenza":
 		# Un frammento pallido che pulsa (senza foglio: una scheggia di luce).
 		var scheggia := Polygon2D.new()
@@ -117,6 +121,14 @@ func _su_corpo(corpo: Node2D) -> void:
 		(corpo as Giocatore).bevi(tipo_pozione, taglia)
 		Effetti.scoppio(get_parent(), global_position + Vector2(0, -8), Bottino.COLORI_POZIONE.get(tipo_pozione, Color.WHITE),
 				10, 60.0, 0.45, -50.0)
+		queue_free()
+		return
+	if cosa == "monete":
+		_preso = true
+		(corpo as Giocatore).monete += quante
+		(corpo as Giocatore).armi_cambiate.emit()
+		Rapporto.conta("monete_raccolte", quante)
+		Suoni.suona("raccogli", global_position, -2.0, 1.4)
 		queue_free()
 		return
 	if cosa == "essenza":

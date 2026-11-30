@@ -404,6 +404,8 @@ func _costruisci_livello() -> void:
 			add_child(lapide)
 	for al: Vector2 in livello.get("altari", []):
 		aggiungi_altare(al)
+	for po: Array in livello.get("postazioni", []):
+		_postazione(String(po[0]), po[1])
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
@@ -2560,3 +2562,22 @@ func _boss_vivi() -> bool:
 		if nem != null and nem.stato != Nemico.Stato.MORTO and Boss.e_boss(nem.tipo):
 			return true
 	return false
+
+
+func _postazione(tipo: String, dove: Vector2) -> void:
+	# Riga 42: le postazioni del rifugio (altare del riposo, la Velata se è stata salvata, tavolo, leggio, portale).
+	match tipo:
+		"altare":
+			var r := Riposo.new()
+			r.position = dove
+			add_child(r)
+		"velata":
+			if Npc.salvata() and not Npc.tradita():
+				var v := Npc.new()
+				v.position = dove
+				add_child(v)
+		_:
+			var p := Postazione.new()
+			p.tipo = tipo
+			p.position = dove
+			add_child(p)

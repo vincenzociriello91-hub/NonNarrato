@@ -29,6 +29,11 @@ static func disegna_icona(c: CanvasItem, tipo: String, centro: Vector2, colore: 
 		"respiro":
 			c.draw_arc(centro, 5.5, 0.0, TAU, 16, colore, 2.0)
 			c.draw_circle(centro + Vector2(-2, -2), 1.4, colore)
+		"monete":
+			# Riga 42: due monete sovrapposte.
+			c.draw_circle(centro + Vector2(-2, 2), 4.5, colore)
+			c.draw_circle(centro + Vector2(2, -2), 4.5, colore)
+			c.draw_arc(centro + Vector2(2, -2), 4.5, 0.0, TAU, 12, FONDO, 1.0)
 		"fiasca":
 			# Riga 41: una fiasca panciuta col collo stretto.
 			c.draw_circle(centro + Vector2(0, 2), 5.0, colore)
@@ -659,7 +664,7 @@ func _su_armi() -> void:
 		return
 	var g := _stanza.giocatore
 	var parti := PackedStringArray()
-	var voci: Array = [["fiasca", g.fiasche, false, g.fiasche > 0]]   # riga 41: la fiasca prima delle armi
+	var voci: Array = [["fiasca", g.fiasche, false, g.fiasche > 0], ["monete", g.monete, false, true]]   # righe 41 e 42
 	for arma: String in Giocatore.ORDINE_ARMI:
 		var testo := "%s %d" % [Giocatore.ARMI_DISTANZA[arma]["nome"], g.colpi_rimasti(arma)]
 		parti.append("[%s]" % testo if arma == g.arma_distanza else testo)

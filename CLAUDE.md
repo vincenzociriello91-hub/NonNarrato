@@ -1635,3 +1635,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   livello scordano l'altare.
 - `Scorciatoia` (`script/scorciatoia.gd`, gruppo "scorciatoie"): "catena" che si cala solo da sopra, `Crescita.scorciatoie`
   (per sempre), zona in `Stanza.scalabili_extra` (letta da `zona_scalabile`). Prova `_prova_riposo`.
+
+## Rifugio e monete (0.1.104, riga 42, fase 14.4)
+
+- `Principale.vai_al_rifugio()` (`in_rifugio`; da `_su_morte` solo per chi gioca: col bot e nelle prove si rinasce come
+  prima) e `parti_dal_rifugio(mondo)`. `livelli/rifugio.json`: una stanza con "postazioni" [tipo, x, y] (`Livello` le porta
+  nel mondo, `Stanza._postazione`: altare = `Riposo`, velata = `Npc` se salvata, il resto `Postazione`).
+- `Postazione` (`script/postazione.gd`, gruppo "postazioni"): tavolo (apre il menu), leggio (ultime pagine di
+  `Crescita.diario`), portale (`Dialogo.scegli` fra i mondi di `Percorso`).
+- Monete: `Giocatore.monete`, `Raccoglibile` "monete" (le lasciano i forti, `Bottino.forte`), icona "monete" in
+  `Hud.Risorse`, `Partita` salva "monete" e "rifugio". La Velata vende in monete (`Npc._paga`). Prova `_prova_rifugio`.

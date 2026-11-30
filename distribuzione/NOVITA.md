@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Il rifugio
+
+- **Morendo ti risvegli nel rifugio**: altare del riposo, il tavolo dove crescere, il diario, chi hai salvato, e un
+  portale da cui scegli il sogno da cui ripartire.
+- **Monete**: le lasciano i nemici forti e pagano i mercanti (la Velata ora vende in monete). Morendo si perdono;
+  l'essenza invece ti fa crescere.
+
 ## 0.1 — Riposo e fiasca
 
 - **La fiasca di cura**: tre sorsi che ridanno vita (R, croce su, o il tasto "Fiasca"). Bere richiede un attimo:

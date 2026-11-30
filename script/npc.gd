@@ -4,13 +4,13 @@ extends Node2D
 # prezzi che cambiano se torni spesso, voci di corridoio sulle nemesi, informazioni sulla nemesi a pagamento, una magia
 # insegnata, una missione che ricorda se l'hai tradita. Salvata (missione compiuta) ti aiuta contro il mid boss.
 # Ricorda tutto nel suo quaderno (Memoria.quaderno("npc:velata"), come i nemici): visite, missione, tradimento.
-# La moneta è l'essenza (Crescita.essenza).
+# Si paga in monete (quelle del sogno, Giocatore.monete: riga 42); l'essenza fa crescere.
 
 const ID := "npc:velata"
 const NOME := "La Velata"
-const PREZZO_POZIONE := 30
-const PREZZO_NEMESI := 20
-const PREZZO_MAGIA := 60
+const PREZZO_POZIONE := 12
+const PREZZO_NEMESI := 8
+const PREZZO_MAGIA := 25
 const SCONTO_PER_VISITA := 0.05   # chi torna spesso paga meno (fino a SCONTO_MASSIMO)
 const SCONTO_MASSIMO := 0.3
 const MISSIONE_SCHELETRI := 3     # "Riporta a dormire tre Sepolti"
@@ -21,6 +21,7 @@ var _luce: PointLight2D
 var _area: Area2D
 var _uccisi_all_inizio := 0
 var _parla_in_corso := false
+var _cliente: Giocatore
 
 
 func _ready() -> void:
@@ -148,11 +149,12 @@ func _conversazione(g: Giocatore) -> void:
 	await d.mostra([{"chi": NOME, "verso": "verso_voce", "testo": saluto}])
 	_controlla_missione(q)
 	var magia := _magia_da_insegnare()
-	var opzioni := ["Pozione di salute (%d essenza)" % prezzo(PREZZO_POZIONE), "Voci di corridoio",
-			"Della mia nemesi (%d essenza)" % prezzo(PREZZO_NEMESI),
-			("Insegnami: %s (%d essenza)" % [String(magia[1]), prezzo(PREZZO_MAGIA)]) if not magia.is_empty() else "Non ho più niente da insegnarti",
+	_cliente = g
+	var opzioni := ["Pozione di salute (%d monete)" % prezzo(PREZZO_POZIONE), "Voci di corridoio",
+			"Della mia nemesi (%d monete)" % prezzo(PREZZO_NEMESI),
+			("Insegnami: %s (%d monete)" % [String(magia[1]), prezzo(PREZZO_MAGIA)]) if not magia.is_empty() else "Non ho più niente da insegnarti",
 			_testo_missione(q), "Niente"]
-	var scelta := await d.scegli({"chi": NOME, "verso": "verso_voce", "testo": "Hai %d essenza. Cosa cerchi?" % Crescita.essenza}, opzioni)
+	var scelta := await d.scegli({"chi": NOME, "verso": "verso_voce", "testo": "Hai %d monete. Cosa cerchi?" % g.monete}, opzioni)
 	var risposta := ""
 	match scelta:
 		0:
@@ -161,7 +163,7 @@ func _conversazione(g: Giocatore) -> void:
 				risposta = "Bevi piano. Il sogno brucia in gola."
 				Rapporto.conta("npc_acquisti")
 			else:
-				risposta = "Non ti basta l'essenza."
+				risposta = "Non ti bastano le monete."
 		1:
 			risposta = voci()
 		2:
@@ -174,7 +176,7 @@ func _conversazione(g: Giocatore) -> void:
 				risposta = "%s: %s. Ora è tua." % [String(magia[1]), String(magia[2])]
 				Rapporto.conta("npc_magie")
 			else:
-				risposta = "Non ti basta l'essenza."
+				risposta = "Non ti bastano le monete."
 		4:
 			risposta = _missione(q)
 		_:
@@ -183,10 +185,10 @@ func _conversazione(g: Giocatore) -> void:
 
 
 func _paga(quanto: int) -> bool:
-	if Crescita.essenza < quanto:
+	if _cliente == null or _cliente.monete < quanto:
 		return false
-	Crescita.essenza -= quanto
-	Crescita.salva()
+	_cliente.monete -= quanto
+	_cliente.armi_cambiate.emit()
 	return true
 
 

@@ -1,0 +1,13 @@
+{
+	"nome": "rifugio",
+	"tema": "cripta",
+	"nota": "Riga 42 (fase 14.4): il rifugio fra un sogno e l'altro. Una stanza sola: altare del riposo, la Velata se salvata, il tavolo della crescita (statistiche e abilità), il leggio col diario, il portale dei mondi.",
+	"traccia": ["rifugio"],
+	"stanze": [
+		{"nome": "rifugio_cripta", "tipo": "rifugio", "largo": 960, "alto": 480, "uscite": {},
+		 "blocchi": [[0, 432, 960, 96]], "piattaforme": [], "torce": [[140, 340], [480, 300], [820, 340]],
+		 "arredi": [["libreria", 300, 432], ["candele", 60, 432], ["ossa", 900, 432]],
+		 "nemici": [], "forzieri": [], "inizio": [200, 432],
+		 "postazioni": [["altare", 120, 432], ["tavolo", 400, 432], ["leggio", 540, 432], ["velata", 680, 432], ["portale", 860, 432]]}
+	]
+}

@@ -2256,6 +2256,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_npc()
 	await _prova_finali()
 	await _prova_riposo()
+	await _prova_rifugio()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -6721,15 +6722,15 @@ func _prova_npc() -> void:
 	await _fotogrammi(20)
 	await _scatta("velata")
 	var p0 := Npc.prezzo(Npc.PREZZO_POZIONE)
-	Crescita.essenza = 200
+	g.monete = 200
 	d.prossime_scelte = [0]   # compra una pozione
 	await npc.interagisci(g)
-	var pagato := Crescita.essenza < 200 and Crescita.essenza >= 200 - p0 and g.effetti.has("salute")   # prezzo della prima visita
+	var pagato := g.monete < 200 and g.monete >= 200 - p0 and g.effetti.has("salute")   # prezzo della prima visita (riga 42: in monete)
 	for i in 5:
 		d.prossime_scelte = [5]
 		await npc.interagisci(g)
 	var sconto := Npc.prezzo(Npc.PREZZO_POZIONE) < p0
-	_verifica("npc: vende per essenza e chi torna spesso paga meno", pagato and sconto and Npc.visite() == 6,
+	_verifica("npc: vende per monete e chi torna spesso paga meno", pagato and sconto and Npc.visite() == 6,
 			"prezzo %d -> %d, visite %d" % [p0, Npc.prezzo(Npc.PREZZO_POZIONE), Npc.visite()])
 	Memoria.nemesi = [{"id": "nprova", "tipo": "scheletro", "nome": "Osso Lento", "titolo": "il Paziente", "potere": 2, "vittorie": 3,
 			"sconfitte": 0, "lezione": "aspetta che tu finisca di rotolare", "capacita": ["parata"]}]
@@ -6907,5 +6908,66 @@ func _prova_riposo() -> void:
 			da_sotto and nessuna_parete and da_sopra and parete, "da sotto %s, prima %s, da sopra %s, dopo %s" % [da_sotto, nessuna_parete, da_sopra, parete])
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_rifugio() -> void:
+	# Riga 42: le monete si raccolgono e si salvano; il rifugio ha altare, tavolo, leggio e portale (la Velata solo se
+	# salvata); il portale riparte dal mondo scelto.
+	var memoria_vera := Memoria.stato()
+	var g := _g()
+	g.monete = 0
+	var m := Raccoglibile.new()
+	m.cosa = "monete"
+	m.quante = 4
+	m.position = g.global_position + Vector2(0, -2)
+	_principale.stanza.add_child(m)
+	await _fotogrammi(40)
+	var raccolte := g.monete == 4
+	var salvato := Partita.dati.duplicate(true)
+	var vero := Partita.percorso
+	Partita.percorso = "user://prova_partita_rifugio.cfg"
+	Partita.salva(_principale)
+	var ricorda := int(Partita.dati.get("monete", -1)) == 4
+	Partita.cancella()
+	Partita.percorso = vero
+	Partita.dati = salvato
+	_verifica("rifugio: le monete si raccolgono e la partita le ricorda", raccolte and ricorda, "monete %d" % g.monete)
+	Memoria.quaderno(Npc.ID)["missione"] = "compiuta"
+	Memoria.quaderno(Npc.ID)["tradito"] = false
+	_principale.vai_al_rifugio()
+	await _fotogrammi(20)
+	var tipi := {}
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		tipi[(p as Postazione).tipo] = true
+	var c_altare := get_tree().get_nodes_in_group("riposi").size() == 1
+	var c_velata := get_tree().get_nodes_in_group("npc").size() == 1
+	await _scatta("rifugio")
+	var completo: bool = _principale.in_rifugio and tipi.has("tavolo") and tipi.has("leggio") and tipi.has("portale") and c_altare and c_velata \
+			and not _principale.stanza.ondate_attive
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var leggio: Postazione = null
+	var portale: Postazione = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "leggio":
+			leggio = p
+		elif (p as Postazione).tipo == "portale":
+			portale = p
+	var r0 := d.righe_mostrate
+	await leggio.interagisci(_g())
+	var letto := d.righe_mostrate > r0
+	_verifica("rifugio: altare, tavolo, leggio, portale e la Velata salvata; niente ondate; il diario si legge",
+			completo and letto, "postazioni %s, altare %s, velata %s" % [tipi.keys(), c_altare, c_velata])
+	d.prossime_scelte = [0]
+	await portale.interagisci(_g())
+	var attesa := 0
+	while (_principale.in_rifugio or _principale._in_transizione) and attesa < 600:
+		await _fotogrammi(1)
+		attesa += 1
+	await _fotogrammi(5)
+	var partito: bool = not _principale.in_rifugio and _principale.mondo_attuale == 0 and _principale.stanza.livello.is_empty()
+	_verifica("rifugio: dal portale si riparte dal mondo scelto", partito)
+	Memoria.ripristina_stato(memoria_vera)
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)

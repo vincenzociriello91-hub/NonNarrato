@@ -408,7 +408,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    del mondo (come oggi) e l'altare si scorda. Scorciatoia: in cima alla torre ovest si cala una catena (solo da
    sopra) che poi resta per sempre: da sotto ci si arrampica (`Scorciatoia`, `Stanza.scalabili_extra`). Il rifugio
    come posto dove si rinasce viene con la riga 42.
-42. [ ] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
+42. [x] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
+   Fatta nella 0.1.104: morendo, chi gioca si risveglia nel rifugio (`livelli/rifugio.json`; col bot e nelle prove no):
+   altare del riposo, la Velata se è stata salvata, il tavolo della crescita (apre statistiche e abilità), il leggio col
+   diario, il portale dei mondi (si sceglie da quale ripartire). Monete del sogno (scelta di Claude: l'essenza fa
+   crescere, le monete pagano i mercanti): le lasciano i nemici forti (i deboli niente), si contano in alto accanto alla
+   fiasca, si perdono morendo; la Velata vende in monete. "Continua" riprende anche dal rifugio.
 43. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
 44. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
 45. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza

@@ -208,6 +208,7 @@ const FIASCA_CURA := 3
 const FIASCA_DURATA := 0.9          # bere è un impegno: si cammina piano e un colpo la fa perdere
 const FIASCA_EFFETTO := 0.55        # quando la cura arriva
 var fiasche := FIASCHE
+var monete := 0                     # riga 42: le monete del sogno (pagano i mercanti; morendo si perdono)
 var _t_fiasca := 0.0
 var _fiasca_data := false
 # Riga 31: effetti di stato su chi gioca: nome -> {"tempo", ...}. rallentato (velocità ×0,6), confuso (sinistra e destra

@@ -208,7 +208,10 @@ func _entra(riprendi: bool) -> void:
 			livello_attuale = 0
 		seme_livello = int(Partita.dati.get("seme", 0))
 		livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
-		_nuova_stanza(clampi(int(Partita.dati.get("ondata", 1)), 1, Stanza.ONDATE))
+		if bool(Partita.dati.get("rifugio", false)):
+			vai_al_rifugio()   # riga 42: si era nel rifugio
+		else:
+			_nuova_stanza(clampi(int(Partita.dati.get("ondata", 1)), 1, Stanza.ONDATE))
 		Partita.applica(stanza)
 		frase = "Il Dormiente ti sogna ancora."
 	else:
@@ -350,6 +353,39 @@ func _al_primo_livello() -> void:
 
 func _scordati_il_riposo() -> void:
 	punto_riposo = null
+
+
+func vai_al_rifugio() -> void:
+	# Riga 42: il rifugio fra un sogno e l'altro (dopo una morte di chi gioca). Niente ondate: si cresce, si legge il
+	# diario, si parla con chi è stato salvato, e dal portale si sceglie il mondo da cui ripartire.
+	in_rifugio = true
+	in_area_segreta = false
+	_ritorno = {}
+	livello_attivo = Livello.costruisci(Livello.carica("rifugio"), 0)
+	_nuova_stanza()
+	stanza.ondate_attive = false
+
+
+func parti_dal_rifugio(mondo: int) -> void:
+	if _in_transizione or not in_rifugio:
+		return
+	_in_transizione = true
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, 0.5)
+	await tw.finished
+	in_rifugio = false
+	mondo_attuale = clampi(mondo, 0, maxi(0, Percorso.mondi().size() - 1))
+	livello_attuale = 0
+	seme_livello = sogno * 100
+	livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
+	_scritta_velo.text = Percorso.nome(mondo_attuale, livello_attuale)
+	_scritta_velo.modulate.a = 1.0
+	_nuova_stanza()
+	Rapporto.conta("partenze_dal_rifugio")
+	if Partita.attiva:
+		_ultima_ondata = stanza.ondata
+		Partita.salva(self)
+	await _togli_velo()
 
 
 func passa_livello() -> void:
@@ -660,6 +696,7 @@ var livello_attuale := 0
 var seme_livello := 0
 var livelli_passati := 0
 var in_area_segreta := false   # riga 38
+var in_rifugio := false   # riga 42
 var punto_riposo: Variant = null   # riga 41: l'ultimo altare del riposo (Continua riparte da lì); morendo si perde
 var _ritorno: Dictionary = {}
 var giri_interrotti := 0   # giri delle zone interrotti perché la stanza è cambiata (per le prove)
@@ -802,12 +839,16 @@ func _su_morte() -> void:
 	await tw.finished
 	_scritta_velo.text = riassunto + "\n\nIl Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
+	var al_rifugio := not Dispositivo.bot_attivo and not Dispositivo.in_prova   # riga 42: chi gioca si risveglia nel rifugio
 	punto_riposo = null   # riga 41: morendo si rinasce all'inizio del mondo, non all'altare
 	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:
 		in_area_segreta = false
 		_ritorno = {}
 		_al_primo_livello()   # riga 36: morendo si ricomincia dal primo livello (le prove e il bot non passano di qui)
-	_nuova_stanza()
+	if al_rifugio:
+		vai_al_rifugio()
+	else:
+		_nuova_stanza()
 	stanza.giocatore.inginocchia(3.2)   # riga 13b: ci si risveglia in ginocchio, appoggiati alla spada; al primo comando ci si alza
 	if Partita.attiva:
 		_ultima_ondata = stanza.ondata

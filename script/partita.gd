@@ -69,6 +69,8 @@ func salva(principale: Node) -> bool:
 		"livello": int(principale.get("livello_attuale")),
 		"seme": int(principale.get("seme_livello")),
 		"fiasche": g.fiasche,
+		"monete": g.monete,
+		"rifugio": bool(principale.get("in_rifugio")),
 		"riposo": [principale.get("punto_riposo").x, principale.get("punto_riposo").y] if principale.get("punto_riposo") is Vector2 else [],
 		"quando": Time.get_unix_time_from_system(),
 	}
@@ -94,6 +96,7 @@ func applica(stanza: Stanza) -> void:
 		for tipo: String in Giocatore.MUNIZIONI_MASSIME:
 			g.munizioni[tipo] = clampi(int((m as Dictionary).get(tipo, g.munizioni[tipo])), 0, int(Giocatore.MUNIZIONI_MASSIME[tipo]))
 	g.fiasche = clampi(int(dati.get("fiasche", g.fiasche_massime())), 0, g.fiasche_massime())
+	g.monete = maxi(0, int(dati.get("monete", 0)))
 	var r: Variant = dati.get("riposo", [])
 	if r is Array and (r as Array).size() == 2:
 		g.position = Vector2(float(r[0]), float(r[1]))   # riga 41: si riprende dall'ultimo altare del riposo
