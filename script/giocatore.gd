@@ -156,6 +156,7 @@ const LUCE_CARICA := Vector2(-2.0, -40.0)   # dove brilla l'arma alzata (verso d
 var _scatto_usato := false
 var _schivata_in_aria := false
 var _velocita_caduta := 0.0
+var in_ginocchio := 0.0            # riga 13b: in ginocchio (rinascita, riposo); ci si alza da soli o al primo comando
 var _scossa := 0.0                 # "trauma" della telecamera (0..1): ogni colpo ne aggiunge, cala da solo
 var _t_scossa := 0.0
 var _rumore_scossa: FastNoiseLite
@@ -306,6 +307,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_scorri_tempi(delta)
+	_aggiorna_ginocchio(delta)
 	var a_terra := is_on_floor()
 	if a_terra:
 		_t_coyote = TEMPO_COYOTE
@@ -1900,10 +1902,25 @@ func _aggiorna_aspetto() -> void:
 			var piena := VELOCITA * moltiplicatore_velocita() * (0.5 if passo else 1.0)
 			sprite.velocita = clampf(absf(velocity.x) / piena, 0.45, 1.4)
 		else:
-			sprite.riproduci("fermo")
+			sprite.riproduci("inginocchio" if in_ginocchio > 0.0 and sprite.ha("inginocchio") else "fermo")
 	else:
 		# In aria la posa segue la velocità verticale: slancio, gambe raccolte in cima, gambe tese prima di atterrare.
 		sprite.posa("arco", (velocity.y + SALTO) / (SALTO + 300.0))
+
+
+func inginocchia(secondi: float) -> void:
+	# In ginocchio come chi torna a svegliarsi (guida di stile): solo l'aspetto, il controllo non si perde mai.
+	in_ginocchio = secondi
+
+
+func _aggiorna_ginocchio(delta: float) -> void:
+	if in_ginocchio <= 0.0:
+		return
+	in_ginocchio -= delta
+	var comandi := absf(Input.get_axis("sinistra", "destra")) > 0.2 or Input.is_action_pressed("salta") \
+			or Input.is_action_pressed("attacca") or Input.is_action_pressed("su") or Input.is_action_pressed("giu")
+	if comandi or stato != Stato.NORMALE or not is_on_floor() or absf(velocity.x) > 12.0:
+		in_ginocchio = 0.0
 
 
 func _aggiorna_piega() -> void:

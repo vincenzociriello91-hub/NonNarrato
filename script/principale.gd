@@ -616,6 +616,7 @@ func _su_morte() -> void:
 	_scritta_velo.text = "Il Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
 	_nuova_stanza()
+	stanza.giocatore.inginocchia(3.2)   # riga 13b: ci si risveglia in ginocchio, appoggiati alla spada; al primo comando ci si alza
 	if Partita.attiva:
 		_ultima_ondata = stanza.ondata
 		Partita.salva(self)

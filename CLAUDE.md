@@ -1291,3 +1291,11 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Luce di taglio: `SpriteAnimato.luce_di_taglio(forza)` = figlio "Taglio" senza luci; due pixel sul bordo alto, uno tenue sui fianchi.
 - Acqua: fascia di luce fredda sotto il pelo e schiuma ai muri nello shader di `Acqua`. Prova `_prova_atmosfera_zone`.
 
+## Cenere e risveglio in ginocchio (0.1.75, riga 13)
+
+- Morte dei nemici (`Nemico`, stato MORTO): finita l'animazione di caduta (`durata("morte")` + 0,5 s; arpia 0,9 s) il corpo si
+  scurisce in 0,6 s, poi `Effetti.cenere` e svanisce. Non per acquatici (salgono a galla), capi e pezzi delle figure.
+- `Giocatore.inginocchia(secondi)` / `in_ginocchio`: animazione "inginocchio" (M2M "Kneeling Tired") da fermo; finisce col
+  tempo o al primo comando, salto, attacco, movimento (`_aggiorna_ginocchio`). `Principale._su_morte` la chiama dopo la stanza
+  nuova. Prova `_prova_figure_13`.
+

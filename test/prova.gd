@@ -2190,6 +2190,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_arpia(g)
 	await _prova_taglio(g)
 	await _prova_atmosfera_zone(g)
+	await _prova_figure_13(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -5028,6 +5029,35 @@ func _prova_atmosfera_zone(g: Giocatore) -> void:
 	await _fotogrammi(10)
 	_verifica("atmosfera: ci sono corvi posati e volano via quando ti avvicini", corvi.size() >= 1 and posato and c.in_volo,
 			"corvi %d, posato %s, in volo %s" % [corvi.size(), posato, c.in_volo])
+	await _fotogrammi(10)
+
+
+func _prova_figure_13(g: Giocatore) -> void:
+	# Riga 13: i nemici morti si dissolvono in cenere; dopo la rinascita si è in ginocchio e ci si alza al primo comando.
+	var n := _bersaglio_colpi("scheletro", 70.0)
+	await _fotogrammi(2)
+	n.set_physics_process(true)
+	n.subisci(n.vita + 3, g.global_position, 80.0, "mischia", {"famiglia": "spada"})
+	var scuro := false
+	var sparito := false
+	for i in 300:
+		await _fotogrammi(1)
+		if not is_instance_valid(n):
+			sparito = true
+			break
+		if n.sprite.self_modulate.r < 0.6:
+			scuro = true
+	_verifica("figure: il nemico morto si scurisce e si dissolve in cenere", scuro and sparito, "scuro %s, sparito %s" % [scuro, sparito])
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	_rilascia_tutto()
+	g.inginocchia(2.0)
+	await _fotogrammi(10)
+	var in_ginocchio := g.sprite.animazione == "inginocchio"
+	await _tieni("destra", 6)
+	await _fotogrammi(4)
+	_verifica("figure: in ginocchio dopo la rinascita, ci si alza al primo comando", in_ginocchio and g.in_ginocchio <= 0.0
+			and g.sprite.animazione != "inginocchio", "in ginocchio %s, poi %s" % [in_ginocchio, g.sprite.animazione])
+	_rilascia_tutto()
 	await _fotogrammi(10)
 
 

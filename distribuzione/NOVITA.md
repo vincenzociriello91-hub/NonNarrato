@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — Cenere e risveglio
+
+- **I nemici sconfitti si dissolvono in cenere**: il corpo si scurisce e poi si sfalda, invece di restare a terra.
+- **Dopo la morte ti risvegli in ginocchio**, stremato. Ti alzi da solo dopo poco, oppure subito appena ti muovi.
+
 ## 0.1 — Rifiniture
 
 - I tasti a schermo diventano trasparenti anche sopra casse, barili e grate.

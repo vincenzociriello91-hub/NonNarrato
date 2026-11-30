@@ -191,7 +191,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    ripiano dell'ingresso dei livelli, masse di mattoni piatte; l'alone rosso squadrato non si è trovato nelle foto.
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono
    sul muro (luce di taglio o filo chiaro sulle armi, luminosità dei nemici rispetto al protagonista).
-13. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
+13. [x] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.
+   Fatta nella 0.1.75: tutti i nemici morendo si scuriscono e si sfaldano in cenere; dopo la rinascita il Non Narrato è in
+   ginocchio (clip Mesh2Motion "Kneeling Tired"), si alza da solo o al primo comando (il controllo non si perde mai); la
+   luce di taglio dei nemici è dalla 0.1.72. Restano: posa in ginocchio anche nella schermata iniziale e al riposo (righe 41
+   e 44, quando ci saranno), luce di taglio sul protagonista (la sua figura è una foto in tempo reale da un viewport:
+   copiarla come per i nemici rischia l'errore Vulkan "invalid ID"; da fare nel suo shader) e i difetti minori di armi e
+   armature della fase 10.2.
 14. [ ] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
 15. [ ] 5.3 Ambiente come arma.
 16. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.

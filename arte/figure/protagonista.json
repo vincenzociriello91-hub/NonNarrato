@@ -178,6 +178,13 @@
 			"fps": 24
 		},
 		{
+			"nome": "inginocchio",
+			"clip": "M2M_Kneeling Tired",
+			"ciclo": true,
+			"frame": 8,
+			"fps": 6
+		},
+		{
 			"nome": "appeso",
 			"clip": "M2M_Ledge Hang",
 			"ciclo": true,

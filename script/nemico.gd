@@ -804,15 +804,20 @@ func _physics_process(delta: float) -> void:
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 				if tipo in ACQUATICI:   # morto, sale piano a galla e resta lì
 					velocity.y = move_toward(velocity.y, -42.0, 80.0 * delta)
-				if tipo == "arpia" and _t_stato < 0.9:
-					sprite.self_modulate = Color.WHITE.lerp(Color(0.35, 0.32, 0.36), _t_stato / 0.9)   # si scurisce, poi cenere
-				if tipo == "arpia" and _t_stato >= 0.9 and _t_stato - delta < 0.9:
-					# L'arpia caduta si sfalda in cenere e piume (guida di stile: i nemici si dissolvono).
-					Effetti.cenere(get_parent(), global_position + Vector2(0, -6), 28)
-					Effetti.scoppio(get_parent(), global_position, Color(0.3, 0.27, 0.3, 0.9), 10, 50.0, 0.9, -30.0, false, 1.4,
-							Vector2.UP, 90.0)
-				if _t_stato >= (6.0 if tipo in ACQUATICI else (0.9 if tipo == "arpia" else 2.6)):   # il pesce morto fa in tempo a salire a galla
-					sprite.modulate.a = maxf(0.0, sprite.modulate.a - delta * (2.2 if tipo == "arpia" else 1.6))
+				# Riga 13a (guida di stile: i nemici morendo si dissolvono in cenere o polvere): finita la caduta il corpo si
+				# scurisce, poi si sfalda in cenere e sparisce. Il pesce morto sale invece a galla; i pezzi delle figure hanno i loro.
+				var dissolve := tipo not in ACQUATICI and tipo not in CAPI and tipo not in RADICATI
+				var fine_morte := 0.9 if tipo == "arpia" else (sprite.durata("morte") + 0.5 if sprite.ha("morte") else 1.2)
+				if dissolve and _t_stato < fine_morte and _t_stato > fine_morte - 0.6:
+					sprite.self_modulate = Color.WHITE.lerp(Color(0.35, 0.32, 0.36), (_t_stato - fine_morte + 0.6) / 0.6)
+				if dissolve and _t_stato >= fine_morte and _t_stato - delta < fine_morte:
+					Effetti.cenere(get_parent(), centro() if tipo not in VOLANTI else global_position + Vector2(0, -6),
+							52 if tipo in ["bestione", "gigante"] else 28)
+					if tipo == "arpia":
+						Effetti.scoppio(get_parent(), global_position, Color(0.3, 0.27, 0.3, 0.9), 10, 50.0, 0.9, -30.0, false, 1.4,
+								Vector2.UP, 90.0)   # piume
+				if _t_stato >= (6.0 if tipo in ACQUATICI else (fine_morte if dissolve else 2.6)):
+					sprite.modulate.a = maxf(0.0, sprite.modulate.a - delta * (2.2 if dissolve else 1.6))
 					if sprite.modulate.a <= 0.0:
 						queue_free()
 
