@@ -33,5 +33,16 @@
 			"sfera_cercante": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "richiamo", "tempi": [1.1, 0.8, 0.8], "punta_ferma": 0.45, "velocita": 95, "virata": 2.2, "durata": 4.0, "danno": 1},
 			"colonna": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "furia"}, "animazione": "evoca", "tempi": [1.6, 1.15, 1.4], "segue": 0.45, "danno": 2, "spinta": 200, "attesa": 6.0}
 		}
+	},
+	"arciere": {
+		"nome": "Balestriere",
+		"tetto": 2,
+		"mosse": {
+			"dardo": {"base": true, "animazione": "lancia"},
+			"doppio": {"base": true, "animazione": "lancia"},
+			"salto_indietro": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "salto_tiro", "tempi": [0.6, 0.22, 0.22], "velocita": [150, 210], "attesa": 3.0},
+			"chiodi": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "getta", "tempi": [0.8, 0.45, 0.45], "distanza": 50, "larghezza": 44, "durata": 4.0, "danno": 1, "attesa": 6.0},
+			"mira": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "rinforzi"}, "animazione": "mira", "tempi": [1.3, 0.95, 0.95], "segue": 0.6, "velocita": 560, "danno": 2, "attesa": 6.0}
+		}
 	}
 }

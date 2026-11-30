@@ -405,6 +405,27 @@ const COMPOSTE := {
 		{"t": 0.6, "corpo": ["Blocking", 0.0], "anche": ["Jump_Land", 0.1], "braccio_l": ["Dodge_Backward", 0.25],
 			"braccio_r": ["Dodge_Backward", 0.25], "gamba_l": ["Jump_Land", 0.1], "gamba_r": ["Jump_Land", 0.1]},
 	]},
+	# Balestriere (0.1.63, riga 10d): salto indietro tirando (in volo, balestra puntata, rinculo), getta chiodi (si china e
+	# li sparge con la mano libera, balestra tenuta), mira (accucciato, balestra puntata e ferma: diversa dal tiro in piedi).
+	"Salto_Tiro": {"durata": 0.6, "ciclo": false, "chiavi": [
+		{"t": 0.0, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["Jump_Idle", 0.2], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["Jump_Idle", 0.2], "gamba_r": ["Jump_Idle", 0.2]},
+		{"t": 0.2, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["Jump_Idle", 0.2], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["Jump_Idle", 0.2], "gamba_r": ["Jump_Idle", 0.2]},
+		{"t": 0.28, "corpo": ["2H_Ranged_Shoot", 0.15], "anche": ["Jump_Idle", 0.2], "braccio_l": ["2H_Ranged_Shoot", 0.15], "braccio_r": ["2H_Ranged_Shoot", 0.15], "gamba_l": ["Jump_Idle", 0.2], "gamba_r": ["Jump_Idle", 0.2]},
+		{"t": 0.6, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["Jump_Idle", 0.2], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["Jump_Idle", 0.2], "gamba_r": ["Jump_Idle", 0.2]},
+	]},
+	"Getta": {"durata": 0.8, "ciclo": false, "chiavi": [
+		{"t": 0.0, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["2H_Ranged_Aiming", 0.3], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["2H_Ranged_Aiming", 0.3], "gamba_r": ["2H_Ranged_Aiming", 0.3]},
+		{"t": 0.3, "corpo": ["PickUp", 0.35], "anche": ["PickUp", 0.35], "braccio_l": ["PickUp", 0.35], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.35], "gamba_r": ["PickUp", 0.35]},
+		{"t": 0.45, "corpo": ["PickUp", 0.55], "anche": ["PickUp", 0.55], "braccio_l": ["PickUp", 0.55], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.55], "gamba_r": ["PickUp", 0.55]},
+		{"t": 0.8, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["2H_Ranged_Aiming", 0.3], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["2H_Ranged_Aiming", 0.3], "gamba_r": ["2H_Ranged_Aiming", 0.3]},
+	]},
+	"Mira_Bassa": {"durata": 1.3, "ciclo": false, "chiavi": [
+		{"t": 0.0, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["2H_Ranged_Aiming", 0.3], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["2H_Ranged_Aiming", 0.3], "gamba_r": ["2H_Ranged_Aiming", 0.3]},
+		{"t": 0.25, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["PickUp", 0.55], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.55], "gamba_r": ["PickUp", 0.55]},
+		{"t": 1.0, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["PickUp", 0.55], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.55], "gamba_r": ["PickUp", 0.55]},
+		{"t": 1.08, "corpo": ["2H_Ranged_Shoot", 0.15], "anche": ["PickUp", 0.55], "braccio_l": ["2H_Ranged_Shoot", 0.15], "braccio_r": ["2H_Ranged_Shoot", 0.15], "gamba_l": ["PickUp", 0.55], "gamba_r": ["PickUp", 0.55]},
+		{"t": 1.3, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["PickUp", 0.55], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.55], "gamba_r": ["PickUp", 0.55]},
+	]},
 	"Issata": {"durata": 1.0, "ciclo": false, "chiavi": [
 		{"t": 0.0, "corpo": ["Jump_Idle", 0.0], "anche": ["Idle", 0.0], "braccio_l": ["Cheer", 0.83], "braccio_r": ["Cheer", 0.83],
 			"gamba_l": ["Jump_Idle", 0.0], "gamba_r": ["Jump_Idle", 0.0]},

@@ -1,5 +1,16 @@
 # Novità di NonNarrato
 
+## 0.1 — Il Balestriere impara a combattere
+
+- **L'arciere (il Balestriere incappucciato) ha mosse nuove** che impara crescendo: il **salto indietro tirando** (se gli
+  vai addosso balza via e ti tira un dardo mentre è in aria) e i **chiodi a terra** (si china e li sparge davanti a sé:
+  per qualche secondo pungono chi ci cammina sopra; saltali o aspetta che spariscano).
+- **La sua mossa speciale, il tiro mirato**: si accuccia e punta la balestra; un filo di luce ti segue, poi si ferma e
+  lampeggia. **Salta o rotola** appena si ferma: il dardo parte dritto lungo il filo e fa male il doppio.
+- Salto indietro dalla seconda ondata, chiodi dalla terza, tiro mirato dalla quarta (o subito, se è una nemesi che chiama
+  rinforzi); ne tiene due insieme e sceglie quelle che con te funzionano.
+- **Il bot impara a saltare il dardo mirato** e tratta i chiodi come una trappola: ne esce e aspetta che spariscano.
+
 ## 0.1 — L'Eremita impara a combattere
 
 - **Il mago (l'Eremita col bastone) ha mosse nuove** che impara crescendo: il **passo d'ombra** (se gli vai addosso si

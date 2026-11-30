@@ -1037,3 +1037,23 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (`_voglia(..., "tiro_contro_ombra")`, `tiri_contro_ombra`). Prove in `_prova_mosse_mago`; foto con
   `strumenti/controllo/mosse_nemici.gd -- --tipo=mago`. Strumento nello scratchpad `fogli_anim.py NOME USCITA anim,anim [ogni]`
   (fotogrammi di un foglio `_x2`).
+
+## Mosse dei nemici, tappa dell'arciere (0.1.64, riga 10d, issue #16)
+
+- Scheda `arciere` ("Balestriere", tetto 2): dardo e doppio di base (tattiche dritto/anticipo/doppio; `esito_sfera`
+  conta anche `mossa:dardo`/`mossa:doppio`), salto_indietro (livello 2 o ondata 2), chiodi (livello 3 o ondata 3), mira
+  firma (livello 5, ondata 4 o capacità "rinforzi"). Scelta in `_mossa_dell_arciere`. `esito_sfera` con un'etichetta che
+  comincia con `mossa:` registra direttamente quella mossa (dardi in volo, mirati, chiodi).
+- Salto indietro (`_inizia_salto_tiro` al posto di arretrare entro 90 px, solo con pavimento e niente muro dietro;
+  `_salto_tiro` in LANCIA non azzera la velocità; il dardo parte in aria a `tempi[1]` con `_tira(g, "mossa:salto_indietro")`).
+- Chiodi: classe interna `Nemico.Chiodi` (gruppo "trappole" con `zona`, `sicura_per`, `attraversabile`: il bot li evita ed
+  esce come da una trappola; `attraversabile` torna vero 0,3 s prima che finiscano e il nodo resta 0,5 s, così il bot che
+  aspetta non chiama un nodo liberato). Disegnati senza luci, ferro chiaro (al buio i grigi scuri sparivano).
+- Tiro mirato: `_inizia_mira`/`_mira`, filo `Line2D` fino al primo muro, segue per `segue` s, poi `mira_fissata` e lampeggia;
+  a `tempi[1]` dardo dritto (`gravita` 0) danno 2. `_cambia` toglie il filo uscendo da LANCIA. Bot: pericolo "mira"
+  (`_sulla_mira`, anche da lontano in `_pericolo`), difese salto o rotoli.
+- Pose composte da clip KayKit (non mirate, `_componi`): Salto_Tiro, Getta, Mira_Bassa con braccia da `2H_Ranged_Aiming`
+  (con `1H_Ranged_Aiming` la balestra restava bassa sul petto e non si leggeva); le clip UAL Pistol_Aim_Down (piegato a
+  terra) e OverhandThrow (sembrava lanciare la balestra) erano sbagliate. Prove in `_prova_mosse_arciere`; foto con
+  `strumenti/controllo/mosse_nemici.gd -- --tipo=arciere`.
+

@@ -96,6 +96,11 @@ var _t_ombra := 0.0                # passo d'ombra del mago in corso (secondi pa
 var _ombra_meta := Vector2.ZERO    # dove riappare
 var _ombra_sparito := false        # già sparito (corpo spento, intoccabile)
 var _t_passo_ombra := 0.0          # attesa prima del prossimo passo d'ombra
+var _t_salto_tiro := 0.0           # arciere: attesa prima del prossimo salto indietro tirando
+var _t_chiodi := 0.0               # arciere: attesa prima di gettare altri chiodi
+var mira_punto := Vector2.INF      # tiro mirato dell'arciere: dove punta il filo (il bot lo legge)
+var mira_fissata := false          # il filo non segue più chi gioca: tra poco parte il dardo
+var _linea_mira: Line2D
 var colonna_punto := Vector2.INF   # colonna di luce del mago: il segno a terra (il bot lo legge)
 var colonna_fissata := false       # il segno non segue più chi gioca: ora si deve uscire
 var _segno: Node2D                 # il segno disegnato
@@ -606,6 +611,8 @@ func _physics_process(delta: float) -> void:
 	_t_firma = maxf(0.0, _t_firma - delta)
 	_t_scudo = maxf(0.0, _t_scudo - delta)
 	_t_passo_ombra = maxf(0.0, _t_passo_ombra - delta)
+	_t_salto_tiro = maxf(0.0, _t_salto_tiro - delta)
+	_t_chiodi = maxf(0.0, _t_chiodi - delta)
 	if _t_rotola > 0.0:
 		_t_rotola -= delta
 		if _t_rotola <= 0.0:
@@ -1675,6 +1682,8 @@ func _tiratore(g: Giocatore, dx: float, dy: float, visto: bool, delta: float) ->
 	if absf(dx) < (90.0 if tipo == "arciere" else 70.0) and absf(dy) < 30.0:
 		if tipo == "mago" and ha_mossa("passo_ombra") and _t_passo_ombra <= 0.0 and _inizia_passo_ombra(g):
 			return
+		if tipo == "arciere" and ha_mossa("salto_indietro") and _t_salto_tiro <= 0.0 and _inizia_salto_tiro(g):
+			return
 		verso = -verso
 		_cammina(float(_dati["passo"]) * 1.4)
 		verso = -verso
@@ -1686,14 +1695,27 @@ func _tiratore(g: Giocatore, dx: float, dy: float, visto: bool, delta: float) ->
 		mossa = "raffica" if tattica == "raffica" else "sfera"
 		if tipo == "mago":
 			mossa = _mossa_del_mago(g, dx, dy)
+		elif tipo == "arciere":
+			mossa = _mossa_dell_arciere(g, dx, dy)
 		_cambia(Stato.LANCIA)
-		sprite.riproduci(String(MosseNemici.mossa(tipo, mossa).get("animazione", "lancia")) if tipo == "mago" else "lancia", true)
+		sprite.riproduci(String(MosseNemici.mossa(tipo, mossa).get("animazione", "lancia")), true)
 		if mossa == "colonna":
 			_inizia_colonna(g)
+		elif mossa == "mira":
+			_inizia_mira(g)
 
 
 func _lancia(g: Giocatore) -> void:
+	if tipo == "arciere" and mossa == "salto_indietro":
+		_salto_tiro(g)   # in volo all'indietro: la velocità resta
+		return
 	velocity.x = 0.0
+	if tipo == "arciere" and mossa == "chiodi":
+		_getta_chiodi(g)
+		return
+	if tipo == "arciere" and mossa == "mira":
+		_mira(g)
+		return
 	if tipo == "mago" and mossa == "colonna":
 		_colonna(g)
 		return
@@ -1728,7 +1750,7 @@ func _lancia(g: Giocatore) -> void:
 		_cambia(Stato.FERMO)
 
 
-func _tira(g: Giocatore) -> void:
+func _tira(g: Giocatore, etichetta: String = "") -> void:
 	var da := global_position + Vector2(verso * 16.0, -30.0 if tipo == "arciere" else -34.0)
 	var velocita := (VELOCITA_DARDO if tipo == "arciere" else VELOCITA_SFERA) * (1.0 + 0.05 * potere)
 	var mira := da + Vector2(verso * 100.0, 0.0)
@@ -1751,7 +1773,7 @@ func _tira(g: Giocatore) -> void:
 		if arco > 0.0:
 			colpo.velocita = Proiettile.lancio(da, mira, velocita, arco)   # la freccia cade: si mira più in alto
 		colpo.autore = self
-		colpo.tattica = tattica
+		colpo.tattica = etichetta if etichetta != "" else tattica
 		get_parent().add_child(colpo)
 	Suoni.suona("dardo" if tipo == "arciere" else "sfera_nemica", da, -3.0, 0.85 if tipo == "arciere" else 1.0)
 	if tipo == "arciere":
@@ -1760,12 +1782,17 @@ func _tira(g: Giocatore) -> void:
 
 
 func esito_sfera(tattica_sfera: String, colpito: bool) -> void:
+	if tattica_sfera.begins_with("mossa:"):
+		Memoria.esito_tattica(tipo, tattica_sfera, colpito)   # mosse cresciute (salto indietro, chiodi, tiro mirato)
+		return
 	if tattica_sfera == "cercante":
 		Memoria.esito_tattica(tipo, "mossa:sfera_cercante", colpito)
 		return
 	Memoria.esito_tattica(tipo, tattica_sfera, colpito)
 	if tipo == "mago":
 		Memoria.esito_tattica(tipo, "mossa:" + ("raffica" if tattica_sfera == "raffica" else "sfera"), colpito)
+	elif tipo == "arciere":
+		Memoria.esito_tattica(tipo, "mossa:" + ("doppio" if tattica_sfera == "doppio" else "dardo"), colpito)
 
 
 # ------------------------------------------------------------------ mosse del mago (ROADMAP riga 10c, issue #16)
@@ -2191,6 +2218,11 @@ func _cambia(nuovo: Stato) -> void:
 	if nuovo == Stato.LANCIA:
 		_luce_data = false
 	if stato == Stato.LANCIA and nuovo != Stato.LANCIA:
+		if is_instance_valid(_linea_mira):
+			_linea_mira.queue_free()   # tiro mirato finito o interrotto: il filo sparisce
+		_linea_mira = null
+		mira_punto = Vector2.INF
+		mira_fissata = false
 		_togli_segno()   # fine della colonna, o colonna interrotta (colpito, morto): il segno sparisce
 		colonna_punto = Vector2.INF
 		colonna_fissata = false
@@ -2519,3 +2551,209 @@ func _su_impostazione(chiave: String) -> void:
 func _applica_contorno() -> void:
 	# Accessibilità "contorni chiari": i nemici hanno un contorno rosso chiaro, ben distinto dal fondo.
 	sprite.material = Effetti.materiale_contorno(Color(1.0, 0.42, 0.36), sprite.densita_px) if Impostazioni.leggi("acc/contorni") else null
+
+
+# ------------------------------------------------------------------ mosse dell'arciere (ROADMAP riga 10d, issue #16)
+# Balestriere: dardo e doppio di base; crescendo il salto indietro tirando (quando gli vai addosso balza via e tira in
+# volo), i chiodi a terra (una zona che punge chi ci cammina) e il tiro mirato (firma: un filo di mira segue chi gioca,
+# poi si ferma e lampeggia; poco dopo parte un dardo pesante e dritto lungo il filo).
+
+func _mossa_dell_arciere(g: Giocatore, dx: float, dy: float) -> String:
+	var base := "doppio" if tattica == "doppio" else "dardo"
+	var candidate: Array = [base]
+	if ha_mossa("mira") and _t_firma <= 0.0 and g != null and absf(dx) > 70.0:
+		candidate.append("mira")
+	if ha_mossa("chiodi") and _t_chiodi <= 0.0 and g != null and g.is_on_floor() and absf(dx) > 50.0 and absf(dx) < 200.0 \
+			and absf(dy) < 30.0 and _pavimento_sotto(global_position + Vector2(verso * 50.0, 0.0)) != Vector2.INF:
+		candidate.append("chiodi")
+	if candidate.size() == 1 or _caso.randf() < 0.4:
+		return base
+	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso)
+
+
+func _inizia_salto_tiro(g: Giocatore) -> bool:
+	# Balza all'indietro (via da chi gioca) solo se dietro c'è pavimento e niente muro.
+	var dati_m := MosseNemici.mossa(tipo, "salto_indietro")
+	var via := -1.0 if g.global_position.x > global_position.x else 1.0
+	var arrivo := _pavimento_sotto(global_position + Vector2(via * 70.0, 0.0))
+	var muro := PhysicsRayQueryParameters2D.create(global_position + Vector2(0.0, -20.0), global_position + Vector2(via * 80.0, -20.0), Effetti.S_MONDO)
+	if arrivo == Vector2.INF or absf(arrivo.y - global_position.y) > 30.0 or not get_world_2d().direct_space_state.intersect_ray(muro).is_empty():
+		_t_salto_tiro = 1.0
+		return false
+	verso = int(-via)   # guarda chi gioca mentre salta indietro
+	_verso_mostrato = verso
+	sprite.flip_h = verso < 0
+	var v: Array = dati_m.get("velocita", [150, 210])
+	velocity = Vector2(via * float(v[0]), -float(v[1]))
+	_t_salto_tiro = float(dati_m.get("attesa", 3.0))
+	mossa = "salto_indietro"
+	_lanciato = false
+	_cambia(Stato.LANCIA)
+	sprite.riproduci(String(dati_m.get("animazione", "salto_tiro")), true)
+	_deforma(Vector2(-0.1, 0.12))
+	Suoni.suona("balzo", global_position, -6.0, 1.2)
+	Rapporto.conta("mossa_salto_indietro")
+	return true
+
+
+func _salto_tiro(g: Giocatore) -> void:
+	var tempi := MosseNemici.tempi(tipo, "salto_indietro")
+	if not _lanciato and _t_stato >= float(tempi[1]):
+		_lanciato = true
+		_tira(g, "mossa:salto_indietro")   # il dardo parte in volo
+		Rapporto.conta("dardi_in_volo")
+	if (is_on_floor() and _t_stato > 0.2) or _t_stato > 1.5:
+		velocity.x = 0.0
+		_t_ricarica = maxf(_t_ricarica, 1.0)
+		_cambia(Stato.FERMO)
+
+
+class Chiodi extends Node2D:
+	# Chiodi di ferro gettati a terra dal balestriere: per qualche secondo pungono chi ci cammina sopra (a terra).
+	# Per il bot è una trappola come le altre (zona, sicura_per, attraversabile).
+	var larghezza := 44.0
+	var durata := 4.0
+	var danno := 1
+	var autore: Node
+	var colpito := false
+	var _t := 0.0
+	var _attesa_colpo := 0.0
+
+	func _ready() -> void:
+		add_to_group("trappole")
+		z_index = 3
+		var disegno := Rettangoli.new()
+		disegno.material = Catena.materiale()
+		var caso := RandomNumberGenerator.new()
+		caso.seed = int(global_position.x * 13.0)
+		var n := int(larghezza / 5.0)
+		var ferro := Color(0.5, 0.48, 0.52)   # più chiaro del pavimento: si leggono anche al buio (senza luci)
+		for k in n:
+			var x := -larghezza * 0.5 + 3.0 + k * (larghezza - 6.0) / maxf(1.0, n - 1.0) + caso.randf_range(-1.5, 1.5)
+			var alto := caso.randf_range(5.0, 8.0)
+			var piega := caso.randf_range(-1.5, 1.5)
+			disegno.aggiungi_poligono(PackedVector2Array([Vector2(x - 2.5, 0), Vector2(x + piega, -alto), Vector2(x + 2.5, 0)]), ferro)
+			disegno.aggiungi_poligono(PackedVector2Array([Vector2(x - 0.5, -1), Vector2(x + piega, -alto), Vector2(x + 0.8, -1)]), ferro.lightened(0.4))
+		disegno.aggiungi(Rect2(-larghezza * 0.5, -1.0, larghezza, 1.0), Color(0.2, 0.18, 0.2))   # ombra a terra
+		add_child(disegno)
+		scale = Vector2(0.4, 0.4)
+		create_tween().tween_property(self, "scale", Vector2.ONE, 0.12)
+
+	func zona() -> Rect2:
+		return Rect2(global_position + Vector2(-larghezza * 0.5, -14.0), Vector2(larghezza, 14.0))
+
+	func attivi() -> bool:
+		return _t < durata
+
+	func sicura_per(_secondi: float) -> bool:
+		return not attivi()
+
+	func attraversabile(_x: float, _verso: int, _velocita: float, _ritardo: float = 0.0) -> bool:
+		return _t >= durata - 0.3
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		_attesa_colpo -= delta
+		var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+		if attivi() and g != null and g.is_on_floor() and _attesa_colpo <= 0.0 and zona().grow(2.0).has_point(g.global_position):
+			_attesa_colpo = 0.8
+			if g.subisci(danno, global_position, 140.0, autore if is_instance_valid(autore) else null):
+				colpito = true
+				Rapporto.conta("colpiti_dai_chiodi")
+		if _t >= durata:
+			modulate.a = clampf(1.0 - (_t - durata) / 0.5, 0.0, 1.0)
+			if _t >= durata + 0.5:
+				if is_instance_valid(autore) and autore.has_method("esito_sfera"):
+					autore.call("esito_sfera", "mossa:chiodi", colpito)
+				queue_free()
+
+
+func _getta_chiodi(g: Giocatore) -> void:
+	var dati_m := MosseNemici.mossa(tipo, "chiodi")
+	var tempi := MosseNemici.tempi(tipo, "chiodi")
+	if not _lanciato and _t_stato >= float(tempi[1]):
+		_lanciato = true
+		var dove := _pavimento_sotto(global_position + Vector2(verso * float(dati_m.get("distanza", 50.0)), 0.0))
+		if dove != Vector2.INF:
+			var chiodi := Chiodi.new()
+			chiodi.larghezza = float(dati_m.get("larghezza", 44.0))
+			chiodi.durata = float(dati_m.get("durata", 4.0))
+			chiodi.danno = int(dati_m.get("danno", 1))
+			chiodi.autore = self
+			chiodi.position = dove
+			get_parent().add_child(chiodi)
+			Effetti.scoppio(get_parent(), dove + Vector2(0.0, -2.0), Color(0.55, 0.52, 0.5, 0.9), 8, 50.0, 0.3, 300.0, false, 1.0, Vector2.UP, 50.0)
+			Suoni.suona("dardo", dove, -8.0, 1.6)
+			Suoni.suona("chiodi", dove)   # solo didascalia
+		Rapporto.conta("mossa_chiodi")
+	if _t_stato >= float(tempi[0]):
+		_t_chiodi = float(dati_m.get("attesa", 6.0))
+		_t_ricarica = 1.2
+		_cambia(Stato.FERMO)
+
+
+const PUNTA_BALESTRA := Vector2(16.0, -30.0)   # da dove parte il dardo (verso 1)
+const COLORE_MIRA := Color(0.92, 0.86, 0.74)
+
+
+func _inizia_mira(g: Giocatore) -> void:
+	_lanciato = false
+	mira_fissata = false
+	mira_punto = g.global_position + Vector2(0.0, -22.0) if g != null else global_position + Vector2(verso * 200.0, -22.0)
+	_linea_mira = Line2D.new()
+	_linea_mira.width = 1.0
+	_linea_mira.default_color = Color(COLORE_MIRA, 0.35)
+	_linea_mira.material = Catena.materiale()
+	_linea_mira.z_index = 4
+	_linea_mira.points = PackedVector2Array([Vector2(PUNTA_BALESTRA.x * verso, PUNTA_BALESTRA.y), mira_punto - global_position])
+	add_child(_linea_mira)
+	Suoni.suona("mira", global_position)   # solo didascalia
+	Rapporto.conta("mossa_mira")
+
+
+func _mira(g: Giocatore) -> void:
+	# Mossa firma dell'arciere: il filo segue chi gioca per un attimo, poi si ferma e lampeggia; il dardo parte lungo il filo.
+	var dati_m := MosseNemici.mossa(tipo, "mira")
+	var tempi := MosseNemici.tempi(tipo, "mira")
+	var da := global_position + Vector2(PUNTA_BALESTRA.x * verso, PUNTA_BALESTRA.y)
+	if not mira_fissata:
+		if _t_stato < float(dati_m.get("segue", 0.6)) and g != null:
+			mira_punto = mira_punto.move_toward(g.global_position + Vector2(0.0, -22.0), 220.0 * get_physics_process_delta_time())
+			if is_instance_valid(_linea_mira):
+				_linea_mira.default_color.a = 0.3 + 0.15 * sin(_t_stato * 40.0)
+		else:
+			mira_fissata = true
+			if is_instance_valid(_linea_mira):
+				_linea_mira.width = 2.0
+			Suoni.suona("carica", global_position, -6.0, 1.7)
+	if mira_fissata and is_instance_valid(_linea_mira):
+		_linea_mira.default_color = Color(COLORE_MIRA, 0.9 if fmod(_t_stato, 0.12) < 0.07 else 0.45)   # lampeggia: sta per partire
+	if is_instance_valid(_linea_mira):
+		# Il filo arriva oltre il bersaglio, fino al primo muro: si vede tutta la strada del dardo.
+		var dir := (mira_punto - da).normalized()
+		var fine := da + dir * 420.0
+		var urto := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(da, fine, Effetti.S_MONDO))
+		if not urto.is_empty():
+			fine = urto["position"]
+		_linea_mira.points = PackedVector2Array([da - global_position, fine - global_position])
+	if not _lanciato and _t_stato >= float(tempi[1]):
+		_lanciato = true
+		if is_instance_valid(_linea_mira):
+			_linea_mira.queue_free()
+		_linea_mira = null
+		var colpo := Proiettile.new()
+		colpo.tipo = "freccia"
+		colpo.position = da
+		colpo.velocita = (mira_punto - da).normalized() * float(dati_m.get("velocita", 560.0))
+		colpo.gravita = 0.0   # dritto lungo il filo
+		colpo.danno = int(dati_m.get("danno", 2))
+		colpo.autore = self
+		colpo.tattica = "mossa:mira"
+		get_parent().add_child(colpo)
+		Effetti.scoppio(get_parent(), da, Color(1.0, 0.95, 0.85, 0.9), 8, 90.0, 0.25, 0.0, true, 1.0, Vector2(verso, 0.0), 25.0)
+		Suoni.suona("dardo", da, 0.0, 0.7)
+		Rapporto.conta("dardi_mirati")
+	if _t_stato >= float(tempi[0]):
+		_t_firma = float(dati_m.get("attesa", 6.0))
+		_t_ricarica = 1.5
+		_cambia(Stato.FERMO)

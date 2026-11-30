@@ -2144,6 +2144,7 @@ func _prova_mosse_nemici() -> void:
 	await _fotogrammi(2)
 	await _prova_mosse_bestione(g)
 	await _prova_mosse_mago(g)
+	await _prova_mosse_arciere(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -2391,6 +2392,132 @@ func _prova_mosse_mago(g: Giocatore) -> void:
 					"segno %s, fissata %s, danno %d, prove %d -> %d" % [segno_visto, fissata, vita1 - g.vita, prove_prima, prove_dopo])
 		m.queue_free()
 		await _fotogrammi(40)
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(2)
+
+
+func _prova_mosse_arciere(g: Giocatore) -> void:
+	# Arciere, il Balestriere (0.1.63, ROADMAP riga 10d): salto indietro tirando, chiodi a terra, tiro mirato.
+	var scheda := MosseNemici.di("arciere")
+	var mosse: Dictionary = scheda.get("mosse", {})
+	var mancano: Array = []
+	var tempi_storti: Array = []
+	for foglio in ["arciere", "arciere_x2"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % foglio))
+		var anims: Dictionary = d.get("animazioni", {})
+		for nome: String in mosse:
+			var m: Dictionary = mosse[nome]
+			var anim := String(m.get("animazione", ""))
+			if not anims.has(anim):
+				mancano.append("%s:%s" % [foglio, anim])
+				continue
+			var t: Array = m.get("tempi", [])
+			if t.size() == 3:
+				var dur := float((anims[anim]["frame"] as Array).size()) / float(anims[anim]["fps"])
+				if not (float(t[1]) <= float(t[2]) and float(t[2]) < float(t[0]) and absf(dur - float(t[0])) < 0.15):
+					tempi_storti.append("%s %.2f/%s" % [nome, dur, t])
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 13
+	var tutte := MosseNemici.attive("arciere", 9, 4, ["rinforzi"], caso)
+	var base := MosseNemici.attive("arciere", 0, 1, [], caso)
+	_verifica("arciere: ogni mossa ha la sua animazione e i tempi stanno nell'animazione",
+			mancano.is_empty() and tempi_storti.is_empty(), "%s %s" % [mancano, tempi_storti])
+	_verifica("arciere: di base dardo e doppio; crescendo salto indietro, chiodi e tiro mirato (tetto 2, la firma resta)",
+			base.size() == 2 and base.has("dardo") and base.has("doppio") and tutte.has("mira")
+			and tutte.size() == base.size() + int(scheda.get("tetto", 0))
+			and MosseNemici.attive("arciere", 2, 1, [], caso).has("salto_indietro")
+			and MosseNemici.attive("arciere", 3, 1, [], caso).has("chiodi"), "%s / %s" % [base, tutte])
+	# Salto indietro tirando: gli vai addosso, balza via e il dardo parte mentre è in aria.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var a := _bersaglio_colpi("arciere", 50.0)
+	a.mosse = a.mosse + ["salto_indietro"]
+	await _fotogrammi(2)
+	var x0 := a.global_position.x
+	var dardi := Rapporto.contatore("dardi_in_volo")
+	a.set_physics_process(true)
+	a.call("_cambia", Nemico.Stato.FERMO)
+	var in_aria_al_tiro := false
+	var salto_visto := false
+	for i in 90:
+		await _fotogrammi(1)
+		salto_visto = salto_visto or (a.mossa == "salto_indietro" and a.stato == Nemico.Stato.LANCIA)
+		if Rapporto.contatore("dardi_in_volo") > dardi and not in_aria_al_tiro:
+			in_aria_al_tiro = not a.is_on_floor()
+			break
+	for i in 40:
+		await _fotogrammi(1)
+	_verifica("arciere: col salto indietro balza via da chi gli va addosso e tira in volo",
+			salto_visto and in_aria_al_tiro and a.global_position.x - x0 > 30.0,
+			"salto %s, tiro in aria %s, arretrato di %.0f px" % [salto_visto, in_aria_al_tiro, a.global_position.x - x0])
+	a.queue_free()
+	await _fotogrammi(20)
+	# Chiodi a terra: compaiono davanti a lui, pungono chi ci sta sopra, per il bot sono una trappola.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	a = _bersaglio_colpi("arciere", 120.0)
+	a.mosse = a.mosse + ["chiodi"]
+	await _fotogrammi(2)
+	var vita0 := g.vita
+	a.mossa = "chiodi"
+	a.set("_lanciato", false)
+	a.call("_cambia", Nemico.Stato.LANCIA)
+	a.set_physics_process(true)
+	var chiodi: Node2D = null
+	for i in 80:
+		await _fotogrammi(1)
+		for t: Node in get_tree().get_nodes_in_group("trappole"):
+			if t is Nemico.Chiodi:
+				chiodi = t
+		if chiodi != null:
+			break
+	var trappola_vera := chiodi != null and not bool(chiodi.call("sicura_per", 0.5)) and not bool(chiodi.call("attraversabile", 0.0, 1, 100.0))
+	if chiodi != null:
+		g.position = chiodi.global_position
+		g.velocity = Vector2.ZERO
+		for i in 20:
+			await _fotogrammi(1)
+	var davanti := chiodi != null and (chiodi.global_position.x - a.global_position.x) * a.verso > 20.0
+	_verifica("arciere: i chiodi cadono davanti a lui, pungono chi ci sta sopra e per il bot sono una trappola",
+			chiodi != null and davanti and trappola_vera and vita0 - g.vita == 1,
+			"chiodi %s, davanti %s, trappola %s, vita %d -> %d" % [chiodi != null, davanti, trappola_vera, vita0, g.vita])
+	a.queue_free()
+	g.position = Vector2(600, Stanza.PAVIMENTO)
+	await _fotogrammi(320)   # i chiodi finiscono e spariscono
+	# Tiro mirato: il filo segue, si ferma; chi resta fermo è colpito forte, chi salta lo evita.
+	for salta in [false, true]:
+		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+		g.vita = Giocatore.VITA_MASSIMA
+		a = _bersaglio_colpi("arciere", 180.0)
+		a.mosse = a.mosse + ["mira"]
+		await _fotogrammi(2)
+		var vita1 := g.vita
+		a.mossa = "mira"
+		a.call("_cambia", Nemico.Stato.LANCIA)
+		a.call("_inizia_mira", g)
+		a.set_physics_process(true)
+		var tempi := MosseNemici.tempi("arciere", "mira")
+		var filo := false
+		var fissata := false
+		for i in 120:
+			await _fotogrammi(1)
+			filo = filo or is_instance_valid(a.get("_linea_mira"))
+			fissata = fissata or a.mira_fissata
+			if salta and a.mira_fissata and float(a.get("_t_stato")) >= float(tempi[1]) - 0.12 and g.is_on_floor():
+				g.velocity.y = -330.0
+			if a.stato != Nemico.Stato.LANCIA and i > 30:
+				break
+		for i in 40:
+			await _fotogrammi(1)
+		if salta:
+			_verifica("arciere: chi salta quando il filo si ferma evita il dardo mirato", g.vita == vita1 and fissata,
+					"vita %d -> %d" % [vita1, g.vita])
+		else:
+			_verifica("arciere: il tiro mirato si annuncia col filo, si ferma e colpisce forte chi resta fermo",
+					filo and fissata and vita1 - g.vita == 2 and not is_instance_valid(a.get("_linea_mira")),
+					"filo %s, fissata %s, danno %d" % [filo, fissata, vita1 - g.vita])
+		a.queue_free()
+		await _fotogrammi(20)
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
 

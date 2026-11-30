@@ -110,6 +110,9 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    10c fatta nella 0.1.63: Eremita (mago) con passo d'ombra (sparisce e riappare lontano), sfera che insegue (si spezza
    con un colpo) e colonna di luce firma col sigillo a terra; bot che esce dal sigillo, aspetta chi sparisce e gli tira
    da lontano.
+   10d fatta nella 0.1.64: Balestriere (arciere) con salto indietro tirando (balza via e tira in volo), chiodi a terra
+   (zona che punge, per il bot una trappola) e tiro mirato firma col filo di mira che si ferma e lampeggia; bot che salta
+   o rotola quando il filo si ferma su di lui.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono

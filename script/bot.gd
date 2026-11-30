@@ -126,7 +126,8 @@ const NOMI_PROVE := {"movimento": "movimento", "oggetti": "casse e barili", "tas
 const CONTATORI_MOSSE_NEMICI := {"schivata": "balzi_nemici", "parata": "parate_nemici", "fendente": "mossa_fendente",
 		"rotolata": "mossa_rotolata", "stoccata": "mossa_stoccata", "carica di spalla": "preparazioni_carica",
 		"colpo di scudo": "mossa_colpo_scudo", "mazzata": "mossa_mazzata", "passo d'ombra": "mossa_passo_ombra",
-		"sfera che insegue": "mossa_sfera_cercante", "colonna di luce": "mossa_colonna"}
+		"sfera che insegue": "mossa_sfera_cercante", "colonna di luce": "mossa_colonna", "salto indietro tirando": "mossa_salto_indietro",
+		"chiodi a terra": "mossa_chiodi", "tiro mirato": "mossa_mira"}
 const VOGLIA_TIRO_OMBRA := 0.5       # contro il mago che sparisce: tirargli da lontano invece di rincorrerlo
 const VOGLIA_ALLE_SPALLE := 0.4       # contro chi para: rotolargli attraverso e colpirlo alle spalle
 const VOGLIA_CARICATO_PARATA := 0.5    # contro chi para (lo scheletro con lo scudo alzato): il colpo pieno rompe la guardia
@@ -1003,6 +1004,9 @@ func _pericolo(n: Nemico) -> String:
 		if altro != n and _sopra_il_segno(altro):
 			_pericolo_da_chi = altro   # la colonna arriva anche da un mago lontano
 			return "colonna"
+		if altro != n and _sulla_mira(altro):
+			_pericolo_da_chi = altro   # anche il dardo mirato arriva da lontano
+			return "mira"
 		if altro == n or altro.global_position.distance_to(_g().global_position) > 110.0:
 			continue
 		var suo := _pericolo_da(altro)
@@ -1021,7 +1025,9 @@ func _pericolo_da(n: Nemico) -> String:
 	var portata := n.portata_pericolo()   # la stoccata del Sepolto arriva più lontano
 	var arrivo := float(tempi[1]) + absf(d.x) / Nemico.VELOCITA_ONDA   # quando il fronte dell'onda arriva qui
 	if _sopra_il_segno(n):
-		return "colonna"   # il segno della colonna di luce del mago si è fermato sotto i piedi: si esce
+		return "colonna"
+	if _sulla_mira(n):
+		return "mira"   # il filo del balestriere si è fermato su di te: salta o rotola prima che parta il dardo   # il segno della colonna di luce del mago si è fermato sotto i piedi: si esce
 	if n.stato == Nemico.Stato.ATTACCO and n.mossa == "mazzata" and t > arrivo - 0.25 and t < arrivo - 0.02 \
 			and absf(d.x) < portata and absf(d.y) < 40.0 and g.is_on_floor():
 		return "onda"   # la mazzata del bestione manda un'onda lungo il pavimento: si salta
@@ -1048,6 +1054,20 @@ func _sopra_il_segno(n: Nemico) -> bool:
 	var d := _g().global_position - n.colonna_punto
 	return float(n.get("_t_stato")) < float(tempi[1]) - 0.04 and absf(d.x) < Nemico.COLONNA_LARGA * 0.5 + 10.0 \
 			and d.y > -Nemico.COLONNA_ALTA and d.y < 12.0
+
+
+func _sulla_mira(n: Nemico) -> bool:
+	# Tiro mirato (riga 10d): quando il filo si ferma e passa vicino al petto, poco prima che parta il dardo.
+	if not is_instance_valid(n) or n.tipo != "arciere" or n.stato != Nemico.Stato.LANCIA or not n.mira_fissata:
+		return false
+	var tempi := MosseNemici.tempi("arciere", "mira")
+	var t := float(n.get("_t_stato"))
+	if t >= float(tempi[1]) - 0.02 or t < float(tempi[1]) - 0.3:
+		return false
+	var da := n.global_position + Vector2(Nemico.PUNTA_BALESTRA.x * n.verso, Nemico.PUNTA_BALESTRA.y)
+	var petto := _g().global_position + Vector2(0.0, -22.0)
+	var vicino := Geometry2D.get_closest_point_to_segment(petto, da, da + (n.mira_punto - da).normalized() * 420.0)
+	return vicino.distance_to(petto) < 18.0
 
 
 func _scegli_arma(n: Nemico) -> String:
@@ -1151,6 +1171,8 @@ func _scegli_difesa(pericolo: String, n: Node2D = null) -> String:
 		opzioni = ["salto", "rotolo_avanti"]   # l'onda corre a terra: arretrare non basta
 	elif pericolo == "carica":
 		opzioni = ["rotolo_avanti", "salto"]   # una carica non si scansa arretrando: la si passa
+	elif pericolo == "mira":
+		opzioni = ["salto", "rotolo_avanti", "rotolo_indietro"]   # il dardo va dritto dove puntava il filo
 	elif pericolo == "colonna":
 		opzioni = ["rotolo_avanti", "scatto_indietro", "rotolo_indietro"]   # basta uscire dal segno, di lato
 	# Prova cose nuove più spesso finché è inesperto, ma non smette mai del tutto (niente azioni sempre uguali).
