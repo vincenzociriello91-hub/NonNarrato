@@ -3282,10 +3282,10 @@ func _pesce(g: Giocatore, delta: float) -> void:
 			# Dritto con la bocca avanti; si ferma al contatto (mai dentro chi gioca) e lì morde.
 			_t_assalto -= delta
 			var davanti := (bersaglio - global_position).dot(_dir_scatto)
-			velocity = _dir_scatto * float(_dati["corsa"]) * clampf((davanti - 10.0) / 20.0, 0.0, 1.0)
+			velocity = _dir_scatto * float(_dati["corsa"])
 			_forma_colpo.position = Vector2(12.0 * verso, 0.0)
 			_colpisci_a_contatto(g, 1, 170.0)
-			var passato := davanti < 6.0
+			var passato := davanti < 2.0   # arrivato alla sua altezza senza averlo preso: non lo attraversa
 			if _colpo_dato or _t_assalto <= 0.0 or passato or is_on_wall() or is_on_ceiling() or is_on_floor():
 				if _colpo_dato:
 					sprite.riproduci("morso", true)
