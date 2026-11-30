@@ -2257,6 +2257,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_finali()
 	await _prova_riposo()
 	await _prova_rifugio()
+	await _prova_schermate()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -6971,3 +6972,30 @@ func _prova_rifugio() -> void:
 	Memoria.ripristina_stato(memoria_vera)
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
+
+
+func _prova_schermate() -> void:
+	# Riga 43: la pagina "Mappa e diario" del menu: mappa, inventario (con la reliquia), bestiario (con le nemesi e le loro
+	# ferite), diario.
+	var memoria_vera := Memoria.stato()
+	var crescita_vera := Crescita.stato()
+	Crescita.ripristina_stato({"reliquia": "dente_lupo", "sigilli": ["penitenza"], "diario": ["Sogno 1. Una pagina di prova."]})
+	Memoria.battuti_per_tipo = {"scheletro": 12, "mago": 3}
+	Memoria.nemesi = [{"id": "nprova2", "tipo": "scheletro", "nome": "Osso Lento", "titolo": "il Paziente", "potere": 2, "vittorie": 2,
+			"sconfitte": 1, "lezione": "", "capacita": [], "ferite": ["occhio"]}]
+	var menu: Menu = _principale.menu
+	menu.apri()
+	menu.mostra_scheda("sogno")
+	await _fotogrammi(10)
+	await _scatta("mappa_e_diario")
+	var inv := menu.testo_inventario()
+	var best := menu.testo_bestiario()
+	var ok := menu.pagina_visibile("sogno") and inv.contains("Dente di lupo") and inv.contains("Sigilli: 1") \
+			and best.contains("Sepolto") and best.contains("battuti 12") and best.contains("Osso Lento") and best.contains("occhio")
+	menu.mostra_scheda("gioco")
+	menu.chiudi()
+	_verifica("schermate: la pagina Mappa e diario ha mappa, inventario, bestiario (nemesi e ferite) e diario", ok, inv + " | " + best)
+	Memoria.ripristina_stato(memoria_vera)
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	await _fotogrammi(4)

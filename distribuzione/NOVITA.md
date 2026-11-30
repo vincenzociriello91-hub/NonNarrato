@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — Mappa e diario
+
+- **Nel menu di pausa, "Mappa e diario"**: la mappa del sogno, l'inventario (reliquia, fiasche, monete, sigilli,
+  abilità, oggetti trovati), il bestiario coi nemici battuti e le tue nemesi, e il diario.
+
 ## 0.1 — Il rifugio
 
 - **Morendo ti risvegli nel rifugio**: altare del riposo, il tavolo dove crescere, il diario, chi hai salvato, e un

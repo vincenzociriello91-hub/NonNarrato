@@ -152,7 +152,7 @@ func _costruisci() -> void:
 	var pagine := VBoxContainer.new()
 	pagine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scorri.add_child(pagine)
-	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto"]:
+	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto", "sogno"]:
 		var p := VBoxContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.add_theme_constant_override("separation", 8)
@@ -162,6 +162,7 @@ func _costruisci() -> void:
 
 	_costruisci_aspetto(sinistra, _pagine["aspetto"])
 	_tasto_aspetto = _pulsante(sinistra, "Aspetto e mosse", mostra_scheda.bind("aspetto"))
+	_pulsante(sinistra, "Mappa e diario", mostra_scheda.bind("sogno"))   # riga 43
 	_pulsante(sinistra, "Fai giocare il bot", func() -> void:
 		chiudi()
 		bot_richiesto.emit())
@@ -180,7 +181,67 @@ func _costruisci() -> void:
 	_costruisci_grafica(_pagine["grafica"])
 	_costruisci_audio(_pagine["audio"])
 	_costruisci_accessibilita(_pagine["accessibilita"])
+	_costruisci_sogno(_pagine["sogno"])
 	mostra_scheda("gioco")
+
+
+func _costruisci_sogno(p: VBoxContainer) -> void:
+	# Riga 43: la pagina del sogno (mappa, inventario, bestiario, diario), dal tasto "Mappa e diario".
+	_sezione(p, "Mappa")
+	_mappa = Control.new()
+	_mappa.custom_minimum_size = Vector2(0, 170)
+	_mappa.draw.connect(_disegna_mappa)
+	p.add_child(_mappa)
+	_nota(p, "Si disegna dove passi; il punto di domanda segna un muro che suona vuoto. Il cerchio dorato: un frammento di sigillo trovato.")
+	_sezione(p, "Inventario")
+	_info["inventario"] = _nota(p, "")
+	_sezione(p, "Bestiario")
+	_info["bestiario"] = _nota(p, "")
+	_sezione(p, "Diario del Non Narrato")
+	_info["diario"] = _nota(p, "")
+
+
+func testo_inventario() -> String:
+	var righe: Array = []
+	if Crescita.reliquia != "":
+		var r: Array = Crescita.RELIQUIE.get(Crescita.reliquia, [Crescita.reliquia, ""])
+		righe.append("Reliquia: %s (%s)" % [String(r[0]), String(r[1])])
+	else:
+		righe.append("Nessuna reliquia in questo sogno.")
+	if Crescita.patti_sogno > 0:
+		righe.append("Patti accettati: %d (un cuore in meno ciascuno)" % Crescita.patti_sogno)
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	if g != null:
+		righe.append("Fiasche: %d di %d · Monete: %d · Essenza: %d" % [g.fiasche, g.fiasche_massime(), g.monete, Crescita.essenza])
+	righe.append("Sigilli: %d%s" % [Crescita.sigilli.size(), (" (" + ", ".join(Crescita.sigilli) + ")") if not Crescita.sigilli.is_empty() else ""])
+	var abilita: Array = []
+	for ramo: String in Crescita.ALBERO:
+		for voce: Array in Crescita.ALBERO[ramo]:
+			if Crescita.ha(String(voce[0])):
+				abilita.append(String(voce[1]))
+	righe.append("Abilità e magie: %s" % (", ".join(abilita) if not abilita.is_empty() else "nessuna"))
+	var trovati := 0
+	for id: String in Equipaggiamento.OGGETTI:
+		if Crescita.sbloccato(id):
+			trovati += 1
+	righe.append("Armi, armature ed elmi trovati: %d di %d" % [trovati, Equipaggiamento.OGGETTI.size()])
+	return "\n".join(righe)
+
+
+func testo_bestiario() -> String:
+	var righe: Array = []
+	var tipi: Array = Memoria.battuti_per_tipo.keys()
+	tipi.sort_custom(func(a: String, b: String) -> bool: return int(Memoria.battuti_per_tipo[a]) > int(Memoria.battuti_per_tipo[b]))
+	for tipo: String in tipi:
+		var scheda_mosse := MosseNemici.di(tipo)
+		var nome := String(scheda_mosse.get("nome", tipo.capitalize())) if not scheda_mosse.is_empty() else tipo.capitalize()
+		righe.append("%s: battuti %d, li conosci %s" % [nome, int(Memoria.battuti_per_tipo[tipo]),
+				["poco", "abbastanza", "bene", "a memoria"][clampi(Memoria.maestria(tipo), 0, 3)]])
+	for rec: Dictionary in Memoria.nemesi:
+		var ferite: Array = rec.get("ferite", [])
+		righe.append("Nemesi: %s, ti ha battuto %d volte%s" % [Memoria.nome_completo(rec), int(rec.get("vittorie", 0)),
+				(", ferite: " + ", ".join(ferite)) if not ferite.is_empty() else ""])
+	return "\n".join(righe) if not righe.is_empty() else "Ancora nessun nemico battuto."
 
 
 func _costruisci_gioco(p: VBoxContainer) -> void:
@@ -213,14 +274,6 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_nota(p, "Un piccolo zoom sui colpi forti, il tempo che rallenta all'ultimo nemico e, nei saloni più alti, più mondo in vista (quest'ultimo solo con la grafica alta).")
 	_interruttore(p, "Frasi delle nemesi e messaggi della storia", "gioco/messaggi")
 	_interruttore(p, "Schermata di debug (FPS e dispositivo)", "gioco/debug")
-	_sezione(p, "Mappa dei segreti")
-	_mappa = Control.new()
-	_mappa.custom_minimum_size = Vector2(0, 150)
-	_mappa.draw.connect(_disegna_mappa)
-	p.add_child(_mappa)
-	_nota(p, "Si disegna dove passi; il punto di domanda segna un muro che suona vuoto. Il cerchio dorato: un frammento di sigillo trovato.")
-	_sezione(p, "Diario del Non Narrato")
-	_info["diario"] = _nota(p, "")
 	_sezione(p, "Cosa i nemici sanno di te")
 	_info["abitudini"] = _nota(p, "")
 	_sezione(p, "Il tuo dispositivo")
@@ -935,6 +988,8 @@ func _testi_informativi() -> void:
 	var pagine: Array = Crescita.diario.slice(-8)
 	pagine.reverse()
 	(_info["diario"] as Label).text = "\n".join(pagine) if not pagine.is_empty() else "Ancora nessuna pagina: il diario si scrive da solo, sogno dopo sogno."
+	(_info["inventario"] as Label).text = testo_inventario()   # riga 43
+	(_info["bestiario"] as Label).text = testo_bestiario()
 	var lette := Memoria.abitudini_lette()
 	(_info["abitudini"] as Label).text = "\n".join(lette) if not lette.is_empty() else "Ancora niente: i tuoi movimenti non hanno un'abitudine che spicca."
 	var uscite := {"altoparlante": "altoparlante del telefono", "cuffie": "cuffie con il filo", "bluetooth": "dispositivo Bluetooth",

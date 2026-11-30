@@ -414,7 +414,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    diario, il portale dei mondi (si sceglie da quale ripartire). Monete del sogno (scelta di Claude: l'essenza fa
    crescere, le monete pagano i mercanti): le lasciano i nemici forti (i deboli niente), si contano in alto accanto alla
    fiasca, si perdono morendo; la Velata vende in monete. "Continua" riprende anche dal rifugio.
-43. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
+43. [x] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
+   Fatta nella 0.1.105: nel menu di pausa il tasto "Mappa e diario" apre la pagina del sogno: la mappa che si disegna
+   esplorando (coi segreti della riga 33), l'inventario (reliquia, patti, fiasche, monete, essenza, sigilli, abilità e
+   magie, armi e armature trovate), il bestiario (nemici battuti e quanto li conosci, le nemesi con le loro ferite) e
+   il diario.
 44. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
 45. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
     rete, lingua inglese, licenze e riconoscimenti dentro il gioco.

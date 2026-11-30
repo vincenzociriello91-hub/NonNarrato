@@ -1645,3 +1645,9 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `Crescita.diario`), portale (`Dialogo.scegli` fra i mondi di `Percorso`).
 - Monete: `Giocatore.monete`, `Raccoglibile` "monete" (le lasciano i forti, `Bottino.forte`), icona "monete" in
   `Hud.Risorse`, `Partita` salva "monete" e "rifugio". La Velata vende in monete (`Npc._paga`). Prova `_prova_rifugio`.
+
+## Mappa e diario (0.1.105, riga 43, fase 14.5)
+
+- `Menu`: pagina "sogno" (`_costruisci_sogno`, dal tasto a sinistra "Mappa e diario", come "aspetto"): mappa
+  (`_disegna_mappa`, spostata qui dalla scheda Gioco), `testo_inventario()`, `testo_bestiario()`, diario. I testi si
+  aggiornano in `_carica_valori`. Prova `_prova_schermate`.
