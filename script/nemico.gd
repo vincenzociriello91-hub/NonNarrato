@@ -1689,6 +1689,10 @@ func _tiratore(g: Giocatore, dx: float, dy: float, visto: bool, delta: float) ->
 		sprite.riproduci(String(MosseNemici.mossa(tipo, mossa).get("animazione", "lancia")) if tipo == "mago" else "lancia", true)
 		if mossa == "colonna":
 			_inizia_colonna(g)
+		elif tipo == "mago" and mossa == "sfera_cercante":
+			_raccogli_luce(PUNTA_RICHIAMO, float(MosseNemici.tempi(tipo, mossa)[1]))
+		elif tipo == "mago":
+			_raccogli_luce(Vector2(16.0, -34.0), LANCIO_MOMENTO)   # la luce cresce sulla mano: il colpo sta per partire
 
 
 func _lancia(g: Giocatore) -> void:
@@ -1766,9 +1770,10 @@ func esito_sfera(tattica_sfera: String, colpito: bool) -> void:
 # la sfera che insegue (lenta, si spezza con un colpo) e la colonna di luce (firma: un segno a terra sotto chi gioca,
 # che lo segue per un attimo e poi si ferma; poco dopo la colonna esce da terra).
 
-const OMBRA_SPARISCE := 0.28   # secondi per svanire (si vede accucciarsi e sbiadire: il segnale)
+const OMBRA_SPARISCE := 0.36   # secondi per svanire (si accuccia, poi sbiadisce: il segnale)
 const OMBRA_ASSENTE := 0.3     # secondi senza corpo
-const OMBRA_RIAPPARE := 0.22   # secondi per tornare; poi aspetta un attimo prima di tirare
+const OMBRA_RIAPPARE := 0.3    # secondi per tornare (accucciato che si rialza); poi aspetta un attimo prima di tirare
+const SIGILLO := Color(0.66, 0.76, 0.86)   # azzurro spento della colonna e del suo sigillo (non l'accento)
 const COLONNA_LARGA := 30.0
 const COLONNA_ALTA := 150.0
 
@@ -1833,7 +1838,10 @@ func _posto_per_ombra(g: Giocatore) -> Vector2:
 
 
 func _fumo(dove: Vector2) -> void:
-	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -20.0), Color(0.62, 0.66, 0.78, 0.85), 16, 60.0, 0.5, -30.0, false, 2.2)
+	# Fumo d'ombra: chiazze scure viola-nere di grandezze diverse che si gonfiano, qualche bordo più chiaro.
+	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -22.0), Color(0.14, 0.11, 0.18, 0.92), 10, 40.0, 0.6, -25.0, false, 4.2)
+	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -16.0), Color(0.24, 0.2, 0.3, 0.85), 12, 55.0, 0.5, -35.0, false, 2.6)
+	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -20.0), Color(0.5, 0.48, 0.58, 0.7), 6, 70.0, 0.35, -20.0, false, 1.2)
 
 
 func _inizia_passo_ombra(g: Giocatore) -> bool:
@@ -1863,7 +1871,7 @@ func _passo_ombra(delta: float) -> void:
 	_t_ombra += delta
 	velocity.x = 0.0
 	if not _ombra_sparito:
-		sprite.modulate.a = clampf(1.0 - _t_ombra / OMBRA_SPARISCE, 0.0, 1.0)
+		sprite.modulate.a = clampf(1.0 - (_t_ombra - OMBRA_SPARISCE * 0.4) / (OMBRA_SPARISCE * 0.6), 0.0, 1.0)
 		if _t_ombra >= OMBRA_SPARISCE:
 			_ombra_sparito = true
 			sprite.visible = false
@@ -1879,15 +1887,16 @@ func _passo_ombra(delta: float) -> void:
 		_ombra.visible = true
 		_bersaglio.set_deferred("monitorable", true)
 		_fumo(global_position)
-		sprite.riproduci("fermo")
 		var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
 		if g != null:
 			verso = 1 if g.global_position.x > global_position.x else -1
 			_verso_mostrato = verso
 			sprite.flip_h = verso < 0
 	var t := _t_ombra - OMBRA_SPARISCE - OMBRA_ASSENTE
-	sprite.modulate.a = clampf(t / OMBRA_RIAPPARE, 0.0, 1.0)
+	sprite.modulate.a = clampf(t / (OMBRA_RIAPPARE * 0.5), 0.0, 1.0)
+	sprite.posa("svanisce", clampf(1.0 - t / OMBRA_RIAPPARE, 0.0, 1.0))   # riappare accucciato e si rialza
 	if t >= OMBRA_RIAPPARE:
+		sprite.riproduci("fermo", true)
 		_t_ombra = 0.0
 		_ombra_sparito = false
 		sprite.modulate.a = 1.0
@@ -1895,9 +1904,49 @@ func _passo_ombra(delta: float) -> void:
 		_cambia(Stato.FERMO)
 
 
+const PUNTA_RICHIAMO := Vector2(30.0, -36.0)   # punta del bastone spinto avanti nel richiamo (verso 1)
+
+
+func _raccogli_luce(dove: Vector2, durata: float) -> void:
+	# Il segnale dei tiri del mago: una luce che cresce dove partirà il colpo, con granelli che ci convergono.
+	var punto := Vector2(dove.x * verso, dove.y)
+	var luce := Polygon2D.new()
+	luce.polygon = Proiettile.cerchio(4.0)
+	luce.color = Proiettile.COLORE.lerp(Color.WHITE, 0.5)
+	luce.material = Effetti.materiale_luminoso()
+	luce.light_mask = 0
+	luce.position = punto
+	luce.z_index = 3
+	luce.scale = Vector2.ONE * 0.15
+	add_child(luce)
+	var tw := luce.create_tween()
+	tw.tween_property(luce, "scale", Vector2.ONE, durata * 0.9)
+	tw.tween_property(luce, "modulate:a", 0.0, durata * 0.1 + 0.05)
+	tw.tween_callback(luce.queue_free)
+	var granelli := CPUParticles2D.new()
+	granelli.amount = Effetti.quantita(10)
+	granelli.lifetime = 0.3
+	granelli.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	granelli.emission_sphere_radius = 16.0
+	granelli.radial_accel_min = -220.0
+	granelli.radial_accel_max = -160.0
+	granelli.gravity = Vector2.ZERO
+	granelli.color = Proiettile.COLORE.lerp(Color.WHITE, 0.3)
+	granelli.color_ramp = Effetti.sfumatura()
+	granelli.material = Effetti.materiale_luminoso()
+	granelli.light_mask = 0
+	granelli.position = punto
+	add_child(granelli)
+	var fine := granelli.create_tween()
+	fine.tween_interval(durata * 0.8)
+	fine.tween_callback(func() -> void: granelli.emitting = false)
+	fine.tween_interval(0.35)
+	fine.tween_callback(granelli.queue_free)
+
+
 func _lancia_cercante(g: Giocatore) -> void:
 	var dati_m := MosseNemici.mossa(tipo, "sfera_cercante")
-	var da := global_position + Vector2(verso * 16.0, -40.0)
+	var da := global_position + Vector2(PUNTA_RICHIAMO.x * verso, PUNTA_RICHIAMO.y)   # dalla punta del bastone, lontano dalla testa
 	var mira := da + Vector2(verso * 100.0, 0.0) if g == null else g.global_position + Vector2(0.0, -22.0)
 	var colpo := Proiettile.new()
 	colpo.tipo = "sfera"
@@ -1923,27 +1972,46 @@ func _inizia_colonna(g: Giocatore) -> void:
 	if colonna_punto == Vector2.INF:
 		colonna_punto = g.global_position if g != null else global_position
 	_togli_segno()
+	# Il sigillo: un'ellisse spessa con il fondo che pulsa; la metà davanti si disegna sopra i piedi di chi gioca.
 	_segno = Node2D.new()
 	_segno.z_index = 4
 	_segno.material = Catena.materiale()
 	_segno.position = colonna_punto
-	for k in 2:   # due ellissi di luce schiacciate sul pavimento, con quattro tacche: un sigillo
-		var anello := Line2D.new()
-		anello.width = 1.6 - k * 0.6
-		anello.default_color = Proiettile.COLORE.lerp(Color.WHITE, 0.3 + k * 0.3)
-		anello.use_parent_material = true
-		var r := 20.0 - k * 7.0
-		for a in 25:
-			anello.add_point(Vector2(cos(TAU * a / 24.0) * r, sin(TAU * a / 24.0) * r * 0.28 - 1.0))
-		_segno.add_child(anello)
-	for k in 4:
+	var fondo := Polygon2D.new()
+	var ellisse := PackedVector2Array()
+	for a in 20:
+		ellisse.append((Vector2(cos(TAU * a / 20.0) * 21.0, sin(TAU * a / 20.0) * 6.0 - 1.0) * 2.0).round() * 0.5)
+	fondo.polygon = ellisse
+	fondo.color = Color(SIGILLO, 0.28)
+	fondo.use_parent_material = true
+	fondo.name = "Fondo"
+	_segno.add_child(fondo)
+	var davanti := Node2D.new()
+	davanti.z_as_relative = false
+	davanti.z_index = Giocatore.Z_NORMALE + 2
+	davanti.use_parent_material = true
+	davanti.name = "Davanti"
+	_segno.add_child(davanti)
+	for meta in 2:   # 0 = metà dietro (sotto i piedi), 1 = metà davanti (sopra i piedi)
+		for k in 2:   # bordo esterno spesso e anello interno sottile
+			var arco := Line2D.new()
+			arco.width = 2.0 - k * 1.0
+			arco.default_color = SIGILLO.lerp(Color.WHITE, 0.15 + k * 0.25)
+			arco.use_parent_material = true
+			var r := Vector2(21.0, 6.0) - Vector2(8.0, 2.4) * k
+			for a in 11:
+				var ang := PI + PI * a / 10.0 if meta == 0 else PI * a / 10.0
+				arco.add_point(Vector2(cos(ang) * r.x, sin(ang) * r.y - 1.0))
+			(davanti if meta == 1 else _segno).add_child(arco)
+	for k in 4:   # quattro tacche, come rune
 		var tacca := Polygon2D.new()
-		var x := (-1.0 if k < 2 else 1.0) * (10.0 + 12.0 * (k % 2))
-		tacca.polygon = PackedVector2Array([Vector2(x - 1.5, -1.0), Vector2(x, -5.0), Vector2(x + 1.5, -1.0)])
-		tacca.color = Color(0.85, 0.97, 1.0)
+		var x := (-1.0 if k < 2 else 1.0) * (9.0 + 8.0 * (k % 2))
+		tacca.polygon = PackedVector2Array([Vector2(x - 1.5, 0.0), Vector2(x, -5.0), Vector2(x + 1.5, 0.0)])
+		tacca.color = SIGILLO.lerp(Color.WHITE, 0.4)
 		tacca.use_parent_material = true
-		_segno.add_child(tacca)
-	_segno.modulate.a = 0.55
+		davanti.add_child(tacca)
+	_segno.modulate.a = 0.7
+	_raccogli_luce(Vector2(18.0, -48.0), float(MosseNemici.tempi(tipo, "colonna")[1]))   # la punta del bastone alzato si carica
 	get_parent().add_child(_segno)
 	Suoni.suona("carica", global_position, -4.0, 0.6)
 	Suoni.suona("colonna", colonna_punto)   # solo didascalia
@@ -1969,13 +2037,29 @@ func _colonna(g: Giocatore) -> void:
 				colonna_punto = colonna_punto.move_toward(sotto, 160.0 * get_physics_process_delta_time())
 			if is_instance_valid(_segno):
 				_segno.position = colonna_punto
-				_segno.modulate.a = 0.45 + 0.25 * sin(_t_stato * 30.0)
+				_segno.modulate.a = 0.6 + 0.2 * sin(_t_stato * 24.0)
+				(_segno.get_node("Fondo") as Polygon2D).color.a = 0.2 + 0.12 * sin(_t_stato * 24.0)
 		else:
 			colonna_fissata = true
 			if is_instance_valid(_segno):
-				_segno.modulate.a = 1.0
+				# Si ferma: si accende di colpo, si stringe, manda scintille in su e un filo di luce sale.
+				_segno.modulate = Color(1.6, 1.6, 1.6, 1.0)
+				(_segno.get_node("Fondo") as Polygon2D).color.a = 0.5
 				var tw := _segno.create_tween()
-				tw.tween_property(_segno, "scale", Vector2(0.85, 1.0), 0.12)
+				tw.tween_property(_segno, "scale", Vector2(0.8, 0.9), 0.1)
+				tw.parallel().tween_property(_segno, "modulate", Color(1.15, 1.15, 1.15, 1.0), 0.25)
+				var filo := Line2D.new()
+				filo.points = PackedVector2Array([Vector2.ZERO, Vector2(0.0, -2.0)])
+				filo.width = 2.0
+				filo.default_color = Color(SIGILLO.lerp(Color.WHITE, 0.4), 0.8)
+				filo.use_parent_material = true
+				_segno.add_child(filo)
+				var sale := filo.create_tween()
+				sale.tween_method(func(h: float) -> void: filo.set_point_position(1, Vector2(0.0, -h)), 2.0, 26.0,
+						maxf(0.1, float(tempi[1]) - _t_stato))
+			Effetti.scoppio(get_parent(), colonna_punto + Vector2(0.0, -2.0), Color(SIGILLO.lerp(Color.WHITE, 0.4), 0.95), 10,
+					70.0, 0.4, -40.0, true, 1.0, Vector2.UP, 35.0)
+			Suoni.suona("carica", colonna_punto, -6.0, 1.2)
 	if not _segnale_dato and _t_stato >= float(tempi[1]):
 		_segnale_dato = true
 		_erutta()
@@ -1994,36 +2078,65 @@ func _colonna(g: Giocatore) -> void:
 
 
 func _erutta() -> void:
-	# La colonna: luce che sale da terra, sfuma verso l'alto (senza ombre, si vede anche al buio).
+	# La colonna: un fascio freddo dai bordi frastagliati con strisce chiare dentro, granelli e schegge di pietra
+	# che salgono; poi si ritira in terra lasciando braci (senza ombre, si legge anche al buio).
 	_togli_segno()
 	var p := colonna_punto
-	var colonna := Polygon2D.new()
-	var mezzo := COLONNA_LARGA * 0.5
-	colonna.polygon = PackedVector2Array([Vector2(-mezzo, 0), Vector2(-mezzo * 0.7, -COLONNA_ALTA), Vector2(mezzo * 0.7, -COLONNA_ALTA), Vector2(mezzo, 0)])
-	var forte := Proiettile.COLORE.lerp(Color.WHITE, 0.55)
-	colonna.vertex_colors = PackedColorArray([forte, Color(forte, 0.0), Color(forte, 0.0), forte])
-	colonna.material = Effetti.materiale_luminoso()
-	colonna.light_mask = 0
+	var caso := RandomNumberGenerator.new()
+	caso.seed = int(p.x * 7.0 + p.y)
+	var colonna := Node2D.new()
 	colonna.z_index = 11
 	colonna.position = p
-	colonna.scale = Vector2(0.3, 0.2)
+	colonna.scale = Vector2(0.4, 0.15)
 	get_parent().add_child(colonna)
-	var cuore := Polygon2D.new()
-	cuore.polygon = PackedVector2Array([Vector2(-3, 0), Vector2(-2, -COLONNA_ALTA * 0.9), Vector2(2, -COLONNA_ALTA * 0.9), Vector2(3, 0)])
-	cuore.vertex_colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color.WHITE])
-	cuore.material = colonna.material
-	cuore.light_mask = 0
-	colonna.add_child(cuore)
+	var mezzo := COLONNA_LARGA * 0.5
+	var sinistra := PackedVector2Array()
+	var destra := PackedVector2Array()
+	var passi := 10
+	for k in passi + 1:
+		var y := -COLONNA_ALTA * k / passi
+		var stringe := 1.0 - 0.3 * k / passi
+		sinistra.append(Vector2(roundf(-mezzo * stringe + caso.randf_range(-3.0, 3.0)), y))
+		destra.append(Vector2(roundf(mezzo * stringe + caso.randf_range(-3.0, 3.0)), y))
+	var corpo := Polygon2D.new()
+	var punti := sinistra.duplicate()
+	var colori := PackedColorArray()
+	for k in passi + 1:
+		colori.append(Color(SIGILLO.darkened(0.2), 0.42 * (1.0 - float(k) / passi)))   # tenue: il bagliore la schiarisce già
+	destra.reverse()
+	punti.append_array(destra)
+	var colori_destra := colori.duplicate()
+	colori_destra.reverse()
+	colori.append_array(colori_destra)
+	corpo.polygon = punti
+	corpo.vertex_colors = colori
+	corpo.material = Effetti.materiale_luminoso()
+	corpo.light_mask = 0
+	colonna.add_child(corpo)
+	for k in 4:   # strisce chiare verticali dentro il fascio
+		var x := roundf(caso.randf_range(-mezzo * 0.55, mezzo * 0.55))
+		var alta := COLONNA_ALTA * caso.randf_range(0.5, 0.95)
+		var striscia := Polygon2D.new()
+		striscia.polygon = PackedVector2Array([Vector2(x - 1.0, 0), Vector2(x - 0.5, -alta), Vector2(x + 0.5, -alta), Vector2(x + 1.0, 0)])
+		var chiaro := SIGILLO.lerp(Color.WHITE, 0.5)
+		striscia.vertex_colors = PackedColorArray([Color(chiaro, 0.55), Color(chiaro, 0.0), Color(chiaro, 0.0), Color(chiaro, 0.55)])
+		striscia.material = corpo.material
+		striscia.light_mask = 0
+		colonna.add_child(striscia)
 	var tw := colonna.create_tween()
 	tw.tween_property(colonna, "scale", Vector2.ONE, 0.07)
-	tw.tween_interval(0.18)
-	tw.tween_property(colonna, "modulate:a", 0.0, 0.3)
-	tw.tween_callback(colonna.queue_free)
+	tw.tween_interval(0.16)
+	tw.tween_property(colonna, "scale", Vector2(0.6, 0.0), 0.25).set_ease(Tween.EASE_IN)   # si ritira in terra
+	tw.parallel().tween_property(colonna, "modulate:a", 0.3, 0.25)
+	tw.tween_callback(func() -> void:
+		Effetti.scoppio(get_parent(), p + Vector2(0.0, -2.0), Color(0.95, 0.6, 0.35, 0.9), 6, 30.0, 0.6, 60.0, true, 1.0)   # braci
+		colonna.queue_free())
 	if Dispositivo.profilo.get("luci_doppie", true):
-		var luce := Effetti.luce(Proiettile.COLORE, 90.0, 1.6, 24.0)
+		var luce := Effetti.luce(SIGILLO, 80.0, 0.7, 24.0)
 		luce.position = Vector2(0.0, -40.0)
 		colonna.add_child(luce)
-	Effetti.scoppio(get_parent(), p + Vector2(0.0, -4.0), Color(0.85, 0.97, 1.0, 0.95), 18, 140.0, 0.45, -60.0, true, 1.6, Vector2(0.0, -1.0), 25.0)
+	Effetti.scoppio(get_parent(), p + Vector2(0.0, -4.0), Color(SIGILLO.lerp(Color.WHITE, 0.3), 0.9), 16, 150.0, 0.5, -40.0, true, 1.0, Vector2.UP, 12.0)
+	Effetti.scoppio(get_parent(), p + Vector2(0.0, -2.0), Color(0.42, 0.4, 0.44), 8, 120.0, 0.6, 380.0, false, 1.4, Vector2.UP, 40.0)   # schegge di pietra
 	Suoni.suona("esplosione", p, -6.0, 1.4)
 	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
 	if g != null and g.global_position.distance_to(p) < 200.0:

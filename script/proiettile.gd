@@ -7,6 +7,7 @@ extends Area2D
 
 const COLORE := Color(0.42, 0.86, 1.0)
 const COLORE_MAGIA := Color(0.74, 0.52, 1.0)
+const COLORE_CERCANTE := Color(0.58, 0.72, 0.86)   # azzurro spento, più freddo e meno acceso della sfera dritta
 const AMICI := ["magia_eroe", "dardo", "freccia_eroe"]
 # Frecce e dardi cadono un po' mentre volano (traiettoria a parabola) e puntano sempre dove vanno.
 # Le sfere di magia volano dritte. Le balestre murate (senza autore) tirano dritto.
@@ -24,6 +25,7 @@ var gravita := -1.0               # -1 = quella del tipo (GRAVITA_TIPO); 0 = dri
 var cerca: Node2D                 # sfera che insegue del mago (riga 10c): vira verso chi gioca
 var virata := 0.0                 # radianti al secondo
 var durata := -1.0                # -1 = quella del tipo
+var _giro: Node2D                 # schegge che girano attorno alla sfera che insegue
 var _gia_colpiti: Array = []
 var _vita := 3.5
 var _spenta := false
@@ -67,10 +69,7 @@ func _ready() -> void:
 		if tipo == "freccia":
 			_aspetto_freccia()
 		elif cerca != null:
-			_aspetto_sfera(COLORE, 7.0)   # più grande e pulsante: si riconosce da quelle dritte
-			var pulsa := create_tween().set_loops()
-			pulsa.tween_property(self, "scale", Vector2.ONE * 1.25, 0.25)
-			pulsa.tween_property(self, "scale", Vector2.ONE * 0.9, 0.25)
+			_aspetto_cercante()   # più grande, con le schegge attorno: si riconosce da quelle dritte
 			add_to_group("sfere_cercanti")
 		else:
 			_aspetto_sfera(COLORE, 4.0)
@@ -96,18 +95,14 @@ func _aspetto_sfera(colore: Color, raggio: float) -> void:
 	forma.shape = cerchio
 	add_child(forma)
 
-	var alone := Polygon2D.new()
-	alone.polygon = PackedVector2Array([Vector2(-raggio, 0), Vector2(0, -raggio), Vector2(raggio, 0), Vector2(0, raggio)])
-	alone.color = colore
-	alone.material = Effetti.materiale_luminoso()
-	alone.light_mask = 0
-	add_child(alone)
-	var cuore := Polygon2D.new()
-	cuore.polygon = PackedVector2Array([Vector2(-2, 0), Vector2(0, -2), Vector2(2, 0), Vector2(0, 2)])
-	cuore.color = Color(1, 1, 1)
-	cuore.material = Effetti.materiale_luminoso()
-	cuore.light_mask = 0
-	add_child(cuore)
+	# Tonda, a tre toni freddi dal bordo al centro (prima un rombo bianco liscio: revisione della 0.1.63).
+	for strato in [[raggio, colore.darkened(0.35), 0.75], [raggio * 0.68, colore, 0.95], [maxf(1.5, raggio * 0.32), colore.lerp(Color.WHITE, 0.7), 1.0]]:
+		var disco := Polygon2D.new()
+		disco.polygon = Proiettile.cerchio(float(strato[0]))
+		disco.color = Color(strato[1] as Color, float(strato[2]))
+		disco.material = Effetti.materiale_luminoso()
+		disco.light_mask = 0
+		add_child(disco)
 
 	var scia := CPUParticles2D.new()
 	scia.amount = Effetti.quantita(10)
@@ -125,6 +120,39 @@ func _aspetto_sfera(colore: Color, raggio: float) -> void:
 
 	if Dispositivo.livello != "bassa":
 		add_child(Effetti.luce(colore, 62.0, 0.9, 20.0))
+
+
+static func cerchio(r: float) -> PackedVector2Array:
+	# Un cerchio a pochi lati, arrotondato al mezzo pixel: tondo ma con il passo dei pixel.
+	var punti := PackedVector2Array()
+	var lati := clampi(int(r * 2.0), 6, 14)
+	for k in lati:
+		punti.append((Vector2.from_angle(TAU * k / lati) * r * 2.0).round() * 0.5)
+	return punti
+
+
+func _aspetto_cercante() -> void:
+	# La sfera che insegue: grande, con tre schegge che le girano attorno e una crepa (si spezza con un colpo).
+	_aspetto_sfera(COLORE_CERCANTE, 7.0)
+	_giro = Node2D.new()
+	add_child(_giro)
+	for k in 3:
+		var scheggia := Polygon2D.new()
+		scheggia.polygon = PackedVector2Array([Vector2(-1.5, 0), Vector2(0, -2.5), Vector2(1.5, 0), Vector2(0, 2.5)])
+		scheggia.position = Vector2.from_angle(TAU * k / 3.0) * 11.0
+		scheggia.rotation = TAU * k / 3.0
+		scheggia.color = COLORE_CERCANTE.lerp(Color.WHITE, 0.4)
+		scheggia.material = Effetti.materiale_luminoso()
+		scheggia.light_mask = 0
+		_giro.add_child(scheggia)
+	var crepa := Line2D.new()
+	crepa.points = PackedVector2Array([Vector2(-3, -4), Vector2(0, -1), Vector2(-1, 2), Vector2(2, 5)])
+	crepa.width = 1.0
+	crepa.default_color = COLORE_CERCANTE.darkened(0.6)
+	add_child(crepa)
+	var pulsa := create_tween().set_loops()
+	pulsa.tween_property(self, "scale", Vector2.ONE * 1.15, 0.4)
+	pulsa.tween_property(self, "scale", Vector2.ONE * 0.92, 0.4)
 
 
 func _aspetto_freccia() -> void:
@@ -159,6 +187,8 @@ func _aspetto_lungo(foglio: String, misura: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _giro != null:
+		_giro.rotation += 3.0 * delta
 	if virata > 0.0 and is_instance_valid(cerca):
 		var voluta := (cerca.global_position + Vector2(0.0, -22.0) - global_position).angle()
 		velocita = velocita.rotated(clampf(angle_difference(velocita.angle(), voluta), -virata * delta, virata * delta))
