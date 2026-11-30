@@ -21,6 +21,11 @@ const COLORE_PAGINA := Color(0.82, 0.78, 0.92)
 static var _testi: Dictionary = {}
 
 var forza_attesa := false             # prove: si comporta come con chi gioca (pausa, attesa dei tocchi)
+var prossime_scelte: Array = []       # riga 39: col bot e nelle prove le scelte da fare, in ordine (vuoto = l'ultima opzione)
+var scelte_fatte := 0
+signal scelto(indice: int)
+var _scelte: VBoxContainer
+var _scelta_in_corso := false
 var righe_mostrate := 0
 var pagine_mostrate := 0
 var pause_messe := 0
@@ -175,6 +180,57 @@ func introduzione() -> void:
 	await finito
 
 
+func scegli(riga: Dictionary, opzioni: Array) -> int:
+	# Riga 39: una domanda con le risposte da scegliere (tocco o tasti su/giù e Afferra). Col bot e nelle prove si
+	# prende la prossima di prossime_scelte (o l'ultima opzione, di solito "Niente"), senza fermare il gioco.
+	if _attivo:
+		await finito
+	var automatica := (Dispositivo.bot_attivo or Dispositivo.in_prova) and not forza_attesa
+	if automatica:
+		var i := int(prossime_scelte.pop_front()) if not prossime_scelte.is_empty() else opzioni.size() - 1
+		scelte_fatte += 1
+		await get_tree().process_frame
+		return clampi(i, 0, opzioni.size() - 1)
+	_grandezze()
+	_nome.text = String(riga.get("chi", ""))
+	_testo.text = String(riga.get("testo", ""))
+	_testo.visible_characters = -1
+	_riquadro.visible = true
+	if _scelte == null:
+		_scelte = VBoxContainer.new()
+		_scelte.anchor_left = 0.3
+		_scelte.anchor_right = 0.7
+		_scelte.anchor_bottom = 0.68
+		_scelte.anchor_top = 0.2
+		_scelte.alignment = BoxContainer.ALIGNMENT_END
+		_radice.add_child(_scelte)
+	for c: Node in _scelte.get_children():
+		c.queue_free()
+	var k := float(Impostazioni.leggi("acc/testo"))
+	for i in opzioni.size():
+		var b := Button.new()
+		b.text = String(opzioni[i])
+		b.add_theme_font_size_override("font_size", int(20 * k))
+		b.pressed.connect(func() -> void: scelto.emit(i))
+		_scelte.add_child(b)
+	_scelte.visible = true
+	var pausa := not get_tree().paused
+	if pausa:
+		get_tree().paused = true
+	_scelta_in_corso = true
+	await get_tree().process_frame
+	(_scelte.get_child(0) as Button).grab_focus()
+	var indice: int = await scelto
+	_scelta_in_corso = false
+	_scelte.visible = false
+	_riquadro.visible = false
+	scelte_fatte += 1
+	if pausa:
+		await get_tree().process_frame
+		get_tree().paused = false
+	return indice
+
+
 func avanza() -> void:
 	if not _attivo:
 		return
@@ -259,6 +315,12 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _scelta_in_corso and event.is_action_pressed("afferra", false):
+		var f := get_viewport().gui_get_focus_owner()
+		if f is Button:
+			get_viewport().set_input_as_handled()
+			(f as Button).pressed.emit()
+		return
 	if not _attivo or _automatico:
 		return
 	var premuto := false

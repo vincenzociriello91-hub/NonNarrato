@@ -387,7 +387,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    (`livelli/area_segreta.json`: anticamera e sala), dove aspetta il Custode del Nome (boss segreto: la Memoria fatta
    Rancore, tre fasi, alleati, ricompensa e sigillo). Battuto, il varco si riapre e riporta davanti alla porta, col
    sogno com'era. Gli altri cinque boss segreti useranno lo stesso sistema nei loro mondi.
-39. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
+39. [x] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
+   Fatta nella 0.1.101: la Velata (`Npc`, sulla terrazza della cripta), figura velata e calda; si parla con Afferra e si
+   sceglie fra le risposte (`Dialogo.scegli`). Vende pozioni per essenza (chi torna spesso paga meno, fino al 30%),
+   racconta chi ti dà la caccia (le nemesi), vende cosa ha imparato la tua nemesi, insegna le magie del ramo mistico,
+   dà una missione (tre Sepolti). Ricorda tutto nel suo quaderno, come i nemici: se la colpisci ricorda il tradimento
+   (prezzi doppi, la missione salta). Salvata, quando arriva la Penitenza le apre la guardia.
 40. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
     dopo, predisposizione del salvataggio nel cloud.
 41. [ ] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.

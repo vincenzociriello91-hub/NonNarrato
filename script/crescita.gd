@@ -339,3 +339,13 @@ static func scrivi_diario(testo: String) -> void:
 	while diario.size() > DIARIO_MASSIMO:
 		diario.pop_front()
 	salva()
+
+
+static func insegna(id: String) -> bool:
+	# Riga 39: una magia (abilità del ramo mistico) insegnata da un NPC: senza punti, una volta sola.
+	carica()
+	if abilita.has(id):
+		return false
+	abilita.append(id)
+	salva()
+	return true

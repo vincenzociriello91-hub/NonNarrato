@@ -1603,3 +1603,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (`ritorno`) resta chiusa finché un boss è vivo (`Stanza._boss_vivi`) e riporta davanti alla porta.
 - Il Custode del Nome: voce `custode` in `dati/boss.json` (con `tinta` e `scala`, che `_prepara_boss` applica: usa il
   foglio della Penitenza) e nella scheda delle mosse. Prova `_prova_boss_segreto`.
+
+## NPC con memoria (0.1.101, riga 39, fase 9.4)
+
+- `Npc` (`script/npc.gd`, gruppo "npc", interagibile "Parla", bersaglio dei colpi): la Velata, `Stanza.POSTO_VELATA`.
+  Memoria nel quaderno `Memoria.quaderno(Npc.ID)` (visite, missione "", "in_corso", "compiuta", "tradita", tradito).
+  `prezzo(base)` (sconto per visita, doppio se tradita), `voci()`, `informazioni_nemesi()`, missione sui Sepolti battuti
+  (`Memoria.battuti_per_tipo`), magia = prossima del ramo mistico (`Crescita.insegna`). La moneta è l'essenza.
+  Il bot non la può tradire. Salvata: `Stanza._aiuto_della_velata` apre la guardia al mid boss dopo `AIUTO_VELATA` s.
+- `Dialogo.scegli(riga, opzioni) -> int`: pulsanti sopra il riquadro, gioco fermo; col bot e nelle prove prende
+  `prossime_scelte` (o l'ultima opzione). Prova `_prova_npc`.

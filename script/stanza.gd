@@ -553,6 +553,8 @@ func _controlla_ondate(delta: float) -> void:
 
 var _penitenza_chiamata := false
 const POSTO_PENITENZA := Vector2(720, 480)
+const POSTO_VELATA := Vector2(1165, 384)   # riga 39: sulla terrazza, lontano da casse e forzieri
+const AIUTO_VELATA := 6.0                  # secondi dopo l'arrivo del mid boss
 
 
 func chiama_penitenza() -> Nemico:
@@ -570,7 +572,19 @@ func chiama_penitenza() -> Nemico:
 		preparata = "\nConosce le tue abitudini: %s." % String(Boss.SPIEGA.get(n.contromisura, ""))
 	get_tree().call_group("hud", "messaggio", "La Penitenza: una leggenda che non è mai finita.%s" % preparata, 3.5)
 	Rapporto.conta("mid_boss")
+	if Npc.salvata() and not Npc.tradita():
+		_aiuto_della_velata(n)   # riga 39: l'NPC salvato aiuta contro il boss
 	return n
+
+
+func _aiuto_della_velata(boss: Nemico) -> void:
+	await get_tree().create_timer(AIUTO_VELATA, false).timeout
+	if not is_instance_valid(boss) or boss.stato == Nemico.Stato.MORTO:
+		return
+	boss.apri_guardia(2.5)
+	Effetti.scoppio(self, boss.centro(), Npc.COLORE, 24, 90.0, 0.8, -30.0)
+	get_tree().call_group("hud", "messaggio", "La Velata alza la mano: %s vacilla." % boss.nome_da_mostrare(), 2.5)
+	Rapporto.conta("aiuti_npc")
 
 
 func _nuova_ondata() -> void:
@@ -1893,6 +1907,9 @@ func _segreti_della_cripta() -> void:
 		l.testo = String(voce[3])
 		l.position = voce[2]
 		add_child(l)
+	var velata := Npc.new()   # riga 39: la Velata, sulla terrazza della cripta
+	velata.position = POSTO_VELATA
+	add_child(velata)
 	var porta := Segreto.new()
 	porta.tipo = "porta"
 	porta.position = Vector2(2030, PAVIMENTO)

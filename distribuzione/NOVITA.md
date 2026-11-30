@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — La Velata
+
+- **Un'NPC sulla terrazza della cripta**: vende pozioni per essenza, e a chi torna spesso fa lo sconto.
+- **Sa chi ti dà la caccia**: le voci di corridoio sono gratis, cosa ha imparato la tua nemesi si paga.
+- **Insegna le magie** e ti chiede un favore. Se la aiuti, ti aiuterà contro la Penitenza.
+- **Ricorda**: se la colpisci, non lo dimentica.
+
 ## 0.1 — La porta dei tre sigilli
 
 - **Tre frammenti di sigillo** sono nascosti nella cripta, nel sotterraneo e in cima alla torre. Tre lapidi incise

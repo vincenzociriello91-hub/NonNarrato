@@ -2253,6 +2253,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_modo_colpo(g)
 	await _prova_boss(g)
 	await _prova_boss_segreto()
+	await _prova_npc()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -6696,3 +6697,81 @@ func _prova_boss_segreto() -> void:
 
 func porta_x() -> float:
 	return 2030.0 + 40.0
+
+
+func _prova_npc() -> void:
+	# Riga 39: la Velata ricorda le visite (prezzi), vende, racconta delle nemesi, insegna una magia, dà una missione,
+	# ricorda il tradimento e, salvata, aiuta contro il mid boss.
+	var npc := get_tree().get_first_node_in_group("npc") as Npc
+	_verifica("npc: la Velata è nella cripta", npc != null)
+	if npc == null:
+		return
+	var memoria_vera := Memoria.stato()
+	var crescita_vera := Crescita.stato()
+	Memoria.quaderni.erase(Npc.ID)
+	Crescita.ripristina_stato({})
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var g := _g()
+	g.position = npc.global_position + Vector2(-30, -4)
+	g.velocity = Vector2.ZERO
+	g.camera.reset_smoothing()
+	await _fotogrammi(20)
+	await _scatta("velata")
+	var p0 := Npc.prezzo(Npc.PREZZO_POZIONE)
+	Crescita.essenza = 200
+	d.prossime_scelte = [0]   # compra una pozione
+	await npc.interagisci(g)
+	var pagato := Crescita.essenza < 200 and Crescita.essenza >= 200 - p0 and g.effetti.has("salute")   # prezzo della prima visita
+	for i in 5:
+		d.prossime_scelte = [5]
+		await npc.interagisci(g)
+	var sconto := Npc.prezzo(Npc.PREZZO_POZIONE) < p0
+	_verifica("npc: vende per essenza e chi torna spesso paga meno", pagato and sconto and Npc.visite() == 6,
+			"prezzo %d -> %d, visite %d" % [p0, Npc.prezzo(Npc.PREZZO_POZIONE), Npc.visite()])
+	Memoria.nemesi = [{"id": "nprova", "tipo": "scheletro", "nome": "Osso Lento", "titolo": "il Paziente", "potere": 2, "vittorie": 3,
+			"sconfitte": 0, "lezione": "aspetta che tu finisca di rotolare", "capacita": ["parata"]}]
+	var voci := npc.voci()
+	var info := npc.informazioni_nemesi()
+	var magia := Crescita.prossima("mistico")
+	d.prossime_scelte = [3]
+	await npc.interagisci(g)
+	var insegnata := not magia.is_empty() and Crescita.ha(String(magia[0]))
+	_verifica("npc: voci sulle nemesi, informazioni sulla nemesi e una magia insegnata", voci.contains("Osso Lento")
+			and info.contains("rotolare") and info.contains("parata") and insegnata, "%s | %s | magia %s" % [voci, info, insegnata])
+	d.prossime_scelte = [4]   # accetta la missione
+	await npc.interagisci(g)
+	var accettata := String(Npc.quaderno().get("missione", "")) == "in_corso"
+	Memoria.battuti_per_tipo["scheletro"] = int(Memoria.battuti_per_tipo.get("scheletro", 0)) + Npc.MISSIONE_SCHELETRI
+	var essenza_prima := Crescita.essenza
+	d.prossime_scelte = [5]
+	await npc.interagisci(g)
+	var compiuta := Npc.salvata() and Crescita.essenza == essenza_prima + 50
+	var st: Stanza = _principale.stanza
+	g.position = Vector2(500, Stanza.PAVIMENTO)
+	g.camera.reset_smoothing()
+	await _fotogrammi(4)
+	var boss := st.chiama_penitenza()
+	var aiuti := Rapporto.contatore("aiuti_npc")
+	await get_tree().create_timer(Stanza.AIUTO_VELATA + 0.5).timeout
+	var aiutato := Rapporto.contatore("aiuti_npc") == aiuti + 1
+	_verifica("npc: la missione si accetta e si compie, e la Velata salvata aiuta contro il mid boss", accettata and compiuta and aiutato,
+			"accettata %s, compiuta %s, aiuto %s" % [accettata, compiuta, aiutato])
+	if is_instance_valid(boss):
+		boss.subisci(999, g.global_position, 0.0, "mischia", {"rompe": true})
+	await _fotogrammi(4)
+	var prezzo_prima := Npc.prezzo(Npc.PREZZO_POZIONE)
+	npc.subisci(1, g.global_position, 0.0)
+	await _fotogrammi(4)
+	while d.in_corso():
+		await _fotogrammi(1)
+	var tradita := Npc.tradita() and Npc.prezzo(Npc.PREZZO_POZIONE) == prezzo_prima * 2
+	_verifica("npc: ricorda il tradimento (prezzi doppi)", tradita, "prezzo %d -> %d" % [prezzo_prima, Npc.prezzo(Npc.PREZZO_POZIONE)])
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).evocato and is_instance_valid(n):
+			n.remove_from_group("nemici")
+			n.queue_free()
+	Memoria.ripristina_stato(memoria_vera)
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
