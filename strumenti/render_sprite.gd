@@ -316,6 +316,10 @@ func _render_voce(voce: Dictionary, uscita: String) -> bool:
 			base.position = Vector3(sposta[0], sposta[1] - centro, sposta[2])
 			perno.rotation = Vector3(0.0, 0.0, s["giro"])
 			base.rotation_degrees.y = float(voce.get("rotazione_y", 90.0)) - float(s.get("ruota_y", 0.0))
+			if voce.has("centra_osso"):
+				# Chi vola ha la posizione al centro del corpo (0.1.71, arpia): l'osso resta sulla riga dei piedi in ogni
+				# fotogramma, anche quando la clip alza il corpo (decollo, volo).
+				base.position.y -= _quota_osso(modello, String(voce["centra_osso"]))
 			await process_frame
 			await process_frame
 			await RenderingServer.frame_post_draw
@@ -677,6 +681,15 @@ func _scala_osso(modello: Node3D, o: Dictionary) -> void:
 		if idx >= 0:
 			var v: Array = o["scala"]
 			sk.set_bone_pose_scale(idx, Vector3(v[0], v[1], v[2]))
+
+
+func _quota_osso(modello: Node3D, osso: String) -> float:
+	for s in modello.find_children("*", "Skeleton3D", true, false):
+		var sk := s as Skeleton3D
+		var idx := sk.find_bone(osso)
+		if idx >= 0:
+			return (sk.global_transform * sk.get_bone_global_pose(idx)).origin.y
+	return 0.0
 
 
 func _altezza_piedi(modello: Node3D) -> float:

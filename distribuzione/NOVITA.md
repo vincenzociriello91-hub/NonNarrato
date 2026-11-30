@@ -1,5 +1,16 @@
 # Novità di NonNarrato
 
+## 0.1 — L'arpia
+
+- **Un nemico nuovo, l'arpia**: corpo d'uccello e volto di donna, in una stanza alta del livello di prova (le stanze
+  cambiano a ogni sogno). Dorme appollaiata su una sporgenza e prende il volo quando ti vede, poi ti gira sopra.
+  - **la picchiata**: si ferma a mezz'aria, alza le ali e **grida**; i suoi **occhi si accendono di cremisi**. Quando il
+    grido finisce scende dritta su dove eri: rotola o scatta via in quel momento. Dopo risale piano: colpiscila allora;
+  - **gli artigli**: se le passi sotto ti graffia (le zampe si accendono di rosso prima);
+  - quando cresce lancia **un ventaglio di piume** e, se la picchiata va a vuoto, **grida ancora e ripete** dall'altra parte.
+- Le animazioni dell'arpia e la camminata del gigante vengono da una libreria libera (Mesh2Motion), non sono fatte a mano.
+- Rapporto: un colpo ricevuto dopo aver parato o schivato i chiodi del Balestriere poteva essere contato come "chiodi".
+
 ## 0.1 — Il gigante
 
 - **Un nemico nuovo, il gigante**, alto il doppio di te, in una stanza nuova del livello di prova (le stanze cambiano a

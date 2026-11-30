@@ -1227,3 +1227,23 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   la voragine). Prove `_prova_gigante`; foto con `strumenti/controllo/mosse_nemici.gd -- --tipo=gigante`.
 - `sorgenti3d/creature/*` escluse dall'APK (`exclude_filter`): servono solo ai fogli.
 - `-- --prova --solo-mosse`: solo la prova delle mosse scelte dal cervello, le creature e il gigante (pochi minuti).
+
+## L'arpia (0.1.71, riga 11d, fase 15.6)
+
+- Fatta con pezzi pronti (regola "prima cercare"): corpo e animazioni dell'uccello di Mesh2Motion (`sorgenti3d/mesh2motion/bird.glb`:
+  Idle, Take_Off, Flap, Glide, Land, Death) e la testa di una donna tagliata dai modelli Quaternius (`sorgenti3d/creature/testa_arpia.glb`,
+  pezzo "modello" sull'osso `head`; il becco è nascosto scalando l'osso `mouth_upper`). L'arpia antica: corpo d'uccello e volto di donna
+  (scelta di Claude, che Vincenzo può cambiare; la roadmap diceva "corpo umano più ali").
+- `render_sprite.gd`: `"centra_osso": "hips"` nella voce = l'osso resta sulla riga dei piedi in ogni fotogramma (chi vola ha la
+  posizione al centro del corpo; le clip di volo alzano il corpo). Ossa dell'uccello: `hips` X+ = muso in giù, `wing_1_L/R` X+ = ali su,
+  Y+ = ali chiuse indietro, `UpperLeg_L/R` X- = zampe avanti.
+- `Nemico.VOLANTI` (pipistrello, arpia): posizione al centro, niente gravità da vivi, non solidi. Cervello `_arpia`: dorme appollaiata
+  (la posizione nel livello = sporgenza meno 13 px), si sveglia vedendo chi gioca (risveglio = decollo), gira sopra (`ARPIA_SOPRA`,
+  `ARPIA_LATO`); `_fase_volo` "strido" (segnale: si ferma, ali su, occhi cremisi `_accendi_occhi`, grido; alla fine la linea si fissa
+  e va 70 px oltre chi gioca), "scende" (dritta, non insegue), "risale" (frena a `ARPIA_RISALITA` e sale piano: scoperta).
+  Artigli (stato ATTACCO, chi le sta sotto), piume (stato LANCIA, `Proiettile` tipo "piuma"), doppia (firma: picchiata mancata =
+  grida ancora e ripete). Scheda `arpia` in `dati/mosse_nemici.json`. `strido_in_corso()`, `in_picchiata()` per bot e prove.
+- Bot: tratta l'arpia come il pipistrello (`Nemico.VOLANTI`); pericolo "picchiata_arpia" (rotolo avanti, scatti).
+- Stanza `nido_arpia` nel livello `cripta_prova` (semi 3, 5, 7, 12, 18, 19). Prova `_prova_arpia`; foto con
+  `strumenti/controllo/mosse_nemici.gd -- --tipo=arpia`.
+

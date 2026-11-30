@@ -1003,7 +1003,7 @@ func _minaccia() -> Nemico:
 		if n.stato in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO] or _ignorato(n):
 			continue
 		var d := n.global_position - g.global_position
-		if n.tipo == "pipistrello":
+		if n.tipo in Nemico.VOLANTI:
 			if d.length() < 150.0 and _visibile(n):
 				return n
 		elif absf(d.x) < 110.0 and absf(d.y) < (60.0 if n.tipo in Nemico.SALTANO else 40.0) and _visibile(n):
@@ -1024,8 +1024,8 @@ func _minaccia_in_partita() -> Nemico:
 			continue
 		var d := n.global_position - g.global_position
 		var all_attacco := n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO, Nemico.Stato.LANCIA]
-		if n.tipo == "pipistrello":
-			if d.length() < 220.0 and n.get("_fase_volo") in ["scende", "risale", "giro"] and _visibile(n):
+		if n.tipo in Nemico.VOLANTI:
+			if d.length() < 220.0 and n.get("_fase_volo") in ["scende", "risale", "giro", "strido"] and _visibile(n):
 				return n
 			continue
 		if n.tipo in Nemico.TIRATORI:
@@ -1065,7 +1065,7 @@ func _pericolo(n: Nemico) -> String:
 		if altro == n or altro.global_position.distance_to(_g().global_position) > 110.0:
 			continue
 		var suo := _pericolo_da(altro)
-		if suo in ["colpo", "carica", "picchiata", "balzo", "onda"]:
+		if suo in ["colpo", "carica", "picchiata", "picchiata_arpia", "balzo", "onda"]:
 			_pericolo_da_chi = altro
 			return suo
 	return ""
@@ -1083,6 +1083,11 @@ func _pericolo_da(n: Nemico) -> String:
 		return "colonna"
 	if _sulla_mira(n):
 		return "mira"
+	if n.tipo == "arpia" and n.in_picchiata() and d.length() < 130.0:
+		return "picchiata_arpia"   # la linea è fissata: si esce dalla sua strada
+	if n.tipo == "arpia" and n.stato == Nemico.Stato.ATTACCO and n.mossa == "artigli" and t < float(tempi[1]) - 0.04 \
+			and d.length() < 64.0:
+		return "colpo"
 	if _sopra_la_tana(n):
 		return "tana"   # la terra si è fermata sotto i piedi e trema: il ghoul sta per uscire   # il filo del balestriere si è fermato su di te: salta o rotola prima che parta il dardo   # il segno della colonna di luce del mago si è fermato sotto i piedi: si esce
 	if n.stato == Nemico.Stato.ATTACCO and n.mossa == "mazzata" and t > arrivo - 0.25 and t < arrivo - 0.02 \
@@ -1229,6 +1234,8 @@ func _scegli_difesa(pericolo: String, n: Node2D = null) -> String:
 			opzioni.append("deviazione")
 	elif pericolo == "picchiata":
 		opzioni = ["colpisci", "rotolo_avanti", "scatto_indietro"]   # il pipistrello muore con un colpo
+	elif pericolo == "picchiata_arpia":
+		opzioni = ["rotolo_avanti", "scatto_indietro", "rotolo_indietro"]   # l'arpia non muore con un colpo: si esce dalla linea
 	elif pericolo == "balzo":
 		opzioni = ["rotolo_avanti", "salto", "rotolo_indietro"]   # un balzo arriva lontano: arretrando ti raggiunge
 	elif pericolo == "onda":
@@ -1619,7 +1626,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 			continue
 		var d := n.global_position - g.global_position
 		t_tiro -= 1
-		if n.tipo == "pipistrello":
+		if n.tipo in Nemico.VOLANTI:
 			# Chi vola dietro un muro non si insegue: si lascia perdere dopo un po'.
 			nascosto = 0 if _visibile(n) else nascosto + 1
 			if nascosto > 90:
@@ -3421,7 +3428,7 @@ func _sotto_o_sopra(n: Nemico) -> Vector2:
 
 func _affronta(n: Nemico) -> void:
 	# Un pipistrello appeso si va a svegliare (andandogli vicino); poi si combatte.
-	if n.tipo == "pipistrello" and n.stato == Nemico.Stato.DORME:
+	if n.tipo in Nemico.VOLANTI and n.stato == Nemico.Stato.DORME:
 		var posto := _sotto_o_sopra(n)
 		if posto != Vector2.INF:
 			await _vai_a(posto, 10.0)
@@ -4583,7 +4590,7 @@ func _insidie() -> Array:
 			continue
 		var d := n.global_position - g.global_position
 		var vicino := absf(d.x) < 320.0 and absf(d.y) < 90.0
-		if n.tipo == "pipistrello":
+		if n.tipo in Nemico.VOLANTI:
 			vicino = d.length() < 260.0
 		elif n.tipo in Nemico.TIRATORI:
 			vicino = d.length() < 480.0 and _visibile(n)
@@ -4605,7 +4612,7 @@ func _minaccia_vicina(raggio: float) -> Nemico:
 			continue
 		var d := n.global_position - g.global_position
 		var vicino := absf(d.x) < raggio and absf(d.y) < 90.0
-		if n.tipo == "pipistrello":
+		if n.tipo in Nemico.VOLANTI:
 			vicino = d.length() < 200.0
 		var viene := n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO, Nemico.Stato.LANCIA] or absf(d.x) < 140.0
 		if vicino and viene and _visibile(n):

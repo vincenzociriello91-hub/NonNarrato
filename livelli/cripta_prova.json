@@ -52,6 +52,11 @@
 			"blocchi": [[0, 432, 1008, 96]], "piattaforme": [[150, 348, 112], [760, 348, 112]],
 			"torce": [[110, 352], [504, 320], [900, 352]],
 			"arredi": [["catena", 290, 432], ["rocce", 380, 432], ["ossa_mucchio", 660, 432], ["sarcofago", 860, 432]],
-			"nemici": [["gigante", 500, 432, false]], "forzieri": []}
+			"nemici": [["gigante", 500, 432, false]], "forzieri": []},
+		{"nome": "nido_arpia", "tipo": "normale", "largo": 960, "alto": 576, "uscite": {"sx": 528, "dx": 528},
+			"blocchi": [[0, 528, 960, 96], [660, 300, 140, 28]], "piattaforme": [[190, 440, 112], [400, 372, 112]],
+			"torce": [[110, 448], [560, 400], [880, 448]],
+			"arredi": [["ossa_mucchio", 700, 300], ["ossa_mucchio", 300, 528], ["rocce", 820, 528]],
+			"nemici": [["arpia", 730, 287, true]], "forzieri": []}
 	]
 }

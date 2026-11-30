@@ -19,3 +19,9 @@ Le animazioni dell'FBX sono messe nelle tracce NLA prima di esportare (se no l'e
   dell'idra è fatta di forme semplici attaccate all'ultimo osso, voce "collo_idra" di strumenti/render_sprite.json).
 
 La medusa non viene da un modello: è fatta di forme semplici in strumenti/render_sprite.json (voce "medusa").
+
+- testa_arpia: testa, occhi, sopracciglia e capelli lunghi tagliati dai modelli Quaternius già nel progetto
+  (sorgenti3d/quaternius: Superhero_Male_FullBody e Hair_Long, CC0, vedi sorgenti3d/quaternius/LICENZA.txt). Tagliata
+  con Blender 5.2 (si tengono i vertici legati per più di metà a testa e collo), origine alla base del collo, texture
+  a 256 pixel. L'arpia (voce "arpia" di strumenti/render_sprite.json) è il corpo d'uccello di Mesh2Motion
+  (sorgenti3d/mesh2motion/bird.glb, CC0, con le sue animazioni) con questa testa attaccata all'osso "head".

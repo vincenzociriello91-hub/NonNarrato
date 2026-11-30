@@ -138,7 +138,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    guarda intorno prima degli enigmi (nemici svegli vicini, tiratori che lo vedono), si ritira se sono più d'uno con poca
    vita e va a prendere i tiratori raggiungibili. Partita del bot con memoria pulita: 10 morti e 130 colpi (il mago ora
    tira davvero: 44 colpi delle sue sfere).
-11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
+11. [x] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
    A tappe (scelta di Claude, che Vincenzo può cambiare): 11a acquatici e granchio, 11b tentacoli e figure a più pezzi
    (kraken, idra), 11c giganti e arpia. Ricerca del 30/11/2026 (10 giri, fonti CC0 con licenza letta e ossa che si
    muovono): pesci Quaternius (Cute Fish, Animated Fish), granchio Vuena, tentacolo del Pirate Kit Quaternius, serpente
@@ -151,6 +151,9 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    passi pesanti; stanza `sala_gigante` nel livello di prova. Revisione: un Opus (7 gravi) e un Sonnet (9 gravi, metà
    dovuti al ritaglio delle foto). Restano minori: le particelle a quadretti di tutti gli effetti e la leggibilità al buio
    dei nemici (riga 12).
+   11d fatta nella 0.1.71: arpia dai pezzi pronti (uccello Mesh2Motion con le sue animazioni e testa Quaternius), stanza
+   `nido_arpia` nel livello di prova; dorme appollaiata, grida con gli occhi cremisi prima della picchiata (linea fissata,
+   poi risale piano e scoperta), artigli da vicino, piume e doppia picchiata quando cresce.
    11a fatta nella 0.1.66: granchio gigante (cammina di lato, chele), pesce abissale con la lanterna (vede chi nuota, la
    lanterna lampeggia, poi scatta e morde) e medusa fatta a forme (pulsa, va alla deriva, punge) nella vasca del
    sotterraneo; sopra il velo dell'acqua come chi nuota; il pesce morto sale a galla. Strada provata: FBX con più

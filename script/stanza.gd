@@ -133,7 +133,7 @@ const ZONE_FOTO := [
 const PIXEL_PER_METRO := 25.0
 const MISURE_VERE := {
 	"mago": [1.6, 2.0], "arciere": [1.6, 2.0], "bestione": [2.1, 2.6], "scheletro": [1.3, 2.0], "saltatore": [0.8, 1.6],
-	"mimic": [0.7, 1.1], "pipistrello": [0.4, 1.0], "granchio": [0.6, 1.1], "gigante": [2.6, 3.6], "pesce_abissale": [0.7, 1.3], "medusa": [0.8, 1.4], "tentacolo": [1.8, 3.2], "collo_idra": [1.8, 3.4], "corpo_idra": [0.9, 2.2], "forziere": [0.7, 1.1], "forziere_oro": [0.7, 1.1],
+	"mimic": [0.7, 1.1], "pipistrello": [0.4, 1.0], "granchio": [0.6, 1.1], "gigante": [2.6, 3.6], "arpia": [0.9, 1.5], "pesce_abissale": [0.7, 1.3], "medusa": [0.8, 1.4], "tentacolo": [1.8, 3.2], "collo_idra": [1.8, 3.4], "corpo_idra": [0.9, 2.2], "forziere": [0.7, 1.1], "forziere_oro": [0.7, 1.1],
 	"cassa": [1.1, 1.6], "barile": [0.9, 1.3], "barile_grande": [1.3, 1.8], "braciere": [1.2, 1.7], "libreria": [1.9, 2.6],
 	"torcia": [0.4, 0.8], "candele": [0.5, 1.0], "statua": [2.0, 3.5], "piedistallo": [0.3, 0.8], "sarcofago": [0.8, 1.5], "leva": [0.8, 1.8],
 	"tavoletta": [0.8, 1.5], "libri": [0.2, 0.6], "pozione_salute": [0.25, 0.5], "pilastro": [3.5, 4.5],

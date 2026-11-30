@@ -11,8 +11,8 @@ const COLORE_CERCANTE := Color(0.58, 0.72, 0.86)   # azzurro spento, più freddo
 const AMICI := ["magia_eroe", "dardo", "freccia_eroe"]
 # Frecce e dardi cadono un po' mentre volano (traiettoria a parabola) e puntano sempre dove vanno.
 # Le sfere di magia volano dritte. Le balestre murate (senza autore) tirano dritto.
-const GRAVITA_TIPO := {"freccia": 150.0, "dardo": 90.0, "freccia_eroe": 140.0}
-const LUNGHI := ["freccia", "dardo", "freccia_eroe"]
+const GRAVITA_TIPO := {"freccia": 150.0, "dardo": 90.0, "freccia_eroe": 140.0, "piuma": 60.0}
+const LUNGHI := ["freccia", "dardo", "freccia_eroe", "piuma"]
 
 var tipo := "sfera"               # "sfera", "freccia", oppure di chi gioca: "magia_eroe", "dardo", "freccia_eroe"
 var velocita := Vector2.ZERO
@@ -69,6 +69,8 @@ func _ready() -> void:
 		add_to_group("sfere")  # il bot le guarda arrivare
 		if tipo == "freccia":
 			_aspetto_freccia()
+		elif tipo == "piuma":
+			_aspetto_piuma()
 		elif cerca != null:
 			_aspetto_cercante()   # più grande, con le schegge attorno: si riconosce da quelle dritte
 			add_to_group("sfere_cercanti")
@@ -185,6 +187,33 @@ func _aspetto_freccia() -> void:
 			scia.material = Catena.materiale()
 			add_child(scia)
 	rotation = (-velocita).angle()   # lo sprite guarda a sinistra: punta dove vola (prima restava orizzontale)
+
+
+func _aspetto_piuma() -> void:
+	# Piuma dell'arpia (riga 11d): penna scura con il bordo chiaro, senza luci (si vede anche al buio), che punta dove vola.
+	_vita = 1.8
+	var rett := RectangleShape2D.new()
+	rett.size = Vector2(12, 4)
+	var forma := CollisionShape2D.new()
+	forma.shape = rett
+	add_child(forma)
+	var bordo := Polygon2D.new()
+	bordo.polygon = PackedVector2Array([Vector2(-8, 0), Vector2(-2, -3), Vector2(6, -2.4), Vector2(8, 0), Vector2(6, 2.4), Vector2(-2, 3)])
+	bordo.color = Color(0.82, 0.78, 0.74)
+	bordo.material = Catena.materiale()
+	add_child(bordo)
+	var lama := Polygon2D.new()
+	lama.polygon = PackedVector2Array([Vector2(-6.5, 0), Vector2(-1.5, -2), Vector2(5.5, -1.4), Vector2(6.5, 0), Vector2(5.5, 1.4), Vector2(-1.5, 2)])
+	lama.color = Color(0.26, 0.22, 0.26)
+	lama.material = Catena.materiale()
+	add_child(lama)
+	var stelo := Line2D.new()
+	stelo.points = PackedVector2Array([Vector2(-8, 0), Vector2(10, 0)])
+	stelo.width = 1.0
+	stelo.default_color = Color(0.7, 0.66, 0.62)
+	stelo.material = Catena.materiale()
+	add_child(stelo)
+	rotation = (-velocita).angle()   # come le frecce: il lato sinistro punta dove vola
 
 
 func _aspetto_lungo(foglio: String, misura: Vector2) -> void:

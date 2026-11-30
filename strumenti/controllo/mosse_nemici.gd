@@ -28,7 +28,7 @@ func _foto(strip: Array) -> void:
 	if is_instance_valid(nem):
 		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
 	var sp := dove * (vp / tela)
-	var largo := 560 if _arg("tipo", "scheletro") == "figure" else (440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature", "gigante"] else 320)   # il bestione è più alto: ritaglio più ampio
+	var largo := 560 if _arg("tipo", "scheletro") == "figure" else (440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature", "gigante", "arpia"] else 320)   # il bestione è più alto: ritaglio più ampio
 	var alto := largo * 9 / 16
 	var c := Vector2i(clampi(int(sp.x), largo / 2, int(vp.x) - largo / 2), clampi(int(sp.y) + alto / 10, alto * 9 / 10, int(vp.y) - alto / 10))
 	var pezzo := im.get_region(Rect2i(c.x - largo / 2, c.y - alto * 9 / 10, largo, alto))   # spazio sopra per armi alzate
@@ -167,6 +167,8 @@ func _vai() -> void:
 		await _righe_figure(stanza, righe)
 	elif _arg("tipo", "scheletro") == "gigante":
 		await _righe_gigante(stanza, righe)
+	elif _arg("tipo", "scheletro") == "arpia":
+		await _righe_arpia(stanza, righe)
 	else:
 		await _righe_sepolto(stanza, righe)
 	_salva(righe)
@@ -188,6 +190,43 @@ func _righe_gigante(stanza: Node, righe: Array) -> void:
 	n.call("_inizia_attacco", false, false, false, "mazzata")
 	await _riga(n, 18, righe)
 	n = _nemico(stanza, 70.0, [])
+	await _attendi(2)
+	n.call("subisci", 99, g.global_position, 100.0, "mischia", {"famiglia": "spada"})
+	await _riga(n, 12, righe)
+
+
+func _righe_arpia(stanza: Node, righe: Array) -> void:
+	# 1) appollaiata, si sveglia e prende il volo; 2) grido (occhi cremisi) e picchiata; 3) artigli; 4) piume; 5) colpita e morte
+	var n := _nemico(stanza, 90.0, [])
+	n.queue_free()
+	await _attendi(2)
+	n = load("res://script/nemico.gd").new()
+	n.set("tipo", "arpia")
+	n.set("evocato", true)
+	n.set("dorme", true)
+	n.position = g.global_position + Vector2(90.0, -13.0)
+	n.set("verso", -1)
+	stanza.add_child(n)
+	nem = n
+	await _riga(n, 14, righe)
+	n = _nemico(stanza, 84.0, [])
+	n.position.y -= 114.0
+	await _attendi(2)
+	n.set("tattica", "picchiata")
+	n.set("_t_ricarica", 0.0)
+	await _riga(n, 22, righe)
+	n = _nemico(stanza, 10.0, [])
+	n.position.y -= 40.0
+	await _attendi(2)
+	n.call("_inizia_artigli")
+	await _riga(n, 10, righe)
+	n = _nemico(stanza, 84.0, ["piume"])
+	n.position.y -= 114.0
+	await _attendi(2)
+	n.call("_inizia_piume")
+	await _riga(n, 12, righe)
+	n = _nemico(stanza, 60.0, [])
+	n.position.y -= 50.0
 	await _attendi(2)
 	n.call("subisci", 99, g.global_position, 100.0, "mischia", {"famiglia": "spada"})
 	await _riga(n, 12, righe)

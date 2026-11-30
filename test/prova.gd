@@ -221,6 +221,7 @@ func _esegui() -> void:
 		await _prova_mosse_in_partita(_g())
 		await _prova_creature(_g())
 		await _prova_gigante(_g())
+		await _prova_arpia(_g())
 		await _prova_modo_colpo(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
@@ -2167,6 +2168,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_creature(g)
 	await _prova_figure_composte(g)
 	await _prova_gigante(g)
+	await _prova_arpia(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -4766,6 +4768,194 @@ func _prova_gigante(g: Giocatore) -> void:
 	n.subisci(int(vita_g) + 2, g.global_position, 100.0, "mischia", {"famiglia": "spada"})
 	await _fotogrammi(2)
 	_verifica("gigante: vita alta e muore ai colpi", vita_g >= 12 and n.stato == Nemico.Stato.MORTO, "vita %d, stato %s" % [vita_g, n.stato])
+	n.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(10)
+
+
+func _arpia_sopra(g: Giocatore, dorme: bool = false) -> Nemico:
+	var n := Nemico.new()
+	n.tipo = "arpia"
+	n.evocato = true
+	n.dorme = dorme
+	n.position = g.global_position + Vector2(84.0, -114.0)
+	n.verso = -1
+	n.add_to_group("nemici")
+	_principale.stanza.add_child(n)
+	return n
+
+
+func _prova_arpia(g: Giocatore) -> void:
+	# Arpia (0.1.71, riga 11d): corpo d'uccello Mesh2Motion e testa umana; grido col segnale cremisi, poi picchiata su una
+	# linea fissata; risale piano (scoperta); artigli da vicino, piume e doppia picchiata quando cresce.
+	var scheda := MosseNemici.di("arpia")
+	var mosse: Dictionary = scheda.get("mosse", {})
+	var mancano: Array = []
+	var tempi_storti: Array = []
+	for foglio in ["arpia", "arpia_x2"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % foglio))
+		var anims: Dictionary = d.get("animazioni", {})
+		for nome in ["dorme", "risveglio", "vola", "colpito", "morte"]:
+			if not anims.has(nome):
+				mancano.append("%s:%s" % [foglio, nome])
+		for nome: String in mosse:
+			var m: Dictionary = mosse[nome]
+			var anim := String(m.get("animazione", ""))
+			if not anims.has(anim):
+				mancano.append("%s:%s" % [foglio, anim])
+				continue
+			var tm: Array = m.get("tempi", [])
+			if tm.size() == 3:
+				var dur := float((anims[anim]["frame"] as Array).size()) / float(anims[anim]["fps"])
+				if not (float(tm[1]) <= float(tm[2]) and float(tm[2]) <= float(tm[0]) and absf(dur - float(tm[0])) < 0.15):
+					tempi_storti.append("%s %.2f/%s" % [nome, dur, tm])
+	var firme := mosse.keys().filter(func(k: String) -> bool: return (mosse[k] as Dictionary).get("firma", false))
+	_verifica("arpia: fogli con tutte le animazioni, tempi dentro le animazioni, una firma",
+			mancano.is_empty() and tempi_storti.is_empty() and firme.size() == 1, "%s %s %s" % [mancano, tempi_storti, firme])
+	var stanze := 0
+	for st: Dictionary in Livello.carica("cripta_prova").get("stanze", []):
+		for e: Array in st.get("nemici", []):
+			if e[0] == "arpia":
+				stanze += 1
+	_verifica("arpia: c'è una stanza con l'arpia nel livello di prova", stanze >= 1, str(stanze))
+	# Picchiata su chi resta fermo: prima il grido (occhi accesi) per almeno mezzo secondo, poi scende e toglie 2 di vita.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	g.set("_t_protetto", 0.0)
+	var n := _arpia_sopra(g)
+	await _fotogrammi(2)
+	n.tattica = "picchiata"
+	var vita0 := g.vita
+	var grido := 0
+	var occhi := false
+	var picchiata := false
+	for i in 480:
+		await _fotogrammi(1)
+		if n.strido_in_corso():
+			grido += 1
+			var luce: PointLight2D = n.get("_luce_strido")
+			if luce != null and luce.energy > 0.5:
+				occhi = true
+		if n.in_picchiata():
+			picchiata = true
+		if g.vita < vita0:
+			break
+	_verifica("arpia: grida con gli occhi accesi prima della picchiata, che toglie 2 di vita",
+			grido >= 30 and occhi and picchiata and vita0 - g.vita == 2, "grido %d fotogrammi, occhi %s, picchiata %s, vita %d -> %d" % [grido, occhi, picchiata, vita0, g.vita])
+	# Dopo la picchiata risale piano: resta bassa e lenta per un po' (il momento di colpirla).
+	var lenta := 0
+	for i in 60:
+		await _fotogrammi(1)
+		if n.get("_fase_volo") == "risale" and n.velocity.length() <= Nemico.ARPIA_RISALITA + 1.0:
+			lenta += 1
+	_verifica("arpia: dopo la picchiata risale piano", lenta >= 30, "%d fotogrammi lenti" % lenta)
+	n.queue_free()
+	await _fotogrammi(30)
+	# La linea si fissa alla fine del grido: chi si sposta quando parte non viene preso (la picchiata non insegue).
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	g.set("_t_protetto", 0.0)
+	n = _arpia_sopra(g)
+	await _fotogrammi(2)
+	n.tattica = "picchiata"
+	vita0 = g.vita
+	var spostato := false
+	for i in 480:
+		await _fotogrammi(1)
+		if n.in_picchiata() and not spostato:
+			spostato = true
+			g.position.x -= 140.0
+			g.velocity = Vector2.ZERO
+		if spostato and n.get("_fase_volo") == "risale":
+			break
+	_verifica("arpia: la picchiata non insegue chi si sposta quando parte", spostato and g.vita == vita0,
+			"spostato %s, vita %d -> %d" % [spostato, vita0, g.vita])
+	n.queue_free()
+	await _fotogrammi(30)
+	# Artigli: chi le sta sotto viene graffiato, dopo il cremisi.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	g.set("_t_protetto", 0.0)
+	n = _arpia_sopra(g)
+	await _fotogrammi(2)
+	n.position = g.global_position + Vector2(10.0, -40.0)
+	n.set("_t_ricarica", 0.0)
+	n.set("_fase_volo", "giro")
+	vita0 = g.vita
+	var artigli := false
+	for i in 90:
+		n.position = g.global_position + Vector2(10.0, -40.0)
+		await _fotogrammi(1)
+		if n.mossa == "artigli" and n.stato == Nemico.Stato.ATTACCO:
+			artigli = true
+		if g.vita < vita0:
+			break
+	_verifica("arpia: graffia con gli artigli chi le sta sotto", artigli and vita0 - g.vita == 1, "artigli %s, vita %d -> %d" % [artigli, vita0, g.vita])
+	n.queue_free()
+	await _fotogrammi(30)
+	# Piume (cresciuta): un ventaglio di tre piume verso chi gioca.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	g.set("_t_protetto", 0.0)
+	n = _arpia_sopra(g)
+	await _fotogrammi(2)
+	n.mosse.append("piume")
+	vita0 = g.vita
+	n.call("_inizia_piume")
+	var piume := 0
+	for i in 120:
+		await _fotogrammi(1)
+		var ora := 0
+		for p: Node in get_tree().get_nodes_in_group("sfere"):
+			if (p as Proiettile).tipo == "piuma":
+				ora += 1
+		piume = maxi(piume, ora)
+		if g.vita < vita0:
+			break
+	_verifica("arpia: le piume partono a ventaglio e feriscono", piume == 3 and g.vita < vita0, "piume %d, vita %d -> %d" % [piume, vita0, g.vita])
+	n.queue_free()
+	await _fotogrammi(30)
+	# Doppia (la firma): mancata la prima picchiata, grida ancora e riparte senza risalire.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	g.set("_t_protetto", 0.0)
+	n = _arpia_sopra(g)
+	await _fotogrammi(2)
+	n.mosse.append("doppia")
+	n.tattica = "picchiata"
+	var prima := false
+	var doppia := false
+	for i in 600:
+		await _fotogrammi(1)
+		if n.in_picchiata() and n.mossa == "picchiata" and not prima:
+			prima = true
+			g.position.x -= 140.0
+			g.velocity = Vector2.ZERO
+		if prima and n.strido_in_corso() and n.mossa == "doppia":
+			doppia = true
+			break
+		if prima and n.get("_fase_volo") == "risale":
+			break
+	_verifica("arpia: mancata la picchiata, grida ancora e ripete (doppia)", prima and doppia, "prima %s, doppia %s" % [prima, doppia])
+	n.queue_free()
+	await _fotogrammi(30)
+	# Appollaiata: dorme, si sveglia vedendo chi gioca, prende il volo; muore ai colpi e cade.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	n = _arpia_sopra(g, true)
+	var dormiva := n.stato == Nemico.Stato.DORME   # subito: vedendo chi gioca si sveglia in pochi fotogrammi
+	var in_volo := false
+	for i in 180:
+		await _fotogrammi(1)
+		if n.stato == Nemico.Stato.INSEGUE:
+			in_volo = true
+			break
+	_verifica("arpia: dorme appollaiata e prende il volo quando ti vede", dormiva and in_volo, "dormiva %s, in volo %s" % [dormiva, in_volo])
+	var y0 := n.global_position.y
+	n.subisci(n.vita + 2, g.global_position, 100.0, "mischia", {"famiglia": "spada"})
+	await _fotogrammi(40)
+	_verifica("arpia: muore ai colpi e cade", n.stato == Nemico.Stato.MORTO and n.global_position.y > y0 + 10.0,
+			"stato %s, y %.0f -> %.0f" % [n.stato, y0, n.global_position.y])
 	n.queue_free()
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(10)

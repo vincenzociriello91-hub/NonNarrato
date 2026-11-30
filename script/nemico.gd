@@ -40,6 +40,7 @@ const TIPI := {
 	"mago": {"foglio": "mago", "vita": 3, "passo": 26.0, "corsa": 26.0, "vista": 250.0, "portata": 0.0},
 	"arciere": {"foglio": "arciere", "vita": 3, "passo": 28.0, "corsa": 28.0, "vista": 260.0, "portata": 0.0},
 	"pipistrello": {"foglio": "pipistrello", "vita": 2, "passo": 34.0, "corsa": 190.0, "vista": 190.0, "portata": 0.0},
+	"arpia": {"foglio": "arpia", "vita": 7, "passo": 40.0, "corsa": 300.0, "vista": 280.0, "portata": 0.0},
 	"bestione": {"foglio": "bestione", "vita": 8, "passo": 22.0, "corsa": 40.0, "vista": 190.0, "portata": 50.0},
 	"gigante": {"foglio": "gigante", "vita": 14, "passo": 16.0, "corsa": 30.0, "vista": 210.0, "portata": 66.0},   # riga 11c
 	"saltatore": {"foglio": "saltatore", "vita": 3, "passo": 44.0, "corsa": 88.0, "vista": 210.0, "portata": 30.0},
@@ -61,9 +62,10 @@ const PEZZI_FIGURA := {
 	"idra": [["testa_idra", Vector2(-22, -12)], ["testa_idra", Vector2(2, -20)], ["testa_idra", Vector2(24, -10)]],
 }
 const RICRESCITA_IDRA := 7.0   # una testa tagliata ricresce una volta dopo tanti secondi, se ne resta un'altra viva
+const VOLANTI := ["pipistrello", "arpia"]   # volano: posizione al centro del corpo, niente gravità finché sono vivi
 const ACQUATICI := ["pesce", "medusa"]   # vivono solo nell'acqua dove nascono (Stanza.acqua_in): galleggiano, non cadono
 const SALTANO := ["saltatore", "mimic"]   # si muovono a balzi (stesso cervello)
-const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra", "gigante"]   # non diventano nemesi (le creature: per ora niente frasi né titoli)
+const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra", "gigante", "arpia"]   # non diventano nemesi (le creature: per ora niente frasi né titoli)
 const TIRATORI := ["mago", "arciere"]
 const GRAVITA := 1200.0
 const ATTACCO_DURATA := 0.86
@@ -275,6 +277,10 @@ func _ready() -> void:
 			corpo = Vector2(14, 12)
 			bersaglio = Vector2(22, 18)
 			colpo = Vector2(20, 16)
+		"arpia":
+			corpo = Vector2(22, 18)
+			bersaglio = Vector2(40, 28)
+			colpo = Vector2(34, 26)   # gli artigli sotto il corpo
 		"mimic":
 			corpo = Vector2(30, 24)
 			bersaglio = Vector2(34, 28)
@@ -308,7 +314,7 @@ func _ready() -> void:
 			bersaglio = Vector2(20, 26)
 			colpo = Vector2(36, 44)   # i tentacoli tesi arrivano oltre la distanza a cui si scosta (24 px)
 	_corpo = corpo
-	var vola := tipo == "pipistrello" or tipo in ACQUATICI
+	var vola := tipo in VOLANTI or tipo in ACQUATICI
 	if vola:
 		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 		collision_mask = Effetti.S_MONDO   # vola attraverso le piattaforme
@@ -368,7 +374,7 @@ func _ready() -> void:
 	elif livello >= 5 and Dispositivo.profilo.get("luci_doppie", true):
 		# Un veterano si riconosce dagli occhi accesi, più tenui di quelli di una nemesi.
 		var occhi := Effetti.luce(Color(1.0, 0.6, 0.25), 18.0, 0.6, 12.0)
-		occhi.position = Vector2(0, -2) if tipo == "pipistrello" else Vector2(0, -34)
+		occhi.position = Vector2(0, -2) if tipo in VOLANTI else Vector2(0, -34)
 		add_child(occhi)
 
 	if tipo in ACQUATICI:
@@ -397,7 +403,7 @@ func _aspetto_nemesi() -> void:
 	sprite.modulate = Color(0.8, 0.82, 1.0) if nemesi.get("cicatrice", false) else Color(1.0, 0.7, 0.62)
 	if Dispositivo.profilo.get("luci_doppie", true):
 		var occhi := Effetti.luce(Color(1.0, 0.25, 0.2), 26.0, 0.9, 12.0)
-		occhi.position = Vector2(0, -2) if tipo == "pipistrello" else Vector2(0, -34)
+		occhi.position = Vector2(0, -2) if tipo in VOLANTI else Vector2(0, -34)
 		add_child(occhi)
 
 
@@ -428,11 +434,11 @@ func tregua(si: bool) -> void:
 	set_physics_process(not si)
 	if stato == Stato.MORTO:
 		return
-	_bersaglio.set_deferred("monitorable", not si and stato not in [Stato.DORME, Stato.RISVEGLIO] or (not si and tipo == "pipistrello"))
+	_bersaglio.set_deferred("monitorable", not si and stato not in [Stato.DORME, Stato.RISVEGLIO] or (not si and tipo in VOLANTI))
 	if si:
 		velocity = Vector2.ZERO
 		if stato not in [Stato.DORME, Stato.RISVEGLIO]:
-			sprite.riproduci("vola" if tipo == "pipistrello" else ("nuota" if tipo in ACQUATICI else "fermo"))
+			sprite.riproduci("vola" if tipo in VOLANTI else ("nuota" if tipo in ACQUATICI else "fermo"))
 
 
 func materiale() -> String:
@@ -451,7 +457,7 @@ func materiale() -> String:
 
 func solido() -> bool:
 	# Ha un corpo che non si attraversa: non chi è morto, chi dorme a terra, chi vola, chi è in tregua.
-	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and tipo not in ACQUATICI \
+	return stato not in [Stato.MORTO, Stato.DORME] and tipo not in VOLANTI and tipo not in ACQUATICI \
 			and tipo not in RADICATI and tipo not in CAPI and not in_tregua and is_inside_tree() \
 			and _t_rotola <= 0.0 and not _ombra_sparito and not sotto_terra()   # rotolando (o sparito nell'ombra) passa attraverso chi gioca
 
@@ -510,7 +516,7 @@ func _scosta_dagli_oggetti(delta: float) -> void:
 	# stava sopra il forziere, l'arciere mezzo dentro la cassa):
 	# scivola piano di lato. Solo da fermo e a terra, mai verso un vuoto: chi cammina passa davanti
 	# al forziere come davanti a un mobile, senza fermarsi (niente "camminare sul posto").
-	if not solido() or tipo == "pipistrello" or not is_on_floor() or absf(velocity.x) > 8.0:
+	if not solido() or tipo in VOLANTI or not is_on_floor() or absf(velocity.x) > 8.0:
 		return
 	if stato == Stato.ATTACCO or stordito():
 		return   # stordito resta dov'è: scivolando via con le stelle in testa il colpo di chi gioca non lo raggiungeva
@@ -701,7 +707,7 @@ func _physics_process(delta: float) -> void:
 	_t_fianco = maxf(0.0, _t_fianco - delta)
 	if stato != Stato.MORTO:
 		_t_vivo += delta
-	var vola := (tipo == "pipistrello" and stato != Stato.MORTO) or tipo in ACQUATICI or tipo in RADICATI or tipo in CAPI   # morto, il pesce sale a galla
+	var vola := (tipo in VOLANTI and stato != Stato.MORTO) or tipo in ACQUATICI or tipo in RADICATI or tipo in CAPI   # morto, il pesce sale a galla
 	if not vola:
 		velocity.y = minf(velocity.y + GRAVITA * delta, 500.0)
 
@@ -747,6 +753,8 @@ func _physics_process(delta: float) -> void:
 
 	if tipo == "pipistrello" and stato not in [Stato.COLPITO, Stato.MORTO]:
 		_pipistrello(g, delta, dx, dy, visto or sentito)
+	elif tipo == "arpia" and stato not in [Stato.COLPITO, Stato.MORTO]:
+		_arpia(g, delta, dx, dy, visto or sentito)
 	elif tipo in ACQUATICI and stato not in [Stato.COLPITO, Stato.MORTO]:
 		_acquatico(g, delta)
 	elif tipo in CAPI and stato != Stato.MORTO:
@@ -787,9 +795,9 @@ func _physics_process(delta: float) -> void:
 				else:
 					velocity.x = move_toward(velocity.x, 0.0, 420.0 * delta)
 				if _t_stato >= 0.3:
-					_cambia(Stato.FERMO if tipo in TIRATORI else Stato.INSEGUE)
-					if tipo == "pipistrello":
+					if tipo in VOLANTI:
 						_fase_volo = "risale"
+					_cambia(Stato.FERMO if tipo in TIRATORI else Stato.INSEGUE)
 			Stato.MORTO:
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 				if tipo in ACQUATICI:   # morto, sale piano a galla e resta lì
@@ -809,7 +817,7 @@ func _physics_process(delta: float) -> void:
 	var a_terra_prima := is_on_floor()
 	move_and_slide()
 	_vx_passo = velocity.x
-	if not a_terra_prima and is_on_floor() and vy_prima > 200.0 and tipo != "pipistrello":
+	if not a_terra_prima and is_on_floor() and vy_prima > 200.0 and tipo not in VOLANTI:
 		_deforma(Vector2(1.0, -1.0) * 0.14 * clampf((vy_prima - 200.0) / 300.0, 0.3, 1.0))   # atterrando si schiaccia
 	if stato != Stato.MORTO and tipo not in ACQUATICI and tipo not in RADICATI and tipo not in CAPI:
 		_sfonda_barili()
@@ -849,7 +857,7 @@ func _aggiorna_giro(delta: float) -> void:
 
 func _vede(g: Giocatore) -> bool:
 	# Niente vista attraverso i muri.
-	var da := global_position + (Vector2.ZERO if tipo == "pipistrello" or tipo in ACQUATICI else Vector2(0, -30))
+	var da := global_position + (Vector2.ZERO if tipo in VOLANTI or tipo in ACQUATICI else Vector2(0, -30))
 	var a := g.global_position + Vector2(0, -22)
 	var domanda := PhysicsRayQueryParameters2D.create(da, a, Effetti.S_MONDO)
 	return get_world_2d().direct_space_state.intersect_ray(domanda).is_empty()
@@ -891,7 +899,7 @@ func _schiva_tiri() -> bool:
 		if d.length() < 80.0 and d.dot(tiro.velocita) > 0.0 and absf(d.y) < 40.0:
 			_t_schiva = 1.2
 			var via := signf(d.x) if d.x != 0.0 else float(-verso)
-			if tipo == "pipistrello":
+			if tipo in VOLANTI:
 				velocity = Vector2(via * 60.0, -170.0)
 			elif is_on_floor():
 				velocity = Vector2(via * 120.0, -230.0)
@@ -1195,7 +1203,7 @@ func _ammorbidisci_passo(delta: float) -> void:
 	# Movimenti naturali (0.1.33): camminando si parte e ci si ferma in un attimo, non di colpo, e la camminata
 	# segue la velocità vera (niente piedi che scivolano). Solo per il passo: colpi, spinte, balzi e affondi
 	# restano secchi, come devono.
-	if tipo == "pipistrello" or not is_on_floor() or _t_salto_cassa > 0.0 \
+	if tipo in VOLANTI or not is_on_floor() or _t_salto_cassa > 0.0 \
 			or stato not in [Stato.PATTUGLIA, Stato.INSEGUE, Stato.FERMO] or sprite.animazione not in ["cammina", "fermo"]:
 		return
 	var voluta := velocity.x
@@ -2388,6 +2396,9 @@ func _vuoto_davanti() -> bool:
 
 
 func _cambia(nuovo: Stato) -> void:
+	if _luce_strido != null and (nuovo != Stato.INSEGUE or _fase_volo != "strido"):
+		_luce_strido.energy = 0.0   # arpia colpita mentre gridava: gli occhi non restano accesi
+		sprite.self_modulate = Color.WHITE
 	if _contorno_rosso and nuovo != Stato.ATTACCO:
 		_contorno_rosso = false   # gigante colpito mentre caricava: il contorno cremisi non resta acceso
 		_applica_contorno()
@@ -2444,7 +2455,7 @@ func _chiama_compagni(g: Giocatore) -> void:
 		aiuto.tipo = "saltatore" if tipo != "saltatore" else "scheletro"
 		aiuto.evocato = true
 		aiuto.ondata = ondata
-		aiuto.position = global_position + Vector2(-verso * 30.0, -4.0 if tipo != "pipistrello" else 30.0)
+		aiuto.position = global_position + Vector2(-verso * 30.0, -4.0 if tipo not in VOLANTI else 30.0)
 		aiuto.add_to_group("nemici")
 		get_parent().add_child.call_deferred(aiuto)
 		Rapporto.conta("rinforzi")
@@ -2668,11 +2679,11 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 	_t_stato = 0.3 - durata   # COLPITO finisce a 0,3
 	if tipo == "bestione":
 		velocity = Vector2(lato * spinta * (0.35 if peso == "pesante" else 0.15 * forza), 0.0)   # pesante: quasi non si sposta
-	elif tipo == "pipistrello":
+	elif tipo in VOLANTI:
 		velocity = Vector2(lato * spinta * 0.6 * forza, -60.0)
 	else:
 		velocity = Vector2(lato * spinta * 0.7 * forza, 0.0 if peso == "leggero" else -90.0)
-	if peso == "pesante" and tipo != "pipistrello":
+	if peso == "pesante" and tipo not in VOLANTI:
 		Effetti.scoppio(get_parent(), global_position + Vector2(0, -2), Color(0.62, 0.58, 0.55, 0.75), 11, 60.0, 0.45, 40.0,
 				false, 1.2, Vector2.UP, 80.0)
 	sprite.riproduci("colpito", true, 0.3 / durata)
@@ -2689,7 +2700,7 @@ func _muori(lato: float) -> void:
 	_controlla_ultimo()
 	velocity = Vector2(lato * 60.0, -80.0)
 	collision_layer = 0
-	if tipo == "pipistrello":
+	if tipo in VOLANTI:
 		motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
 		collision_mask = Effetti.S_MONDO | Effetti.S_PIATTAFORME
 	elif tipo in RADICATI:
@@ -3815,3 +3826,230 @@ func _bagliore_testa(k: float) -> void:
 	# Il foglio guarda a sinistra quando sprite.flip_h è falso: la testa sta dalla parte del verso.
 	_luce_testa.position = Vector2(-TESTA_IDRA.x * float(verso), TESTA_IDRA.y)
 	_luce_testa.energy = 2.2 * k
+
+
+# ------------------------------------------------------------------ arpia (ROADMAP riga 11d)
+# Corpo d'uccello (Mesh2Motion, CC0) con la testa di una donna (Quaternius): l'arpia antica. Dorme appollaiata, si alza
+# in volo quando ti vede e gira sopra di te. La picchiata ha il suo segnale: si ferma, alza le ali e grida, gli occhi si
+# accendono di cremisi; alla fine del grido la linea è fissata e scende dritta (si evita rotolando o scattando via).
+# Dopo la picchiata risale piano: è il momento di colpirla. Da vicino graffia con gli artigli; cresciuta lancia un
+# ventaglio di piume (piume) e ripete la picchiata dall'altra parte senza risalire (doppia, la sua firma).
+
+const ARPIA_SOPRA := 92.0        # quanto sta sopra il centro di chi gioca mentre gira
+const ARPIA_LATO := 84.0         # quanto sta di lato
+const ARPIA_RISALITA := 70.0     # velocità della risalita dopo la picchiata: lenta, scoperta
+const ARPIA_OCCHI := Vector2(18, -6)   # dove stanno gli occhi nel foglio (che guarda a destra), dal centro del corpo
+var _picchiate_di_fila := 0
+var _t_piume := 0.0
+var _t_doppia := 0.0
+var _luce_strido: PointLight2D
+var _piume_lanciate := false
+
+
+func _arpia(g: Giocatore, delta: float, dx: float, dy: float, allerta: bool) -> void:
+	_t_piume = maxf(0.0, _t_piume - delta)
+	_t_doppia = maxf(0.0, _t_doppia - delta)
+	match stato:
+		Stato.DORME:
+			velocity = Vector2.ZERO
+			if g != null and ((absf(dx) < 200.0 and absf(dy) < 160.0 and _vede(g)) or (allerta and absf(dx) < 240.0)):
+				_cambia(Stato.RISVEGLIO)
+				sprite.riproduci("risveglio", true)
+				Suoni.suona("pipistrello", global_position, -2.0, 0.5)
+				Rapporto.evento("risveglio", {"x": roundi(global_position.x), "tipo": tipo})
+			return
+		Stato.RISVEGLIO:
+			velocity = velocity.move_toward(Vector2(0, -70), 300.0 * delta)
+			if _t_stato >= sprite.durata("risveglio"):
+				_bersaglio.set_deferred("monitorable", true)
+				_ombra.visible = true
+				_fase_volo = "giro"
+				_cambia(Stato.INSEGUE)
+			return
+		Stato.ATTACCO:
+			_artigli_arpia(g, delta)
+			return
+		Stato.LANCIA:
+			_piume_arpia(g, delta)
+			return
+	_t_senza_vista = 0.0 if allerta else _t_senza_vista + delta
+	if g == null or (_t_senza_vista > 4.0 and _fase_volo == "giro"):
+		sprite.riproduci("vola")
+		_vola_verso(_casa + Vector2(sin(_t_tattica * 0.9) * 60.0, -30.0 + cos(_t_tattica * 1.7) * 10.0), 70.0, delta)
+		return
+	stato = Stato.INSEGUE
+	if tattica == "":
+		_scegli_tattica()
+	var corpo := g.global_position + Vector2(0, -22)
+	match _fase_volo:
+		"strido":
+			velocity = velocity.move_toward(Vector2.ZERO, 700.0 * delta)
+			if absf(dx) > 4.0:
+				verso = 1 if dx > 0.0 else -1
+			sprite.riproduci("strido")
+			var dati_s := MosseNemici.mossa(tipo, mossa)
+			var dur := float(dati_s.get("strido", 0.6))
+			_accendi_occhi(clampf(_t_stato / dur, 0.0, 1.0))
+			if _t_stato >= dur:
+				# La linea si fissa alla fine del grido e va oltre chi gioca: chi si sposta in tempo la evita.
+				var punto := corpo + Vector2(g.velocity.x * 0.12, 0.0)
+				var dir := (punto - global_position).normalized()
+				if dir == Vector2.ZERO:
+					dir = Vector2(verso, 1.0).normalized()
+				_meta_volo = global_position + dir * (global_position.distance_to(punto) + 70.0)
+				_fase_volo = "scende"
+				_colpo_dato = false
+				_accendi_occhi(0.0)
+				_cambia(Stato.INSEGUE)
+				Rapporto.conta("mossa_" + mossa)
+		"scende":
+			sprite.riproduci("picchiata")
+			var dati_p := MosseNemici.mossa(tipo, "picchiata")
+			var dir := (_meta_volo - global_position)
+			velocity = dir.normalized() * float(dati_p.get("velocita", 330.0)) if dir.length() > 6.0 else Vector2.ZERO
+			if dir.x != 0.0:
+				verso = 1 if dir.x > 0.0 else -1
+			_colpisci_a_contatto(g, int(dati_p.get("danno", 2)), float(dati_p.get("spinta", 240.0)))
+			if _t_stato > 1.4 or dir.length() < 8.0 or _colpo_dato or is_on_floor() or is_on_wall() or is_on_ceiling():
+				Memoria.esito_tattica(tipo, "mossa:" + mossa, _colpo_dato)
+				if is_on_floor() or is_on_wall():
+					Effetti.scoppio(get_parent(), global_position + Vector2(0, 8), Color(0.62, 0.58, 0.55, 0.8), 8, 60.0, 0.35, 60.0,
+							false, 1.2, Vector2.UP, 60.0)
+				if ha_mossa("doppia") and _t_doppia <= 0.0 and _picchiate_di_fila == 0 and not _colpo_dato:
+					# La firma: non risale, grida ancora (più breve) e riparte dall'altra parte.
+					_picchiate_di_fila = 1
+					_t_doppia = float(MosseNemici.mossa(tipo, "doppia").get("attesa", 6.0))
+					mossa = "doppia"
+					_fase_volo = "strido"
+					velocity = Vector2(0, -60)
+					Suoni.suona("pipistrello", global_position, -1.0, 0.45)
+				else:
+					_picchiate_di_fila = 0
+					mossa = "picchiata"
+					_fase_volo = "risale"
+					velocity = velocity.limit_length(ARPIA_RISALITA)   # frena di colpo: resta lì, scoperta
+				_cambia(Stato.INSEGUE)
+		"risale":
+			sprite.riproduci("vola")
+			var su := Vector2(global_position.x - verso * 30.0, corpo.y - ARPIA_SOPRA)
+			_vola_verso(su, ARPIA_RISALITA, delta)
+			if global_position.y < corpo.y - ARPIA_SOPRA + 14.0 or _t_stato > 1.8:
+				_fase_volo = "giro"
+				_t_ricarica = maxf(0.9, 1.8 - 0.15 * potere)
+				_cambia(Stato.INSEGUE)
+		_:
+			sprite.riproduci("vola")
+			if absf(dx) > 4.0:
+				verso = 1 if dx > 0.0 else -1
+			var lato := -g.verso if tattica == "aggira" else (-1 if dx > 0.0 else 1)
+			var posto := corpo + Vector2(lato * ARPIA_LATO, -ARPIA_SOPRA + sin(_t_tattica * 2.4) * 8.0)
+			_vola_verso(posto, float(_dati["corsa"]) * 0.45, delta)
+			if global_position.distance_to(posto) >= 40.0:
+				_t_bloccato += delta
+			else:
+				_t_bloccato = 0.0
+			var vicino := corpo - global_position
+			if _t_ricarica <= 0.0 and absf(vicino.x) < 44.0 and absf(vicino.y) < 36.0:
+				_inizia_artigli()   # chi le arriva sotto (o salta fino a lei) viene graffiato
+				return
+			var pronto := _t_ricarica <= 0.0 and (global_position.distance_to(posto) < 40.0 or _t_bloccato > 1.4)
+			if not pronto or not _vede(g):
+				return
+			if ha_mossa("piume") and _t_piume <= 0.0 and _caso.randf() < 0.4:
+				_inizia_piume()
+				return
+			var scoperto := _t_finestra > 0.0 or g.stato in [Giocatore.Stato.ATTACCO, Giocatore.Stato.TIRO, Giocatore.Stato.USA, Giocatore.Stato.CARICA]
+			if tattica != "attesa" or scoperto or _t_tattica > 3.0:
+				_inizia_strido()
+
+
+func _inizia_strido() -> void:
+	mossa = "picchiata"
+	_picchiate_di_fila = 0
+	_fase_volo = "strido"
+	_t_bloccato = 0.0
+	_cambia(Stato.INSEGUE)
+	Suoni.suona("pipistrello", global_position, -1.0, 0.5)   # il grido: si sente prima che scenda
+
+
+func strido_in_corso() -> bool:
+	# Per il bot e le prove: sta gridando, la picchiata arriva alla fine del grido.
+	return tipo == "arpia" and _fase_volo == "strido" and stato == Stato.INSEGUE
+
+
+func in_picchiata() -> bool:
+	return tipo == "arpia" and _fase_volo == "scende" and stato == Stato.INSEGUE
+
+
+func _accendi_occhi(k: float) -> void:
+	# Il segnale della picchiata: gli occhi si accendono di cremisi mentre grida (senza luci: si vede anche al buio).
+	if _luce_strido == null:
+		if k <= 0.0:
+			return
+		_luce_strido = Effetti.luce(Color(0.95, 0.16, 0.2), 30.0, 0.0, 12.0)
+		add_child(_luce_strido)
+	_luce_strido.position = Vector2(ARPIA_OCCHI.x * float(verso), ARPIA_OCCHI.y)
+	_luce_strido.energy = 2.6 * k
+	sprite.self_modulate = Color.WHITE.lerp(Color(1.35, 0.85, 0.88), k * (0.6 + 0.4 * absf(sin(_t_stato * 16.0))))
+
+
+func _inizia_artigli() -> void:
+	mossa = "artigli"
+	_colpo_dato = false
+	_cambia(Stato.ATTACCO)
+	sprite.riproduci("artigli", true)
+	Rapporto.conta("mossa_artigli")
+
+
+func _artigli_arpia(g: Giocatore, delta: float) -> void:
+	var tempi := tempi_attacco()
+	velocity = velocity.move_toward(Vector2.ZERO, 500.0 * delta)
+	var dati_a := MosseNemici.mossa(tipo, "artigli")
+	# Gli artigli si accendono di cremisi fino al colpo, come chele e pugni.
+	var k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
+	sprite.self_modulate = Color.WHITE.lerp(Color(1.4, 0.86, 0.9), k) if _t_stato < float(tempi[1]) else Color.WHITE
+	if _t_stato >= float(tempi[1]) and _t_stato <= float(tempi[2]):
+		_colpisci_a_contatto(g, int(dati_a.get("danno", 1)), float(dati_a.get("spinta", 140.0)))
+	if _t_stato >= float(tempi[0]):
+		sprite.self_modulate = Color.WHITE
+		Memoria.esito_tattica(tipo, "mossa:artigli", _colpo_dato)
+		_fase_volo = "risale"
+		_t_ricarica = 0.8
+		_cambia(Stato.INSEGUE)
+
+
+func _inizia_piume() -> void:
+	mossa = "piume"
+	_piume_lanciate = false
+	_t_piume = float(MosseNemici.mossa(tipo, "piume").get("attesa", 5.0))
+	_cambia(Stato.LANCIA)
+	sprite.riproduci("piume", true)
+	Suoni.suona("pipistrello", global_position, -4.0, 0.7)
+
+
+func _piume_arpia(g: Giocatore, delta: float) -> void:
+	velocity = velocity.move_toward(Vector2.ZERO, 500.0 * delta)
+	var dati_p := MosseNemici.mossa(tipo, "piume")
+	var tempi: Array = dati_p.get("tempi", [0.5, 0.3, 0.5])
+	# Le ali si aprono all'indietro (il segnale), poi un colpo d'ali lancia il ventaglio verso chi gioca.
+	if not _piume_lanciate and _t_stato >= float(tempi[1]):
+		_piume_lanciate = true
+		var mira := (g.global_position + Vector2(0, -18)) if g != null else global_position + Vector2(verso * 100.0, 80.0)
+		var dir := (mira - global_position).normalized()
+		var n := int(dati_p.get("piume", 3))
+		for i in n:
+			var a := (float(i) - float(n - 1) * 0.5) * 0.22
+			var p := Proiettile.new()
+			p.tipo = "piuma"
+			p.danno = int(dati_p.get("danno", 1))
+			p.position = global_position + dir * 12.0
+			p.velocita = dir.rotated(a) * float(dati_p.get("velocita", 210.0))
+			p.autore = self
+			p.tattica = "mossa:piume"
+			get_parent().add_child(p)
+		Suoni.suona("sfera_nemica", global_position, -6.0, 1.4)
+		Rapporto.conta("mossa_piume")
+	if _t_stato >= float(tempi[0]):
+		_fase_volo = "giro"
+		_t_ricarica = 0.8
+		_cambia(Stato.INSEGUE)

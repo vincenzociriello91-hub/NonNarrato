@@ -52,6 +52,7 @@ const TATTICHE := {
 	"saltatore": ["balzo", "zig", "agguato"],
 	"granchio": ["diretto", "attesa"],
 	"gigante": ["diretto", "attesa"],
+	"arpia": ["picchiata", "aggira", "attesa"],
 }
 # Abitudine di chi gioca -> cosa impara il nemico.
 const LEZIONI := {
@@ -68,6 +69,7 @@ const LEZIONE_TATTICA := {
 	"saltatore": {"aspetta": "agguato", "affondo": "balzo", "anticipa": "zig", "arretra": "zig", "schiva_tiri": "zig"},
 	"granchio": {"aspetta": "attesa", "affondo": "diretto", "anticipa": "attesa", "arretra": "attesa", "schiva_tiri": "diretto"},
 	"gigante": {"aspetta": "attesa", "affondo": "diretto", "anticipa": "attesa", "arretra": "attesa", "schiva_tiri": "diretto"},
+	"arpia": {"aspetta": "attesa", "affondo": "picchiata", "anticipa": "aggira", "arretra": "aggira", "schiva_tiri": "aggira"},
 }
 const SPIEGA_LEZIONE := {
 	"aspetta": "Ha imparato che rotoli spesso: aspetterà che tu finisca.",
