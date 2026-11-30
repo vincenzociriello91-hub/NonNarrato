@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Riflessi e inganni
+
+- **L'acqua riflette** ciò che le sta sopra (si può spegnere in Grafica, "Riflessi nell'acqua").
+- **Non tutto è vero**: piattaforme che non reggono, muri che si attraversano, figure che svaniscono. Un miraggio non si
+  riflette nell'acqua.
+- **La pietra veggente**: guardala (tasto Afferra) e per qualche secondo vedi ciò che è finto.
+
 ## 0.1 — La terra trema
 
 - **Terremoti**: in alcune stanze la terra rimbomba, cade polvere dal soffitto e a terra compaiono le ombre dei sassi.

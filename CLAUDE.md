@@ -1397,3 +1397,16 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - beccheggio `{"piattaforma"|"ponte", "aggancio", "ampiezza", "inclina", "periodo", "avviso", "durata"}`: AnimatableBody2D
   di assi su due corde; avviso (trema, scricchiola), onda (su e giù e inclinato, smorzato). `in_avviso_onda()`, `in_onda()`.
 - Prova `_prova_eventi` (anche in `--solo-mosse`).
+
+## Riflessi e cose finte (0.1.83, riga 21, fase 15.9)
+
+- `Acqua`: uniform `riflessi` e `schermo` (hint_screen_texture) nello shader: sotto il pelo lo schermo specchiato
+  (k = dFdy(SCREEN_UV.y) / dFdy(p.y) converte i pixel della stanza in coordinate dello schermo, vale anche col mondo al
+  doppio), forte entro 70 px. `imposta_riflessi(si)`, `riflessi()`; profilo `riflessi` (bassa no), impostazione
+  `grafica/riflessi` (menu Grafica), il caldo lo spegne; `Stanza._applica_profilo` lo passa alle acque. Ciò che si
+  disegna sopra il velo dell'acqua (z > 15) non si riflette.
+- `Finto` (`script/finto.gd`, gruppo "finti", z 16): "piattaforma" e "muro" (rettangolo disegnato con la pietra, nessun
+  corpo), "figura" (foglio di un nemico, svanisce entro 46 px). `rivela(s)`, `rivelato()`. `Veggente` (interagibile,
+  `RIVELA` 6 s, `RICARICA` 14 s) chiama `Stanza.rivela_finti(secondi)`. `Stanza.aggiungi_finto`, `aggiungi_veggente`;
+  nei livelli chiavi "finti" e "veggenti" della stanza.
+- Prova `_prova_finti` (anche in `--solo-mosse`).

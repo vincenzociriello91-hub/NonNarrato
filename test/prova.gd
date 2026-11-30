@@ -227,6 +227,7 @@ func _esegui() -> void:
 		await _prova_nemici_acqua_parete(_g())
 		await _prova_proiettili(_g())
 		await _prova_eventi(_g())
+		await _prova_finti(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
@@ -2202,6 +2203,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_nemici_acqua_parete(g)
 	await _prova_proiettili(g)
 	await _prova_eventi(g)
+	await _prova_finti(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5641,4 +5643,61 @@ func _prova_eventi(g: Giocatore) -> void:
 			and not caduto, "avviso poi onda %s, escursione %.1f, caduto %s" % [onda_dopo_avviso, y_max - y_min, caduto])
 	st.eventi.erase(p)
 	p.queue_free()
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _prova_finti(g: Giocatore) -> void:
+	# Riga 21 (fase 15.9): riflessi nell'acqua legati alla grafica; piattaforma finta che non regge, figura finta che
+	# svanisce, pietra veggente che rivela per qualche secondo.
+	var st: Stanza = _principale.stanza
+	var acqua: Node = null
+	for a: Node in get_tree().get_nodes_in_group("acque"):
+		if st.is_ancestor_of(a) and not bool(a.get("pericolo")):
+			acqua = a
+			break
+	var prima: Variant = Impostazioni.leggi("grafica/riflessi")
+	Impostazioni.scrivi("grafica/riflessi", 1)
+	Dispositivo.applica()
+	await _fotogrammi(2)
+	var acceso: bool = acqua != null and bool(acqua.call("riflessi"))
+	Impostazioni.scrivi("grafica/riflessi", 0)
+	Dispositivo.applica()
+	await _fotogrammi(2)
+	var spento: bool = acqua != null and not bool(acqua.call("riflessi"))
+	Impostazioni.scrivi("grafica/riflessi", prima)
+	Dispositivo.applica()
+	_verifica("finti: i riflessi nell'acqua si accendono e si spengono con la grafica", acceso and spento,
+			"acqua %s, acceso %s, spento %s" % [acqua != null, acceso, spento])
+	# Piattaforma finta: chi ci salta sopra la attraversa.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	var finta := st.aggiungi_finto("piattaforma", Rect2(560, Stanza.PAVIMENTO - 80, 96, 8))
+	g.global_position = Vector2(608, Stanza.PAVIMENTO - 120)
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(60)
+	var attraversata := g.global_position.y > Stanza.PAVIMENTO - 10.0
+	# Pietra veggente: guardandola i finti si rivelano, poi tornano come prima; la pietra si ricarica.
+	var pietra := st.aggiungi_veggente(Vector2(660, Stanza.PAVIMENTO))
+	await _fotogrammi(2)
+	var poteva := pietra.puo_interagire()
+	pietra.interagisci(g)
+	await _fotogrammi(2)
+	var rivelata := finta.rivelato()
+	var scarica := not pietra.puo_interagire()
+	for i in int((Veggente.RIVELA + 0.5) * 60):
+		await _fotogrammi(1)
+	var tornata := not finta.rivelato()
+	_verifica("finti: la piattaforma finta non regge; la pietra veggente la rivela per qualche secondo e poi si ricarica",
+			attraversata and poteva and rivelata and scarica and tornata, "attraversata %s, rivelata %s, scarica %s, tornata %s" % [
+			attraversata, rivelata, scarica, tornata])
+	# Figura finta: avvicinandosi svanisce.
+	var figura := st.aggiungi_finto("figura", Rect2(Vector2(700, Stanza.PAVIMENTO), Vector2(-1, 0)))
+	await _fotogrammi(5)
+	var vista := figura.visible
+	g.global_position = Vector2(680, Stanza.PAVIMENTO)
+	await _fotogrammi(60)
+	_verifica("finti: la figura finta svanisce quando ci si avvicina", vista and not figura.visible, "vista %s, ancora visibile %s" % [
+			vista, figura.visible])
+	for n: Node in [finta, pietra, figura]:
+		if is_instance_valid(n):
+			n.queue_free()
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)

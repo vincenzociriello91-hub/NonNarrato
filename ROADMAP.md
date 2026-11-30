@@ -255,7 +255,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    appesa a due corde: scricchiola e trema, poi ondeggia e si inclina portando chi ci sta sopra). Nel livello di prova:
    terremoto nel corridoio basso, faro nella sala delle colonne, ponte che beccheggia nella fossa. Il soffitto che crolla
    e resta come ostacolo viene con la riga 36 (struttura della partita: passaggi che cambiano).
-21. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
+21. [x] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
+   Fatta nella 0.1.83: l'acqua riflette ciò che sta sopra il pelo (schermo specchiato e mosso dalle onde, nello shader di
+   `Acqua`; impostazione "Riflessi nell'acqua", spenta in "bassa" e col caldo). Sistema generico `Finto`: piattaforma
+   che non regge, muro che si attraversa, figura che svanisce avvicinandosi; si disegnano sopra l'acqua, quindi non hanno
+   riflesso. `Veggente` (pietra su un piedistallo: Afferra = "Guarda") li rivela per 6 secondi e si ricarica in 14;
+   `Stanza.rivela_finti(secondi)` servirà al Sasso di Morgana. Nel livello di prova la stanza "sala_inganni".
 22. [ ] 15.10 Arene che si chiudono e stanze a ondate.
 23. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
 24. [ ] 6.1 Quaderno di regole per ogni personaggio.

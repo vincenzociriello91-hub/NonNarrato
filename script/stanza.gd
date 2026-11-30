@@ -383,6 +383,10 @@ func _costruisci_livello() -> void:
 	_forze_visibili()
 	for d: Dictionary in livello.get("eventi", []):
 		aggiungi_evento(d)
+	for fi: Dictionary in livello.get("finti", []):
+		aggiungi_finto(String(fi["tipo"]), fi["rett"], String(fi.get("foglio", "scheletro")))
+	for v: Vector2 in livello.get("veggenti", []):
+		aggiungi_veggente(v)
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
@@ -2141,6 +2145,9 @@ func _applica_profilo() -> void:
 		velo.visible = profilo.get("nebbia", true)
 	for fascio: Node2D in raggi:
 		fascio.visible = profilo.get("raggi", true)
+	for a: Node in get_tree().get_nodes_in_group("acque"):
+		if is_ancestor_of(a):
+			a.call("imposta_riflessi", bool(profilo.get("riflessi", true)))
 	var primo := get_node_or_null("PrimoPiano") as CanvasItem
 	if primo != null:
 		primo.visible = profilo.get("primo_piano", true)
@@ -2198,6 +2205,33 @@ func _accendi_torcia(t: Dictionary, si: bool) -> void:
 
 
 var eventi: Array = []   # riga 20: eventi di livello (Evento)
+
+
+func aggiungi_finto(tipo_finto: String, r: Rect2, foglio: String = "scheletro") -> Finto:
+	# Riga 21: una cosa finta (piattaforma o muro: r = dove si disegna; figura: r.position = piedi, r.size.x < 0 = girata).
+	var f := Finto.new()
+	f.tipo = tipo_finto
+	f.rett = r
+	f.foglio = foglio
+	add_child(f)
+	return f
+
+
+func aggiungi_veggente(dove: Vector2) -> Veggente:
+	var v := Veggente.new()
+	v.position = dove
+	add_child(v)
+	return v
+
+
+func rivela_finti(secondi: float) -> int:
+	# Per qualche secondo ciò che è finto si vede per quello che è (pietra veggente, Sasso di Morgana).
+	var quanti := 0
+	for f: Node in get_tree().get_nodes_in_group("finti"):
+		if is_ancestor_of(f):
+			(f as Finto).rivela(secondi)
+			quanti += 1
+	return quanti
 
 
 func aggiungi_evento(d: Dictionary) -> Evento:

@@ -10,6 +10,8 @@ render_mode unshaded;
 uniform vec4 colore_alto : source_color = vec4(0.16, 0.3, 0.4, 0.3);
 uniform vec4 colore_basso : source_color = vec4(0.03, 0.07, 0.13, 0.7);   // torbida in fondo: il muro dietro sparisce piano (revisione 0.1.49)
 uniform vec2 misura = vec2(100.0, 100.0);
+uniform sampler2D schermo : hint_screen_texture, filter_nearest;
+uniform float riflessi = 1.0;   // riga 21: ciò che sta sopra il pelo si specchia (i miraggi stanno sopra l'acqua: no)
 void fragment() {
 	vec2 p = UV * misura;
 	float onda = 3.0 + sin(p.x * 0.09 + TIME * 2.0) * 1.2 + sin(p.x * 0.23 - TIME * 1.3) * 0.6;
@@ -30,6 +32,18 @@ void fragment() {
 	// Schiuma dove l'acqua tocca i muri: pochi pixel chiari che respirano sul pelo.
 	float muro = max(1.0 - smoothstep(0.0, 7.0, p.x), 1.0 - smoothstep(0.0, 7.0, misura.x - p.x));
 	float schiuma = muro * (1.0 - smoothstep(0.0, 9.0, sotto)) * (0.6 + 0.4 * sin(TIME * 2.3 + p.y * 0.7));
+	if (riflessi > 0.5) {
+		// Il riflesso: lo schermo specchiato attorno al pelo dell'acqua, mosso dalle onde, forte sotto il pelo e poi
+		// sempre più tenue (entro 70 px). k = quanto vale un pixel della stanza nelle coordinate dello schermo.
+		float k = dFdy(SCREEN_UV.y) / max(dFdy(p.y), 0.0001);
+		vec2 uv = SCREEN_UV - vec2(sin(p.y * 0.35 + TIME * 2.4) * 0.0015, 2.0 * sotto * k);
+		if (uv.y > 0.0) {
+			vec3 riflesso = texture(schermo, uv).rgb * vec3(0.75, 0.88, 0.95);
+			float forza = (1.0 - smoothstep(0.0, 70.0, sotto)) * 0.42;
+			c.rgb = mix(c.rgb, riflesso, forza);
+			c.a = max(c.a, forza);
+		}
+	}
 	c.rgb = mix(c.rgb, vec3(0.72, 0.8, 0.84), schiuma * 0.6);
 	c.a = max(c.a, schiuma * 0.8);
 	COLOR = c;
@@ -56,6 +70,7 @@ func _ready() -> void:
 	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	velo.material = m
 	m.set_shader_parameter("misura", velo.size)
+	imposta_riflessi.call_deferred(bool(Dispositivo.profilo.get("riflessi", true)) and not pericolo)
 	if pericolo:
 		m.set_shader_parameter("colore_alto", Color(0.9, 0.3, 0.12, 0.45))
 		m.set_shader_parameter("colore_basso", Color(0.35, 0.05, 0.02, 0.8))
@@ -85,6 +100,15 @@ func _ready() -> void:
 	add_child(foschia)
 	_foschia = foschia
 	add_to_group("acque")
+
+
+func imposta_riflessi(si: bool) -> void:
+	if _materiale != null:
+		_materiale.set_shader_parameter("riflessi", 1.0 if si and not pericolo else 0.0)
+
+
+func riflessi() -> bool:
+	return _materiale != null and float(_materiale.get_shader_parameter("riflessi")) > 0.5
 
 
 func imposta(r: Rect2) -> void:

@@ -63,7 +63,7 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
 			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
-			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": []}
+			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -118,6 +118,13 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 				voce["ponte"] = [pt[0], pt[1], pt[2]]
 				pt.append(true)   # mobile: Stanza non la costruisce ferma
 			l["eventi"].append(voce)
+		for fi: Dictionary in s.get("finti", []):
+			# Riga 21: cose finte (non entrano fra blocchi e superfici: non reggono e non fermano).
+			var r: Array = fi["rett"]
+			l["finti"].append({"tipo": fi["tipo"], "rett": Rect2(o + Vector2(r[0], r[1]), Vector2(r[2], r[3])),
+					"foglio": fi.get("foglio", "scheletro")})
+		for vg: Array in s.get("veggenti", []):
+			l["veggenti"].append(o + Vector2(vg[0], vg[1]))
 		for sc: Array in s.get("sacche", []):
 			l["sacche"].append(Rect2(o + Vector2(sc[0], sc[1]), Vector2(sc[2], sc[3])))
 		if s.has("inizio"):

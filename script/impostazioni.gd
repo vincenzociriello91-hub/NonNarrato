@@ -45,7 +45,8 @@ const PREDEFINITE := {
 	"grafica/normali_figura": -1,        # rilievo del personaggio (foto delle normali)
 	"grafica/nebbia": -1,
 	"grafica/bagliore": -1,             # bagliore di fiamme e magie: 0 no, 1 leggero, 2 forte
-	"grafica/raggi": -1,                # raggi di luce dalle finestre, con la polvere
+	"grafica/raggi": -1,
+	"grafica/riflessi": -1,             # riga 21: riflessi nell'acqua                # raggi di luce dalle finestre, con la polvere
 	"grafica/toni": -1,                 # colori del film: ombre fredde, luci calde, bordi scuri
 	"grafica/figure": -1,               # personaggi e nemici in doppia definizione (il mondo si disegna al doppio)
 	"grafica/primo_piano": -1,           # sagome scure in primo piano
@@ -92,7 +93,7 @@ const SCHEDE := {
 
 const DETTAGLI_GRAFICA := ["grafica/luci_ombra", "grafica/ombre_corpi", "grafica/ombre_morbide", "grafica/luci_doppie", "grafica/normali_figura",
 	"grafica/nebbia", "grafica/primo_piano", "grafica/particelle", "grafica/atlante_ombre",
-	"grafica/bagliore", "grafica/raggi", "grafica/toni", "grafica/figure"]
+	"grafica/bagliore", "grafica/raggi", "grafica/toni", "grafica/figure", "grafica/riflessi"]
 
 var _valori := {}
 

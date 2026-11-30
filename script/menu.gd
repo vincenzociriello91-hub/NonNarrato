@@ -259,6 +259,7 @@ func _costruisci_grafica(p: VBoxContainer) -> void:
 	_scelta(p, "Nebbia", "grafica/nebbia", SI_NO_AUTO)
 	_scelta(p, "Bagliore di fiamme e magie", "grafica/bagliore", [[-1, "Automatico"], [0, "No"], [1, "Leggero"], [2, "Forte"]])
 	_scelta(p, "Raggi di luce", "grafica/raggi", SI_NO_AUTO, "Dalle finestre, con la polvere che ci danza dentro.")
+	_scelta(p, "Riflessi nell'acqua", "grafica/riflessi", SI_NO_AUTO, "Le cose vere si specchiano nell'acqua; i miraggi no.")
 	_scelta(p, "Colori del film", "grafica/toni", SI_NO_AUTO, "Ombre fredde, luci calde e bordi dello schermo più scuri.")
 	_scelta(p, "Sagome in primo piano", "grafica/primo_piano", SI_NO_AUTO)
 	_cursore(p, "Particelle", "grafica/particelle", 0.2, 1.0, 0.1, "%d%%", true, 100.0)
@@ -846,6 +847,7 @@ func _etichette_automatiche() -> void:
 		"grafica/nebbia": "Automatico (%s)" % _si_no(profilo.get("nebbia", true)),
 		"grafica/bagliore": "Automatico (%s)" % ["no", "leggero", "forte"][clampi(int(profilo.get("bagliore", 1)), 0, 2)],
 		"grafica/raggi": "Automatico (%s)" % _si_no(profilo.get("raggi", true)),
+		"grafica/riflessi": "Automatico (%s)" % _si_no(profilo.get("riflessi", true)),
 		"grafica/toni": "Automatico (%s)" % _si_no(profilo.get("toni", true)),
 		"grafica/figure": "Automatico (%s)" % _si_no(profilo.get("figure", false)),
 		"grafica/primo_piano": "Automatico (%s)" % _si_no(profilo.get("primo_piano", true)),
