@@ -188,6 +188,12 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
   5: si riesportano con Blender 5.2 (`/opt/blender/blender-5.2.5-linux-x64`, da download.blender.org). Lo scheletro umano
   ha le stesse 65 ossa del manichino (più `head` e `head_leaf`). Rig anche per uccello, drago, volpe, cavallo, kaiju,
   squalo, serpente, ragno.
+- Nel progetto: `sorgenti3d/mesh2motion/<rig>.glb` (escluse dall'APK), preparati da `bash strumenti/scarica_mesh2motion.sh
+  CARTELLA [rig ...]` (scarica secondo `strumenti/mesh2motion.json` e riunisce con `strumenti/unisci_mesh2motion.py` in
+  Blender 5). Per manichino, nemici fatti col manichino e protagonista: clip `"M2M_<nome>"` nelle voci (es.
+  `M2M_Walk_Large`): `crea_manichino.gd` la prende da `human.glb` e toglie le tracce delle ossa in più. Per le creature:
+  voce glb col modello del rig. `render_sprite.gd` (`animazioni_da`) porta le tracce sullo scheletro del modello.
+  Il gigante cammina con `M2M_Walk_Large` (prima prova, 30/11/2026).
 
 ## Grafica dai modelli 3D
 

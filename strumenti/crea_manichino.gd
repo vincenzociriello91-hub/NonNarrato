@@ -20,6 +20,10 @@ const SCHELETRO_BASE := Q + "Male_Ranger.gltf"
 const ANIMAZIONI_UAL := Q + "UAL.glb"
 const ANIMAZIONI_KK := "res://sorgenti3d/personaggi/Rogue_Hooded.glb"
 const PREFISSO_KK := "KK_"
+# Mesh2Motion (CC0, stesso scheletro del manichino): una clip "M2M_<nome>" nei fogli o nella figura prende <nome> da qui.
+# Il file lo prepara strumenti/scarica_mesh2motion.sh.
+const ANIMAZIONI_M2M := "res://sorgenti3d/mesh2motion/human.glb"
+const PREFISSO_M2M := "M2M_"
 const LATO_TEXTURE := 512
 
 # Vestiti e corpo (pezzi morbidi, legati allo scheletro): file -> [prefisso, {nome della mesh: nome del pezzo}]
@@ -688,8 +692,18 @@ func _avvia() -> void:
 	var lettore_ual: AnimationPlayer = ual.find_children("*", "AnimationPlayer", true, false)[0]
 	var lettore_kk: AnimationPlayer = kk.find_children("*", "AnimationPlayer", true, false)[0]
 	var dita := _pose_dita(lettore_ual.get_animation(DITA_DA))
+	var m2m: Node = null
+	var lettore_m2m: AnimationPlayer = null
 	for clip: String in clip_usate:
-		if clip.begins_with(PREFISSO_KK):
+		if clip.begins_with(PREFISSO_M2M) and m2m == null:
+			m2m = _carica(ANIMAZIONI_M2M)
+			lettore_m2m = m2m.find_children("*", "AnimationPlayer", true, false)[0]
+	for clip: String in clip_usate:
+		if clip.begins_with(PREFISSO_M2M):
+			var fonte_m := clip.trim_prefix(PREFISSO_M2M)
+			if lettore_m2m.has_animation(fonte_m):
+				libreria.add_animation(clip, _solo_ossa_note(_rinomina_tracce(lettore_m2m.get_animation(fonte_m)), scheletro))
+		elif clip.begins_with(PREFISSO_KK):
 			var fonte := clip.trim_prefix(PREFISSO_KK)
 			var a_kk: Animation = null
 			if lettore_kk.has_animation(fonte):
@@ -702,6 +716,8 @@ func _avvia() -> void:
 		elif lettore_ual.has_animation(clip):
 			libreria.add_animation(clip, _rinomina_tracce(lettore_ual.get_animation(clip)))
 	lettore.add_animation_library("", libreria)
+	if m2m != null:
+		m2m.free()
 	ual.free()
 	kk.free()
 
@@ -1053,6 +1069,14 @@ func _proprietario(nodo: Node, radice: Node) -> void:
 	for figlio in nodo.get_children():
 		figlio.owner = radice
 		_proprietario(figlio, radice)
+
+
+func _solo_ossa_note(a: Animation, scheletro: Skeleton3D) -> Animation:
+	# Mesh2Motion ha due ossa in più ("head", "head_leaf"): le loro tracce si tolgono, il resto è uguale al manichino.
+	for t in range(a.get_track_count() - 1, -1, -1):
+		if scheletro.find_bone(String(a.track_get_path(t)).get_slice(":", 1)) < 0:
+			a.remove_track(t)
+	return a
 
 
 func _rinomina_tracce(a: Animation) -> Animation:

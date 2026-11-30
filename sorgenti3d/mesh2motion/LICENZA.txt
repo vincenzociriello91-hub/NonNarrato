@@ -1,0 +1,7 @@
+Mesh2Motion (https://mesh2motion.org) - animazioni e rig di Scott Petrovic e collaboratori.
+Licenza: CC0 1.0 Universal (pubblico dominio), letta nel file LICENSE di github.com/Mesh2Motion/mesh2motion-assets
+e scritta sul sito ("Free for personal or commercial use. Licensed under CC0.").
+Alcune animazioni umane vengono da Quaternius (anch'esse CC0).
+Non usati: i personaggi di prova con licenza diversa (Sophia CC-BY-SA, Carrot e altri due CC-BY).
+File: un glb per rig (human = solo scheletro e 249 animazioni; bird, dragon, fox, horse, kaiju, shark, snake, spider =
+modello e animazioni), riuniti e decompressi con strumenti/scarica_mesh2motion.sh (Blender 5.2) il 30/11/2026.
