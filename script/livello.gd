@@ -138,6 +138,11 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 			var r: Array = ar["rett"]
 			var voce := {"rett": Rect2(o + Vector2(r[0], r[1]), Vector2(r[2], r[3])), "porte": porte, "ondate": ondate,
 					"custode": ar.get("custode", false)}
+			for k in ["regola", "tempo", "su_richiesta"]:
+				if ar.has(k):
+					voce[k] = ar[k]   # riga 33: sfida
+			if ar.has("lapide"):
+				voce["lapide"] = o + Vector2(ar["lapide"][0], ar["lapide"][1])
 			if ar.has("stringe"):
 				var st: Dictionary = ar["stringe"]
 				voce["stringe"] = {"lato": int(st["lato"]), "x": o.x + float(st["x"]), "fino": o.x + float(st["fino"]),

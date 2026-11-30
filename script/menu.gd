@@ -208,6 +208,12 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_nota(p, "Un piccolo zoom sui colpi forti, il tempo che rallenta all'ultimo nemico e, nei saloni più alti, più mondo in vista (quest'ultimo solo con la grafica alta).")
 	_interruttore(p, "Frasi delle nemesi e messaggi della storia", "gioco/messaggi")
 	_interruttore(p, "Schermata di debug (FPS e dispositivo)", "gioco/debug")
+	_sezione(p, "Mappa dei segreti")
+	_mappa = Control.new()
+	_mappa.custom_minimum_size = Vector2(0, 150)
+	_mappa.draw.connect(_disegna_mappa)
+	p.add_child(_mappa)
+	_nota(p, "Si disegna dove passi; il punto di domanda segna un muro che suona vuoto. Il cerchio dorato: un frammento di sigillo trovato.")
 	_sezione(p, "Cosa i nemici sanno di te")
 	_info["abitudini"] = _nota(p, "")
 	_sezione(p, "Il tuo dispositivo")
@@ -917,6 +923,8 @@ func _testi_informativi() -> void:
 	(_info["dispositivo"] as Label).text = _testo_dispositivo()
 	_testi_crescita()
 	_aggiorna_sbloccati()
+	if _mappa != null:
+		_mappa.queue_redraw()
 	var lette := Memoria.abitudini_lette()
 	(_info["abitudini"] as Label).text = "\n".join(lette) if not lette.is_empty() else "Ancora niente: i tuoi movimenti non hanno un'abitudine che spicca."
 	var uscite := {"altoparlante": "altoparlante del telefono", "cuffie": "cuffie con il filo", "bluetooth": "dispositivo Bluetooth",
@@ -936,6 +944,30 @@ func _testi_informativi() -> void:
 
 
 var _crescita_pulsanti := {}
+var _mappa: Control
+
+
+func _disegna_mappa() -> void:
+	# Riga 33: la stanza di prova vista dall'alto, da x 0 a 2880 e da y -288 a 1300, celle viste in grigio.
+	var area := _mappa.size
+	var k := minf(area.x / 2880.0, area.y / 1588.0)
+	var ox := (area.x - 2880.0 * k) * 0.5
+	var trasforma := func(p: Vector2) -> Vector2: return Vector2(ox + p.x * k, (p.y + 288.0) * k)
+	_mappa.draw_rect(Rect2(ox, 0, 2880.0 * k, 1588.0 * k), Color(0.05, 0.04, 0.07, 0.8))
+	for chiave: String in Crescita.mappa:
+		var parti := chiave.split(",")
+		var p: Vector2 = trasforma.call(Vector2(float(parti[0]), float(parti[1])) * Crescita.CELLA_MAPPA)
+		_mappa.draw_rect(Rect2(p, Vector2(Crescita.CELLA_MAPPA * k, Crescita.CELLA_MAPPA * k)), Color(0.45, 0.43, 0.5, 0.85))
+	var gioc := get_tree().get_first_node_in_group("giocatore") as Node
+	var stanza: Stanza = gioc.get_parent() as Stanza if gioc != null else null
+	var font := ThemeDB.fallback_font
+	if stanza != null and stanza.livello.is_empty():
+		for s: Vector2 in stanza.sospetti():
+			_mappa.draw_string(font, trasforma.call(s) + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.95, 0.85, 0.5))
+		if is_instance_valid(stanza.giocatore):
+			_mappa.draw_circle(trasforma.call(stanza.giocatore.global_position), 4.0, Color(0.85, 0.2, 0.25))
+	if Crescita.sigilli.has("sigillo_cripta"):
+		_mappa.draw_arc(trasforma.call(Vector2(110, 460)), 6.0, 0.0, TAU, 16, Color(1.0, 0.82, 0.45), 2.0)
 var _oggetti_menu := {}
 
 

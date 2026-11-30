@@ -2246,6 +2246,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_oggetti(g)
 	await _prova_stati(g)
 	await _prova_penitenza(g)
+	await _prova_segreti(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -6252,4 +6253,79 @@ func _prova_penitenza(g: Giocatore) -> void:
 			barra, giura, si_cura, interrotta, nascosta])
 	if is_instance_valid(p):
 		p.queue_free()
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _prova_segreti(g: Giocatore) -> void:
+	# Riga 33 (fase 8.2): il frammento di sigillo accende la sua porta; la mappa si disegna esplorando; una sfida a tempo
+	# fallisce se il tempo finisce e premia se vinta; nella sfida con l'arco la spada non ferisce.
+	var st: Stanza = _principale.stanza
+	var vera := Crescita.stato()
+	Crescita.ripristina_stato({})
+	var porta := Segreto.new()
+	porta.tipo = "porta"
+	porta.position = g.global_position + Vector2(200, 0)
+	st.add_child(porta)
+	var fr := Segreto.new()
+	fr.tipo = "frammento"
+	fr.position = g.global_position + Vector2(40, 0)
+	st.add_child(fr)
+	await _fotogrammi(2)
+	var spenta := not porta.accesa()
+	fr.interagisci(g)
+	await _fotogrammi(2)
+	var accesa := porta.accesa() and Crescita.sigilli.has("sigillo_cripta")
+	porta.queue_free()
+	var nuova := Crescita.esplora(Vector2(5000, 5000))
+	var gia := not Crescita.esplora(Vector2(5010, 5010))
+	var vista := Crescita.vista(Vector2(5100, 5000))
+	# Sfida a tempo persa.
+	await _sposta(Vector2(300, Stanza.PAVIMENTO), 1)
+	var a := st.aggiungi_arena({"rett": Rect2(200, Stanza.PAVIMENTO - 200, 400, 200), "porte": [[180.0, float(Stanza.PAVIMENTO), 60.0]],
+			"ondate": [[["scheletro", 520.0, float(Stanza.PAVIMENTO)]]], "evocati": true, "su_richiesta": true, "regola": "tempo", "tempo": 1.0})
+	var lapide := Segreto.new()
+	lapide.tipo = "lapide"
+	lapide.arena = a
+	lapide.position = g.global_position + Vector2(20, 0)
+	st.add_child(lapide)
+	await _fotogrammi(10)
+	var aspetta := a.stato == "attesa"
+	lapide.interagisci(g)
+	for i in 160:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if a.stato == "finita":
+			break
+	var persa := a.esito == "fallita" and not a.porte_chiuse()
+	# Sfida con l'arco vinta: la spada non ferisce, le frecce sì; vinta dà un forziere d'oro.
+	var b := st.aggiungi_arena({"rett": Rect2(200, Stanza.PAVIMENTO - 200, 400, 200), "porte": [], "ondate": [[["scheletro", 520.0,
+			float(Stanza.PAVIMENTO)]]], "evocati": true, "su_richiesta": true, "regola": "arco"})
+	await _fotogrammi(5)
+	b.comincia()
+	await _fotogrammi(5)
+	var bersaglio: Nemico = null
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if n.has_meta("solo_arco"):
+			bersaglio = n
+	var spada_no := bersaglio != null and not bersaglio.subisci(1, g.global_position, 0.0, "mischia", {"famiglia": "spada"})
+	if bersaglio != null:
+		bersaglio.subisci(99, g.global_position, 0.0, "tiro", {"munizione": "frecce"})
+	var forzieri0 := st.meccanismi.size()
+	for i in 200:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if b.stato == "finita":
+			break
+	var vinta := b.esito == "vinta" and st.meccanismi.size() > forzieri0
+	for nodo: Node in [a, b, lapide]:
+		nodo.queue_free()
+	for p: Node in get_tree().get_nodes_in_group("porte"):
+		if String(p.get("nome")).begins_with("arena_"):
+			p.queue_free()
+	Crescita.ripristina_stato(vera)
+	Crescita.salva()
+	_verifica("segreti: il frammento accende la porta del sigillo, la mappa si disegna, la sfida persa riapre le porte, quella vinta premia",
+			spenta and accesa and nuova and gia and vista and aspetta and persa and spada_no and vinta,
+			"porta %s->%s, mappa %s/%s/%s, attesa %s, persa %s, spada respinta %s, vinta %s" % [spenta, accesa, nuova, gia, vista, aspetta,
+			persa, spada_no, vinta])
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)

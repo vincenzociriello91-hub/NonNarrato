@@ -19,6 +19,9 @@ var _muro: AnimatableBody2D
 var _muro_x := 0.0
 var _custode: Nemico
 var _t_prossima := -1.0
+var _t_sfida := 0.0
+var _vita_inizio := 0
+var esito := ""                 # riga 33, sfide: "vinta" o "fallita"
 
 
 func _ready() -> void:
@@ -43,9 +46,13 @@ func _physics_process(delta: float) -> void:
 	match stato:
 		"attesa":
 			var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
-			if g != null and (dati["rett"] as Rect2).has_point(g.global_position + Vector2(0, -10)) and g.stato != Giocatore.Stato.MORTO:
+			if not bool(dati.get("su_richiesta", false)) and g != null and (dati["rett"] as Rect2).has_point(g.global_position + Vector2(0, -10)) \
+					and g.stato != Giocatore.Stato.MORTO:
 				comincia()
 		"chiusa":
+			if dati.has("regola") and _sfida_fallita(delta):
+				_fallisci()
+				return
 			_vivi = _vivi.filter(func(n: Variant) -> bool: return is_instance_valid(n) and (n as Nemico).stato != Nemico.Stato.MORTO)
 			if bool(dati.get("custode", false)) and _custode != null and (not is_instance_valid(_custode) or _custode.stato == Nemico.Stato.MORTO):
 				_custode = null
@@ -74,12 +81,18 @@ func _physics_process(delta: float) -> void:
 
 
 func comincia() -> void:
+	if stato != "attesa":
+		return
 	stato = "chiusa"
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	_vita_inizio = g.vita if g != null else 0
+	_t_sfida = 0.0
 	for p: Porta in _porte:
 		p.chiudi()
 	if dati.has("stringe"):
 		_crea_muro()
-	_annuncia("Non c'è via d'uscita")
+	_annuncia({"tempo": "Sfida: battili prima che la candela si spenga", "senza_danni": "Sfida: non farti toccare",
+			"arco": "Sfida: solo le frecce li feriscono"}.get(String(dati.get("regola", "")), "Non c'è via d'uscita"))
 	Rapporto.conta("arene")
 	_ondata_nuova()
 
@@ -95,6 +108,8 @@ func _ondata_nuova() -> void:
 		n.position = Vector2(float(voce[1]), float(voce[2]))
 		n.evocato = bool(dati.get("evocati", false))
 		n.set_meta("arena", true)
+		if String(dati.get("regola", "")) == "arco":
+			n.set_meta("solo_arco", true)
 		n.add_to_group("nemici")
 		get_parent().add_child(n)
 		n.call_deferred("_cambia", Nemico.Stato.INSEGUE)   # sanno già dove sei
@@ -108,10 +123,46 @@ func _ondata_nuova() -> void:
 
 func _vinta() -> void:
 	stato = "finita"
+	esito = "vinta"
 	_apri_porte()
+	if dati.has("regola"):
+		# Sfida vinta: un forziere d'oro (premio raro) al centro dell'arena.
+		var st := get_parent() as Stanza
+		if st != null:
+			var r: Rect2 = dati["rett"]
+			st.call("_forziere", "forziere_sfida_%d" % get_instance_id(), Vector2(r.get_center().x, r.end.y), true)
+		Rapporto.conta("sfide_vinte")
 	_annuncia("Le porte si aprono")
 	Rapporto.conta("arene_vinte")
 	finita.emit()
+
+
+func _sfida_fallita(delta: float) -> bool:
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	_t_sfida += delta
+	match String(dati["regola"]):
+		"tempo":
+			return _t_sfida > float(dati.get("tempo", 40.0))
+		"senza_danni":
+			return g != null and g.vita < _vita_inizio
+	return g == null or g.stato == Giocatore.Stato.MORTO
+
+
+func _fallisci() -> void:
+	stato = "finita"
+	esito = "fallita"
+	for n: Variant in _vivi:
+		if is_instance_valid(n):
+			Effetti.cenere(get_parent(), (n as Nemico).centro(), 20)
+			(n as Node).queue_free()
+	_vivi.clear()
+	_apri_porte()
+	_annuncia("Sfida fallita")
+	Rapporto.conta("sfide_fallite")
+
+
+func tempo_restante() -> float:
+	return maxf(0.0, float(dati.get("tempo", 0.0)) - _t_sfida)
 
 
 func _apri_porte() -> void:

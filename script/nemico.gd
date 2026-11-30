@@ -3063,6 +3063,9 @@ var _ultimo_colpo := ""   # riga 26: con che colpo è stato battuto (la ferita c
 
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
 	_ultimo_colpo = tipo_colpo
+	if has_meta("solo_arco") and String(dettagli.get("munizione", "")) != "frecce" and stato != Stato.MORTO:
+		Effetti.impatto(get_parent(), centro(), "metallo", signf(global_position.x - da.x), 0.6)   # riga 33: sfida con l'arco
+		return false
 	if not nemesi.is_empty() and stato != Stato.MORTO:
 		var fer := ferite()
 		if (tipo_colpo == "tiro" and fer.has("occhio") and _caso.randf() < 0.3) or (tipo_colpo == "magia" and fer.has("ustione") and _caso.randf() < 0.3):

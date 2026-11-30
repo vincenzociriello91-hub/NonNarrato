@@ -210,6 +210,7 @@ func _ready() -> void:
 	_nemici()
 	_crea_giocatore()
 	_resti_e_fantasmi()
+	_segreti_della_cripta()
 	_atmosfera()
 	_raggi()
 	_primo_piano()
@@ -219,6 +220,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.get_physics_frames() % 30 == 0:
+		esplora_mappa()   # riga 33
 	_tempo += delta
 	for fascio: Node2D in raggi:
 		if fascio.visible:   # nuvole che passano davanti alla luna: il raggio respira piano
@@ -389,7 +392,13 @@ func _costruisci_livello() -> void:
 	for v: Vector2 in livello.get("veggenti", []):
 		aggiungi_veggente(v)
 	for ar: Dictionary in livello.get("arene", []):
-		aggiungi_arena(ar)
+		var arena := aggiungi_arena(ar)
+		if ar.has("lapide"):
+			var lapide := Segreto.new()   # riga 33: la sfida comincia leggendo la lapide
+			lapide.tipo = "lapide"
+			lapide.arena = arena
+			lapide.position = ar["lapide"]
+			add_child(lapide)
 	for al: Vector2 in livello.get("altari", []):
 		aggiungi_altare(al)
 	_crea_giocatore(livello["inizio"])
@@ -1846,6 +1855,42 @@ func _struttura(nome: String, tipo: String, dove: Vector2, misura: Vector2, vita
 	add_child(st)
 	meccanismi[nome] = st
 	return st
+
+
+func _segreti_della_cripta() -> void:
+	# Riga 33: un frammento di sigillo nella stanzetta dietro il muro crepato, l'indizio inciso sul pilastro accanto e la
+	# porta del sigillo nella galleria, che si accende quando il frammento è preso.
+	var indizio := Segreto.new()
+	indizio.tipo = "lapide"
+	indizio.murale = true
+	indizio.testo = "«Dove le candele non si spengono, dietro la pietra che suona vuota, dorme un pezzo del sigillo.»"
+	indizio.position = Vector2(560, PAVIMENTO)
+	add_child(indizio)
+	var frammento := Segreto.new()
+	frammento.tipo = "frammento"
+	frammento.position = Vector2(110, PAVIMENTO)
+	add_child(frammento)
+	var porta := Segreto.new()
+	porta.tipo = "porta"
+	porta.position = Vector2(2030, PAVIMENTO)
+	porta.z_index = -12
+	add_child(porta)
+
+
+func esplora_mappa() -> void:
+	# Riga 33: la mappa dei segreti si disegna dove passa chi gioca (solo nella stanza di prova).
+	if livello.is_empty() and is_instance_valid(giocatore):
+		Crescita.esplora(giocatore.global_position + Vector2(0, -20))
+
+
+func sospetti() -> Array:
+	# I muri crepati ancora interi vicino alle parti già viste: la mappa li segna con un punto di domanda.
+	var elenco: Array = []
+	for s: Node in get_tree().get_nodes_in_group("strutture"):
+		var st := s as Struttura
+		if st != null and st.integra and is_ancestor_of(st) and Crescita.vista(st.global_position):
+			elenco.append(st.global_position + st.misura * 0.5)
+	return elenco
 
 
 func _resti_e_fantasmi() -> void:

@@ -50,6 +50,9 @@ static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (l
 static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati (restano per sempre)
 static var reliquia := ""             # riga 30: la reliquia di questo sogno
 static var patti_sogno := 0           # riga 30: patti accettati in questo sogno (un cuore in meno, +1 da vicino ciascuno)
+static var sigilli: Array = []        # riga 33: frammenti di sigillo trovati (per sempre)
+static var mappa: Array = []          # riga 33: celle della stanza di prova già viste ("cx,cy", da 96 px)
+const CELLA_MAPPA := 96.0
 static var percorso := PERCORSO       # le prove ne usano uno a parte
 static var _caricata := false
 
@@ -89,7 +92,8 @@ static func stato() -> Dictionary:
 	carica()
 	return {"livello": livello, "punti": punti, "stat": stat.duplicate(), "essenza": essenza, "resto": resto.duplicate(),
 			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true), "abilita": abilita.duplicate(),
-			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno}
+			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno,
+			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate()}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -109,6 +113,8 @@ static func ripristina_stato(s: Dictionary) -> void:
 	sbloccati = (s.get("sbloccati", []) as Array).duplicate()
 	reliquia = String(s.get("reliquia", ""))
 	patti_sogno = int(s.get("patti_sogno", 0))
+	sigilli = (s.get("sigilli", []) as Array).duplicate()
+	mappa = (s.get("mappa", []) as Array).duplicate()
 
 
 static func raccogli_essenza(n: int) -> int:
@@ -289,3 +295,33 @@ static func nuovo_sogno() -> void:
 
 static func essenza_con_reliquia(n: int) -> int:
 	return roundi(n * 1.5) if reliquia == "moneta_sogno" else n
+
+
+# ------------------------------------------------------------------ segreti (riga 33)
+
+static func prendi_sigillo(id: String) -> void:
+	carica()
+	if not sigilli.has(id):
+		sigilli.append(id)
+		salva()
+
+
+static func esplora(punto: Vector2) -> bool:
+	# Segna la cella dove si trova chi gioca; vero se è nuova (si salva ogni tanto).
+	carica()
+	var chiave := "%d,%d" % [floori(punto.x / CELLA_MAPPA), floori(punto.y / CELLA_MAPPA)]
+	if mappa.has(chiave):
+		return false
+	mappa.append(chiave)
+	if mappa.size() % 5 == 0:
+		salva()
+	return true
+
+
+static func vista(punto: Vector2) -> bool:
+	carica()
+	for dx in [-1, 0, 1]:
+		for dy in [-1, 0, 1]:
+			if mappa.has("%d,%d" % [floori(punto.x / CELLA_MAPPA) + dx, floori(punto.y / CELLA_MAPPA) + dy]):
+				return true
+	return false

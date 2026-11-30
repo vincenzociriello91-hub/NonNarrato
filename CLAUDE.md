@@ -1533,3 +1533,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Hud.barra_boss(nome, frazione)` (frazione < 0 nasconde; `boss_nome`, `boss_vita`), disegnata in basso al centro.
 - `Stanza.chiama_penitenza()` (a `POSTO_PENITENZA`): in `_controlla_ondate`, nella stanza di prova, dopo l'ultima ondata
   (`_penitenza_chiamata`); battuta, il sogno si completa come prima. Prova `_prova_penitenza`.
+
+## Segreti, mappa, sfide (0.1.95, riga 33, fase 8.2)
+
+- `Segreto` (`script/segreto.gd`, gruppi "interagibili" e "segreti"): "lapide" (indizio: `testo`; sfida: `arena`, la fa
+  cominciare; `murale` = incisa nel muro), "frammento" (`Crescita.prendi_sigillo(sigillo)`, accende le porte), "porta"
+  (`accesa()`). `Stanza._segreti_della_cripta()` nella stanza di prova.
+- Mappa: `Crescita.mappa` (celle da `CELLA_MAPPA` 96 px), `esplora(punto)` (ogni mezzo secondo da `Stanza._process`),
+  `vista(punto)`; `Stanza.sospetti()` = strutture intere vicine alle celle viste. Menu: `_disegna_mappa`.
+- Sfide: `Arena` con `"su_richiesta"`, `"regola"` ("tempo" + "tempo", "senza_danni", "arco": i nemici hanno meta
+  "solo_arco" e in `Nemico.subisci` solo le frecce feriscono), `esito`, `tempo_restante()`; vinta = forziere d'oro
+  (`Stanza._forziere`), persa = `_fallisci`. Nei livelli `"lapide"` nell'arena della stanza. Prova `_prova_segreti`.

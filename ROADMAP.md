@@ -341,7 +341,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    punto ogni 0,6 s: colpendola si interrompe e resta scoperta), poi la seconda fase (più veloce). Battuta, il sogno si
    quieta. Il "riflesso del Non Narrato" (mosse copiate da chi gioca) e i premi del mid boss vengono col sistema dei
    boss (riga 37) e il bottino per grado (30b).
-33. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
+33. [x] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
+   Fatta nella 0.1.95: `Segreto` (lapide con l'indizio inciso, frammento di sigillo, porta del sigillo). Nella stanza di
+   prova il frammento sta nella stanzetta dietro il muro crepato, l'indizio è inciso sul muro della cripta e la porta
+   del sigillo, nella galleria, si accende quando il frammento è preso (resta per sempre: `Crescita.sigilli`; oltre la
+   porta il boss segreto della riga 38). Mappa dei segreti nel menu (Gioco): si disegna dove si passa e segna con un
+   punto di domanda i muri crepati vicino alle parti viste. Stanze sfida: arene su richiesta (si comincia leggendo la
+   lapide) con una regola: a tempo, senza danni, solo con l'arco; vinta dà un forziere d'oro, persa riapre le porte.
+   Stanza "sala_sfida" (a tempo) nel livello di prova.
 34. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
 35. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
 36. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una

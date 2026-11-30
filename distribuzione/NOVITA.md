@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Segreti e sfide
+
+- **Un frammento di sigillo** è nascosto nella cripta: un indizio inciso sul muro ti dice dove cercarlo. Trovato, da
+  qualche parte una porta si accende.
+- **Mappa dei segreti** (menu, scheda Gioco): si disegna dove passi e segna i muri che suonano vuoti.
+- **Stanze sfida**: leggi la lapide e affronta i nemici con una regola (a tempo, senza farti toccare, solo con l'arco).
+  Se vinci, un forziere d'oro.
+
 ## 0.1 — La Penitenza
 
 - **Il primo mid boss**: dopo l'ultima ondata, al centro della cripta si alza La Penitenza, un cavaliere che non ha mai
