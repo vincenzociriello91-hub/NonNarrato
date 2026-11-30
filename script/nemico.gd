@@ -333,6 +333,8 @@ func _ready() -> void:
 	add_child(sprite)
 	_applica_contorno()
 	sprite.densita_cambiata.connect(_applica_contorno)
+	if tipo not in CAPI:
+		sprite.luce_di_taglio()   # riga 12a: filo freddo sui bordi alti, la sagoma e le lame si leggono anche al buio
 	if tipo == "gigante":
 		# Occhi sempre accesi: un filo di luce cremisi alla testa, così la sagoma si trova anche lontano dalle torce.
 		var occhi := Effetti.luce(Color(0.95, 0.18, 0.2), 12.0, 0.5, 8.0)

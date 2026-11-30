@@ -7,6 +7,8 @@
 - **Il pugno del gigante** è ora un gancio ampio e pesante, con il braccio tirato indietro prima (sempre col contorno cremisi).
 - **Gli artigli del ghoul** sono graffi più bestiali.
 - **Il Non Narrato si arrampica davvero**: ginocchia su e mani che si alternano, e quando è appeso tiene le braccia tese.
+- **I nemici si vedono anche al buio**: un filo di luce fredda sui bordi alti della sagoma (testa, spalle, armi), come la
+  luce di taglio della luna. Le lame non spariscono più sul muro.
 - Le mosse fatte a mano che rendevano meglio restano (stoccata e parata del Sepolto, il Boia, lo schianto del gigante,
   mago e Balestriere).
 

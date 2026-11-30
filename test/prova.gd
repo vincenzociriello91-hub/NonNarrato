@@ -2169,6 +2169,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_figure_composte(g)
 	await _prova_gigante(g)
 	await _prova_arpia(g)
+	await _prova_taglio(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -4959,6 +4960,25 @@ func _prova_arpia(g: Giocatore) -> void:
 	n.queue_free()
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(10)
+
+
+func _prova_taglio(g: Giocatore) -> void:
+	# Riga 12a: i nemici hanno la luce di taglio (un filo freddo sui bordi alti, senza luci), che segue fotogramma e verso.
+	var n := _bersaglio_colpi("scheletro", 60.0)
+	await _fotogrammi(3)
+	n.set_physics_process(true)
+	n.sprite.riproduci("cammina", true)
+	n.sprite.flip_h = true
+	await _fotogrammi(12)
+	var t := n.sprite.get_node_or_null("Taglio") as Sprite2D
+	var uguale := t != null and t.region_rect == n.sprite.region_rect and t.offset == n.sprite.offset \
+			and t.flip_h == n.sprite.flip_h and t.texture == n.sprite.texture
+	var senza_luci := t != null and t.material is ShaderMaterial \
+			and String((t.material as ShaderMaterial).shader.code).contains("unshaded")
+	_verifica("luce di taglio: i nemici hanno il filo chiaro che segue fotogramma e verso, senza luci", uguale and senza_luci,
+			"taglio %s, uguale %s, senza luci %s" % [t != null, uguale, senza_luci])
+	n.queue_free()
+	await _fotogrammi(5)
 
 
 func _prova_figure_composte(g: Giocatore) -> void:

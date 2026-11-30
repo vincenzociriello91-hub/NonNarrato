@@ -179,6 +179,8 @@ func posa(nome: String, frazione: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _taglio != null and _taglio.flip_h != flip_h:
+		_taglio.flip_h = flip_h   # chi usa lo sprite lo gira da fuori
 	if not in_corso or _anim.is_empty():
 		return
 	_tempo += delta * velocita
@@ -200,6 +202,67 @@ func _process(delta: float) -> void:
 		_mostra(int(elenco[indice]))
 
 
+var _taglio: Sprite2D = null
+static var _materiali_taglio := {}
+
+
+func luce_di_taglio(forza: float = 1.0) -> void:
+	# Riga 12a (revisione della 0.1.61: al buio i nemici diventavano sagome nere e le lame sparivano sul muro): una copia
+	# dello stesso fotogramma che disegna solo un filo freddo sul bordo alto e un filo più tenue sui fianchi, senza luci
+	# (la penombra della stanza non lo spegne). Come la luce della luna di taglio: sagoma e lame si leggono anche al buio.
+	if _taglio == null:
+		_taglio = Sprite2D.new()
+		_taglio.name = "Taglio"
+		_taglio.material = materiale_taglio(densita_px)
+		add_child(_taglio)
+	_taglio.modulate = Color(1, 1, 1, clampf(forza, 0.0, 1.0))
+	_sincronizza_taglio()
+
+
+static func materiale_taglio(d: int) -> ShaderMaterial:
+	if not _materiali_taglio.has(d):
+		var s := Shader.new()
+		s.code = """
+shader_type canvas_item;
+render_mode unshaded;
+uniform vec4 alto : source_color = vec4(0.70, 0.74, 0.86, 0.55);
+uniform vec4 fianco : source_color = vec4(0.62, 0.66, 0.78, 0.18);
+uniform float spessore = 1.0;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	if (c.a < 0.5) { discard; }
+	vec2 p = TEXTURE_PIXEL_SIZE * spessore;
+	float su = texture(TEXTURE, UV - vec2(0.0, p.y)).a;
+	float lato = min(texture(TEXTURE, UV + vec2(p.x, 0.0)).a, texture(TEXTURE, UV - vec2(p.x, 0.0)).a);
+	if (su < 0.5) {
+		COLOR = vec4(alto.rgb, alto.a * COLOR.a);
+	} else if (lato < 0.5) {
+		COLOR = vec4(fianco.rgb, fianco.a * COLOR.a);
+	} else {
+		discard;
+	}
+}
+"""
+		var m := ShaderMaterial.new()
+		m.shader = s
+		m.set_shader_parameter("spessore", float(d))   # un pixel di gioco anche nella doppia definizione
+		_materiali_taglio[d] = m
+	return _materiali_taglio[d]
+
+
+func _sincronizza_taglio() -> void:
+	if _taglio == null:
+		return
+	_taglio.material = materiale_taglio(densita_px)
+	_taglio.texture = texture
+	_taglio.region_enabled = region_enabled
+	_taglio.region_rect = region_rect
+	_taglio.centered = centered
+	_taglio.offset = offset
+	_taglio.flip_h = flip_h
+	_taglio.flip_v = flip_v
+
+
 func _mostra(i: int) -> void:
 	if not _fotogrammi.is_empty():
 		# Foglio ritagliato: ogni fotogramma ha il suo rettangolo e il suo posto rispetto ai piedi.
@@ -209,7 +272,9 @@ func _mostra(i: int) -> void:
 		var py := float(_dati["piedi"][1])
 		# Il rettangolo è largo uguale ai due lati dei piedi: girato (flip_h) resta al suo posto.
 		offset = Vector2(float(r[4]) - px, float(r[5]) - py)
+		_sincronizza_taglio()
 		return
 	@warning_ignore("integer_division")
 	var riga := i / _colonne
 	region_rect = Rect2((i % _colonne) * _cella.x, riga * _cella.y, _cella.x, _cella.y)
+	_sincronizza_taglio()
