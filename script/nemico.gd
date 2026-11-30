@@ -3159,7 +3159,8 @@ func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
 
 const LANTERNA := Vector2(15, -9)        # punta della lanterna del pesce rispetto al centro (foglio pesce_abissale, a destra)
 const MIRA_PESCE := 0.45                 # il pesce si ferma e la lanterna lampeggia tanto prima di scattare (il suo segnale)
-const SCATTO_PESCE := 0.7                # quanto dura lo scatto
+const SCATTO_PESCE := 1.0                # quanto dura lo scatto al massimo
+const PORTATA_SCATTO := 130.0            # scatta solo da così vicino (165 px/s per SCATTO_PESCE: arriva sempre)
 const RIPOSO_PESCE := 2.4                # dopo un assalto torna a girare per tanto
 const CICLO_MEDUSA := 1.7                # una pulsazione: spinta in su, poi lenta discesa
 const RIPOSO_MEDUSA := 1.2               # fra una puntura e l'altra
@@ -3255,7 +3256,13 @@ func _pesce(g: Giocatore, delta: float) -> void:
 				sprite.riproduci("nuota")
 			_lume.energy = LUCE_LANTERNA
 			_lampadina(1.0)
-			if dentro and _t_riposo <= 0.0 and global_position.distance_to(bersaglio) < float(_dati["vista"]) and _vede(g):
+			var vicino := dentro and _t_riposo <= 0.0 and global_position.distance_to(bersaglio) < float(_dati["vista"]) and _vede(g)
+			if vicino and global_position.distance_to(bersaglio) > PORTATA_SCATTO:
+				# Ti ha visto ma sei lontano: si avvicina piano, la lanterna avanti.
+				var verso_te := (bersaglio - global_position).normalized()
+				velocity = verso_te * float(_dati["passo"]) * 1.8
+				verso = 1 if verso_te.x > 0.0 else -1
+			elif vicino:
 				_assalto = "mira"
 				_t_assalto = MIRA_PESCE
 				verso = 1 if bersaglio.x > global_position.x else -1
