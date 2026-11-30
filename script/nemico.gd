@@ -1593,6 +1593,10 @@ func _inizia_balzo(g: Giocatore, dall_alto: bool) -> void:
 	_affondo = false
 	_finta = false
 	var dx := g.global_position.x - global_position.x if g != null else verso * 80.0
+	if absf(dx) > 2.0:
+		verso = 1 if dx > 0.0 else -1   # si lancia guardando chi gioca (revisione 0.1.65: a volte volava girato)
+		_verso_mostrato = verso
+		sprite.flip_h = verso < 0
 	var salto := -200.0 if dall_alto else -310.0
 	velocity = Vector2(clampf(dx * 2.0, -260.0, 260.0), salto)
 	_forma_colpo.position.x = 12.0 * verso
@@ -1619,6 +1623,7 @@ func _balzo(g: Giocatore) -> void:
 			_deforma(Vector2(0.1, -0.1))
 			_inizia_balzo(g, false)
 			return
+		_scosta_da_chi_gioca(g)   # atterrando non resta dentro chi gioca
 		if mossa == "frenesia":
 			mossa = "colpo"
 			_salti_frenesia = 0
@@ -2870,9 +2875,41 @@ func _mosse_del_ghoul(g: Giocatore, dx: float, dy: float, distanza: float, pront
 	return false
 
 
+func _scosta_da_chi_gioca(g: Giocatore) -> void:
+	if g == null or not g.is_inside_tree():
+		return
+	var dx := global_position.x - g.global_position.x
+	var minimo := float(SPAZIO.get(tipo, 12.0)) + Giocatore.SPAZIO - 4.0
+	if absf(dx) < minimo and absf(global_position.y - g.global_position.y) < 30.0:
+		var via := signf(dx) if dx != 0.0 else float(-verso)
+		move_and_collide(Vector2(via * (minimo - absf(dx)), 0.0))
+
+
+func _graffio(alto: bool) -> void:
+	# Il segno dell'artiglio: un arco chiaro che svanisce (si distinguono i due colpi: uno dall'alto, uno dal basso).
+	var arco := Line2D.new()
+	var y0 := -40.0 if alto else -14.0
+	var y1 := -14.0 if alto else -40.0
+	arco.points = PackedVector2Array([Vector2(verso * 8.0, y0), Vector2(verso * 20.0, (y0 + y1) * 0.5), Vector2(verso * 14.0, y1)])
+	arco.width = 2.0
+	arco.default_color = Color(0.92, 0.88, 0.82, 0.85)
+	arco.material = Catena.materiale()
+	arco.z_index = 4
+	add_child(arco)
+	var tw := arco.create_tween()
+	tw.tween_property(arco, "modulate:a", 0.0, 0.16)
+	tw.tween_callback(arco.queue_free)
+
+
 func _secondo_artiglio_colpisce(g: Giocatore, dati_m: Dictionary) -> void:
 	# Il secondo artiglio prende chi ha schivato il primo arretrando: prima un passo avanti.
 	var sec: Array = dati_m.get("secondo", [])
+	var tempi_m: Array = dati_m.get("tempi", [0.7, 0.3, 0.42])
+	var prima := _t_stato - get_physics_process_delta_time()
+	if prima < float(tempi_m[1]) and _t_stato >= float(tempi_m[1]):
+		_graffio(true)
+	if sec.size() == 2 and prima < float(sec[0]) and _t_stato >= float(sec[0]):
+		_graffio(false)
 	if sec.size() == 2 and _t_stato > float(sec[0]) - 0.1 and _t_stato < float(sec[0]) and not (is_on_wall() or _vuoto_davanti()):
 		velocity.x = verso * 140.0
 	if g == null or _secondo_artiglio or sec.size() != 2 or _t_stato < float(sec[0]) or _t_stato > float(sec[1]):
@@ -2910,10 +2947,11 @@ func _frenesia(g: Giocatore) -> void:
 		_segnale_dato = true
 		Suoni.suona("ruggito", global_position, -2.0, 1.35)
 		Suoni.suona("frenesia", global_position)   # solo didascalia
-		var occhi := Rettangoli.new()   # due punti rossi negli occhi, che lampeggiano
+		var occhi := Rettangoli.new()   # occhi rossi con un alone, che lampeggiano
 		occhi.material = Catena.materiale()
-		occhi.aggiungi(Rect2(-1.5, -0.5, 1.0, 1.0), Color(1.0, 0.3, 0.2))
-		occhi.aggiungi(Rect2(0.5, -0.5, 1.0, 1.0), Color(1.0, 0.3, 0.2))
+		occhi.aggiungi_poligono(Proiettile.cerchio(3.5), Color(0.8, 0.15, 0.1, 0.35))
+		occhi.aggiungi(Rect2(-2.0, -1.0, 1.5, 1.5), Color(1.0, 0.35, 0.25))
+		occhi.aggiungi(Rect2(0.5, -1.0, 1.5, 1.5), Color(1.0, 0.35, 0.25))
 		occhi.position = Vector2(verso * 1.0, -TESTA["saltatore"] + 2.0)
 		occhi.z_index = 3
 		add_child(occhi)
@@ -2921,7 +2959,7 @@ func _frenesia(g: Giocatore) -> void:
 		tw.tween_property(occhi, "modulate:a", 0.3, float(tempi[0]) / 6.0)
 		tw.tween_property(occhi, "modulate:a", 1.0, float(tempi[0]) / 6.0)
 		get_tree().create_timer(float(tempi[0])).timeout.connect(occhi.queue_free)
-		Effetti.scoppio(get_parent(), global_position + Vector2(0.0, -38.0), Color(0.85, 0.8, 0.75, 0.6), 10, 50.0, 0.5, -20.0, false, 1.6)
+		Effetti.scoppio(get_parent(), global_position + Vector2(-verso * 2.0, -46.0), Color(0.8, 0.78, 0.76, 0.5), 8, 30.0, 0.6, -30.0, false, 2.2, Vector2.UP, 30.0)   # il fiato dell'ululato sale
 	if _t_stato >= float(tempi[0]):
 		if g != null:
 			verso = 1 if g.global_position.x > global_position.x else -1
@@ -3005,22 +3043,29 @@ func _tana(delta: float) -> void:
 				_tumulo.scale = Vector2(1.0 + 0.15 * sin(_t_tana * 50.0), 1.0 + _t_tana * 1.2)
 				_tumulo.position.x = global_position.x + sin(_t_tana * 70.0) * 1.0
 			if fmod(_t_tana, 0.08) < delta:
-				Effetti.scoppio(get_parent(), global_position + Vector2(0.0, -3.0), Color(0.5, 0.44, 0.38, 0.9), 5, 70.0, 0.3, 260.0, false, 1.0, Vector2.UP, 40.0)
+				for lato in [-1.0, 1.0]:   # zolle che saltano ai lati del corpo di chi gioca: l'avviso si vede
+					Effetti.scoppio(get_parent(), global_position + Vector2(lato * 16.0, -4.0), Color(0.5, 0.46, 0.5, 0.95), 3, 90.0, 0.35, 320.0, false, 1.6, Vector2(lato * 0.3, -1.0), 25.0)
 			if _t_tana >= float(dati_m.get("avviso", 0.4)):
 				_erompi(g, dati_m)
 
 
 func _crea_tumulo() -> Node2D:
+	# Pezzi di lastra e mattoni che si sollevano sul pavimento, terra scura fra loro e crepe ai lati (niente contorno
+	# liscio). Disegnato sopra chi gioca: quando gli arriva sotto i piedi l'avviso resta visibile.
 	var t := Node2D.new()
-	t.z_index = 3
+	t.z_as_relative = false
+	t.z_index = Giocatore.Z_NORMALE + 2
 	var terra := Rettangoli.new()
 	terra.material = Catena.materiale()
-	# Un dosso di terra smossa sul pavimento: scuro, col bordo chiaro e zolle (senza luci: si legge anche al buio).
-	terra.aggiungi_poligono(PackedVector2Array([Vector2(-19, 1), Vector2(-13, -5), Vector2(-5, -9), Vector2(4, -8), Vector2(12, -5), Vector2(19, 1)]), Color(0.62, 0.56, 0.5))
-	terra.aggiungi_poligono(PackedVector2Array([Vector2(-17, 1), Vector2(-12, -4), Vector2(-5, -7), Vector2(4, -7), Vector2(11, -4), Vector2(17, 1)]), Color(0.3, 0.25, 0.22))
-	terra.aggiungi_poligono(PackedVector2Array([Vector2(-3, -7), Vector2(1, -2), Vector2(-1, 1), Vector2(3, -3)]), Color(0.14, 0.11, 0.1))   # crepa
-	for k in 6:
-		terra.aggiungi(Rect2(-15.0 + k * 6.0, -4.0 - float(k % 3) * 2.0, 2.0, 2.0), Color(0.55, 0.48, 0.42))
+	terra.aggiungi_poligono(PackedVector2Array([Vector2(-15, 1), Vector2(-9, -3), Vector2(0, -5), Vector2(9, -3), Vector2(15, 1)]), Color(0.22, 0.18, 0.16))
+	var pietra := Color(0.44, 0.41, 0.46)
+	var lastre := [[Vector2(-13, 0), Vector2(-11, -6), Vector2(-5, -8), Vector2(-4, -2)], [Vector2(-3, -3), Vector2(-1, -10), Vector2(5, -9), Vector2(4, -2)],
+			[Vector2(5, -1), Vector2(8, -7), Vector2(13, -5), Vector2(14, 0)]]
+	for l: Array in lastre:
+		terra.aggiungi_poligono(PackedVector2Array(l), pietra)
+		terra.aggiungi_poligono(PackedVector2Array([l[1], l[2], (l[2] as Vector2) + Vector2(0, 1.5), (l[1] as Vector2) + Vector2(0, 1.5)]), pietra.lightened(0.25))   # spigolo alto
+	for x in [-20.0, -17.0, 17.0, 20.0]:
+		terra.aggiungi(Rect2(x, -1.0, 2.0, 1.0), Color(0.1, 0.08, 0.08))   # crepe nel pavimento
 	t.add_child(terra)
 	t.global_position = global_position
 	get_parent().add_child(t)
@@ -3031,10 +3076,11 @@ func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
 	var colpito := false
 	var punto := global_position
 	_annulla_tana()
-	velocity = Vector2(0.0, -240.0)
-	sprite.riproduci("balzo", true)
+	velocity = Vector2(0.0, -180.0)
+	sprite.riproduci("erompe", true)
 	_deforma(Vector2(-0.15, 0.2))
-	Effetti.scoppio(get_parent(), punto + Vector2(0.0, -4.0), Color(0.45, 0.38, 0.33, 0.95), 18, 160.0, 0.5, 380.0, false, 1.6, Vector2.UP, 50.0)
+	Effetti.scoppio(get_parent(), punto + Vector2(0.0, -4.0), Color(0.3, 0.25, 0.22, 0.95), 16, 170.0, 0.55, 380.0, false, 1.8, Vector2.UP, 50.0)
+	Effetti.scoppio(get_parent(), punto + Vector2(0.0, -4.0), Color(0.48, 0.45, 0.5, 0.95), 10, 200.0, 0.6, 420.0, false, 2.4, Vector2.UP, 40.0)   # pezzi di lastra
 	Suoni.suona("crollo", punto, -6.0, 1.3)
 	if g != null and absf(g.global_position.x - punto.x) < 24.0 and absf(g.global_position.y - punto.y) < 40.0:
 		if g.subisci(int(dati_m.get("danno", 2)), punto + Vector2(0.0, 20.0), float(dati_m.get("spinta", 220.0)), self):

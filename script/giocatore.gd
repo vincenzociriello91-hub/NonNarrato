@@ -1872,7 +1872,7 @@ func _aggiorna_aspetto() -> void:
 		sprite.call("gira", giro)
 	sprite.flip_h = mostrato < 0
 	var lampeggia := _t_protetto > 0.0 and stato != Stato.MORTO and int(_t_protetto * 14.0) % 2 == 0
-	sprite.modulate.a = 0.35 if lampeggia else 1.0
+	sprite.modulate.a = 0.6 if lampeggia else 1.0   # a 0,35 il corpo scuro spariva al buio e restava solo la spada (revisione 0.1.65)
 	if stato == Stato.PRESA:
 		if absf(velocity.x) < 5.0:
 			sprite.riproduci("presa")

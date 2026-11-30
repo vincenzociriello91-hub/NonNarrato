@@ -1084,4 +1084,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `danno_ultimo`. Il bot non tratta l'ululato come un colpo (`n.mossa != "frenesia"` in `_pericolo_da`).
 - Pose mirate (mani nude) in `crea_manichino.gd`: Artigli, Scava, Ulula. Prove in `_prova_mosse_saltatore`; foto con
   `strumenti/controllo/mosse_nemici.gd -- --tipo=saltatore`.
+- Revisione della 0.1.65 (un Opus, 7 gravi): balzo rifatto (posa mirata Assalto: vola disteso verso chi gioca con le braccia
+  avanti; la clip NinjaJump_Start sembrava una ginocchiata all'indietro) e `_inizia_balzo` gira il ghoul verso chi gioca;
+  uscita dalla tana con la posa Erompe e pezzi di lastra; dosso di lastre spezzate disegnato sopra chi gioca
+  (`z_index` Giocatore.Z_NORMALE + 2) con zolle ai lati durante l'avviso; `_scosta_da_chi_gioca` all'atterraggio;
+  ululato a schiena inarcata con alone rosso e fiato; graffi chiari dei due artigli (`_graffio`). Il lampeggio di chi
+  gioca dopo un colpo va a 0,6 (a 0,35 il corpo scuro spariva al buio e restava la spada).
 
