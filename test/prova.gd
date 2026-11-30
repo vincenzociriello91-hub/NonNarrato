@@ -3669,10 +3669,10 @@ func _prova_armonia() -> void:
 			var uno: Dictionary = SpriteAnimato.foglio(nome)["dati"]
 			var due: Dictionary = SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["dati"]
 			# Stessa grandezza nel gioco, entro il 15% (il ritaglio segue i pixel pieni: nella definizione normale le
-			# parti più sottili di mezzo pixel spariscono). Dardo e arco della balestra sono aste sottili: lì conta la densità.
+			# parti più sottili di mezzo pixel spariscono). Dardo, ascia da lancio e arco della balestra sono sottili: lì conta la densità.
 			var largo := absf(float(due["cella"][0]) * 0.5 - float(uno["cella"][0])) / float(uno["cella"][0])
 			var alto := absf(float(due["cella"][1]) * 0.5 - float(uno["cella"][1])) / float(uno["cella"][1])
-			if int(due.get("densita", 1)) != 2 or (not nome in ["dardo", "balestra", "freccia"] and (largo > 0.15 or alto > 0.15)):
+			if int(due.get("densita", 1)) != 2 or (not nome in ["dardo", "balestra", "freccia", "ascia_lancio"] and (largo > 0.15 or alto > 0.15)):
 				senza_doppia.append(nome + " (doppia sbagliata)")
 		if nome in ARMONIA_ACCENTI or nome.begins_with("muro") or nome in ["fondamenta", "lastra", "lastra_crepata"]:
 			continue

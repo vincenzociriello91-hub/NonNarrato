@@ -1623,6 +1623,8 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 	var prossima_scelta := 0   # le mosse nuove si decidono una volta ogni tanto, non a ogni fotogramma
 	var andate := 0            # quante volte si è andati a cercare un pipistrello nascosto
 	for i in massimo:
+		if is_instance_valid(n) and n.tipo == "pipistrello" and n.stato == Nemico.Stato.DORME and _ignorato(n):
+			break   # appeso dove non si arriva: lasciato stare (vedi _contro_pipistrello)
 		if is_instance_valid(n) and (n.vita < vita_nemico or _g().vita < vita_mia):
 			vita_nemico = n.vita
 			vita_mia = _g().vita
@@ -1903,8 +1905,13 @@ func _contro_pipistrello(n: Nemico, puo_tirare: bool) -> bool:
 		var posto := _sotto_o_sopra(n)
 		if posto != Vector2.INF:
 			var arrivato := await _vai_a(posto, 12.0)
-			if Dispositivo.in_prova and not arrivato:
-				print("PROVA pipistrello appeso: non arriva a %s da %s" % [str(posto), str(_g().global_position.round())])
+			if not arrivato:
+				# Non ci si arriva da qui: lo si lascia stare per un po' (0.1.81: 133 s fermo sullo zoccolo della torre a
+				# riprovare un pipistrello appeso irraggiungibile).
+				_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 30
+				Rapporto.conta("pipistrelli_irraggiungibili")
+				if Dispositivo.in_prova:
+					print("PROVA pipistrello appeso: non arriva a %s da %s" % [str(posto), str(_g().global_position.round())])
 		await _fotogrammi(10)
 		return false
 	var pericolo := _pericolo(n)
@@ -4632,7 +4639,7 @@ func _sicurezza(raggio: float = 300.0, zona: bool = false) -> void:
 		if m == null:
 			return
 		await _combatti_contro(m, 3600)
-		if is_instance_valid(m) and m.stato != Nemico.Stato.MORTO:
+		if is_instance_valid(m) and m.stato != Nemico.Stato.MORTO and not (m.tipo == "pipistrello" and m.stato == Nemico.Stato.DORME):
 			_ignorati.erase(m.get_instance_id())   # qui non si lascia perdere: o lui o la prova
 		await _fotogrammi(10)
 
