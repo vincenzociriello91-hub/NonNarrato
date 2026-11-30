@@ -123,7 +123,8 @@ const NOMI_PROVE := {"movimento": "movimento", "oggetti": "casse e barili", "tas
 		"livello": "livello costruito"}
 # Colpi che si sentono (0.1.43): quanto spesso il bot prova le mosse nuove (poi conta com'è andata, per tipo di nemico).
 const CONTATORI_MOSSE_NEMICI := {"schivata": "balzi_nemici", "parata": "parate_nemici", "fendente": "mossa_fendente",
-		"rotolata": "mossa_rotolata", "stoccata": "mossa_stoccata"}
+		"rotolata": "mossa_rotolata", "stoccata": "mossa_stoccata", "carica di spalla": "preparazioni_carica",
+		"colpo di scudo": "mossa_colpo_scudo", "mazzata": "mossa_mazzata"}
 const VOGLIA_ALLE_SPALLE := 0.4       # contro chi para: rotolargli attraverso e colpirlo alle spalle
 const VOGLIA_CARICATO_PARATA := 0.5    # contro chi para (lo scheletro con lo scudo alzato): il colpo pieno rompe la guardia
 const VOGLIA_CARICATO_BESTIONE := 0.35 # contro il bestione da davanti: in alternativa alla magia e al rotolo alle spalle
@@ -999,7 +1000,7 @@ func _pericolo(n: Nemico) -> String:
 		if altro == n or altro.global_position.distance_to(_g().global_position) > 110.0:
 			continue
 		var suo := _pericolo_da(altro)
-		if suo in ["colpo", "carica", "picchiata", "balzo"]:
+		if suo in ["colpo", "carica", "picchiata", "balzo", "onda"]:
 			_pericolo_da_chi = altro
 			return suo
 	return ""
@@ -1012,6 +1013,9 @@ func _pericolo_da(n: Nemico) -> String:
 	var t := float(n.get("_t_stato"))
 	var tempi := n.tempi_attacco()
 	var portata := n.portata_pericolo()   # la stoccata del Sepolto arriva più lontano
+	if n.stato == Nemico.Stato.ATTACCO and n.mossa == "mazzata" and t > float(tempi[1]) - 0.3 and t < float(tempi[1]) + 0.05 \
+			and absf(d.x) < portata and absf(d.y) < 40.0 and g.is_on_floor():
+		return "onda"   # la mazzata del bestione manda un'onda lungo il pavimento: si salta
 	if n.stato == Nemico.Stato.ATTACCO and not n.get("_in_balzo") and t < float(tempi[1]) - 0.06 \
 			and absf(d.x) < portata and absf(d.y) < 40.0:
 		return "colpo"
@@ -1124,6 +1128,8 @@ func _scegli_difesa(pericolo: String, n: Node2D = null) -> String:
 		opzioni = ["colpisci", "rotolo_avanti", "scatto_indietro"]   # il pipistrello muore con un colpo
 	elif pericolo == "balzo":
 		opzioni = ["rotolo_avanti", "salto", "rotolo_indietro"]   # un balzo arriva lontano: arretrando ti raggiunge
+	elif pericolo == "onda":
+		opzioni = ["salto", "rotolo_avanti"]   # l'onda corre a terra: arretrare non basta
 	elif pericolo == "carica":
 		opzioni = ["rotolo_avanti", "salto"]   # una carica non si scansa arretrando: la si passa
 	# Prova cose nuove più spesso finché è inesperto, ma non smette mai del tutto (niente azioni sempre uguali).

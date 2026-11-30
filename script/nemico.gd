@@ -88,7 +88,10 @@ var _verso_rotola := 1
 var _vita_rotola := 0
 var _segnale_dato := false        # la stoccata si annuncia con un lampo sulla lama (segnale proprio)
 var _t_firma := 0.0               # attesa prima di poter ripensare alla mossa firma
-var _schivata_in_corso := false   # balzo indietro in corso: riuscito se finisce senza essere colpito
+var _schivata_in_corso := false
+var _t_prep_carica := 0.0          # il bestione raspa il terreno prima di caricare (il segnale della carica)
+var _t_scudo := 0.0                # attesa prima di ripensare al colpo di scudo
+var _onda_data := false            # la mazzata ha già mandato l'onda a terra   # balzo indietro in corso: riuscito se finisce senza essere colpito
 
 var _dati := {}
 var _t_stato := 0.0
@@ -592,6 +595,7 @@ func _physics_process(delta: float) -> void:
 		_schivata_in_corso = false
 		Memoria.esito_tattica(tipo, "mossa:schivata", true)
 	_t_firma = maxf(0.0, _t_firma - delta)
+	_t_scudo = maxf(0.0, _t_scudo - delta)
 	if _t_rotola > 0.0:
 		_t_rotola -= delta
 		if _t_rotola <= 0.0:
@@ -874,11 +878,27 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 	if stessa_quota and not _carica and _accerchia(g, dx):
 		return
 
+	if _t_prep_carica > 0.0:
+		# Prima della carica raspa il terreno a testa bassa, scudo avanti (il suo segnale); poi parte.
+		_t_prep_carica -= delta
+		velocity.x = 0.0
+		sprite.posa("carica" if sprite.ha("carica") else "fermo", 0.0)
+		if Engine.get_physics_frames() % 8 == 0:
+			Effetti.scoppio(get_parent(), global_position + Vector2(-verso * 12.0, -2.0), Color(0.6, 0.56, 0.52, 0.7), 4, 40.0, 0.35, 120.0, false)
+		if _t_prep_carica <= 0.0:
+			_carica = true
+			_colpo_dato = false
+			_forma_colpo.position.x = 20.0 * verso
+			_t_tattica = 0.0
+		return
 	# Carica del bestione: corre dritto finché non ti raggiunge, sbatte o passa il tempo.
 	if _carica:
 		_colpisci_a_contatto(g, 1, 260.0)
 		velocity.x = verso * 165.0
-		sprite.riproduci("cammina", false, 2.2)
+		if sprite.ha("carica"):
+			sprite.riproduci("carica")   # di spalla, scudo avanti
+		else:
+			sprite.riproduci("cammina", false, 2.2)
 		if _t_tattica > 0.9 or is_on_wall() or _vuoto_davanti() or _colpo_dato or _corpo_davanti():
 			_carica = false
 			_t_pausa = 0.5        # dopo la carica resta scoperto un attimo
@@ -921,6 +941,18 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):
 				_inizia_attacco(false, false, false, "stoccata")
 				return
+	# Bestione: colpo di scudo a chi gli sta addosso; mazzata a terra (firma) quando sei a portata dell'onda.
+	if pronto and ha_mossa("colpo_scudo") and distanza < portata - 6.0 and _t_scudo <= 0.0:
+		_t_scudo = 1.5
+		if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "colpo_scudo"):
+			_inizia_attacco(false, false, false, "colpo_scudo")
+			return
+	if pronto and ha_mossa("mazzata") and _t_firma <= 0.0:
+		if distanza < float(MosseNemici.mossa(tipo, "mazzata").get("raggio", 150.0)) * 0.85:
+			_t_firma = 3.0
+			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "mazzata"):
+				_inizia_attacco(false, false, false, "mazzata")
+				return
 	match tattica:
 		"attesa":
 			# Resta appena fuori portata e colpisce quando sei scoperto (o dopo un po').
@@ -956,9 +988,14 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		"carica":
 			# Bestione: da lontano carica, da vicino colpisce.
 			if pronto and distanza > 80.0 and distanza < 220.0 and _t_tattica > 0.6:
-				_carica = true
-				_colpo_dato = false
-				_forma_colpo.position.x = 20.0 * verso
+				_t_prep_carica = float(MosseNemici.mossa(tipo, "carica").get("preparazione", 0.0))
+				if _t_prep_carica > 0.0:
+					Suoni.suona("ruggito", global_position, -6.0, 1.15)
+					Rapporto.conta("preparazioni_carica")
+				else:
+					_carica = true
+					_colpo_dato = false
+					_forma_colpo.position.x = 20.0 * verso
 				_t_tattica = 0.0
 				Rapporto.conta("cariche_bestione")
 			elif _lontano(distanza, portata):
@@ -1128,6 +1165,7 @@ func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false, nuov
 		elif _caso.randf() < 0.3:
 			mossa = "fendente"
 	_segnale_dato = false
+	_onda_data = false
 	if mossa != "colpo":
 		Rapporto.conta("mossa_" + mossa)
 	if not concatenato:
@@ -1171,6 +1209,8 @@ func _attacca(g: Giocatore) -> void:
 		sprite.riproduci(anim, true, 1.0 / COMBO_VELOCE if _veloce else 1.0)
 	if mossa == "stoccata":
 		_stoccata(dati_m, tempi)
+	elif mossa == "mazzata":
+		_mazzata(g, dati_m, tempi)
 	if _finta and _t_stato >= FINTA_MOMENTO:
 		# Finta: interrompe, aspetta che tu reagisca, poi colpisce davvero.
 		_finta = false
@@ -1183,11 +1223,11 @@ func _attacca(g: Giocatore) -> void:
 		for area in _colpo.get_overlapping_areas():
 			if area.get_meta("bersaglio", null) == g and g != null:
 				_colpo_dato = true
-				var danno := 2 if tipo == "bestione" else int(dati_m.get("danno", 1))
-				var spinta := 240.0 if tipo == "bestione" else float(dati_m.get("spinta", 190.0))
+				var danno := int(dati_m.get("danno", 2 if tipo == "bestione" else 1))
+				var spinta := float(dati_m.get("spinta", 240.0 if tipo == "bestione" else 190.0))
 				if g.subisci(danno, global_position, spinta, self):
 					_danno_inflitto += danno
-		if tipo == "bestione" and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
+		if tipo == "bestione" and mossa != "colpo_scudo" and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
 			_scossa_ascia()
 	if _t_stato >= float(tempi[0]):
 		_verifica_attacco()
@@ -1267,6 +1307,8 @@ func portata_pericolo() -> float:
 	var base := 92.0 if tipo == "bestione" else 72.0
 	if stato == Stato.ATTACCO and mossa == "stoccata":
 		base += 50.0
+	elif stato == Stato.ATTACCO and mossa == "mazzata":
+		base = float(MosseNemici.mossa(tipo, "mazzata").get("raggio", 150.0)) + 10.0
 	return base
 
 
@@ -1358,6 +1400,36 @@ func _stella_stoccata(dove: Vector2, durata: float) -> void:
 	tw.tween_property(stella, "scale", Vector2.ONE * 0.6, durata * 0.45)
 	tw.parallel().tween_property(stella, "modulate:a", 0.0, durata * 0.45)
 	tw.tween_callback(stella.queue_free)
+
+
+func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
+	# Mossa firma del bestione: l'ascia alta dietro la testa con la stella (il segnale), poi giù a terra: un'onda corre
+	# lungo il pavimento e colpisce chi ci sta sopra entro il raggio. Si evita saltando (o rotolando).
+	var carica := float(dati_m.get("carica", 0.5))
+	if _t_stato < carica:
+		velocity.x = 0.0
+		if not _segnale_dato:
+			_segnale_dato = true
+			_stella_stoccata(Vector2(-verso * 16.0, -66.0), carica)
+			Suoni.suona("carica", global_position, -4.0, 0.75)
+			Rapporto.conta("segnali_mazzata")
+		return
+	velocity.x = 0.0
+	var raggio := float(dati_m.get("raggio", 150.0))
+	if not _onda_data and _t_stato >= float(tempi[1]):
+		_onda_data = true
+		for lato in [-1.0, 1.0]:
+			Effetti.scoppio(get_parent(), global_position + Vector2(lato * 20.0, -2.0), Color(0.62, 0.58, 0.55, 0.8), 14, raggio * 1.6,
+					0.5, 60.0, false, 1.3, Vector2(lato, -0.15), 12.0)
+		if g != null and g.global_position.distance_to(global_position) < 260.0:
+			g.scuoti(5.0)
+		Rapporto.conta("onde_mazzata")
+	if _onda_data and not _colpo_dato and g != null and _t_stato <= float(tempi[1]) + 0.12 and g.is_on_floor() \
+			and absf(g.global_position.x - global_position.x) < raggio and absf(g.global_position.y - global_position.y) < 26.0:
+		_colpo_dato = true
+		if g.subisci(int(dati_m.get("danno", 2)), global_position, float(dati_m.get("spinta", 260.0)), self):
+			_danno_inflitto += int(dati_m.get("danno", 2))
+			Rapporto.conta("colpiti_dall_onda")
 
 
 func _stoccata(dati_m: Dictionary, tempi: Array) -> void:
@@ -1800,7 +1872,7 @@ func esposto() -> bool:
 		return true
 	if stato == Stato.COLPITO or _t_pausa > 0.0:
 		return true
-	return stato == Stato.ATTACCO and _t_stato >= float(TEMPI_BESTIONE[2])
+	return stato == Stato.ATTACCO and _t_stato >= float(tempi_attacco()[2])
 
 
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
@@ -1859,6 +1931,7 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 		_muori(lato)
 		return true
 	_carica = false
+	_t_prep_carica = 0.0
 	_in_balzo = false
 	_combo_rimasti = 0
 	_t_parata = 0.0

@@ -11,5 +11,16 @@
 			"rotolata": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "rotola", "durata": 0.4, "velocita": 190},
 			"stoccata": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "combo"}, "animazione": "stoccata", "tempi": [1.25, 0.58, 0.76], "danno": 2, "spinta": 240, "carica": 0.38, "affondo": 230, "portata": 10}
 		}
+	},
+	"bestione": {
+		"nome": "Boia",
+		"tetto": 3,
+		"mosse": {
+			"colpo": {"base": true, "animazione": "attacco", "tempi": [1.14, 0.62, 0.78], "danno": 2, "spinta": 240, "carica": 0.35},
+			"parata": {"base": true, "animazione": "parata"},
+			"carica": {"base": true, "animazione": "carica", "preparazione": 0.45},
+			"colpo_scudo": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "scudo", "tempi": [0.6, 0.2, 0.34], "danno": 1, "spinta": 340, "portata": -12},
+			"mazzata": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "furia"}, "animazione": "mazzata", "tempi": [1.43, 0.75, 0.92], "danno": 2, "spinta": 260, "carica": 0.5, "raggio": 150}
+		}
 	}
 }

@@ -977,3 +977,20 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   indietro (crearne uno costa 0,2 ms), non le mosse.
 - Foto: `strumenti/controllo/mosse_nemici.gd`.
 
+## Mosse dei nemici, tappa del bestione (0.1.62, riga 10b, issue #16)
+
+- Scheda `bestione` ("Boia", tetto 3) in `dati/mosse_nemici.json`: colpo (tempi della scheda al posto di `TEMPI_BESTIONE`,
+  che resta solo come ripiego; `carica` 0,35 = ascia alzata dietro la testa), parata, carica (base, `preparazione` 0,45:
+  `_t_prep_carica` = raspa il terreno a testa bassa con polvere e ruggito, poi `_carica`; animazione "carica" di spalla),
+  colpo_scudo (livello 2 o ondata 2: da vicino, danno 1, spinta 340, `_t_scudo` 1,5 s fra un pensiero e l'altro),
+  mazzata firma (livello 5, ondata 4 o capacità "furia": `_mazzata`, stella sull'ascia alzata, poi un'onda lungo il
+  pavimento entro `raggio` 150 che colpisce chi è a terra, `_onda_data`; si evita saltando o rotolando).
+- Danno e spinta dei colpi del bestione vengono dalla scheda; `esposto()` usa `tempi_attacco()`.
+- Pose in `crea_manichino.gd`: Ascia_Bestione, Guardia_Scudo, Spallata (a ciclo), Colpo_Scudo, Mazzata. Nelle chiavi
+  mirate la mano dello scudo usa `"hand.l": {"riposo": [0, 1, 0], "lama": [...]}`: `riposo` = verso del pezzo a riposo
+  da portare su `lama` (per lo scudo la faccia, che a riposo guarda in su). Lo scudo in mano si disegna sempre sopra al
+  corpo (`armi sopra`): mai dietro la schiena sovrapposto al busto, va tenuto davanti o del tutto fuori dalla sagoma.
+- Bot: pericolo "onda" in `_pericolo_da` (mazzata, a terra entro la portata) con difese salto o rotolo avanti;
+  copertura `mosse_nemici` con carica di spalla, colpo di scudo, mazzata. Prove in `_prova_mosse_bestione`.
+- Foto: `strumenti/controllo/mosse_nemici.gd -- --tipo=bestione` (ritaglio più ampio).
+

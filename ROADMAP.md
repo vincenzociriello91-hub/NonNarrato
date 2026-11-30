@@ -105,6 +105,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    10a fatta nella 0.1.61: scheda `dati/mosse_nemici.json` e `MosseNemici`; Sepolto con schivata e parata animate,
    fendente, rotolata e stoccata (firma) che si sbloccano crescendo, tetto 2, scelta delle mosse riuscite; bot che
    risponde a parate e rotolate.
+   10b fatta nella 0.1.62: Boia con colpo d'ascia rifatto, carica di spalla annunciata, colpo di scudo, mazzata firma
+   con onda a terra; bot che salta l'onda.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono

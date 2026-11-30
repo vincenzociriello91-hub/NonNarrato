@@ -2141,7 +2141,109 @@ func _prova_mosse_nemici() -> void:
 			x0 - s.global_position.x, vita0 - g.vita, portata, prove_prima, prove_dopo])
 	s.queue_free()
 	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(2)
+	await _prova_mosse_bestione(g)
 	Memoria.ripristina_stato(memoria)
+	await _fotogrammi(2)
+
+
+func _prova_mosse_bestione(g: Giocatore) -> void:
+	# Bestione, il Boia (0.1.62, ROADMAP riga 10b): ascia e scudo, carica di spalla, colpo di scudo, mazzata a terra.
+	var scheda := MosseNemici.di("bestione")
+	var mosse: Dictionary = scheda.get("mosse", {})
+	var mancano: Array = []
+	var tempi_storti: Array = []
+	for foglio in ["bestione", "bestione_x2"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % foglio))
+		var anims: Dictionary = d.get("animazioni", {})
+		for nome: String in mosse:
+			var m: Dictionary = mosse[nome]
+			var anim := String(m.get("animazione", ""))
+			if not anims.has(anim):
+				mancano.append("%s:%s" % [foglio, anim])
+				continue
+			var t: Array = m.get("tempi", [])
+			if t.size() == 3:
+				var dur := float((anims[anim]["frame"] as Array).size()) / float(anims[anim]["fps"]) + float(m.get("carica", 0.0))
+				if not (float(t[1]) < float(t[2]) and float(t[2]) < float(t[0]) and absf(dur - float(t[0])) < 0.15):
+					tempi_storti.append("%s %.2f/%s" % [nome, dur, t])
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 11
+	var tutte := MosseNemici.attive("bestione", 9, 4, ["furia"], caso)
+	var base := MosseNemici.attive("bestione", 0, 1, [], caso)
+	_verifica("bestione: ogni mossa ha la sua animazione e i tempi stanno nell'animazione",
+			mancano.is_empty() and tempi_storti.is_empty(), "%s %s" % [mancano, tempi_storti])
+	_verifica("bestione: di base colpo, parata e carica; crescendo colpo di scudo e mazzata (tetto 3)",
+			base.size() == 3 and base.has("carica") and tutte.has("colpo_scudo") and tutte.has("mazzata")
+			and tutte.size() <= base.size() + int(scheda.get("tetto", 0)), "%s / %s" % [base, tutte])
+	# Carica di spalla: prima raspa il terreno (il segnale), poi corre.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var b := _bersaglio_colpi("bestione", 150.0)
+	await _fotogrammi(2)
+	b.set_physics_process(true)
+	b.call("_cambia", Nemico.Stato.INSEGUE)
+	b.tattica = "carica"
+	b.set("_t_tattica", 1.0)
+	b.set("_t_ricarica", 0.0)
+	var vista_prep := false
+	var partita := false
+	var corre_prima := false
+	for i in 60:
+		await _fotogrammi(1)
+		if float(b.get("_t_prep_carica")) > 0.0:
+			vista_prep = true
+			corre_prima = corre_prima or bool(b.get("_carica"))
+		if bool(b.get("_carica")):
+			partita = true
+			break
+	_verifica("bestione: prima della carica raspa il terreno, poi parte di spalla",
+			vista_prep and partita and not corre_prima and b.sprite.animazione == "carica",
+			"preparazione %s, carica %s, animazione %s" % [vista_prep, partita, b.sprite.animazione])
+	b.queue_free()
+	await _fotogrammi(2)
+	# Mazzata: l'onda prende chi sta a terra entro il raggio, non chi salta.
+	for in_aria in [false, true]:
+		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+		g.vita = Giocatore.VITA_MASSIMA
+		b = _bersaglio_colpi("bestione", 120.0)
+		b.mosse = b.mosse + ["mazzata"]
+		await _fotogrammi(2)
+		var vita0 := g.vita
+		var onde := Rapporto.contatore("onde_mazzata")
+		b.set_physics_process(true)
+		b.call("_inizia_attacco", false, false, false, "mazzata")
+		var tempi := b.tempi_attacco()
+		for i in 120:
+			await _fotogrammi(1)
+			if in_aria and float(b.get("_t_stato")) >= float(tempi[1]) - 0.06 and g.is_on_floor():
+				g.velocity.y = -330.0
+			if b.stato != Nemico.Stato.ATTACCO:
+				break
+		if in_aria:
+			_verifica("bestione: chi salta evita l'onda della mazzata", g.vita == vita0 and Rapporto.contatore("onde_mazzata") == onde + 1,
+					"vita %d -> %d" % [vita0, g.vita])
+		else:
+			_verifica("bestione: l'onda della mazzata colpisce chi resta a terra lontano dall'ascia", vita0 - g.vita == 2,
+					"vita %d -> %d a 120 px" % [vita0, g.vita])
+		b.queue_free()
+		await _fotogrammi(20)
+	# Colpo di scudo: da vicino, respinge lontano.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	b = _bersaglio_colpi("bestione", 34.0)
+	b.mosse = b.mosse + ["colpo_scudo"]
+	await _fotogrammi(2)
+	var x0 := g.global_position.x
+	var vita1 := g.vita
+	b.set_physics_process(true)
+	b.call("_inizia_attacco", false, false, false, "colpo_scudo")
+	for i in 50:
+		await _fotogrammi(1)
+	_verifica("bestione: il colpo di scudo ferisce poco e respinge lontano", vita1 - g.vita == 1 and x0 - g.global_position.x > 20.0,
+			"vita %d -> %d, respinto di %.0f px" % [vita1, g.vita, x0 - g.global_position.x])
+	b.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
 
 

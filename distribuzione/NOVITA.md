@@ -1,5 +1,17 @@
 # Novità di NonNarrato
 
+## 0.1 — Il Boia impara a combattere
+
+- **Il bestione (il Boia con ascia e scudo) ha mosse nuove**: il colpo d'ascia ora parte con l'ascia alzata dietro la
+  testa e si vede arrivare; la **carica di spalla** è annunciata (raspa il terreno a testa bassa e ruggisce) e la fa
+  con lo scudo avanti; crescendo impara il **colpo di scudo**, che ti respinge lontano se gli stai addosso.
+- **La sua mossa speciale, la mazzata**: alza l'ascia con una stella bianca sopra, poi la pianta a terra e un'onda di
+  polvere corre lungo il pavimento: ti prende anche lontano dall'ascia, se resti a terra. **Salta** (o rotola) per
+  evitarla. Dopo la mazzata resta scoperto.
+- Le mosse arrivano con l'esperienza o con le ondate (colpo di scudo dalla seconda, mazzata dalla quarta o se è una
+  nemesi furiosa); il Boia ne tiene fino a tre e sceglie quelle che con te funzionano.
+- **Il bot impara a saltare l'onda** e ricorda come difendersi dal Boia.
+
 ## 0.1 — Il Sepolto impara a combattere
 
 - **Il Sepolto ha mosse nuove**: un fendente dall'alto diverso dal primo colpo (si alterna nelle combinazioni), uno

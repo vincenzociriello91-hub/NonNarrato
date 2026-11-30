@@ -28,8 +28,10 @@ func _foto(strip: Array) -> void:
 	if is_instance_valid(nem):
 		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
 	var sp := dove * (vp / tela)
-	var c := Vector2i(clampi(int(sp.x), 160, int(vp.x) - 160), clampi(int(sp.y) + 30, 150, int(vp.y) - 30))
-	var pezzo := im.get_region(Rect2i(c.x - 160, c.y - 150, 320, 180))
+	var largo := 440 if _arg("tipo", "scheletro") == "bestione" else 320   # il bestione è più alto: ritaglio più ampio
+	var alto := largo * 9 / 16
+	var c := Vector2i(clampi(int(sp.x), largo / 2, int(vp.x) - largo / 2), clampi(int(sp.y) + alto / 10, alto * 9 / 10, int(vp.y) - alto / 10))
+	var pezzo := im.get_region(Rect2i(c.x - largo / 2, c.y - alto * 9 / 10, largo, alto))   # spazio sopra per armi alzate
 	pezzo.resize(640, 360, Image.INTERPOLATE_NEAREST)   # ingrandita: si guarda a grandezza piena
 	strip.append(pezzo)
 func _nemico(stanza: Node, dx: float, mosse: Array) -> Node2D:
@@ -81,6 +83,43 @@ func _vai() -> void:
 	(g.get("camera") as Camera2D).reset_smoothing()
 	await _attendi(40)
 	var righe: Array = []
+	if _arg("tipo", "scheletro") == "bestione":
+		await _righe_bestione(stanza, righe)
+	else:
+		await _righe_sepolto(stanza, righe)
+	_salva(righe)
+	quit(0)
+
+
+func _righe_bestione(stanza: Node, righe: Array) -> void:
+	# 1) colpo d'ascia; 2) carica di spalla (preparazione e corsa); 3) colpo di scudo; 4) mazzata e onda; 5) parata
+	var n := _nemico(stanza, 44.0, [])
+	await _attendi(2)
+	n.call("_inizia_attacco", false, false, false, "colpo")
+	await _riga(n, 16, righe)
+	n = _nemico(stanza, 170.0, [])
+	await _attendi(2)
+	n.call("_cambia", 4)
+	n.set("tattica", "carica")
+	n.set("_t_tattica", 1.0)
+	n.set("_t_ricarica", 0.0)
+	await _riga(n, 16, righe)
+	n = _nemico(stanza, 38.0, ["colpo_scudo"])
+	await _attendi(2)
+	n.call("_inizia_attacco", false, false, false, "colpo_scudo")
+	await _riga(n, 10, righe)
+	n = _nemico(stanza, 110.0, ["mazzata"])
+	await _attendi(2)
+	n.call("_inizia_attacco", false, false, false, "mazzata")
+	await _riga(n, 18, righe)
+	n = _nemico(stanza, 44.0, [])
+	await _attendi(2)
+	n.set("_t_parata", 0.45)
+	(n.get("sprite") as Node).call("riproduci", "parata", true)
+	await _riga(n, 6, righe)
+
+
+func _righe_sepolto(stanza: Node, righe: Array) -> void:
 	# 1) combinazione colpo + fendente + colpo
 	var n := _nemico(stanza, 34.0, ["fendente"])
 	await _attendi(2)
@@ -112,6 +151,9 @@ func _vai() -> void:
 	n.set("_t_parata", 0.45)
 	(n.get("sprite") as Node).call("riproduci", "parata", true)
 	await _riga(n, 8, righe)
+
+
+func _salva(righe: Array) -> void:
 	var w := 0
 	for rr: Array in righe:
 		w = maxi(w, rr.size())
@@ -122,4 +164,3 @@ func _vai() -> void:
 			im.convert(Image.FORMAT_RGBA8)
 			foglio.blit_rect(im, Rect2i(0, 0, 640, 360), Vector2i(x * 640, y * 360))
 	foglio.save_png(_arg("file", "/tmp/mosse.png"))
-	quit(0)
