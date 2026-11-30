@@ -226,6 +226,7 @@ func _esegui() -> void:
 		await _prova_colpi_in_stato(_g())
 		await _prova_nemici_acqua_parete(_g())
 		await _prova_proiettili(_g())
+		await _prova_eventi(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
@@ -2200,6 +2201,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_colpi_in_stato(g)
 	await _prova_nemici_acqua_parete(g)
 	await _prova_proiettili(g)
+	await _prova_eventi(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5568,4 +5570,75 @@ func _prova_proiettili(g: Giocatore) -> void:
 	_verifica("proiettili: nuotando si tira e si resta a nuotare", partito and g.stato == Giocatore.Stato.NUOTO,
 			"tiro partito %s, stato %s" % [partito, Giocatore.Stato.keys()[g.stato]])
 	g.arma_distanza = arma_prima
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _prova_eventi(g: Giocatore) -> void:
+	# Riga 20 (fase 15.8): terremoto annunciato (polvere e ombre a terra) prima dei sassi; faro che passa e illumina;
+	# ponte che si annuncia e poi beccheggia portando chi ci sta sopra.
+	var st: Stanza = _principale.stanza
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var t := st.aggiungi_evento({"tipo": "terremoto", "rett": Rect2(560, Stanza.PAVIMENTO - 220, 80, 200), "ogni": [60, 60],
+			"detriti": 1, "avviso": 1.2})
+	await _fotogrammi(2)
+	t.scuoti_ora()
+	await _fotogrammi(2)
+	var punti: Array = t.punti_di_caduta()
+	if not punti.is_empty():
+		g.global_position = punti[0] as Vector2   # proprio sull'ombra
+	var avviso_f := 0
+	var vita0 := g.vita
+	for i in 180:
+		await _fotogrammi(1)
+		if t.in_avviso():
+			avviso_f += 1
+		if g.vita < vita0:
+			break
+	_verifica("eventi: il terremoto si annuncia per più di un secondo, poi il sasso cade dove c'era l'ombra e ferisce",
+			avviso_f >= 60 and g.vita < vita0, "avviso %d fotogrammi, vita %d -> %d" % [avviso_f, vita0, g.vita])
+	st.eventi.erase(t)
+	t.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	# Faro: un punto sotto il fascio è a volte illuminato e a volte no.
+	var f := st.aggiungi_evento({"tipo": "faro", "centro": Vector2(600, Stanza.PAVIMENTO - 220), "raggio": 320, "periodo": 3.0,
+			"apertura": 0.2, "ampiezza": 0.9})
+	var punto := Vector2(720, Stanza.PAVIMENTO - 20)
+	var acceso := 0
+	var spento := 0
+	for i in 200:
+		await _fotogrammi(1)
+		if f.illumina(punto):
+			acceso += 1
+		else:
+			spento += 1
+	_verifica("eventi: il fascio del faro passa e illumina a tratti", acceso > 5 and spento > 5 and (acceso < 200),
+			"acceso %d, spento %d" % [acceso, spento])
+	st.eventi.erase(f)
+	f.queue_free()
+	# Ponte che beccheggia: chi ci sta sopra resta sopra e si muove con lui; prima scricchiola (avviso).
+	var p := st.aggiungi_evento({"tipo": "beccheggio", "ponte": [540.0, Stanza.PAVIMENTO - 70.0, 120.0], "ampiezza": 8.0,
+			"inclina": 6.0, "periodo": 0.6, "avviso": 0.4, "durata": 1.8})
+	await _fotogrammi(2)
+	g.global_position = Vector2(600, Stanza.PAVIMENTO - 72.0)
+	g.velocity = Vector2.ZERO
+	var avviso_visto := false
+	var onda_dopo_avviso := false
+	var y_min := INF
+	var y_max := -INF
+	var caduto := false
+	for i in 220:
+		await _fotogrammi(1)
+		if p.in_avviso_onda():
+			avviso_visto = true
+		if p.in_onda():
+			onda_dopo_avviso = onda_dopo_avviso or avviso_visto
+			y_min = minf(y_min, p.ponte.position.y)
+			y_max = maxf(y_max, p.ponte.position.y)
+		if g.global_position.y > Stanza.PAVIMENTO - 20.0:
+			caduto = true
+	_verifica("eventi: il ponte scricchiola, poi beccheggia e chi è sopra resta sopra", onda_dopo_avviso and y_max - y_min > 5.0
+			and not caduto, "avviso poi onda %s, escursione %.1f, caduto %s" % [onda_dopo_avviso, y_max - y_min, caduto])
+	st.eventi.erase(p)
+	p.queue_free()
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)

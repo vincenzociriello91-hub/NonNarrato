@@ -381,6 +381,8 @@ func _costruisci_livello() -> void:
 			forziere.mimic = caso_forzieri.randf() < Bottino.MIMIC_PROBABILITA
 	_maree()
 	_forze_visibili()
+	for d: Dictionary in livello.get("eventi", []):
+		aggiungi_evento(d)
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
@@ -436,6 +438,8 @@ func _costruisci_pezzo(i: int) -> void:
 	for b: Rect2 in st["blocchi"]:
 		_blocco(b, _quote_piani.has(roundi(b.position.y)), b.size.y > 60.0)
 	for p: Array in st["piattaforme"]:
+		if p.size() > 3 and p[3]:
+			continue   # riga 20: la muove un evento (beccheggio)
 		_piattaforma(p[0], p[1], p[2])
 	for a: Array in st["arredi"]:
 		_arredo(a[0], a[1])
@@ -2193,7 +2197,21 @@ func _accendi_torcia(t: Dictionary, si: bool) -> void:
 		Suoni.suona("tiro_vuoto", t["dove"], -6.0, 0.7)
 
 
+var eventi: Array = []   # riga 20: eventi di livello (Evento)
+
+
+func aggiungi_evento(d: Dictionary) -> Evento:
+	var e := Evento.new()
+	e.dati = d
+	add_child(e)
+	eventi.append(e)
+	return e
+
+
 func illuminato(punto: Vector2) -> bool:
+	for e: Evento in eventi:
+		if is_instance_valid(e) and e.illumina(punto):
+			return true   # dentro il fascio del faro
 	for t: Dictionary in _torce:
 		if float(t.get("spenta", 0.0)) <= 0.0 and t.has("dove") and (t["dove"] as Vector2).distance_to(punto) < LUCE_TORCIA:
 			return true

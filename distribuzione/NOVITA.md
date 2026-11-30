@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — La terra trema
+
+- **Terremoti**: in alcune stanze la terra rimbomba, cade polvere dal soffitto e a terra compaiono le ombre dei sassi.
+  Spostati prima che cadano: fanno male anche ai nemici.
+- **Il faro**: un fascio di luce passa avanti e indietro; chi ci sta dentro si vede (e ti vede) meglio.
+- **Il ponte che ondeggia**: appeso a due corde, scricchiola e poi si inclina per qualche secondo. Tieniti in equilibrio.
+
 ## 0.1 — L'ascia che torna
 
 - **Ascia da lancio**: una nuova arma a distanza (tasto Arma). La tiri, colpisce tutti quelli che trova sulla strada

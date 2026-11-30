@@ -247,7 +247,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    Arma nuova di chi gioca: l'ascia da lancio (torna in mano, niente munizioni: si tira di nuovo quando torna; modello
    ascia.glb già nel progetto). I dardi rimbalzano una volta e passano fra le sbarre. Nuotando e aggrappati si tira
    senza lasciare lo stato (niente carica; aggrappati verso fuori).
-20. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
+20. [x] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
+   Fatta nella 0.1.82: sistema generico `Evento` (dati nella stanza del livello, chiave "eventi"): terremoto (rimbombo,
+   la terra trema, polvere dal soffitto e ombre a terra dove cadranno i sassi, poi i sassi cadono e feriscono come una
+   trappola, chi gioca e i nemici; bot e nemici lo trattano come una trappola), faro (fascio di luce che passa avanti e
+   indietro e conta come luce per la vista dei nemici: `Stanza.illuminato`), beccheggio (una piattaforma della stanza
+   appesa a due corde: scricchiola e trema, poi ondeggia e si inclina portando chi ci sta sopra). Nel livello di prova:
+   terremoto nel corridoio basso, faro nella sala delle colonne, ponte che beccheggia nella fossa. Il soffitto che crolla
+   e resta come ostacolo viene con la riga 36 (struttura della partita: passaggi che cambiano).
 21. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
 22. [ ] 15.10 Arene che si chiudono e stanze a ondate.
 23. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.

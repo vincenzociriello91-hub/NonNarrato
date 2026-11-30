@@ -1382,3 +1382,18 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   torna vero se il nodo sparisce, per esempio cambiando stanza). Dardi: `rimbalzi` 1 e `piccolo`.
 - `Giocatore._tiro_in_stato(delta)` in `_nuoto` e `_arrampicata` (pausa `_t_tiro_stato` 0,4 s).
 - Prova `_prova_proiettili` (anche in `--solo-mosse`).
+
+## Eventi di livello (0.1.82, riga 20, fase 15.8)
+
+- `Evento` (`script/evento.gd`): dati della stanza del livello, chiave `"eventi"` (coordinate locali; `Livello` porta nel
+  mondo `rett`, `centro`, `aggancio`; `"piattaforma": i` = la piattaforma i della stanza, che diventa `"ponte"` e non si
+  costruisce ferma: quarto elemento `true` nell'elenco delle piattaforme, resta fra le superfici del navigatore).
+  `Stanza.aggiungi_evento(d)` (anche per le prove), `Stanza.eventi`.
+- terremoto `{"rett", "ogni": [min, max], "detriti", "avviso"}`: avviso (scossa, polvere, ombre a terra che crescono),
+  sassi che cadono (`Spuntoni.ferisci`, causa "detriti"), macerie 4 s. Nel gruppo "trappole" (`zona`, `sicura_per`,
+  `attraversabile`): bot e nemici aspettano o escono. `scuoti_ora()`, `in_avviso()`, `punti_di_caduta()`.
+- faro `{"centro", "aggancio", "raggio", "periodo", "apertura", "ampiezza"}`: fascio additivo e luce che lo segue;
+  `illumina(punto)`, che `Stanza.illuminato` consulta (vista dei nemici al buio, riga 15).
+- beccheggio `{"piattaforma"|"ponte", "aggancio", "ampiezza", "inclina", "periodo", "avviso", "durata"}`: AnimatableBody2D
+  di assi su due corde; avviso (trema, scricchiola), onda (su e giù e inclinato, smorzato). `in_avviso_onda()`, `in_onda()`.
+- Prova `_prova_eventi` (anche in `--solo-mosse`).

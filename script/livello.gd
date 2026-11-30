@@ -63,7 +63,7 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
 			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
-			"maree": [], "sacche": [], "acque": [], "forze": []}
+			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -103,6 +103,21 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 			if fz.has("centro"):
 				voce["centro"] = o + Vector2(fz["centro"][0], fz["centro"][1])
 			l["forze"].append(voce)
+		for ev: Dictionary in s.get("eventi", []):
+			# Riga 20: eventi di livello, coordinate locali. Un beccheggio muove una delle piattaforme della stanza (resta
+			# fra le superfici del navigatore, ma non si costruisce ferma: la fa l'evento).
+			var voce: Dictionary = ev.duplicate(true)
+			if ev.has("rett"):
+				voce["rett"] = Rect2(o + Vector2(ev["rett"][0], ev["rett"][1]), Vector2(ev["rett"][2], ev["rett"][3]))
+			if ev.has("centro"):
+				voce["centro"] = o + Vector2(ev["centro"][0], ev["centro"][1])
+			if ev.has("aggancio"):
+				voce["aggancio"] = o.y + float(ev["aggancio"])
+			if ev.has("piattaforma"):
+				var pt: Array = piattaforme[int(ev["piattaforma"])]
+				voce["ponte"] = [pt[0], pt[1], pt[2]]
+				pt.append(true)   # mobile: Stanza non la costruisce ferma
+			l["eventi"].append(voce)
 		for sc: Array in s.get("sacche", []):
 			l["sacche"].append(Rect2(o + Vector2(sc[0], sc[1]), Vector2(sc[2], sc[3])))
 		if s.has("inizio"):
