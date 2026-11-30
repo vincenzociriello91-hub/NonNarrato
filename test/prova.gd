@@ -6271,6 +6271,7 @@ func _prova_segreti(g: Giocatore) -> void:
 	var porta := Segreto.new()
 	porta.tipo = "porta"
 	porta.position = g.global_position + Vector2(200, 0)
+	porta.sigilli_richiesti = ["sigillo_cripta"]   # riga 38: la porta della cripta ne vuole tre; qui se ne prova uno
 	st.add_child(porta)
 	var fr := Segreto.new()
 	fr.tipo = "frammento"
