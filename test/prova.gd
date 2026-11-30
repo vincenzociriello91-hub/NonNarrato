@@ -2335,6 +2335,10 @@ func _prova_mosse_mago(g: Giocatore) -> void:
 	await _fotogrammi(2)
 	var vita0 := g.vita
 	m.call("_lancia_cercante", g)
+	var nata: Proiettile = m.get("_cercante")
+	var dalla_testa := nata.global_position.distance_to(m.global_position + Vector2(0.0, -Nemico.TESTA["mago"]))
+	_verifica("mago: la sfera che insegue nasce davanti al bastone, non sulla testa del mago", dalla_testa > 20.0,
+			"a %.0f px dalla testa" % dalla_testa)
 	for i in 240:
 		await _fotogrammi(1)
 		if g.vita < vita0:
@@ -2358,6 +2362,16 @@ func _prova_mosse_mago(g: Giocatore) -> void:
 		var tempi := MosseNemici.tempi("mago", "colonna")
 		var segno_visto := false
 		var fissata := false
+		var segno: Node2D = m.get("_segno")
+		if not esce:
+			# Revisione 0.1.63: il sigillo era un filo di un pixel nascosto dai piedi. Metà davanti sopra chi gioca, bordo spesso.
+			var davanti := segno.get_node_or_null("Davanti") as Node2D
+			var spesso := false
+			for figlio in segno.get_children():
+				spesso = spesso or (figlio is Line2D and (figlio as Line2D).width >= 2.0)
+			_verifica("mago: il sigillo della colonna ha il bordo spesso e la metà davanti sopra i piedi di chi gioca",
+					davanti != null and not davanti.z_as_relative and davanti.z_index > g.z_index and spesso,
+					"davanti %s, spesso %s" % [davanti != null, spesso])
 		for i in 150:
 			await _fotogrammi(1)
 			segno_visto = segno_visto or is_instance_valid(m.get("_segno"))
