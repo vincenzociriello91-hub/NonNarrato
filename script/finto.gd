@@ -10,6 +10,7 @@ const TINTA_RIVELATO := Color(0.72, 0.55, 1.0, 0.45)
 var tipo := "piattaforma"          # "piattaforma", "muro", "figura"
 var rett := Rect2()                # piattaforma e muro: dove si disegnano (nel mondo)
 var foglio := "scheletro"          # figura: il foglio del nemico che imita
+var colore := Color.WHITE          # tinta di base (i fantasmi delle partite passate sono pallidi e trasparenti)
 var _t_rivelato := 0.0
 var _svanisce := false
 var _figura: SpriteAnimato
@@ -59,7 +60,7 @@ func _process(delta: float) -> void:
 		position.x = sin(Time.get_ticks_msec() * 0.03) * 1.0   # trema: non è vero
 	else:
 		position.x = 0.0
-		modulate = Color.WHITE
+		modulate = colore
 		# Un muro finto attraversato si vede appena (come i veli delle stanze segrete).
 		if tipo == "muro" and g != null and rett.grow(4.0).has_point(g.global_position + Vector2(0, -20)):
 			modulate.a = 0.45

@@ -9,7 +9,7 @@ const DURATA_POZIONE := 22.0
 const ATTESA := 0.35               # appena lanciata non si raccoglie: si vede volare fuori
 const GRAVITA := 640.0
 
-var cosa := "dardi"                # "dardi", "frecce" o "pozione"
+var cosa := "dardi"                # "dardi", "frecce", "pozione" o "essenza" (riga 28)
 var quante := 3
 var tipo_pozione := ""             # solo per le pozioni
 var taglia := ""
@@ -37,11 +37,21 @@ func _ready() -> void:
 		_sprite.carica("pozione_" + tipo_pozione)
 		_sprite.riproduci(taglia if taglia != "" else "piccola")
 		colore_luce = Bottino.COLORI_POZIONE.get(tipo_pozione, colore_luce)
+	elif cosa == "essenza":
+		# Un frammento pallido che pulsa (senza foglio: una scheggia di luce).
+		var scheggia := Polygon2D.new()
+		scheggia.polygon = PackedVector2Array([Vector2(0, -12), Vector2(4, -7), Vector2(0, -2), Vector2(-4, -7)])
+		scheggia.color = Color(0.82, 0.8, 1.0)
+		scheggia.material = Effetti.materiale_luminoso()
+		scheggia.light_mask = 0
+		add_child(scheggia)
+		colore_luce = Color(0.7, 0.72, 1.0)
 	else:
 		_sprite.carica("munizioni_" + cosa)
 	_sprite.light_mask = Effetti.L_DAVANTI
 	_sprite.set_process(false)
-	add_child(_sprite)
+	if cosa != "essenza":
+		add_child(_sprite)
 	if Dispositivo.profilo.get("luci_doppie", true):
 		var bagliore := Effetti.luce(colore_luce, 34.0, 0.8, 14.0)   # si nota anche al buio
 		bagliore.position = Vector2(0, -10)
@@ -107,6 +117,16 @@ func _su_corpo(corpo: Node2D) -> void:
 		(corpo as Giocatore).bevi(tipo_pozione, taglia)
 		Effetti.scoppio(get_parent(), global_position + Vector2(0, -8), Bottino.COLORI_POZIONE.get(tipo_pozione, Color.WHITE),
 				10, 60.0, 0.45, -50.0)
+		queue_free()
+		return
+	if cosa == "essenza":
+		_preso = true
+		var livelli := Crescita.raccogli_essenza(quante)
+		Rapporto.conta("essenza_raccolta", quante)
+		Effetti.scoppio(get_parent(), global_position + Vector2(0, -8), Color(0.8, 0.8, 1.0), 8, 50.0, 0.4, -60.0)
+		if livelli > 0:
+			Suoni.suona("carica_piena", global_position, -2.0, 1.2)
+			get_tree().call_group("hud", "messaggio", "Livello %d: un punto da assegnare (menu, scheda Gioco)" % Crescita.livello, 2.5)
 		queue_free()
 		return
 	var prese := (corpo as Giocatore).raccogli(cosa, quante)

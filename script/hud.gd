@@ -256,7 +256,7 @@ const SCRITTA_MASSIMA := 112.0   # larghezza utile della scritta in un tasto (il
 const PULSANTI := [
 	["attacca", "Colpo", 46.0], ["salta", "Salto", 42.0], ["rotola", "Rotola", 36.0],
 	["schiva", "Schiva", 36.0], ["afferra", "Afferra", 34.0], ["tira", "Tira", 34.0],
-	["cambia_arma", "Arma", 32.0], ["ancora", "Àncora", 34.0], ["pausa", "II", 28.0],
+	["cambia_arma", "Arma", 32.0], ["ancora", "Àncora", 34.0], ["fantasma", "Fantasma", 30.0], ["pausa", "II", 28.0],
 ]
 
 var _centri := {}
@@ -529,6 +529,7 @@ func _disponi() -> void:
 		"tira": Vector2(bx - 318.0 * k, by - 212.0 * k),
 		"cambia_arma": Vector2(bx - 112.0 * k, by - 306.0 * k),
 		"ancora": Vector2(bx - 236.0 * k, by - 300.0 * k),   # compare solo dentro una corrente, un gorgo o una rete
+		"fantasma": Vector2(bx - 350.0 * k, by - 310.0 * k),   # compare solo col fantasma del Non Narrato tenuto da parte
 		"pausa": Vector2(bx - 44.0, m[1] + 44.0),
 	}
 	if mancino:
@@ -832,6 +833,8 @@ func _process(delta: float) -> void:
 			_pozioni.queue_redraw()
 	if _pulsanti.has("ancora") and is_instance_valid(_stanza) and is_instance_valid(_stanza.giocatore):
 		(_pulsanti["ancora"]["nodo"] as TouchScreenButton).visible = _stanza.giocatore.in_forza
+	if _pulsanti.has("fantasma"):
+		(_pulsanti["fantasma"]["nodo"] as TouchScreenButton).visible = Crescita.fantasma > 0
 	# "Afferra" serve solo accanto a una cassa, a una leva o a un forziere, e dice cosa fa.
 	if _pulsanti.has("afferra"):
 		var cosa := ""

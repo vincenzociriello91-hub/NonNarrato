@@ -3151,6 +3151,13 @@ func _muori(lato: float) -> void:
 	Rapporto.evento("nemico_ucciso", {"tipo": tipo, "x": roundi(global_position.x), "y": roundi(global_position.y),
 			"nemesi": Memoria.nome_completo(nemesi) if not nemesi.is_empty() else ""})
 	Effetti.scoppio(get_parent(), global_position + Vector2(0, -22), Color(0.82, 0.8, 0.7, 0.8), 12, 80.0, 0.5, 220.0, false)
+	if not evocato and tipo not in CAPI and tipo not in RADICATI and not has_meta("arena"):
+		var e := Raccoglibile.new()   # riga 28: l'essenza
+		e.cosa = "essenza"
+		e.quante = Crescita.essenza_di(tipo, not nemesi.is_empty())
+		e.position = global_position + Vector2(0, -6)
+		e.lancio = Vector2(_caso.randf_range(-40.0, 40.0), -160.0)
+		get_parent().add_child.call_deferred(e)
 	if not evocato:
 		var xp := 1.0 + _danno_inflitto * 2.0 + minf(4.0, _t_vivo / 20.0) + _schivate * 0.5 + (ondata - 1) * 0.5
 		Memoria.veterano_morto(id_posto, xp, ondata)

@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Essenza e livelli
+
+- **I nemici lasciano essenza**: raccoglila per salire di livello e assegna i punti (menu, scheda Gioco) a vita,
+  forza, agilità, resistenza o mente.
+- **Morendo l'essenza resta lì**: tornaci per riprenderla, oppure (giù + Afferra) libera il fantasma del Non Narrato
+  e chiamalo col tasto Fantasma quando serve: combatterà con te per un po'.
+- **Dove sei morto le volte prima** restano sagome pallide che si sfaldano quando ti avvicini.
+
 ## 0.1 — Anche tu impari
 
 - **Più ne batti, meglio li conosci**: contro i tipi di nemico che hai battuto tante volte colpisci un po' più

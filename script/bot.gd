@@ -186,6 +186,9 @@ static func _rimetti(stato: Dictionary) -> void:
 	for chiave: String in imp:
 		Impostazioni.scrivi(chiave, imp[chiave])
 	Equipaggiamento.ripristina_stato(stato.get("aspetto", {}))
+	if stato.has("crescita"):
+		Crescita.ripristina_stato(stato["crescita"])   # riga 28: livelli ed essenza di chi gioca restano i suoi
+		Crescita.salva()
 	# La memoria dei nemici NON si rimette mai com'era: una sola memoria che cresce sempre, con le partite
 	# del bot e con quelle di chi gioca (decisione di Vincenzo, 27/11/2026). Un vecchio file con "memoria" si ignora.
 
@@ -200,7 +203,7 @@ func avvia() -> void:
 		return
 	in_corso = true
 	_inizio_ms = Time.get_ticks_msec()
-	_stato_utente = {"impostazioni": Impostazioni.tutte(), "aspetto": Equipaggiamento.stato()}
+	_stato_utente = {"impostazioni": Impostazioni.tutte(), "aspetto": Equipaggiamento.stato(), "crescita": Crescita.stato()}
 	_caso.seed = seme if seme != 0 else int(Time.get_unix_time_from_system() * 1000.0) % 2147483647
 	_carica_crescita()
 	_contatori_inizio = {}

@@ -209,6 +209,7 @@ func _ready() -> void:
 	_forzieri_a_caso()
 	_nemici()
 	_crea_giocatore()
+	_resti_e_fantasmi()
 	_atmosfera()
 	_raggi()
 	_primo_piano()
@@ -1820,6 +1821,23 @@ func _struttura(nome: String, tipo: String, dove: Vector2, misura: Vector2, vita
 	add_child(st)
 	meccanismi[nome] = st
 	return st
+
+
+func _resti_e_fantasmi() -> void:
+	# Riga 28: dove sei morto resta l'essenza (RestoEssenza); dove sei morto le volte prima, una sagoma pallida che si
+	# sfalda avvicinandosi (i fantasmi delle partite passate).
+	var resto: Dictionary = Crescita.resto
+	if int(resto.get("quante", 0)) > 0:
+		var r := RestoEssenza.new()
+		r.quante = int(resto["quante"])
+		r.position = Vector2(float(resto["x"]), float(resto["y"]))
+		add_child(r)
+	for p: Array in Crescita.morti_passate:
+		var dove := Vector2(float(p[0]), float(p[1]))
+		if int(resto.get("quante", 0)) > 0 and dove.distance_to(Vector2(float(resto["x"]), float(resto["y"]))) < 4.0:
+			continue
+		var f := aggiungi_finto("figura", Rect2(dove, Vector2(-1 if (int(p[0]) % 2) == 0 else 1, 0)), "protagonista")
+		f.colore = Color(0.72, 0.78, 1.0, 0.32)
 
 
 func _crea_giocatore(dove: Vector2 = INIZIO) -> void:

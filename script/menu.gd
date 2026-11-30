@@ -194,6 +194,10 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_sezione(p, "Interfaccia")
 	_cursore(p, "Grandezza di vita e munizioni", "gioco/dimensione_hud", 0.7, 1.4, 0.05, "×%.2f", true)
 	_cursore(p, "Visibilità di vita e munizioni", "gioco/opacita_hud", 0.3, 1.0, 0.05, "%d%%", false, 100.0)
+	_sezione(p, "Crescita")
+	_info["crescita"] = _nota(p, "")
+	for chiave: String in Crescita.STATISTICHE:
+		_crescita_pulsanti[chiave] = _pulsante(p, "", _assegna.bind(chiave))
 	_sezione(p, "Partita")
 	_interruttore(p, "Numeri dei danni sopra i nemici", "gioco/numeri_danno")
 	_interruttore(p, "Telecamera da regista", "gioco/regia")
@@ -906,6 +910,7 @@ func _testi_informativi() -> void:
 		testo_grafica += "\nRisparmio energetico attivo: in automatico un livello in meno e 30 FPS."
 	(_info["grafica"] as Label).text = testo_grafica
 	(_info["dispositivo"] as Label).text = _testo_dispositivo()
+	_testi_crescita()
 	var lette := Memoria.abitudini_lette()
 	(_info["abitudini"] as Label).text = "\n".join(lette) if not lette.is_empty() else "Ancora niente: i tuoi movimenti non hanno un'abitudine che spicca."
 	var uscite := {"altoparlante": "altoparlante del telefono", "cuffie": "cuffie con il filo", "bluetooth": "dispositivo Bluetooth",
@@ -922,6 +927,29 @@ func _testi_informativi() -> void:
 		comandi += " · controller collegato: %s" % Controlli.controller
 	(_info["comandi"] as Label).text = comandi
 	(_info["versione"] as Label).text = "Versione installata: %s" % Aggiornatore.versione_attuale
+
+
+var _crescita_pulsanti := {}
+
+
+func _assegna(chiave: String) -> void:
+	Crescita.assegna(chiave)
+	_testi_crescita()
+
+
+func _testi_crescita() -> void:
+	# Riga 28: livello, essenza verso il prossimo, punti da assegnare e cosa fa ogni statistica.
+	if not _info.has("crescita"):
+		return
+	var testo := "Livello %d · essenza %d su %d" % [Crescita.livello, Crescita.essenza, Crescita.costo_livello()]
+	testo += " · punti da assegnare: %d" % Crescita.punti if Crescita.punti > 0 else ""
+	if Crescita.fantasma > 0:
+		testo += "\nIl fantasma del Non Narrato ti aspetta: chiamalo col tasto Fantasma (G)."
+	(_info["crescita"] as Label).text = testo
+	for chiave: String in _crescita_pulsanti:
+		var b: Button = _crescita_pulsanti[chiave]
+		b.text = "%s %d — %s%s" % [Crescita.NOMI[chiave], int(Crescita.stat[chiave]), Crescita.SPIEGA[chiave], "  (+)" if Crescita.punti > 0 else ""]
+		b.disabled = Crescita.punti <= 0
 
 
 func _testo_dispositivo() -> String:

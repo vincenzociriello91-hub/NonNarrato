@@ -2231,6 +2231,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_gruppo(g)
 	await _prova_nemesi_profonde(g)
 	await _prova_impara(g)
+	await _prova_crescita(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -6010,3 +6011,65 @@ func _prova_impara(g: Giocatore) -> void:
 	_verifica("impara: la maestria cresce coi nemici battuti, il loro attacco si vede prima, le abitudini si leggono senza numeri",
 			m0 == 0 and m3 == 3 and lampo and lette.size() == 1 and String(lette[0]).begins_with("Rotoli spesso") and not String(lette[0]).contains("14"),
 			"maestria %d -> %d, lampo %s, lette %s" % [m0, m3, lampo, lette])
+
+
+func _prova_crescita(g: Giocatore) -> void:
+	# Riga 28 (fase 7.1): l'essenza fa salire di livello e i punti cambiano le statistiche; morendo l'essenza non spesa resta
+	# lì; ritrovata si riprende, oppure si libera il fantasma, che chiamato combatte e poi svanisce. La crescita di chi gioca
+	# si rimette com'era alla fine.
+	var vera := Crescita.stato()
+	Crescita.ripristina_stato({})
+	var l0 := Crescita.livello
+	Crescita.raccogli_essenza(Crescita.costo_livello() + 3)
+	var salito := Crescita.livello == l0 + 1 and Crescita.punti == 1 and Crescita.essenza == 3
+	var v0 := Crescita.moltiplicatore_velocita()
+	Crescita.assegna("agilita")
+	var piu_veloce := Crescita.moltiplicatore_velocita() > v0 and Crescita.punti == 0
+	# Morte: l'essenza resta dove si è morti, poi la si riprende.
+	Crescita.morte(Vector2(500, Stanza.PAVIMENTO), 1, true)
+	var resto_ok := int(Crescita.resto.get("quante", 0)) == 3 and Crescita.essenza == 0 and Crescita.morti_passate.size() == 1
+	Crescita.riprendi_resto()
+	var ripresa := Crescita.essenza == 3 and Crescita.resto.is_empty()
+	# Libera il fantasma e chiamalo contro un nemico.
+	Crescita.essenza = 40
+	Crescita.morte(Vector2(500, Stanza.PAVIMENTO), 1, true)
+	Crescita.libera_fantasma()
+	var tenuto := Crescita.fantasma == 40
+	await _sposta(Vector2(500, Stanza.PAVIMENTO), 1)
+	var bersaglio := _bersaglio_colpi("scheletro", 70.0)
+	await _fotogrammi(3)
+	var vita0 := bersaglio.vita
+	var chiamato := g.chiama_fantasma()
+	var fantasma: Node = null
+	for i in 240:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if fantasma == null:
+			fantasma = get_tree().get_first_node_in_group("fantasmi")
+			if fantasma != null:
+				var resto_foto := RestoEssenza.new()   # solo per la foto: la sagoma dell'essenza persa accanto
+				resto_foto.quante = 5
+				resto_foto.position = g.global_position + Vector2(-60, 0)
+				_principale.stanza.add_child(resto_foto)
+				var scheggia := Raccoglibile.new()
+				scheggia.cosa = "essenza"
+				scheggia.quante = 0
+				scheggia.position = g.global_position + Vector2(-100, -2)
+				_principale.stanza.add_child(scheggia)
+				await _fotogrammi(20)
+				await _scatta("fantasma")
+				resto_foto.queue_free()
+				scheggia.queue_free()
+		if not is_instance_valid(bersaglio) or bersaglio.vita < vita0:
+			break
+	var colpisce := not is_instance_valid(bersaglio) or bersaglio.vita < vita0
+	if is_instance_valid(bersaglio):
+		bersaglio.queue_free()
+	for f: Node in get_tree().get_nodes_in_group("fantasmi"):
+		f.queue_free()
+	Crescita.ripristina_stato(vera)
+	Crescita.salva()
+	_verifica("crescita: l'essenza fa salire di livello, i punti contano, morendo resta lì, si riprende o diventa un fantasma che combatte",
+			salito and piu_veloce and resto_ok and ripresa and tenuto and chiamato and fantasma != null and colpisce,
+			"salito %s, più veloce %s, resto %s, ripresa %s, tenuto %s, chiamato %s, colpisce %s" % [salito, piu_veloce, resto_ok, ripresa,
+			tenuto, chiamato, colpisce])

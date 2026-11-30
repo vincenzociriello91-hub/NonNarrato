@@ -300,7 +300,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    battuti): contro chi conosci ogni tanto un punto di danno in più (15% per livello, accumulato) e un lampo chiaro
    sulla sua testa appena comincia l'attacco (lo leggi prima). Nel menu, scheda Gioco, "Cosa i nemici sanno di te": le
    tue abitudini che hanno capito, a parole e senza numeri.
-28. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
+28. [x] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
+   Fatta nella 0.1.90: `Crescita` (file a parte, mai azzerato): l'essenza lasciata dai nemici (di più dai forti e dalle
+   nemesi) fa salire di livello; ogni livello un punto da assegnare nel menu (Gioco, "Crescita") a vita, forza,
+   agilità, resistenza, mente, con effetti piccoli. Morendo restano livelli e statistiche; l'essenza non ancora
+   diventata livello resta dove si è morti (sagoma pallida che brilla): Afferra la riprende, giù + Afferra libera il
+   fantasma del Non Narrato, che si tiene da parte e si chiama col tasto Fantasma (G): combatte accanto a chi gioca per
+   un tempo e con una forza in proporzione all'essenza, con lo stile di chi gioca, poi si sfalda. Dove si è morti le
+   volte prima restano sagome pallide che si sfaldano avvicinandosi (fantasmi delle partite passate). Per ora nella
+   stanza di prova; nei livelli con la riga 36. Spendere l'essenza in un posto (altari, rifugio) viene con le righe 30 e 42.
 29. [ ] 7.2 Albero delle abilità, armi che si evolvono.
 30. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
     equilibrio della crescita.

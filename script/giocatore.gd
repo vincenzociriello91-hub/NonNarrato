@@ -487,6 +487,8 @@ func _normale(delta: float, a_terra: bool) -> void:
 		_inizia_attacco(1, a_terra)
 	elif Input.is_action_just_pressed("tira"):
 		_inizia_tiro()
+	elif Input.is_action_just_pressed("fantasma"):
+		chiama_fantasma()
 
 
 func _inizia_attacco(numero: int, a_terra: bool, pesante: Dictionary = {}) -> void:
@@ -723,7 +725,7 @@ func _colpisci() -> void:
 				dettagli["devia"] = true
 				deviato = true
 				Rapporto.conta("deviazioni")
-			_resto_maestria += MAESTRIA_DANNO * Memoria.maestria(nemico.tipo)
+			_resto_maestria += MAESTRIA_DANNO * Memoria.maestria(nemico.tipo) + float(danno) * (Crescita.moltiplicatore_danno() - 1.0)   # e la forza (riga 28)
 			if _resto_maestria >= 1.0:
 				_resto_maestria -= 1.0
 				danno += 1   # riga 27: lo conosci, sai dove colpirlo
@@ -1096,7 +1098,7 @@ func _dote_magia(chiave: String) -> float:
 
 
 func costo_magia(caricata: bool = false) -> float:
-	return (COSTO_MAGIA_CARICA if caricata else COSTO_MAGIA) * _dote_magia("magia_costo")
+	return (COSTO_MAGIA_CARICA if caricata else COSTO_MAGIA) * _dote_magia("magia_costo") * Crescita.risparmio_magia()
 
 
 func puo_tirare(arma: String = "") -> bool:
@@ -1313,7 +1315,25 @@ func forza_effetto(tipo: String) -> float:
 
 
 func moltiplicatore_velocita() -> float:
-	return 1.0 + minf(VELOCITA_POZIONE_MASSIMA, VELOCITA_PER_FORZA * forza_effetto("velocita"))
+	return (1.0 + minf(VELOCITA_POZIONE_MASSIMA, VELOCITA_PER_FORZA * forza_effetto("velocita"))) * Crescita.moltiplicatore_velocita()
+
+
+func vita_massima() -> int:
+	return VITA_MASSIMA + Crescita.bonus_vita()   # riga 28: la statistica "vita"
+
+
+func chiama_fantasma() -> bool:
+	# Riga 28: il fantasma del Non Narrato tenuto da parte combatte accanto a te per un po'.
+	var forza_f := Crescita.chiama_fantasma()
+	if forza_f <= 0:
+		return false
+	var f := Fantasma.new()
+	f.forza = forza_f
+	f.position = global_position + Vector2(-verso * 28.0, 0.0)
+	get_parent().add_child(f)
+	Suoni.suona("carica_piena", global_position, -2.0, 0.6)
+	Rapporto.conta("fantasmi_chiamati")
+	return true
 
 
 func _aggiorna_effetti(delta: float) -> void:
@@ -1353,9 +1373,9 @@ func cura(quanta: int) -> int:
 	if stato == Stato.MORTO:
 		return 0
 	var prima := vita
-	vita = mini(VITA_MASSIMA, vita + quanta)
+	vita = mini(vita_massima(), vita + quanta)
 	if vita != prima:
-		vita_cambiata.emit(vita, VITA_MASSIMA)
+		vita_cambiata.emit(vita, vita_massima())
 		Effetti.scoppio(get_parent(), global_position + Vector2(0, -24), Color(0.9, 0.3, 0.35), 10, 50.0, 0.6, -60.0)
 		Suoni.suona("cura", global_position, -2.0)
 	return vita - prima
@@ -1458,7 +1478,7 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 	_resto_danni -= tolti
 	vita = maxi(0, vita - tolti)
 	_colpito_da = chi   # una trappola (chi = null) non lascia il merito a un nemico di prima
-	vita_cambiata.emit(vita, VITA_MASSIMA)
+	vita_cambiata.emit(vita, vita_massima())
 	Rapporto.conta("colpi_subiti")
 	# Chi ha colpito, come (da vicino o con un tiro) e cosa si stava facendo: serve a capire se il bot sbaglia (fase 11.6).
 	var autore := "trappola"
@@ -1506,6 +1526,9 @@ func _muori() -> void:
 		_imposta_forma(ALTO)  # sotto un soffitto basso si resta bassi anche da morti
 	stato = Stato.MORTO
 	_t_stato = 0.0
+	var st_morte := get_parent() as Stanza
+	if not Dispositivo.bot_attivo and not Dispositivo.in_prova:   # col bot e nelle prove i resti cambierebbero gli interagibili vicini
+		Crescita.morte(global_position, Memoria.sogni, st_morte != null and st_morte.livello.is_empty())   # riga 28: l'essenza resta qui
 	if bool(Impostazioni.leggi("acc/aiuto")) and not Dispositivo.bot_attivo:
 		Memoria.morte_con_aiuto()   # la modalità che aiuta cresce a ogni morte
 	_bersaglio.set_deferred("monitorable", false)
@@ -1609,7 +1632,7 @@ func _arrampicata(delta: float) -> void:
 	velocity.y = su_giu * ARRAMPICATA_VELOCITA * moltiplicatore_velocita() * profilo_scalata(_fase_scalata)
 	var spesa := STAMINA_SCALA if absf(su_giu) > 0.1 else STAMINA_APPESO
 	if not Impostazioni.leggi("acc/stamina_infinita"):
-		stamina = maxf(0.0, stamina - spesa * delta)
+		stamina = maxf(0.0, stamina - spesa * Crescita.risparmio_stamina() * delta)
 	var zona: Dictionary = _stanza().zona_scalabile(global_position + Vector2(0.0, -ALTO.y * 0.5))
 	if Input.is_action_just_pressed("salta"):
 		# Salto dal muro: sempre lontano dalla parete (costa stamina).
@@ -1884,7 +1907,7 @@ func ferita_ambiente(danno: int, causa: String) -> void:
 	_resto_danni -= tolti
 	vita = maxi(0, vita - tolti)
 	_colpito_da = null
-	vita_cambiata.emit(vita, VITA_MASSIMA)
+	vita_cambiata.emit(vita, vita_massima())
 	Rapporto.conta("danni_" + causa)
 	Rapporto.evento("ferita", {"causa": causa, "vita": vita})
 	Effetti.lampo(sprite)
@@ -2074,7 +2097,7 @@ func _applica_forze(delta: float) -> void:
 		if is_on_floor():
 			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)   # piantato coi piedi
 		if not Impostazioni.leggi("acc/stamina_infinita"):
-			stamina = maxf(0.0, stamina - STAMINA_ANCORA * delta)
+			stamina = maxf(0.0, stamina - STAMINA_ANCORA * Crescita.risparmio_stamina() * delta)
 			if stamina <= 0.0:
 				_esausto = true
 		Rapporto.conta("secondi_ancorati_x60")

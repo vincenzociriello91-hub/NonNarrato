@@ -1473,3 +1473,19 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   da mischia su quel tipo: a 1 un punto in più (`colpi_da_maestria`). `Nemico._lampo_maestria()` in `_cambia` verso
   ATTACCO con maestria >= 1 (`lampi_maestria`). Menu: sezione "Cosa i nemici sanno di te" (`_info["abitudini"]`).
 - Prova `_prova_impara`.
+
+## Essenza, livelli e fantasma (0.1.90, riga 28, fase 7.1)
+
+- `Crescita` (`script/crescita.gd`, statica, `user://crescita.cfg`): livello, punti, `stat` (vita, forza, agilita,
+  resistenza, mente), essenza, `resto`, `fantasma`, `morti_passate`. `raccogli_essenza(n)` (livello a `costo_livello()`),
+  `assegna(chiave)`, `morte(dove, sogno, nella_stanza_di_prova)`, `riprendi_resto()`, `libera_fantasma()`,
+  `chiama_fantasma()`, effetti `bonus_vita()` (Giocatore.vita_massima), `moltiplicatore_danno()` (accumulato con la
+  maestria), `moltiplicatore_velocita()`, `risparmio_stamina()`, `risparmio_magia()`. `stato()` / `ripristina_stato()`:
+  il bot li salva e li rimette (`_stato_utente["crescita"]`).
+- Essenza: `Raccoglibile.cosa = "essenza"` (scheggia di luce), lasciata da `Nemico._muori` (non evocati, capi, pezzi,
+  arene), `Crescita.essenza_di(tipo, nemesi)`.
+- `RestoEssenza` (interagibile: Afferra riprende, giù + Afferra libera), `Fantasma` (gruppo "fantasmi": insegue il
+  nemico più vicino entro 300 px e colpisce con "magia", dura 6-30 s secondo la forza), azione "fantasma" (G, levetta
+  destra premuta; tasto a schermo solo con un fantasma tenuto). `Stanza._resti_e_fantasmi()` nella stanza di prova
+  (fantasmi delle partite passate = `Finto` figura col foglio "protagonista" e `colore` pallido). Menu: sezione
+  "Crescita" (`_testi_crescita`, pulsanti per statistica). Prova `_prova_crescita`.
