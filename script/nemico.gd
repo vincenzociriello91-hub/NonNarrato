@@ -57,7 +57,7 @@ const CAPI := ["kraken", "idra"]                # il "capo" di una figura a più
 # il corpo da cui escono i colli.
 const PEZZI_FIGURA := {
 	"kraken": [["tentacolo", Vector2(-170, 0)], ["tentacolo", Vector2(0, 0)], ["tentacolo", Vector2(170, 0)]],
-	"idra": [["testa_idra", Vector2(-26, -26)], ["testa_idra", Vector2(2, -34)], ["testa_idra", Vector2(28, -24)]],
+	"idra": [["testa_idra", Vector2(-17, -12)], ["testa_idra", Vector2(2, -18)], ["testa_idra", Vector2(18, -11)]],
 }
 const RICRESCITA_IDRA := 7.0   # una testa tagliata ricresce una volta dopo tanti secondi, se ne resta un'altra viva
 const ACQUATICI := ["pesce", "medusa"]   # vivono solo nell'acqua dove nascono (Stanza.acqua_in): galleggiano, non cadono

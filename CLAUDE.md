@@ -1153,3 +1153,23 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   conta `sbloccata_<mossa>`; `bot.partita.mosse_nemici` = {mossa: {sbloccata, usata}}; `Rapporto.chiavi_contatori()`.
 - Misurare l'equilibrio con la cartella dei dati pulita (script `pulita_*` con `--fasi=partita`): la memoria vera non si
   azzera mai e cresce a ogni morte del bot, quindi due giri di fila con la memoria vera non sono confrontabili.
+
+## Figure a più pezzi: kraken e idra (0.1.68, riga 11b, fase 15.6)
+
+- Sistema generico: un "capo" (`Nemico.CAPI`: kraken, idra) crea i suoi pezzi (`Nemico.RADICATI`: tentacolo, testa_idra)
+  da `PEZZI_FIGURA` [tipo, spostamento] (`_crea_pezzi`, `_nasci_pezzo`), è invulnerabile e non solido finché ha pezzi vivi
+  (`pezzi_vivi()`), e muore (bottino, esperienza, memoria) quando muoiono tutti (`_capo`). I pezzi sono `evocato`, hanno
+  `capo_figura`, stanno fermi senza fisica (`_prepara_figura`: niente strati di collisione, velocità azzerata), guardano
+  chi gioca e lo colpiscono a portata con le mosse della scheda (`dati/mosse_nemici.json`: tentacolo sferza/schianto/
+  punta, testa_idra morso/affondo, tetto 0) e il lampo cremisi prima del colpo (come le chele del granchio).
+- Idra: una testa tagliata ricresce una volta (`RICRESCITA_IDRA` 7 s) se un'altra è viva; tagliate tutte insieme, muore.
+  Kraken: sotto il pavimento (sprite nascosto), i tentacoli escono da un buco scuro disegnato dal pezzo.
+- Una figura nuova = una voce in `PEZZI_FIGURA`, i tipi in `TIPI`, `RADICATI`/`CAPI`, `SENZA_NEMESI`, le misure in
+  `_ready`, la scheda dei pezzi e i fogli.
+- Fogli: `tentacolo` (Pirate Kit Quaternius, CC0 sulla pagina del pacchetto), `collo_idra` (stesso tentacolo + testa di
+  forme semplici sull'osso `Tentacle15`: `render_sprite.gd` accetta `"osso"` nei `pezzi` di una voce glb e crea un
+  `BoneAttachment3D`; le ossa possono avere `"scala"` nelle `nodi`), `corpo_idra` (forme semplici, una posa "base").
+- Dove: stanze `voragine` e `tana_idra` del livello `cripta_prova` (nella stanza di prova no: i pezzi radicati sul percorso
+  del bot e nella vasca cambiavano le prove tecniche). Il bot non prende i capi come bersagli (`_nemici_vivi`), combatte i
+  pezzi. Prove `_prova_figure_composte`; foto con `strumenti/controllo/mosse_nemici.gd -- --tipo=figure` e
+  `strumenti/foto_zone.gd -- --livello=cripta_prova --seme=7` (seme con tutte e due le stanze).

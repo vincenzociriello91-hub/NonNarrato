@@ -28,7 +28,7 @@ func _foto(strip: Array) -> void:
 	if is_instance_valid(nem):
 		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
 	var sp := dove * (vp / tela)
-	var largo := 440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature"] else 320   # il bestione è più alto: ritaglio più ampio
+	var largo := 560 if _arg("tipo", "scheletro") == "figure" else (440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature"] else 320)   # il bestione è più alto: ritaglio più ampio
 	var alto := largo * 9 / 16
 	var c := Vector2i(clampi(int(sp.x), largo / 2, int(vp.x) - largo / 2), clampi(int(sp.y) + alto / 10, alto * 9 / 10, int(vp.y) - alto / 10))
 	var pezzo := im.get_region(Rect2i(c.x - largo / 2, c.y - alto * 9 / 10, largo, alto))   # spazio sopra per armi alzate
@@ -48,6 +48,38 @@ func _creatura(stanza: Node, tipo: String, dove: Vector2) -> Node2D:
 	n.set("_casa", dove)
 	nem = n
 	return n
+
+
+func _righe_figure(stanza: Node, righe: Array) -> void:
+	# 1) idra: tre teste, chi si avvicina viene morso; 2) una testa tagliata e la ricrescita; 3) kraken: tentacoli che sferzano.
+	g.position = Vector2(560, 480)
+	(g.get("camera") as Camera2D).reset_smoothing()
+	await _attendi(20)
+	var n := _creatura(stanza, "idra", Vector2(660, 480))
+	await _attendi(10)
+	g.position = Vector2(600, 480)
+	await _riga(n, 16, righe)
+	for p in stanza.find_children("*", "CharacterBody2D", true, false):
+		if p.get_script() == load("res://script/nemico.gd"):
+			p.queue_free()
+	await _attendi(10)
+	n = _creatura(stanza, "idra", Vector2(700, 480))
+	await _attendi(10)
+	var testa: Node = (n.get("pezzi_figura") as Array)[1]
+	testa.call("subisci", 10, testa.global_position + Vector2(-20, 0), 0.0, "mischia", {"famiglia": "spada"})
+	n.set("_t_figura", 0.0)
+	for i in 6:   # ricresce dopo 7 s: si accorcia l'attesa per vederla
+		await _attendi(5)
+	n.set("_morte_pezzo", [-1.0, -10.0, -1.0])
+	await _riga(n, 16, righe)
+	for p in stanza.find_children("*", "CharacterBody2D", true, false):
+		if p.get_script() == load("res://script/nemico.gd"):
+			p.queue_free()
+	await _attendi(10)
+	n = _creatura(stanza, "kraken", Vector2(700, 480))
+	await _attendi(10)
+	g.position = Vector2(650, 480)
+	await _riga(n, 18, righe)
 
 
 func _righe_creature(stanza: Node, righe: Array) -> void:
@@ -131,6 +163,8 @@ func _vai() -> void:
 		await _righe_ghoul(stanza, righe)
 	elif _arg("tipo", "scheletro") == "creature":
 		await _righe_creature(stanza, righe)
+	elif _arg("tipo", "scheletro") == "figure":
+		await _righe_figure(stanza, righe)
 	else:
 		await _righe_sepolto(stanza, righe)
 	_salva(righe)

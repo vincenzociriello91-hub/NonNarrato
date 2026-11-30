@@ -1,5 +1,14 @@
 # Novità di NonNarrato
 
+## 0.1 — Il kraken e l'idra
+
+- **Due creature grandi, fatte di più pezzi**, nel livello di prova (le stanze cambiano a ogni sogno):
+  - nella **voragine** tre tentacoli di un kraken nascosto sotto il pavimento escono dai buchi e ti sferzano quando
+    passi; il kraken muore quando li tagli tutti;
+  - nella **tana** un'**idra a tre teste**: chi si avvicina viene morso. Il corpo non si può ferire finché ha una testa;
+    **una testa tagliata ricresce** una volta dopo qualche secondo, quindi conviene tagliarle in fretta.
+- Prima di colpire, tentacoli e teste si accendono di rosso: quello è il momento di spostarsi.
+
 ## 0.1 — Equilibrio dei nemici
 
 - **La sfera che insegue del mago** è più lenta, vira meno e il mago la lancia più di rado (al massimo una ogni pochi

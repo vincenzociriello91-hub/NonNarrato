@@ -141,6 +141,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    animazioni (tracce NLA in `converti_modelli.py`), glb con le sue clip, forme semplici con pose. Il bot non li prende
    come bersagli (sott'acqua non si combatte ancora, riga 18) e aspetta prima di tuffarsi se il pesce sta per scattare
    o la medusa è vicino a una riva.
+   11b fatta nella 0.1.68: figure a più pezzi come sistema generico (`Nemico.CAPI` crea i pezzi `RADICATI` da
+   `PEZZI_FIGURA` e muore con loro): kraken nascosto con tre tentacoli dal pavimento (stanza "voragine") e idra a tre
+   teste con ricrescita (stanza "tana_idra") nel livello di prova; tentacolo del Pirate Kit Quaternius (CC0), testa
+   dell'idra fatta di forme attaccate all'ultimo osso del collo (`render_sprite.gd`, "osso" nei pezzi).
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono
    sul muro (luce di taglio o filo chiaro sulle armi, luminosità dei nemici rispetto al protagonista).
