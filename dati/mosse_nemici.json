@@ -44,5 +44,16 @@
 			"chiodi": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "getta", "tempi": [0.8, 0.45, 0.45], "distanza": 50, "larghezza": 44, "durata": 4.0, "danno": 1, "attesa": 6.0},
 			"mira": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "rinforzi"}, "animazione": "mira", "tempi": [1.3, 0.95, 0.95], "segue": 0.6, "velocita": 560, "danno": 2, "attesa": 6.0}
 		}
+	},
+	"saltatore": {
+		"nome": "Ghoul",
+		"tetto": 2,
+		"mosse": {
+			"balzo": {"base": true, "animazione": "balzo"},
+			"saltello": {"base": true, "animazione": "salto"},
+			"artigliata": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "artigli", "tempi": [0.7, 0.3, 0.42], "secondo": [0.5, 0.62], "danno": 1, "spinta": 60, "portata": 4},
+			"tana": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "scava", "scava": 0.4, "sotto": 1.4, "avviso": 0.4, "velocita": 150, "danno": 2, "spinta": 220, "attesa": 6.0},
+			"frenesia": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "pelle_dura"}, "animazione": "ulula", "tempi": [0.6, 0.6, 0.6], "salti": 3, "danno_ultimo": 2, "attesa": 7.0}
+		}
 	}
 }

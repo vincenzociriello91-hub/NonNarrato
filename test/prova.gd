@@ -2145,6 +2145,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mosse_bestione(g)
 	await _prova_mosse_mago(g)
 	await _prova_mosse_arciere(g)
+	await _prova_mosse_saltatore(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -2531,6 +2532,119 @@ func _prova_mosse_arciere(g: Giocatore) -> void:
 					"filo %s, fissata %s, danno %d" % [filo, fissata, vita1 - g.vita])
 		a.queue_free()
 		await _fotogrammi(20)
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(2)
+
+
+func _prova_mosse_saltatore(g: Giocatore) -> void:
+	# Saltatore, il Ghoul (0.1.65, ROADMAP riga 10e): artigliata, tana sotto terra, frenesia.
+	var scheda := MosseNemici.di("saltatore")
+	var mosse: Dictionary = scheda.get("mosse", {})
+	var mancano: Array = []
+	var tempi_storti: Array = []
+	for foglio in ["saltatore", "saltatore_x2"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % foglio))
+		var anims: Dictionary = d.get("animazioni", {})
+		for nome: String in mosse:
+			var m: Dictionary = mosse[nome]
+			var anim := String(m.get("animazione", ""))
+			if not anims.has(anim):
+				mancano.append("%s:%s" % [foglio, anim])
+				continue
+			var t: Array = m.get("tempi", [])
+			if t.size() == 3:
+				var dur := float((anims[anim]["frame"] as Array).size()) / float(anims[anim]["fps"])
+				if not (float(t[1]) <= float(t[2]) and float(t[2]) <= float(t[0]) and absf(dur - float(t[0])) < 0.15):
+					tempi_storti.append("%s %.2f/%s" % [nome, dur, t])
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 14
+	var tutte := MosseNemici.attive("saltatore", 9, 4, ["pelle_dura"], caso)
+	var base := MosseNemici.attive("saltatore", 0, 1, [], caso)
+	_verifica("ghoul: ogni mossa ha la sua animazione e i tempi stanno nell'animazione",
+			mancano.is_empty() and tempi_storti.is_empty(), "%s %s" % [mancano, tempi_storti])
+	_verifica("ghoul: di base balzo e saltello; crescendo artigliata, tana e frenesia (tetto 2, la firma resta)",
+			base.size() == 2 and tutte.has("frenesia") and tutte.size() == base.size() + int(scheda.get("tetto", 0))
+			and MosseNemici.attive("saltatore", 2, 1, [], caso).has("artigliata")
+			and MosseNemici.attive("saltatore", 3, 1, [], caso).has("tana"), "%s / %s" % [base, tutte])
+	# Artigliata: da vicino due artigli di fila.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var s := _bersaglio_colpi("saltatore", 26.0)
+	s.mosse = s.mosse + ["artigliata"]
+	await _fotogrammi(2)
+	var vita0 := g.vita
+	var secondi := Rapporto.contatore("secondi_artigli")
+	s.set_physics_process(true)
+	s.call("_inizia_attacco", false, false, false, "artigliata")
+	var protezione_tolta := false
+	for i in 60:
+		await _fotogrammi(1)
+		if g.vita < vita0 and not protezione_tolta:
+			protezione_tolta = true
+			g.set("_t_protetto", 0.0)   # dopo un colpo chi gioca è protetto 0,9 s: qui si prova che il secondo artiglio arriva
+			g.position.x -= 10.0         # e che col suo passo avanti prende chi arretra
+	_verifica("ghoul: l'artigliata colpisce due volte di fila da vicino (il secondo artiglio con un passo avanti)", vita0 - g.vita == 2 and Rapporto.contatore("secondi_artigli") == secondi + 1,
+			"vita %d -> %d, secondi artigli %d" % [vita0, g.vita, Rapporto.contatore("secondi_artigli") - secondi])
+	s.queue_free()
+	await _fotogrammi(20)
+	# Tana: sparisce sotto terra (intoccabile, senza corpo), la terra arriva sotto chi gioca, trema ed esce; chi si sposta si salva.
+	for scappa in [false, true]:
+		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+		g.vita = Giocatore.VITA_MASSIMA
+		s = _bersaglio_colpi("saltatore", 150.0)
+		s.mosse = s.mosse + ["tana"]
+		await _fotogrammi(2)
+		var vita1 := g.vita
+		var x0 := s.global_position.x
+		s.set_physics_process(true)
+		s.call("_inizia_tana")
+		var sotto := false
+		var intoccabile := false
+		var tumulo := false
+		var avvicinato := 0.0
+		var avvisato := false
+		for i in 200:
+			await _fotogrammi(1)
+			if s.sotto_terra() and not sotto:
+				sotto = true
+				intoccabile = not s.subisci(1, g.global_position, 50.0, "mischia") and not s.solido() and not s.bersagliabile()
+			tumulo = tumulo or is_instance_valid(s.get("_tumulo"))
+			if s.sotto_terra():
+				avvicinato = maxf(avvicinato, x0 - s.global_position.x)
+			if s.tana_punto != Vector2.INF and not avvisato:
+				avvisato = true
+				if scappa:
+					g.position.x -= 70.0
+			if avvisato and s.tana_punto == Vector2.INF:
+				break
+		for i in 20:
+			await _fotogrammi(1)
+		if scappa:
+			_verifica("ghoul: chi si sposta quando la terra trema non è colpito dalla tana", g.vita == vita1 and avvisato, "vita %d -> %d" % [vita1, g.vita])
+		else:
+			_verifica("ghoul: la tana lo porta sotto terra (intoccabile), la terra arriva sotto chi gioca, trema ed esce mordendo",
+					sotto and intoccabile and tumulo and avvicinato > 100.0 and avvisato and vita1 - g.vita == 2 and s.sprite.visible,
+					"sotto %s, intoccabile %s, terra %s, avvicinato %.0f px, avviso %s, danno %d" % [sotto, intoccabile, tumulo, avvicinato, avvisato, vita1 - g.vita])
+		s.queue_free()
+		await _fotogrammi(20)
+	# Frenesia: ulula (segnale), poi tre balzi di fila.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	s = _bersaglio_colpi("saltatore", 110.0)
+	s.mosse = s.mosse + ["frenesia"]
+	await _fotogrammi(2)
+	var balzi := Rapporto.contatore("balzi_saltatore")
+	s.set_physics_process(true)
+	s.call("_inizia_frenesia")
+	var ululato := false
+	for i in 240:
+		await _fotogrammi(1)
+		ululato = ululato or s.sprite.animazione == "ulula"
+		if s.mossa != "frenesia" and i > 40:
+			break
+	_verifica("ghoul: la frenesia comincia con l'ululato e fa tre balzi di fila", ululato and Rapporto.contatore("balzi_saltatore") - balzi == 3,
+			"ululato %s, balzi %d" % [ululato, Rapporto.contatore("balzi_saltatore") - balzi])
+	s.queue_free()
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
 

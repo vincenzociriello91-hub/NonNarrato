@@ -28,7 +28,7 @@ func _foto(strip: Array) -> void:
 	if is_instance_valid(nem):
 		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
 	var sp := dove * (vp / tela)
-	var largo := 440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere"] else 320   # il bestione è più alto: ritaglio più ampio
+	var largo := 440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore"] else 320   # il bestione è più alto: ritaglio più ampio
 	var alto := largo * 9 / 16
 	var c := Vector2i(clampi(int(sp.x), largo / 2, int(vp.x) - largo / 2), clampi(int(sp.y) + alto / 10, alto * 9 / 10, int(vp.y) - alto / 10))
 	var pezzo := im.get_region(Rect2i(c.x - largo / 2, c.y - alto * 9 / 10, largo, alto))   # spazio sopra per armi alzate
@@ -89,6 +89,8 @@ func _vai() -> void:
 		await _righe_mago(stanza, righe)
 	elif _arg("tipo", "scheletro") == "arciere":
 		await _righe_arciere(stanza, righe)
+	elif _arg("tipo", "scheletro") == "saltatore":
+		await _righe_ghoul(stanza, righe)
 	else:
 		await _righe_sepolto(stanza, righe)
 	_salva(righe)
@@ -121,6 +123,26 @@ func _righe_bestione(stanza: Node, righe: Array) -> void:
 	n.set("_t_parata", 0.45)
 	(n.get("sprite") as Node).call("riproduci", "parata", true)
 	await _riga(n, 6, righe)
+
+
+func _righe_ghoul(stanza: Node, righe: Array) -> void:
+	# 1) balzo; 2) artigliata; 3) tana sotto terra; 4) frenesia (ululato e tre balzi)
+	var n := _nemico(stanza, 110.0, [])
+	await _attendi(2)
+	n.call("_inizia_balzo", g, false)
+	await _riga(n, 10, righe)
+	n = _nemico(stanza, 30.0, ["artigliata"])
+	await _attendi(2)
+	n.call("_inizia_attacco", false, false, false, "artigliata")
+	await _riga(n, 10, righe)
+	n = _nemico(stanza, 150.0, ["tana"])
+	await _attendi(2)
+	n.call("_inizia_tana")
+	await _riga(n, 18, righe)
+	n = _nemico(stanza, 120.0, ["frenesia"])
+	await _attendi(2)
+	n.call("_inizia_frenesia")
+	await _riga(n, 18, righe)
 
 
 func _righe_arciere(stanza: Node, righe: Array) -> void:

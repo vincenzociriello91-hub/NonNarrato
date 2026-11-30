@@ -1066,3 +1066,22 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   Accucciato (mira e getta) il balestriere sembra più chiaro: è la giubba grigia che si vede di più, non trasparenza
   (provato togliendo filo e ombra); resta per la riga 12 (nemici leggibili al buio).
 
+## Mosse dei nemici, tappa del ghoul (0.1.65, riga 10e, issue #16)
+
+- Scheda `saltatore` ("Ghoul", tetto 2): balzo e saltello di base (tattiche balzo/zig/agguato restano), artigliata
+  (livello 2 o ondata 2), tana (livello 3 o ondata 3), frenesia firma (livello 5, ondata 4 o capacità "pelle_dura").
+  `_mosse_del_ghoul` (solo `tipo == "saltatore"`: il mimic usa lo stesso cervello ma non ha scheda) prima della `match`
+  delle tattiche in `_saltatore`.
+- Artigliata: `_inizia_attacco(..., "artigliata")` col primo artiglio dai `tempi` della scheda e il secondo in
+  `_secondo_artiglio_colpisce` (finestra `secondo`, passo avanti di 140 px/s subito prima). Chi gioca è protetto 0,9 s
+  dopo un colpo (`PROTEZIONE_DOPO_COLPO`): il secondo artiglio prende chi ha schivato o arretrato dal primo.
+- Tana: `_inizia_tana`, `_tana` in testa a `_physics_process` (fasi "scava": affonda scalando lo sprite verso i piedi;
+  "sotto": corpo senza strati di collisione, bersaglio spento, `subisci` falso, si sposta verso chi gioca solo dove il
+  pavimento continua, `_tumulo` disegnato senza luci; "avviso": `tana_punto`, la terra trema e si alza; poi `_erompi`).
+  Colpito mentre scava: `_annulla_tana`. Bot: pericolo "tana" (`_sopra_la_tana`) e, mentre è sotto, resta in movimento.
+- Frenesia: `_inizia_frenesia` (stato ATTACCO, `mossa` "frenesia"), `_frenesia` = ululato con due occhi rossi che
+  lampeggiano, poi `_inizia_balzo`; in `_balzo` i balzi si concatenano finché `_salti_frenesia` > 1, l'ultimo con
+  `danno_ultimo`. Il bot non tratta l'ululato come un colpo (`n.mossa != "frenesia"` in `_pericolo_da`).
+- Pose mirate (mani nude) in `crea_manichino.gd`: Artigli, Scava, Ulula. Prove in `_prova_mosse_saltatore`; foto con
+  `strumenti/controllo/mosse_nemici.gd -- --tipo=saltatore`.
+

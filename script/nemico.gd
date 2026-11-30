@@ -101,6 +101,14 @@ var _t_chiodi := 0.0               # arciere: attesa prima di gettare altri chio
 var mira_punto := Vector2.INF      # tiro mirato dell'arciere: dove punta il filo (il bot lo legge)
 var mira_fissata := false          # il filo non segue più chi gioca: tra poco parte il dardo
 var _linea_mira: Line2D
+var _tana_fase := ""               # ghoul sotto terra: "scava", "sotto", "avviso" ("" = no)
+var _t_tana := 0.0
+var _t_tana_attesa := 0.0          # attesa prima di scavare di nuovo
+var tana_punto := Vector2.INF      # dove sta per uscire (il bot lo legge)
+var _tumulo: Node2D                # la terra che si muove sopra di lui
+var _strati_tana := 0              # strati di collisione messi da parte mentre è sotto terra
+var _salti_frenesia := 0           # balzi rimasti della frenesia
+var _secondo_artiglio := false     # il secondo artiglio dell'artigliata è già arrivato
 var colonna_punto := Vector2.INF   # colonna di luce del mago: il segno a terra (il bot lo legge)
 var colonna_fissata := false       # il segno non segue più chi gioca: ora si deve uscire
 var _segno: Node2D                 # il segno disegnato
@@ -377,7 +385,7 @@ func materiale() -> String:
 func solido() -> bool:
 	# Ha un corpo che non si attraversa: non chi è morto, chi dorme a terra, chi vola, chi è in tregua.
 	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and not in_tregua and is_inside_tree() \
-			and _t_rotola <= 0.0 and not _ombra_sparito   # rotolando (o sparito nell'ombra) passa attraverso chi gioca
+			and _t_rotola <= 0.0 and not _ombra_sparito and not sotto_terra()   # rotolando (o sparito nell'ombra) passa attraverso chi gioca
 
 
 const SALTA_CASSE := ["scheletro", "saltatore", "mimic"]   # il bestione è troppo pesante
@@ -613,6 +621,7 @@ func _physics_process(delta: float) -> void:
 	_t_passo_ombra = maxf(0.0, _t_passo_ombra - delta)
 	_t_salto_tiro = maxf(0.0, _t_salto_tiro - delta)
 	_t_chiodi = maxf(0.0, _t_chiodi - delta)
+	_t_tana_attesa = maxf(0.0, _t_tana_attesa - delta)
 	if _t_rotola > 0.0:
 		_t_rotola -= delta
 		if _t_rotola <= 0.0:
@@ -628,6 +637,10 @@ func _physics_process(delta: float) -> void:
 	if not vola:
 		velocity.y = minf(velocity.y + GRAVITA * delta, 500.0)
 
+	if _tana_fase != "":
+		_tana(delta)   # sotto terra: la terra si muove verso chi gioca, poi esce
+		move_and_slide()
+		return
 	if _t_ombra > 0.0:
 		_passo_ombra(delta)   # sparisce e riappare: per quel mezzo secondo non guarda e non pensa
 		move_and_slide()
@@ -1206,6 +1219,7 @@ func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false, nuov
 			while _combo_rimasti < massimo and _caso.randf() < p:
 				_combo_rimasti += 1
 	_colpo_dato = false
+	_secondo_artiglio = false
 	_affondo = affondo
 	_finta = finta
 	_in_balzo = false
@@ -1224,6 +1238,9 @@ func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false, nuov
 
 
 func _attacca(g: Giocatore) -> void:
+	if mossa == "frenesia":
+		_frenesia(g)   # l'ululato, poi i balzi
+		return
 	var tempi := tempi_attacco()
 	velocity.x = 0.0
 	if _affondo and _t_stato < float(tempi[1]) and not (is_on_wall() or _vuoto_davanti()):
@@ -1256,6 +1273,8 @@ func _attacca(g: Giocatore) -> void:
 					_danno_inflitto += danno
 		if tipo == "bestione" and mossa != "colpo_scudo" and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
 			_scossa_ascia()
+	if mossa == "artigliata":
+		_secondo_artiglio_colpisce(g, dati_m)
 	if _t_stato >= float(tempi[0]):
 		_verifica_attacco()
 		# Combinazione: se sei ancora a portata, un altro colpo subito.
@@ -1532,6 +1551,9 @@ func _saltatore(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -
 	if dy > 40.0 and distanza < 120.0 and tattica == "agguato" and pronto:
 		_inizia_balzo(g, true)
 		return
+	# Mosse cresciute del ghoul (riga 10e): frenesia (firma), tana sotto terra, artigliata da vicino.
+	if tipo == "saltatore" and _mosse_del_ghoul(g, dx, dy, distanza, pronto):
+		return
 	match tattica:
 		"zig":
 			if pronto and distanza < 150.0 and distanza > 40.0:
@@ -1582,12 +1604,25 @@ func _inizia_balzo(g: Giocatore, dall_alto: bool) -> void:
 
 func _balzo(g: Giocatore) -> void:
 	if _t_stato > 0.08:
-		_colpisci_a_contatto(g, 2 if tipo == "mimic" else 1, 200.0 if tipo == "mimic" else 170.0)
+		var danno := 2 if tipo == "mimic" else 1
+		if mossa == "frenesia" and _salti_frenesia <= 1:
+			danno = int(MosseNemici.mossa(tipo, "frenesia").get("danno_ultimo", 2))   # l'ultimo balzo della frenesia morde forte
+		_colpisci_a_contatto(g, danno, 200.0 if tipo == "mimic" else 170.0)
 	if is_on_floor() and _t_stato > 0.12:
 		velocity.x = move_toward(velocity.x, 0.0, 30.0)
 	if _t_stato >= BALZO_DURATA and is_on_floor():
 		_in_balzo = false
 		_verifica_attacco()
+		if mossa == "frenesia" and _salti_frenesia > 1 and g != null and g.stato != Giocatore.Stato.MORTO:
+			_salti_frenesia -= 1   # frenesia: subito un altro balzo
+			verso = 1 if g.global_position.x > global_position.x else -1
+			_deforma(Vector2(0.1, -0.1))
+			_inizia_balzo(g, false)
+			return
+		if mossa == "frenesia":
+			mossa = "colpo"
+			_salti_frenesia = 0
+			_t_pausa = 0.6   # dopo la frenesia resta scoperto più a lungo
 		_t_ricarica = maxf(0.3, 0.8 - 0.08 * potere) + (0.4 if tipo == "mimic" else 0.0)
 		_t_pausa = 0.7 if tipo == "mimic" else 0.35   # atterrato: scoperto (il mimic pesa: ci mette di più)
 		_cambia(Stato.INSEGUE)
@@ -2388,8 +2423,8 @@ func esposto() -> bool:
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
 	if stato == Stato.MORTO or stato == Stato.RISVEGLIO:
 		return false
-	if _ombra_sparito:
-		return false   # passo d'ombra: non c'è
+	if _ombra_sparito or sotto_terra():
+		return false   # passo d'ombra o sotto terra: non c'è
 	if _t_rotola > 0.08 and tipo_colpo != "trappola":
 		Rapporto.conta("rotolate_schivate")   # rotolando non lo si prende (tranne nell'ultimo istante)
 		return false
@@ -2809,3 +2844,208 @@ func _mira(g: Giocatore) -> void:
 		_t_firma = float(dati_m.get("attesa", 6.0))
 		_t_ricarica = 1.5
 		_cambia(Stato.FERMO)
+
+
+# ------------------------------------------------------------------ mosse del ghoul (ROADMAP riga 10e, issue #16)
+# Ghoul: balzo e saltello di base; crescendo l'artigliata (due artigli di fila da vicino), la tana (scava, la terra si
+# muove sotto il pavimento verso chi gioca, si ferma e trema, poi esce di colpo) e la frenesia (firma: ulula a testa
+# all'indietro con gli occhi accesi, poi tre balzi di fila; l'ultimo morde forte).
+
+func sotto_terra() -> bool:
+	return _tana_fase in ["sotto", "avviso"]
+
+
+func _mosse_del_ghoul(g: Giocatore, dx: float, dy: float, distanza: float, pronto: bool) -> bool:
+	if not pronto:
+		return false
+	if ha_mossa("frenesia") and _t_firma <= 0.0 and distanza > 60.0 and distanza < 200.0 and absf(dy) < 40.0 and _caso.randf() < 0.04:
+		_inizia_frenesia()
+		return true
+	if ha_mossa("tana") and _t_tana_attesa <= 0.0 and distanza > 90.0 and distanza < 260.0 and absf(dy) < 30.0 and _caso.randf() < 0.02:
+		_inizia_tana()
+		return true
+	if ha_mossa("artigliata") and distanza <= 40.0 and absf(dy) < 30.0:
+		_inizia_attacco(false, false, false, "artigliata")
+		return true
+	return false
+
+
+func _secondo_artiglio_colpisce(g: Giocatore, dati_m: Dictionary) -> void:
+	# Il secondo artiglio prende chi ha schivato il primo arretrando: prima un passo avanti.
+	var sec: Array = dati_m.get("secondo", [])
+	if sec.size() == 2 and _t_stato > float(sec[0]) - 0.1 and _t_stato < float(sec[0]) and not (is_on_wall() or _vuoto_davanti()):
+		velocity.x = verso * 140.0
+	if g == null or _secondo_artiglio or sec.size() != 2 or _t_stato < float(sec[0]) or _t_stato > float(sec[1]):
+		return
+	for area in _colpo.get_overlapping_areas():
+		if area.get_meta("bersaglio", null) == g:
+			_secondo_artiglio = true
+			var danno := int(dati_m.get("danno", 1))
+			if g.subisci(danno, global_position, float(dati_m.get("spinta", 150.0)), self):
+				_danno_inflitto += danno
+				_colpo_dato = true
+				Rapporto.conta("secondi_artigli")
+			return
+
+
+func _inizia_frenesia() -> void:
+	var dati_m := MosseNemici.mossa(tipo, "frenesia")
+	mossa = "frenesia"
+	_salti_frenesia = int(dati_m.get("salti", 3))
+	_segnale_dato = false
+	_in_balzo = false
+	_colpo_dato = false
+	velocity.x = 0.0
+	_t_firma = float(dati_m.get("attesa", 7.0))
+	_cambia(Stato.ATTACCO)
+	sprite.riproduci(String(dati_m.get("animazione", "ulula")), true)
+	Rapporto.conta("mossa_frenesia")
+
+
+func _frenesia(g: Giocatore) -> void:
+	velocity.x = 0.0
+	var tempi := MosseNemici.tempi(tipo, "frenesia")
+	if not _segnale_dato:
+		# Il segnale: ulula a testa all'indietro, gli occhi si accendono (senza luci: si legge anche al buio).
+		_segnale_dato = true
+		Suoni.suona("ruggito", global_position, -2.0, 1.35)
+		Suoni.suona("frenesia", global_position)   # solo didascalia
+		var occhi := Rettangoli.new()   # due punti rossi negli occhi, che lampeggiano
+		occhi.material = Catena.materiale()
+		occhi.aggiungi(Rect2(-1.5, -0.5, 1.0, 1.0), Color(1.0, 0.3, 0.2))
+		occhi.aggiungi(Rect2(0.5, -0.5, 1.0, 1.0), Color(1.0, 0.3, 0.2))
+		occhi.position = Vector2(verso * 1.0, -TESTA["saltatore"] + 2.0)
+		occhi.z_index = 3
+		add_child(occhi)
+		var tw := occhi.create_tween().set_loops(3)
+		tw.tween_property(occhi, "modulate:a", 0.3, float(tempi[0]) / 6.0)
+		tw.tween_property(occhi, "modulate:a", 1.0, float(tempi[0]) / 6.0)
+		get_tree().create_timer(float(tempi[0])).timeout.connect(occhi.queue_free)
+		Effetti.scoppio(get_parent(), global_position + Vector2(0.0, -38.0), Color(0.85, 0.8, 0.75, 0.6), 10, 50.0, 0.5, -20.0, false, 1.6)
+	if _t_stato >= float(tempi[0]):
+		if g != null:
+			verso = 1 if g.global_position.x > global_position.x else -1
+		_inizia_balzo(g, false)
+
+
+func _inizia_tana() -> void:
+	_tana_fase = "scava"
+	_t_tana = 0.0
+	velocity.x = 0.0
+	sprite.riproduci(String(MosseNemici.mossa(tipo, "tana").get("animazione", "scava")), true)
+	Suoni.suona("crollo", global_position, -12.0, 1.5)
+	Suoni.suona("tana", global_position)   # solo didascalia
+	Rapporto.conta("mossa_tana")
+
+
+func _annulla_tana() -> void:
+	_tana_fase = ""
+	tana_punto = Vector2.INF
+	sprite.scale = sprite.scala_base
+	sprite.visible = true
+	_ombra.visible = true
+	if _strati_tana != 0:
+		collision_layer = _strati_tana
+		_strati_tana = 0
+	_bersaglio.set_deferred("monitorable", true)
+	if is_instance_valid(_tumulo):
+		_tumulo.queue_free()
+	_tumulo = null
+
+
+func _tana(delta: float) -> void:
+	var dati_m := MosseNemici.mossa(tipo, "tana")
+	if _tana_fase == "scava" and stato in [Stato.COLPITO, Stato.MORTO]:
+		_annulla_tana()   # colpito mentre scavava: resta fuori
+		return
+	_t_tana += delta
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	match _tana_fase:
+		"scava":
+			velocity.x = 0.0
+			var scava := float(dati_m.get("scava", 0.4))
+			var k := clampf((_t_tana - 0.12) / (scava - 0.12), 0.0, 1.0)
+			sprite.scale = Vector2(sprite.scala_base.x, sprite.scala_base.y * (1.0 - 0.92 * k))   # affonda nel pavimento
+			if fmod(_t_tana, 0.1) < delta:
+				Effetti.scoppio(get_parent(), global_position + Vector2(0.0, -2.0), Color(0.4, 0.34, 0.3, 0.9), 6, 60.0, 0.4, 260.0, false, 1.4, Vector2.UP, 70.0)
+			if _t_tana >= scava:
+				sprite.visible = false
+				_ombra.visible = false
+				_bersaglio.set_deferred("monitorable", false)
+				_strati_tana = collision_layer
+				collision_layer = 0
+				_tumulo = _crea_tumulo()
+				_tana_fase = "sotto"
+				_t_tana = 0.0
+		"sotto":
+			velocity.x = 0.0
+			if g != null:
+				var dx := g.global_position.x - global_position.x
+				var passo := signf(dx) * minf(absf(dx), float(dati_m.get("velocita", 150.0)) * delta)
+				var dopo := _pavimento_sotto(global_position + Vector2(passo + signf(dx) * 6.0, 0.0))
+				var muro := PhysicsRayQueryParameters2D.create(global_position + Vector2(0.0, -6.0), global_position + Vector2(passo + signf(dx) * 8.0, -6.0), Effetti.S_MONDO)
+				if dopo != Vector2.INF and absf(dopo.y - global_position.y) < 6.0 and get_world_2d().direct_space_state.intersect_ray(muro).is_empty():
+					global_position.x += passo   # sotto il pavimento, solo dove il pavimento continua
+				if absf(dx) < 8.0:
+					_t_tana = maxf(_t_tana, float(dati_m.get("sotto", 1.4)))
+			if is_instance_valid(_tumulo):
+				_tumulo.global_position = global_position
+				_tumulo.rotation = sin(_t_tana * 30.0) * 0.06
+			if fmod(_t_tana, 0.08) < delta:
+				Effetti.scoppio(get_parent(), global_position + Vector2(0.0, -3.0), Color(0.5, 0.44, 0.38, 0.9), 6, 50.0, 0.4, 260.0, false, 1.6, Vector2.UP, 60.0)
+			if _t_tana >= float(dati_m.get("sotto", 1.4)):
+				_tana_fase = "avviso"
+				_t_tana = 0.0
+				tana_punto = global_position
+				Suoni.suona("crepa", global_position, -6.0, 0.8)
+		"avviso":
+			# Si ferma e trema, la terra si alza: si ha il tempo di spostarsi.
+			velocity.x = 0.0
+			if is_instance_valid(_tumulo):
+				_tumulo.scale = Vector2(1.0 + 0.15 * sin(_t_tana * 50.0), 1.0 + _t_tana * 1.2)
+				_tumulo.position.x = global_position.x + sin(_t_tana * 70.0) * 1.0
+			if fmod(_t_tana, 0.08) < delta:
+				Effetti.scoppio(get_parent(), global_position + Vector2(0.0, -3.0), Color(0.5, 0.44, 0.38, 0.9), 5, 70.0, 0.3, 260.0, false, 1.0, Vector2.UP, 40.0)
+			if _t_tana >= float(dati_m.get("avviso", 0.4)):
+				_erompi(g, dati_m)
+
+
+func _crea_tumulo() -> Node2D:
+	var t := Node2D.new()
+	t.z_index = 3
+	var terra := Rettangoli.new()
+	terra.material = Catena.materiale()
+	# Un dosso di terra smossa sul pavimento: scuro, col bordo chiaro e zolle (senza luci: si legge anche al buio).
+	terra.aggiungi_poligono(PackedVector2Array([Vector2(-19, 1), Vector2(-13, -5), Vector2(-5, -9), Vector2(4, -8), Vector2(12, -5), Vector2(19, 1)]), Color(0.62, 0.56, 0.5))
+	terra.aggiungi_poligono(PackedVector2Array([Vector2(-17, 1), Vector2(-12, -4), Vector2(-5, -7), Vector2(4, -7), Vector2(11, -4), Vector2(17, 1)]), Color(0.3, 0.25, 0.22))
+	terra.aggiungi_poligono(PackedVector2Array([Vector2(-3, -7), Vector2(1, -2), Vector2(-1, 1), Vector2(3, -3)]), Color(0.14, 0.11, 0.1))   # crepa
+	for k in 6:
+		terra.aggiungi(Rect2(-15.0 + k * 6.0, -4.0 - float(k % 3) * 2.0, 2.0, 2.0), Color(0.55, 0.48, 0.42))
+	t.add_child(terra)
+	t.global_position = global_position
+	get_parent().add_child(t)
+	return t
+
+
+func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
+	var colpito := false
+	var punto := global_position
+	_annulla_tana()
+	velocity = Vector2(0.0, -240.0)
+	sprite.riproduci("balzo", true)
+	_deforma(Vector2(-0.15, 0.2))
+	Effetti.scoppio(get_parent(), punto + Vector2(0.0, -4.0), Color(0.45, 0.38, 0.33, 0.95), 18, 160.0, 0.5, 380.0, false, 1.6, Vector2.UP, 50.0)
+	Suoni.suona("crollo", punto, -6.0, 1.3)
+	if g != null and absf(g.global_position.x - punto.x) < 24.0 and absf(g.global_position.y - punto.y) < 40.0:
+		if g.subisci(int(dati_m.get("danno", 2)), punto + Vector2(0.0, 20.0), float(dati_m.get("spinta", 220.0)), self):
+			colpito = true
+			_danno_inflitto += int(dati_m.get("danno", 2))
+			Rapporto.conta("colpiti_dalla_tana")
+	if g != null:
+		g.scuoti(2.5)
+	Memoria.esito_tattica(tipo, "mossa:tana", colpito)
+	_t_tana_attesa = float(dati_m.get("attesa", 6.0))
+	_t_ricarica = 0.8
+	_t_pausa = 0.5   # uscito da terra resta scoperto un attimo
+	_cambia(Stato.INSEGUE)
+

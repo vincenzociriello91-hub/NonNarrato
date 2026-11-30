@@ -95,7 +95,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    Fatta nella 0.1.60 (stanze costruite quando ci si avvicina, lontane spente, `stanze_vicine` nel profilo, FPS per stanza
    nel rapporto). Il riuso di proiettili ed effetti (pool) resta da misurare sui telefoni: si fa solo se i rapporti mostrano
    scatti quando nascono (fase 11.5).
-10. [ ] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
+10. [x] 15.5 Nemici come dati con comportamenti da comporre; segnale proprio per ogni attacco anche dei nemici normali.
    Con l'issue #16 (decisione di Vincenzo: moveset vero dei nemici umanoidi, a gradi e a tappe) la riga si fa in cinque
    tappe, una versione ciascuna, un tipo di nemico per volta: 10a Sepolto (schivata, parata, colpi a una mano, scheda dei
    nemici come dati), 10b bestione (ascia e scudo, carica di spalla), 10c mago, 10d arciere (salto indietro tirando),
@@ -113,6 +113,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    10d fatta nella 0.1.64: Balestriere (arciere) con salto indietro tirando (balza via e tira in volo), chiodi a terra
    (zona che punge, per il bot una trappola) e tiro mirato firma col filo di mira che si ferma e lampeggia; bot che salta
    o rotola quando il filo si ferma su di lui.
+   10e fatta nella 0.1.65: Ghoul (saltatore) con artigliata (due artigli, il secondo con un passo avanti), tana (scava, la
+   terra si muove sotto il pavimento verso chi gioca, trema ed esce mordendo) e frenesia firma (ululato con gli occhi
+   accesi, poi tre balzi di fila); bot che resta in movimento mentre la terra lo segue e si sposta quando trema.
+   Riga 10 completa.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono

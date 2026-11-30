@@ -26,7 +26,8 @@ const DIDASCALIE := {
 	"carica": "[un colpo si carica]", "carica_piena": "[carica piena]", "colpo_pesante": "[colpo pesante]",
 	"parata_perfetta": "[parata perfetta]", "esecuzione": "[esecuzione]", "stordito": "[nemico stordito]",
 	"ombra": "[il mago svanisce]", "colonna": "[un sigillo si accende a terra]", "chiodi": "[chiodi gettati a terra]",
-	"mira": "[il balestriere prende la mira]",
+	"mira": "[il balestriere prende la mira]", "tana": "[il ghoul scava sotto terra]",
+	"frenesia": "[il ghoul ulula]",
 }
 
 var _effetti: Array[AudioStreamPlayer2D] = []

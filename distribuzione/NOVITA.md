@@ -1,5 +1,17 @@
 # Novità di NonNarrato
 
+## 0.1 — Il Ghoul impara a combattere
+
+- **Il saltatore (il Ghoul) ha mosse nuove** che impara crescendo: l'**artigliata** (da vicino alza gli artigli e colpisce
+  due volte; il secondo artiglio fa un passo avanti per prendere chi arretra) e la **tana** (si rannicchia, sparisce sotto
+  il pavimento e un dosso di terra ti segue; quando si ferma e trema, **spostati**: un attimo dopo esce di colpo e morde).
+- **La sua mossa speciale, la frenesia**: ulula a testa all'indietro con gli occhi rossi, poi ti salta addosso tre volte di
+  fila; l'ultimo balzo morde forte. Dopo resta scoperto.
+- Artigliata dalla seconda ondata, tana dalla terza, frenesia dalla quarta (o subito, se è una nemesi con la pelle dura);
+  ne tiene due insieme e sceglie quelle che con te funzionano.
+- **Il bot impara a non farsi prendere dalla tana**: resta in movimento mentre la terra lo segue e si sposta quando trema.
+- Con il Ghoul tutti i nemici umani hanno ora le loro mosse e la loro mossa speciale.
+
 ## 0.1 — Il Balestriere impara a combattere
 
 - **L'arciere (il Balestriere incappucciato) ha mosse nuove** che impara crescendo: il **salto indietro tirando** (se gli
