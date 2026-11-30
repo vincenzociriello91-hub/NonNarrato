@@ -1,5 +1,17 @@
 # Novità di NonNarrato
 
+## 0.1 — Creature della vasca
+
+- **Nel sotterraneo ci sono creature nuove**, le prime che non hanno forma umana:
+  - il **granchio gigante** delle grotte, sulla riva est della vasca: cammina di lato e chiude le chele su chi gli sta davanti;
+  - il **pesce abissale**, nel fondo della vasca: gira con la sua lanterna accesa; se ti vede nuotare si ferma e **la
+    lanterna lampeggia**, poi scatta a morderti. Allontanati quando lampeggia;
+  - la **medusa**, vicino alla riva est: pulsa, va alla deriva e **punge chi la tocca**.
+- Pesce e medusa restano sempre nell'acqua e si vedono anche al buio, come chi nuota. Sott'acqua non si combatte ancora
+  (arriverà più avanti): si possono colpire coi tiri quando sono a tiro. Il pesce colpito a morte sale a galla.
+- **Il bot non si tuffa alla cieca**: aspetta sulla riva se il pesce sta per scattare o la medusa è vicino al punto dove
+  entra o esce.
+
 ## 0.1 — Il Ghoul impara a combattere
 
 - **Il saltatore (il Ghoul) ha mosse nuove** che impara crescendo: l'**artigliata** (da vicino alza gli artigli e colpisce

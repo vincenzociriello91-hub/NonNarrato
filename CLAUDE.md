@@ -1101,3 +1101,29 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Errore da non ripetere (0.1.65): rifare manichino o fogli mentre gira una prova di Godot la fa cadere (FiguraViva carica
   `manichino.scn` mentre viene riscritto: crash in `figura_viva.gd`). Mai toccare i file del gioco con una prova in corso.
 
+
+## Creature non umane, tappa dell'acqua (0.1.66, riga 11a, fase 15.6)
+
+- Riga 11 a tappe (scelta di Claude): 11a acquatici e granchio, 11b tentacoli e figure a più pezzi, 11c giganti e arpia.
+  Fonti verificate nella ROADMAP (riga 11). Medusa e arpia CC0 non esistono: medusa fatta a forme, arpia da comporre.
+- Modelli in `sorgenti3d/creature/` (`LICENZA.txt`): `pesce_abissale.glb` (Anglerfish, Quaternius Cute Fish Pack) e
+  `granchio.glb` (Vuena, campione CC0). `strumenti/converti_modelli.py` mette tutte le azioni dell'FBX nelle tracce NLA
+  prima di esportare: l'FBX ne lega una sola all'armatura e l'esportatore glTF teneva solo quella. I nomi delle clip nel
+  glb sono quelli delle tracce (`Swimming_Normal`, `idle`...); se manca una clip `render_sprite.gd` stampa quelle che ci sono.
+- Colori dei modelli senza texture (Anglerfish): regole `colori` con `"materiale"` e `"senza_tex": true` (tinta = colore).
+  La medusa: voce `medusa` di soli `pezzi` (campana, orlo, 12 tentacoli a due segmenti, 4 braccia) e `pose` (pulsazione).
+- `Nemico.TIPI`: `granchio` (in `CORPO_A_CORPO`, tattiche diretto/attesa in `Memoria`, portata 40: con 30 restava a 30 px,
+  fuori portata, contro il corpo di chi gioca e non attaccava mai), `pesce`, `medusa` (`ACQUATICI`). Tutti e tre in
+  `SENZA_NEMESI` (niente frasi né titoli per ora).
+- Acquatici: `_prepara_acquatico` (rettangolo d'acqua da `Stanza.acqua_in`, luce, z `Giocatore.Z_SOTT_ACQUA` e
+  `TINTA_SOTT_ACQUA`: sotto il velo dell'acqua sparivano), `_acquatico` in testa al cervello come `_pipistrello`,
+  `_resta_in_acqua` prima di `move_and_slide`, niente gravità (da morti salgono a galla e spariscono dopo 6 s), non solidi.
+  Pesce: `_assalto` "" (gira) → "mira" (`MIRA_PESCE`, la lanterna lampeggia: il suo segnale) → "scatto" → "torna",
+  `RIPOSO_PESCE`; `nuota_in(g)`, `assalto_imminente()`; lampadina `Lampadina` senza luci figlia della luce (`LANTERNA`).
+  Medusa: pulsazione `CICLO_MEDUSA`, deriva attorno a casa o verso chi nuota, puntura a contatto e `RIPOSO_MEDUSA`.
+  Esiti in `Memoria.tattiche` (`mossa:morso`, `mossa:puntura`).
+- Nel sotterraneo (`Stanza._nemici_sotto`): granchio sveglio a x 1262 (riva est), pesce a (840, 1206), medusa a (1000, 1122).
+- Bot: `_nemici_vivi()` senza tipo non dà gli acquatici (sott'acqua non si combatte ancora, riga 18); `_nuota` chiama
+  `_aspetta_le_creature` prima di tuffarsi (pesce in assalto, medusa entro 50 px da una riva; massimo 9 s; contatore
+  `attese_creature`). Il controllo del respiro nella fase `sotterraneo` conta solo i danni da annegamento.
+- Prove `_prova_creature` in `test/prova.gd`; foto con `strumenti/controllo/mosse_nemici.gd -- --tipo=creature`.

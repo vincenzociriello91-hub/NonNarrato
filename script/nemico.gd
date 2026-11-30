@@ -43,7 +43,7 @@ const TIPI := {
 	"bestione": {"foglio": "bestione", "vita": 8, "passo": 22.0, "corsa": 40.0, "vista": 190.0, "portata": 50.0},
 	"saltatore": {"foglio": "saltatore", "vita": 3, "passo": 44.0, "corsa": 88.0, "vista": 210.0, "portata": 30.0},
 	"mimic": {"foglio": "mimic", "vita": 6, "passo": 40.0, "corsa": 70.0, "vista": 240.0, "portata": 34.0},
-	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 30.0},
+	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 40.0},
 	"pesce": {"foglio": "pesce_abissale", "vita": 3, "passo": 30.0, "corsa": 165.0, "vista": 210.0, "portata": 0.0},
 	"medusa": {"foglio": "medusa", "vita": 2, "passo": 12.0, "corsa": 16.0, "vista": 120.0, "portata": 0.0},
 }
@@ -264,7 +264,7 @@ func _ready() -> void:
 		"granchio":
 			corpo = Vector2(30, 18)
 			bersaglio = Vector2(34, 22)
-			colpo = Vector2(30, 20)
+			colpo = Vector2(38, 22)   # chele larghe: arrivano a chi gli sta a contatto (a 30 px dal centro)
 		"pesce":
 			corpo = Vector2(30, 16)
 			bersaglio = Vector2(36, 22)
@@ -2588,7 +2588,9 @@ func _muori(lato: float) -> void:
 	elif tipo in ACQUATICI:
 		velocity = Vector2(lato * 30.0, -10.0)   # nell'acqua non vola via: si gira e sale a galla
 		if is_instance_valid(_lume):
-			_lume.create_tween().tween_property(_lume, "energy", 0.0, 1.2)   # la lanterna si spegne
+			var tw := _lume.create_tween().set_parallel()
+			tw.tween_property(_lume, "energy", 0.0, 1.2)   # la lanterna si spegne
+			tw.tween_property(_lume, "modulate:a", 0.0, 1.2)
 	_bersaglio.set_deferred("monitorable", false)
 	_ombra.visible = false
 	z_index = 3
@@ -3155,7 +3157,7 @@ func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
 
 # ------------------------------------------------------------------ creature dell'acqua (riga 11a, fase 15.6)
 
-const LANTERNA := Vector2(19, -11)       # punta della lanterna del pesce rispetto al centro (foglio pesce_abissale, a destra)
+const LANTERNA := Vector2(15, -9)        # punta della lanterna del pesce rispetto al centro (foglio pesce_abissale, a destra)
 const MIRA_PESCE := 0.45                 # il pesce si ferma e la lanterna lampeggia tanto prima di scattare (il suo segnale)
 const SCATTO_PESCE := 0.7                # quanto dura lo scatto
 const RIPOSO_PESCE := 2.4                # dopo un assalto torna a girare per tanto
@@ -3180,11 +3182,31 @@ func _prepara_acquatico() -> void:
 	_ombra.visible = false   # nell'acqua niente ombra sul muro
 	if ombra != null:
 		ombra.visible = false
+	# Sopra il velo dell'acqua come chi nuota (Giocatore.Z_SOTT_ACQUA), con la stessa tinta: altrimenti al buio spariscono.
+	z_index = Giocatore.Z_SOTT_ACQUA
+	sprite.self_modulate = Giocatore.TINTA_SOTT_ACQUA
 	if tipo == "pesce":
-		_lume = Effetti.luce(Color(0.95, 0.9, 0.62), 46.0, 0.85, 14.0)
+		_lume = Effetti.luce(Color(0.95, 0.9, 0.62), 52.0, 0.85, 14.0)
 		_lume.position = Vector2(LANTERNA.x * verso, LANTERNA.y)
+		# La lampadina della lanterna si vede da sola, anche lontano dalle torce: un punto chiaro senza luci.
+		var punto := Node2D.new()
+		punto.name = "Lampadina"
+		var alone := Polygon2D.new()
+		alone.polygon = Proiettile.cerchio(4.5)
+		alone.color = Color(1.0, 0.92, 0.55, 0.35)
+		var nucleo := Polygon2D.new()
+		nucleo.polygon = Proiettile.cerchio(1.8)
+		nucleo.color = Color(1.0, 0.98, 0.8)
+		var senza_luci := CanvasItemMaterial.new()
+		senza_luci.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		punto.material = senza_luci
+		alone.use_parent_material = true
+		nucleo.use_parent_material = true
+		punto.add_child(alone)
+		punto.add_child(nucleo)
+		_lume.add_child(punto)
 	else:
-		_lume = Effetti.luce(Color(0.72, 0.64, 1.0), 34.0, 0.55, 14.0)
+		_lume = Effetti.luce(Color(0.72, 0.64, 1.0), 40.0, 0.6, 14.0)
 	add_child(_lume)
 
 

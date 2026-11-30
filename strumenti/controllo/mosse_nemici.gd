@@ -54,7 +54,7 @@ func _righe_creature(stanza: Node, righe: Array) -> void:
 	# 1) granchio che si avvicina e chiude le chele; 2) pesce abissale che vede chi nuota, lampeggia e morde;
 	# 3) medusa che pulsa e punge; 4) pesce che muore e sale a galla.
 	var n := _creatura(stanza, "granchio", g.global_position + Vector2(90, 0))
-	await _riga(n, 16, righe)
+	await _riga(n, 18, righe)
 	g.position = Vector2(625, 1175)
 	(g.get("camera") as Camera2D).reset_smoothing()
 	Input.action_press("giu")

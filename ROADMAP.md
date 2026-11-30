@@ -118,6 +118,17 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    accesi, poi tre balzi di fila); bot che resta in movimento mentre la terra lo segue e si sposta quando trema.
    Riga 10 completa.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
+   A tappe (scelta di Claude, che Vincenzo può cambiare): 11a acquatici e granchio, 11b tentacoli e figure a più pezzi
+   (kraken, idra), 11c giganti e arpia. Ricerca del 30/11/2026 (10 giri, fonti CC0 con licenza letta e ossa che si
+   muovono): pesci Quaternius (Cute Fish, Animated Fish), granchio Vuena, tentacolo del Pirate Kit Quaternius, serpente
+   OpenGameArt (per l'idra), Giant Mutant OpenGameArt e Mako del Pirate Kit (giganti), Ultimate Monsters Quaternius
+   (corpi alati); medusa e arpia CC0 non esistono: medusa fatta a forme, arpia da comporre (corpo umano più ali).
+   11a fatta nella 0.1.66: granchio gigante (cammina di lato, chele), pesce abissale con la lanterna (vede chi nuota, la
+   lanterna lampeggia, poi scatta e morde) e medusa fatta a forme (pulsa, va alla deriva, punge) nella vasca del
+   sotterraneo; sopra il velo dell'acqua come chi nuota; il pesce morto sale a galla. Strada provata: FBX con più
+   animazioni (tracce NLA in `converti_modelli.py`), glb con le sue clip, forme semplici con pose. Il bot non li prende
+   come bersagli (sott'acqua non si combatte ancora, riga 18) e aspetta prima di tuffarsi se il pesce sta per scattare
+   o la medusa è vicino a una riva.
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono
    sul muro (luce di taglio o filo chiaro sulle armi, luminosità dei nemici rispetto al protagonista).
