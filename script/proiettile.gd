@@ -227,7 +227,7 @@ func _su_area(area: Area2D) -> void:
 		_materiale_colpito = "metallo"
 		_svanisci()
 		return
-	if chi is Giocatore and (chi as Giocatore).subisci(danno, global_position, 150.0, autore):
+	if chi is Giocatore and (chi as Giocatore).subisci(danno, global_position, 150.0, autore if is_instance_valid(autore) else null):   # chi ha tirato può essere già morto
 		_colpito = true
 		_materiale_colpito = "carne"
 		if tipo == "freccia" and autore == null:

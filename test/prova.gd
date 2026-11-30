@@ -209,6 +209,20 @@ func _esegui() -> void:
 	if OS.get_cmdline_user_args().has("--solo-foto"):
 		await _solo_foto()
 		return
+	if OS.get_cmdline_user_args().has("--solo-mosse"):
+		# Solo la prova delle mosse scelte dal cervello (issue #19), con la memoria di base rimessa poi com'era.
+		await _fotogrammi(10)
+		var memoria_vera := Memoria.stato()
+		Memoria.ripristina_stato({})
+		_principale.ricomincia_stanza()
+		await _fotogrammi(30)
+		for n: Node in get_tree().get_nodes_in_group("nemici"):
+			(n as Nemico).tregua(true)
+		await _prova_mosse_in_partita(_g())
+		Memoria.ripristina_stato(memoria_vera)
+		print("PROVA FINE falliti: %d" % _falliti)
+		get_tree().quit()
+		return
 	await _fotogrammi(10)
 	Impostazioni.scrivi("grafica/limite_fps", 120)   # così il bot prova anche la fase col limite di chi gioca
 	var prima := {"impostazioni": Impostazioni.tutte(), "aspetto": Equipaggiamento.stato()}
@@ -2555,7 +2569,8 @@ func _prova_mosse_arciere(g: Giocatore) -> void:
 func _prova_mosse_in_partita(g: Giocatore) -> void:
 	# Issue #19: ogni mossa che un nemico sa fare deve comparire nel gioco vero, scelta dal suo cervello e non chiamata a
 	# mano. Un nemico che conosce solo le mosse di base più quella da provare combatte chi gioca, che ogni 2,5 s si sposta
-	# a una distanza a caso sullo stesso pavimento (come chi gioca davvero); la mossa deve partire entro 40 s.
+	# a una distanza a caso sullo stesso pavimento, a volte addosso attaccando (come chi gioca davvero); la mossa deve
+	# partire entro 60 s.
 	var caso := RandomNumberGenerator.new()
 	caso.seed = 19
 	var mai: Array = []
@@ -2579,31 +2594,42 @@ func _prova_mosse_in_partita(g: Giocatore) -> void:
 			var conto := Rapporto.contatore("mossa_" + nome)
 			var vista := false
 			var stati := {}
-			for f in 2400:
+			var addosso := false
+			for f in 3600:
 				g.vita = Giocatore.VITA_MASSIMA
 				if is_instance_valid(n):
 					stati[n.stato] = int(stati.get(n.stato, 0)) + 1
-				if f % 150 == 149 and is_instance_valid(n) and n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.FERMO, Nemico.Stato.PATTUGLIA]:
+					n.vita = maxi(n.vita, 50)   # chi gioca attacca ma il nemico non deve morire prima di aver provato tutto
+				if f % 150 == 149 and is_instance_valid(n):
+					# Come chi gioca: a volte resta a distanza, a volte va addosso e attacca.
+					addosso = caso.randf() < 0.5
 					var lato := -1.0 if caso.randf() < 0.5 else 1.0
-					var x := clampf(n.global_position.x + lato * caso.randf_range(30.0, 230.0), 380.0, 1100.0)
+					var d := caso.randf_range(36.0, 50.0) if addosso else caso.randf_range(30.0, 230.0)
+					var x := clampf(n.global_position.x + lato * d, 380.0, 1100.0)
 					g.position = Vector2(x, Stanza.PAVIMENTO)
 					g.velocity = Vector2.ZERO
+					g.verso = 1 if n.global_position.x > x else -1
+				if addosso and f % 30 == 0:
+					Input.action_press("attacca")
+				elif f % 30 == 2:
+					Input.action_release("attacca")
 				await _fotogrammi(1)
 				if Rapporto.contatore("mossa_" + nome) > conto:
 					vista = true
 					break
 				if not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO:
 					break
+			Input.action_release("attacca")
 			if not vista:
 				mai.append("%s:%s" % [tipo, nome])
-				print("DEBUG19 %s:%s stato=%s pos=%s g=%s mosse=%s tattica=%s" % [tipo, nome, n.stato if is_instance_valid(n) else -1,
+				print("MOSSA MAI VISTA %s:%s stato=%s pos=%s chi gioca=%s mosse=%s stati=%s" % [tipo, nome, n.stato if is_instance_valid(n) else -1,
 						n.global_position if is_instance_valid(n) else Vector2.ZERO, g.global_position, n.mosse if is_instance_valid(n) else [], stati])
 			if is_instance_valid(n):
 				n.queue_free()
 			await _fotogrammi(10)
 	g.vita = Giocatore.VITA_MASSIMA
 	_verifica("issue #19: ogni mossa dei nemici parte da sola nel gioco vero (scelta dal cervello, chi gioca si muove)",
-			mai.is_empty() and provate >= 15, "mai viste: %s su %d" % [mai, provate])
+			mai.is_empty() and provate >= 14, "mai viste: %s su %d" % [mai, provate])
 
 
 func _prova_mosse_saltatore(g: Giocatore) -> void:

@@ -74,8 +74,19 @@ static func preferita(candidate: Array, conti: Dictionary, caso: RandomNumberGen
 		return ""
 	if caso.randf() < ESPLORAZIONE:
 		return candidate[caso.randi() % candidate.size()]
-	var migliore: String = candidate[0]
+	# Curiosità (issue #19): una mossa mai provata da questo tipo di nemico si prova presto, almeno una volta su due.
+	var nuove: Array = candidate.filter(func(nome: String) -> bool: return int((conti.get("mossa:" + nome, [0, 0]) as Array)[0]) == 0)
+	if not nuove.is_empty() and nuove.size() < candidate.size() and caso.randf() < 0.5:
+		return nuove[caso.randi() % nuove.size()]
+	# A parità (per esempio mai provate) una a caso fra le migliori: prima vinceva sempre la prima dell'elenco e le mosse
+	# nuove non comparivano mai (issue #19).
+	var migliori: Array = []
+	var meglio := -1.0
 	for nome: String in candidate:
-		if riuscita(conti, nome) > riuscita(conti, migliore):
-			migliore = nome
-	return migliore
+		var r := riuscita(conti, nome)
+		if r > meglio + 0.0001:
+			meglio = r
+			migliori = [nome]
+		elif absf(r - meglio) <= 0.0001:
+			migliori.append(nome)
+	return migliori[caso.randi() % migliori.size()]

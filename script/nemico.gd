@@ -753,7 +753,7 @@ func _physics_process(delta: float) -> void:
 				if _t_stato >= sprite.durata("risveglio"):
 					_bersaglio.set_deferred("monitorable", true)
 					_ombra.visible = true
-					_cambia(Stato.INSEGUE)
+					_cambia(Stato.FERMO if tipo in TIRATORI else Stato.INSEGUE)   # issue #19: il tiratore svegliato tira
 			Stato.PATTUGLIA:
 				_pattuglia(visto or sentito)
 			Stato.FERMO:
@@ -946,6 +946,10 @@ func _scegli_tattica() -> void:
 
 
 func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> void:
+	if tipo in TIRATORI:
+		# Issue #19: un mago o un balestriere che finiva qui (svegliato dal sonno) inseguiva a piedi e non tirava più.
+		_cambia(Stato.FERMO)
+		return
 	if _t_rotola > 0.0:
 		_rotola()
 		return
@@ -1021,8 +1025,10 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		return
 
 	# Difesa: se attacchi da vicino, a volte balza indietro (di più se ha imparato che attacchi per primo).
+	# Issue #19: anche mentre si riprende dal suo colpo (prima solo a ricarica finita, e allora attaccava subito: non si
+	# difendeva quasi mai e la rotolata non compariva).
 	if tipo == "scheletro" and g.attacco_in_carica() and distanza < 46.0 \
-			and is_on_floor() and _t_ricarica <= 0.0 and _t_pausa <= 0.0:
+			and is_on_floor() and _t_pausa <= 0.0:
 		var p := 0.12 + 0.12 * potere + (0.3 if nemesi.get("lezione", "") == "arretra" else 0.0)
 		if _caso.randf() < p:
 			var scelta := "schivata"
@@ -1051,7 +1057,7 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 	# Mossa firma (stoccata): da un passo e mezzo, quando ha funzionato più spesso; ci ripensa ogni 2,5 s.
 	if pronto and ha_mossa("stoccata") and _t_firma <= 0.0:
 		var allungo := float(MosseNemici.mossa(tipo, "stoccata").get("portata", 30.0))
-		if distanza > portata + 10.0 and distanza < portata + allungo + 40.0:
+		if distanza > portata + 4.0 and distanza < portata + allungo + 60.0:   # issue #19: finestra più larga (si vedeva di rado)
 			_t_firma = float(MosseNemici.mossa(tipo, "stoccata").get("attesa", 2.5))
 			# Issue #19 (gioco difficile come i Souls): la dose della 0.1.67 (0,2 + 0,35 e 4,5 s) è tolta.
 			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):
@@ -2989,13 +2995,14 @@ func sotto_terra() -> bool:
 
 
 func _mosse_del_ghoul(g: Giocatore, dx: float, dy: float, distanza: float, pronto: bool) -> bool:
+	# Tana: anche mentre si riprende da un balzo (issue #19: a ricarica finita era quasi sempre già addosso e non scavava mai).
+	if ha_mossa("tana") and _t_tana_attesa <= 0.0 and distanza > 90.0 and distanza < 260.0 and absf(dy) < 30.0 and _caso.randf() < 0.04:
+		_inizia_tana()
+		return true
 	if not pronto:
 		return false
 	if ha_mossa("frenesia") and _t_firma <= 0.0 and distanza > 60.0 and distanza < 200.0 and absf(dy) < 40.0 and _caso.randf() < 0.04:
 		_inizia_frenesia()
-		return true
-	if ha_mossa("tana") and _t_tana_attesa <= 0.0 and distanza > 90.0 and distanza < 260.0 and absf(dy) < 30.0 and _caso.randf() < 0.02:
-		_inizia_tana()
 		return true
 	if ha_mossa("artigliata") and distanza <= 40.0 and absf(dy) < 30.0:
 		_inizia_attacco(false, false, false, "artigliata")
