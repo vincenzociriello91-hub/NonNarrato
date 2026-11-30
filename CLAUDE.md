@@ -26,6 +26,9 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   la Odin è di nuovo inclusa. A ogni versione la chat di dialogo aggiorna l'app sulla Odin, fa girare il bot e passa il
   rapporto con un'issue; i rapporti sono anche su Drive in `Odin2_report/NonNarrato` (`odin_rapporto_AAAAMMGG_HHMMSS.json`)
   e si leggono come quelli del Pixel.
+- Decisione di Vincenzo (30/11/2026, sostituisce in parte quella del 29/11): "Non fare più prove sulla Odin". Claude non
+  installa l'app, non lancia il bot e non fa nessuna prova sulla Odin (né col connettore né con gli script a distanza).
+  Se arrivano rapporti della Odin (issue o Drive) si leggono come dati, ma non si chiedono e non si aspettano.
 - Revisione esterna (Vincenzo, 29/11/2026, issue #9): dopo ogni versione un'altra IA (Gemini) rivede le modifiche e i punti
   arrivano in un'issue. Lezione: una prova non deve ripetere la stessa logica del codice che controlla (altrimenti non può
   mai fallire).
@@ -155,7 +158,8 @@ bot ucciso più volte fra x 740 e 760 da scheletro@640,480 veterano e dal mago, 
 e spuntoni), punto di stacco di pavimento>p4 e pavimento>terrazza che oscilla di ±18 px (lezioni contraddittorie del
 navigatore), "il forziere ridà le frecce finite" falso nella partita libera. 0.1.42: solo rapporti brevi, senza errori.
 
-Prova a distanza sulla Odin (solo se la batteria non è bassa; poi chiudere il gioco e rispegnere lo schermo):
+Prova a distanza sulla Odin (NON PIÙ: Vincenzo, 30/11/2026, "Non fare più prove sulla Odin"; resta solo come promemoria
+di com'era; solo se la batteria non è bassa; poi chiudere il gioco e rispegnere lo schermo):
 `curl` dell'APK in `/data/local/tmp`, `pm install -r`, `am start -n com.vincenzo.nonnarrato/com.godot.game.GodotApp`,
 `input keyevent`/`input tap`/`input swipe` per i comandi, foto con `odin_schermo`, rapporto in Download,
 `am force-stop com.vincenzo.nonnarrato`, `input keyevent 223`.
