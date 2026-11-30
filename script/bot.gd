@@ -4529,8 +4529,8 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 		var prima := _posti_vivi()
 		await _sicurezza(raggio, true)
 		for id: String in prima:
-			var n: Nemico = prima[id]
-			if not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO:
+			var n: Variant = prima[id]   # non tipizzato: chi è morto e già liberato non si può assegnare a un Nemico
+			if not is_instance_valid(n) or (n as Nemico).stato == Nemico.Stato.MORTO:
 				_caduti_prova[id] = true
 		var colpi := Rapporto.contatore("colpi_subiti")
 		var morti := Rapporto.contatore("morti")
