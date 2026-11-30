@@ -1052,8 +1052,9 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 	if pronto and ha_mossa("stoccata") and _t_firma <= 0.0:
 		var allungo := float(MosseNemici.mossa(tipo, "stoccata").get("portata", 30.0))
 		if distanza > portata + 10.0 and distanza < portata + allungo + 40.0:
-			_t_firma = float(MosseNemici.mossa(tipo, "stoccata").get("attesa", 4.5))   # issue #17: prima 2,5 s, troppo spesso
-			if _caso.randf() < 0.2 + 0.35 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):   # issue #17: prima 0,3 + 0,5
+			_t_firma = float(MosseNemici.mossa(tipo, "stoccata").get("attesa", 2.5))
+			# Issue #19 (gioco difficile come i Souls): la dose della 0.1.67 (0,2 + 0,35 e 4,5 s) è tolta.
+			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):
 				_inizia_attacco(false, false, false, "stoccata")
 				return
 	# Bestione: colpo di scudo a chi gli sta addosso; mazzata a terra (firma) quando sei a portata dell'onda.
@@ -1962,8 +1963,8 @@ func _mossa_del_mago(g: Giocatore, dx: float, dy: float) -> String:
 		candidate.append("colonna")
 	if ha_mossa("sfera_cercante") and not is_instance_valid(_cercante) and _t_vivo >= _cercante_pronta:
 		candidate.append("sfera_cercante")
-	if candidate.size() == 1 or _caso.randf() < 0.55:
-		return base   # issue #17: le sfere di base restano la scelta più comune (la sfera che insegue era usata 44-67 volte a partita)
+	if candidate.size() == 1 or _caso.randf() < 0.4:
+		return base   # issue #19: niente più dose (la 0.1.67 la abbassava al 45%)
 	if candidate.has("colonna") and _caso.randf() < 0.5:
 		return "colonna"   # la firma, quando c'è l'occasione (prima vinceva sempre la sfera che insegue: colonna usata 1 volta su 15)
 	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso)
@@ -2143,7 +2144,7 @@ func _lancia_cercante(g: Giocatore) -> void:
 	colpo.durata = float(dati_m.get("durata", 4.0))
 	colpo.danno = int(dati_m.get("danno", 1))
 	colpo.autore = self
-	_cercante_pronta = _t_vivo + float(dati_m.get("attesa", 6.0)) + float(dati_m.get("durata", 3.2))
+	_cercante_pronta = _t_vivo + float(dati_m.get("attesa", 0.0)) + float(dati_m.get("durata", 3.2))
 	colpo.tattica = "cercante"
 	get_parent().add_child(colpo)
 	_cercante = colpo

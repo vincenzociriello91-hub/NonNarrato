@@ -239,7 +239,7 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
 
 ## Armi vere, nemici più duri, nemesi, ondate (0.1.15)
 
-- Decisione di Vincenzo (26/11/2026): bot e nemici "intelligenti alla Minecraft"; ogni arma (anche da mischia) con i suoi attacchi; nemici con un equilibrio "avvincente"; il bot non si fa più uccidere apposta; quattro ondate in cui i caduti tornano con l'esperienza accumulata, per vedere il sistema crescere nei mesi; il combattimento si fa adesso (cambia la vecchia decisione "combattimento per ultimo").
+- Decisione di Vincenzo (26/11/2026): bot e nemici "intelligenti alla Minecraft"; ogni arma (anche da mischia) con i suoi attacchi; nemici con un equilibrio "avvincente" (superato dall'issue #19 del 30/11/2026: gioco difficile e punitivo come i Souls, vedi "Difficile ma giusto"); il bot non si fa più uccidere apposta; quattro ondate in cui i caduti tornano con l'esperienza accumulata, per vedere il sistema crescere nei mesi; il combattimento si fa adesso (cambia la vecchia decisione "combattimento per ultimo").
 - `script/armi.gd`: famiglie (spada, ascia, pugnale, spadone, bipenne, bastone, bacchetta, mani_nude), colpi {d, t, da, a, p, h, passo, spinta, rompe, stordisce}, doti (alle_spalle, magia_costo/ricarica/veloce); mano sinistra scudo (stato `PARATA`, `sta_parando`) o doppia (colpo in più, ×0,85). Il giocatore passa a `Nemico.subisci(..., "mischia", {famiglia, rompe, stordisce})`.
 - Tiri: magia caricata (`raggio_esplosione`, `Proiettile._esplodi` statica e chiamata dopo), dardi a raffica, arco da caricare (`perfora`). Il consumo avviene quando il colpo parte (`_spara`).
 - Nemici: vita più alta; `_chiama_compagni` (richiamo 200 px), `_accerchia` (passa dall'altra parte), `_posto_per_attaccare` (max 2-3 in attacco), combo (scheletro +1, bestione +2), `_reagisci_al_colpo` (parata dello scheletro, passo indietro contro armi lente), `barcolla`. Lezioni d'arma in `Memoria.lezione_arma()`.
@@ -1145,14 +1145,28 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   entro 240 px, il pipistrello in volo entro 220, i tiratori solo sullo stesso piano (|dy| < 50) entro 300. Inseguire i
   maghi irraggiungibili sotto le loro sfere era peggio (prima misura: 110 colpi su 193 dal mago). Le prove tecniche
   restano su `_minaccia()` com'era. Contro la sfera che insegue (gruppo `sfere_cercanti`) la difesa è sempre "colpisci".
-- Mago: sfera che insegue scelta solo nel 45% dei casi in cui è possibile, `attesa` 6 s dopo la sua durata
-  (`_cercante_pronta`), velocità 80, virata 1,2, durata 3; colonna scelta nel 50% quando possibile. Sepolto: stoccata
-  con `attesa` 4,5 s e probabilità 0,2 + 0,35 × riuscita. Arciere: tiro mirato nel 50% quando possibile; chiodi anche
-  dall'alto (`_punto_chiodi`: sul pavimento di chi gioca se è più in basso).
+- Mago: colonna scelta nel 50% quando possibile. Arciere: tiro mirato nel 50% quando possibile; chiodi anche dall'alto
+  (`_punto_chiodi`: sul pavimento di chi gioca se è più in basso). La dose della sfera che insegue e della stoccata
+  (più lente e più rare) è stata tolta nella 0.1.69 per l'issue #19: i nemici non si rendono più facili.
 - Rapporto: `Giocatore.subisci` legge il meta `modo_colpo` (i chiodi lo mettono: `modo` "chiodi"); `Nemico._ready`
   conta `sbloccata_<mossa>`; `bot.partita.mosse_nemici` = {mossa: {sbloccata, usata}}; `Rapporto.chiavi_contatori()`.
 - Misurare l'equilibrio con la cartella dei dati pulita (script `pulita_*` con `--fasi=partita`): la memoria vera non si
   azzera mai e cresce a ogni morte del bot, quindi due giri di fila con la memoria vera non sono confrontabili.
+
+## Difficile ma giusto, come i Souls (regola di Vincenzo, 30/11/2026, issue #19)
+
+- Il gioco deve essere difficile e punitivo, stile Dark Souls ed Elden Ring. Le morti frequenti del bot non sono un
+  difetto: i nemici non si rendono più facili (mosse, danni, tetti e sblocchi restano come sono, o diventano più duri).
+  Le morti del bot si leggono come misura della difficoltà, non come errore da azzerare.
+- Il bot deve morire perché i nemici sono forti, non perché li ignora: si guarda intorno durante gli enigmi, si ritira o
+  aspetta quando i nemici sono più d'uno, tiene conto dei tiri da lontano.
+- Ogni mossa che un nemico sa fare deve vedersi in una partita normale (veterani fino al livello 7): prova
+  `_prova_mosse_in_partita` (il cervello la sceglie da solo mentre chi gioca si muove).
+- Al posto dell'"equilibrio", a ogni versione si controlla che sia giusto: ogni colpo forte si vede arrivare con un segnale
+  leggibile anche al buio, nella nebbia e sott'acqua; ogni colpo si può evitare (schivata, rotolata, salto, parata) e dopo
+  le mosse forti il nemico resta scoperto; niente danni da cose fuori schermo che non si vedono né si sentono; la morte
+  insegna qualcosa (chi gioca capisce cosa l'ha ucciso). La modalità che aiuta (accessibilità, ROADMAP 5.4) resta per chi
+  la sceglie.
 
 ## Figure a più pezzi: kraken e idra (0.1.68, riga 11b, fase 15.6)
 

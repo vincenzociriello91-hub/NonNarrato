@@ -2146,6 +2146,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mosse_mago(g)
 	await _prova_mosse_arciere(g)
 	await _prova_mosse_saltatore(g)
+	await _prova_mosse_in_partita(g)
 	await _prova_creature(g)
 	await _prova_figure_composte(g)
 	Memoria.ripristina_stato(memoria)
@@ -2549,6 +2550,55 @@ func _prova_mosse_arciere(g: Giocatore) -> void:
 		await _fotogrammi(20)
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
+
+
+func _prova_mosse_in_partita(g: Giocatore) -> void:
+	# Issue #19: ogni mossa che un nemico sa fare deve comparire nel gioco vero, scelta dal suo cervello e non chiamata a
+	# mano. Un nemico che conosce solo le mosse di base più quella da provare combatte chi gioca, che ogni 2,5 s si sposta
+	# a una distanza a caso sullo stesso pavimento (come chi gioca davvero); la mossa deve partire entro 40 s.
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 19
+	var mai: Array = []
+	var provate := 0
+	for tipo: String in ["scheletro", "bestione", "mago", "arciere", "saltatore"]:
+		var mosse: Dictionary = MosseNemici.di(tipo).get("mosse", {})
+		var base: Array = []
+		for nome: String in mosse:
+			if bool((mosse[nome] as Dictionary).get("base", false)):
+				base.append(nome)
+		for nome: String in mosse:
+			if base.has(nome):
+				continue
+			provate += 1
+			await _sposta(Vector2(560, Stanza.PAVIMENTO), 1)
+			var n := _bersaglio_colpi(tipo, 140.0)
+			await _fotogrammi(2)
+			n.mosse = base + [nome]
+			n.stato = Nemico.Stato.INSEGUE
+			n.set_physics_process(true)
+			var conto := Rapporto.contatore("mossa_" + nome)
+			var vista := false
+			for f in 2400:
+				g.vita = Giocatore.VITA_MASSIMA
+				if f % 150 == 149 and is_instance_valid(n) and n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.FERMO, Nemico.Stato.PATTUGLIA]:
+					var lato := -1.0 if caso.randf() < 0.5 else 1.0
+					var x := clampf(n.global_position.x + lato * caso.randf_range(30.0, 230.0), 380.0, 1100.0)
+					g.position = Vector2(x, Stanza.PAVIMENTO)
+					g.velocity = Vector2.ZERO
+				await _fotogrammi(1)
+				if Rapporto.contatore("mossa_" + nome) > conto:
+					vista = true
+					break
+				if not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO:
+					break
+			if not vista:
+				mai.append("%s:%s" % [tipo, nome])
+			if is_instance_valid(n):
+				n.queue_free()
+			await _fotogrammi(10)
+	g.vita = Giocatore.VITA_MASSIMA
+	_verifica("issue #19: ogni mossa dei nemici parte da sola nel gioco vero (scelta dal cervello, chi gioca si muove)",
+			mai.is_empty() and provate >= 15, "mai viste: %s su %d" % [mai, provate])
 
 
 func _prova_mosse_saltatore(g: Giocatore) -> void:

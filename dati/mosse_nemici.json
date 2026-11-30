@@ -9,7 +9,7 @@
 			"parata": {"base": true, "animazione": "parata"},
 			"fendente": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "attacco2", "tempi": [0.71, 0.36, 0.5], "danno": 1, "spinta": 170},
 			"rotolata": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "rotola", "durata": 0.4, "velocita": 190},
-			"stoccata": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "combo"}, "animazione": "stoccata", "tempi": [1.25, 0.58, 0.76], "danno": 2, "spinta": 240, "carica": 0.38, "affondo": 230, "portata": 10, "attesa": 4.5}
+			"stoccata": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "combo"}, "animazione": "stoccata", "tempi": [1.25, 0.58, 0.76], "danno": 2, "spinta": 240, "carica": 0.38, "affondo": 230, "portata": 10, "attesa": 2.5}
 		}
 	},
 	"bestione": {
@@ -30,7 +30,7 @@
 			"sfera": {"base": true, "animazione": "lancia"},
 			"raffica": {"base": true, "animazione": "lancia"},
 			"passo_ombra": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "svanisce", "attesa": 4.0},
-			"sfera_cercante": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "richiamo", "tempi": [1.1, 0.8, 0.8], "punta_ferma": 0.45, "velocita": 80, "virata": 1.2, "durata": 3.0, "danno": 1, "attesa": 6.0},
+			"sfera_cercante": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "richiamo", "tempi": [1.1, 0.8, 0.8], "punta_ferma": 0.45, "velocita": 95, "virata": 2.2, "durata": 4.0, "danno": 1},
 			"colonna": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "furia"}, "animazione": "evoca", "tempi": [1.6, 1.15, 1.4], "segue": 0.45, "danno": 2, "spinta": 200, "attesa": 6.0}
 		}
 	},
