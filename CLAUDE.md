@@ -41,6 +41,11 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 4. Stamina per arrampicarsi e restare aggrappati, respiro sott'acqua. (0.1.18)
 5. Bottino: i mob deboli non lasciano niente, quelli forti lasciano consumabili secondo l'arma usata (dardi/frecce per balestra e arco, pozioni di mana per la magia) e sempre possibili pozioni di salute e stamina; pozioni di velocità; le pozioni danno un effetto di qualche secondo che si somma (più ne prendi insieme, più forte e più lungo). (0.1.19)
 6. Forzieri con oggetti a caso; alcuni sono mimic che, sconfitti, lasciano pozioni migliori; pozioni piccole, medie e grandi. (0.1.19)
+- Regola di Vincenzo (30/11/2026, "Non fermarti più"): Claude non si ferma fra un punto e l'altro della coda. Annunciare
+  il prossimo punto vuol dire cominciarlo subito, nello stesso turno: mai chiudere il turno dopo "passo al punto N" o
+  "comincio ora". Mentre una prova lunga gira in sottofondo si lavora ad altro (preparare il punto dopo, ricerca, codice
+  in disparte) e si riprende appena finisce. Ci si ferma solo per i motivi scritti (dominio bloccato, scelta di Vincenzo
+  non scritta, fonti non sicure, correzione che toglierebbe qualcosa, Mondo 1).
 - Regola di lavoro: prima di ogni lavoro grosso Claude dice impegno, modello e Ricerca, poi aspetta la parola "via".
 - "Via per tutta la coda" (Vincenzo, 28/11/2026): Claude fa i punti della coda in ordine, una versione per punto, senza
   chiedere il via a ogni punto. Dal 29/11/2026 l'ordine è la sezione "Ordine di lavoro" in testa a `ROADMAP.md`
