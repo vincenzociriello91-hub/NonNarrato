@@ -117,6 +117,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    terra si muove sotto il pavimento verso chi gioca, trema ed esce mordendo) e frenesia firma (ululato con gli occhi
    accesi, poi tre balzi di fila); bot che resta in movimento mentre la terra lo segue e si sposta quando trema.
    Riga 10 completa.
+   Issue #17 e #18 (rapporti del bot sulla Odin, 0.1.64 e 0.1.65, solo partita): morti del bot quasi raddoppiate (10-11
+   contro 6), due terzi dei colpi durante gli enigmi e da nemici che il bot non sta combattendo, Ghoul forte, pipistrello
+   ignorato durante gli enigmi, 5 mosse nuove mai viste in 25 minuti, colpi dei chiodi contati come trappole. È il punto
+   "equilibrio controllato sulle morti del bot" della riga 10 rimasto indietro: si corregge nella 0.1.67, subito dopo la
+   11a e prima della 11b.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
    A tappe (scelta di Claude, che Vincenzo può cambiare): 11a acquatici e granchio, 11b tentacoli e figure a più pezzi
    (kraken, idra), 11c giganti e arpia. Ricerca del 30/11/2026 (10 giri, fonti CC0 con licenza letta e ossa che si
