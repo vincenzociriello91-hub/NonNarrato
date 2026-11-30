@@ -771,6 +771,11 @@ func _scopri_sotto_i_tasti() -> void:
 		var o := n as Node2D
 		if o != null and o.is_visible_in_tree() and o.has_method("puo_interagire") and o.call("puo_interagire"):
 			sotto.append(principale.schermo_da_mondo(o.global_position + Vector2(0, -12)))
+	for gruppo: String in ["casse", "rompibili", "porte"]:   # revisioni 0.1.56 e 0.1.58: cassa, barile e grate sotto i tasti
+		for n: Node in get_tree().get_nodes_in_group(gruppo):
+			var o := n as Node2D
+			if o != null and o.is_visible_in_tree():
+				sotto.append(principale.schermo_da_mondo(o.global_position + Vector2(0, -12)))
 	for azione: String in _pulsanti:
 		var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton
 		if not nodo.visible:   # anche la pausa: in una salita copriva un nemico in alto a destra (revisione 0.1.58)

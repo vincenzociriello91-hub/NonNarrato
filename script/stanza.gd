@@ -1938,6 +1938,8 @@ func _sprite(nome: String, dove: Vector2, maschera: int, z: int, genitore: Node 
 	s.light_mask = maschera
 	s.z_index = z
 	s.set_process(false)
+	if nome == "muro_crepe":
+		s.flip_h = int(dove.x / RIQUADRO + dove.y / RIQUADRO) % 2 == 1   # revisione 0.1.56: la stessa crepa in due posti
 	if maschera == Effetti.L_SFONDO:
 		s.add_to_group(MURO_FONDO)   # ombre corte di muri e pilastri (materiale in _applica_profilo)
 	genitore.add_child(s)

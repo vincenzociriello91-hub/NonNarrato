@@ -176,7 +176,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    ghoul, arrampicata e appeso del protagonista. Restano fatte a mano (le pronte rendevano peggio): stoccata e parata del
    Sepolto, tutte le mosse del Boia (le pronte sono a due mani e alzano lo scudo sulla faccia), schianto del gigante, balzo,
    uscita da terra e ululato del ghoul, mosse del mago e del balestriere, issata (la pronta sposta da sola il corpo).
-12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
+12. [x] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
    A tappe (scelta di Claude, che Vincenzo può cambiare): 12a nemici leggibili al buio (luce di taglio), 12b atmosfera
    (tinta d'accento per zona, cenere e corvi, acqua, colori più spenti, strati di fondo), 12c resti minori.
    12a fatta nella 0.1.72: luce di taglio sui nemici (filo freddo senza luci sui bordi alti della sagoma e sulle lame).
@@ -185,6 +185,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    spenti. Revisione: due Opus (5 gravi, 14 minori). Restano minori: verde del sotterraneo poco visibile, pendolo che da
    lontano sembra una ruota, messaggio della nemesi lungo sopra la scena, mantello viola del protagonista come secondo
    accento sott'acqua, strati di fondo in più (oggi solo l'abisso dietro i varchi: si rifà nel Mondo 1).
+   12c fatta nella 0.1.74: tasti a schermo trasparenti anche sopra casse, barili e grate; libri in toni caldi e spenti;
+   legno meno arancio; base delle statue squadrata e chiara; fiammelle della tavoletta più sbiadite; crepe del muro non più
+   identiche. Restano per il Mondo 1 (composizione da rifare): griglia calda sui conci vicino alle torce, sarcofago e
+   ripiano dell'ingresso dei livelli, masse di mattoni piatte; l'alone rosso squadrato non si è trovato nelle foto.
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono
    sul muro (luce di taglio o filo chiaro sulle armi, luminosità dei nemici rispetto al protagonista).
 13. [ ] 10.2 Figure: posa in ginocchio, nemici che si dissolvono in cenere, luce di taglio.

@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Rifiniture
+
+- I tasti a schermo diventano trasparenti anche sopra casse, barili e grate.
+- Libri della libreria in toni più caldi e spenti, legno meno arancio, statue su una base di pietra squadrata.
+- I segni della tavoletta dei bracieri sono più sbiaditi (si leggono ancora), le crepe del muro non sono più tutte uguali.
+
 ## 0.1 — Atmosfera
 
 - **Ogni zona ha il suo colore**: la nebbia della cripta è blu notte, quella della galleria e del salone color brace, quella

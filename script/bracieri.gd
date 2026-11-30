@@ -146,7 +146,7 @@ func _crea_tavoletta() -> void:
 				Vector2(-3, -1), Vector2(-3, -4), Vector2(-1, -3)])   # tre lingue: una fiamma, non una goccia
 		# Fiammella incisa e dipinta, con la vernice sbiadita sulla pietra (revisione 0.1.48: colori troppo accesi): il
 		# colore resta riconoscibile, ma metà è il grigio della pietra.
-		segno.color = c.lerp(Color(0.34, 0.32, 0.37), 0.45).darkened(0.15)
+		segno.color = c.lerp(Color(0.34, 0.32, 0.37), 0.58).darkened(0.18)
 		segno.material = Effetti.materiale_luminoso()
 		segno.light_mask = 0
 		segno.position = tavoletta + Vector2(-11.0 + 11.0 * i, -14.0)
