@@ -10,6 +10,7 @@ var menu: Menu
 var sogno := 1
 var bot: Bot
 var titolo: Titolo
+var dialogo: Dialogo   # riga 35: riquadro dei dialoghi e introduzione
 
 var _vista: TextureRect
 var _filtro: ColorRect
@@ -119,6 +120,8 @@ func _ready() -> void:
 	titolo.bot.connect(avvia_bot)
 	titolo.esci.connect(func() -> void: get_tree().quit())
 	add_child(titolo)
+	dialogo = Dialogo.new()
+	add_child(dialogo)
 	if Partita.esiste():
 		sogno = int(Partita.dati.get("sogno", 1))
 
@@ -194,6 +197,7 @@ func _entra(riprendi: bool) -> void:
 	tw.tween_property(_velo, "color:a", 1.0, 0.3)
 	await tw.finished
 	var frase := "Il Dormiente ti sogna."
+	var prima_volta := false   # riga 35: il primissimo sogno comincia con l'introduzione
 	if riprendi and Partita.esiste() and not bool(Partita.dati.get("completato", false)):
 		sogno = int(Partita.dati.get("sogno", 1))
 		_nuova_stanza(clampi(int(Partita.dati.get("ondata", 1)), 1, Stanza.ONDATE))
@@ -201,12 +205,15 @@ func _entra(riprendi: bool) -> void:
 		frase = "Il Dormiente ti sogna ancora."
 	else:
 		# Nuovo sogno (o quello salvato era già finito): come rinascere, i nemici ricordano.
+		prima_volta = not Partita.esiste() and Memoria.sogni == 0 and not Dispositivo.bot_attivo and not Dispositivo.in_prova
 		if Partita.esiste() or Memoria.sogni > 0:
 			sogno = int(Partita.dati.get("sogno", Memoria.sogni)) + 1
 			Memoria.nuovo_sogno()
 		else:
 			sogno = 1
 		_nuova_stanza()
+	if prima_volta:
+		await dialogo.introduzione()
 	Rapporto.evento("partita", {"riprende": riprendi, "sogno": sogno, "ondata": stanza.ondata})
 	get_tree().paused = false
 	hud.visible = true
@@ -218,6 +225,8 @@ func _entra(riprendi: bool) -> void:
 	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
 	hud.messaggio(frase, 2.4)
 	await tw2.finished
+	if prima_volta:
+		await dialogo.mostra(Dialogo.dialogo("primo_risveglio"))
 	_in_transizione = false
 
 

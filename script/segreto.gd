@@ -116,7 +116,7 @@ func interagisci(_g: Node) -> void:
 				arena.comincia()
 				Rapporto.conta("sfide_cominciate")
 			else:
-				get_tree().call_group("hud", "messaggio", testo, 4.0, true)
+				get_tree().call_group("dialogo", "mostra", [Dialogo.riga_incisione(testo)])
 				Rapporto.conta("indizi_letti")
 		"frammento":
 			Crescita.prendi_sigillo(sigillo)

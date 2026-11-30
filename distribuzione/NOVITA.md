@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — La storia comincia
+
+- **Introduzione**: al primo sogno, poche pagine sul nero raccontano chi sei e chi dorme sotto le leggende.
+- **Dialoghi da leggere**: un riquadro con il nome di chi parla e un verso al posto della voce. Un tocco
+  finisce la frase, il secondo passa alla prossima. La velocità del testo si cambia nel menu (scheda Gioco).
+- **Le incisioni** sulle lapidi ora si leggono con calma nello stesso riquadro.
+
 ## 0.1 — Il sogno si racconta
 
 - **Quando cadi** leggi com'è andato il sogno: quanto è durato, quanti nemici, chi ti ha preso, cosa hanno capito.

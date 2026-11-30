@@ -2248,6 +2248,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_penitenza(g)
 	await _prova_segreti(g)
 	await _prova_sogno()
+	await _prova_dialoghi(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -6366,3 +6367,89 @@ func _prova_sogno() -> void:
 	Crescita.salva()
 	_verifica("sogno: meteo diversi fra i sogni (sereno nelle prove), il Dormiente si agita col tempo, le statistiche e il diario",
 			vari and sereno_in_prova and ag and testo.contains("Ti ha preso: il Sepolto") and resta, "meteo %s, testo %s" % [meteo.keys(), testo])
+
+
+func _prova_dialoghi(g: Giocatore) -> void:
+	# Riga 35: testi della storia, riquadro dei dialoghi (testo che scorre, pausa, tocchi), introduzione, incisioni.
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	_verifica("dialoghi: il riquadro esiste", d != null)
+	if d == null:
+		return
+	var pagine := Dialogo.pagine_introduzione()
+	var righe := Dialogo.dialogo("primo_risveglio")
+	var complete := righe.size() >= 2
+	for r: Variant in righe:
+		complete = complete and r is Dictionary and String(r.get("chi", "")) != "" and String(r.get("testo", "")) != "" \
+				and Suoni.ha_suono(String(r.get("verso", "")))
+	var nomina := " ".join(pagine).contains("Dormiente") and " ".join(pagine).contains("Non Narrato")
+	_verifica("dialoghi: introduzione (almeno 5 pagine, nomina il Dormiente e il Non Narrato) e primo risveglio con chi, testo e verso",
+			pagine.size() >= 5 and nomina and complete and Suoni.ha_suono("pagina") and Suoni.ha_suono("verso_incisione"),
+			"pagine %d, righe %d" % [pagine.size(), righe.size()])
+	g.position = Vector2(400, 400)
+	await _fotogrammi(10)
+	# Col bot e nelle prove le righe vanno da sole, senza fermare il gioco.
+	var prima := d.righe_mostrate
+	d.mostra(righe)
+	await _fotogrammi(2)
+	var non_ferma := d.in_corso() and not get_tree().paused
+	var attesa := 0
+	while d.in_corso() and attesa < 900:
+		await _fotogrammi(1)
+		attesa += 1
+	_verifica("dialoghi: nelle prove le righe vanno avanti da sole senza fermare il gioco",
+			non_ferma and not d.in_corso() and d.righe_mostrate - prima == righe.size(), "fotogrammi %d" % attesa)
+	# Con chi gioca: gioco fermo, il testo scorre, un tocco finisce la riga, il secondo passa alla prossima.
+	Impostazioni.scrivi("gioco/velocita_testo", 1.0)
+	d.forza_attesa = true
+	d.mostra([{"chi": "Voce sotto la pietra", "testo": "Le ossa di questa cripta ricordano chi le ha battute.", "verso": "verso_voce"},
+			Dialogo.riga_incisione("Chi scende senza luce torna senza nome.")])
+	await _fotogrammi(6)
+	var fermo := get_tree().paused and d.pause_messe > 0
+	var parziale := d.testo_visibile().length()
+	var scorre := parziale > 0 and not d.riga_completa()
+	await _scatta("dialogo")
+	d.avanza()
+	var completa := d.riga_completa() and d.testo_visibile() == "Le ossa di questa cripta ricordano chi le ha battute."
+	await _fotogrammi(4)
+	var ancora: bool = d.riga_attuale().get("chi", "") == "Voce sotto la pietra"
+	d.avanza()
+	await _fotogrammi(2)
+	var incisione := String(d.riga_attuale().get("chi", "")) == "Incisione"
+	Impostazioni.scrivi("gioco/velocita_testo", 3.0)
+	await _fotogrammi(2)
+	var istantanea := d.riga_completa()
+	d.avanza()
+	await _fotogrammi(3)
+	var ripreso := not d.in_corso() and not get_tree().paused
+	Impostazioni.scrivi("gioco/velocita_testo", 1.0)
+	_verifica("dialoghi: gioco fermo, testo che scorre, primo tocco = riga intera, secondo = prossima, velocità massima = subito, poi il gioco riparte",
+			fermo and scorre and completa and ancora and incisione and istantanea and ripreso,
+			"fermo %s, scorre %s (%d), completa %s, ancora %s, incisione %s, istantanea %s, ripreso %s" % [fermo, scorre, parziale,
+			completa, ancora, incisione, istantanea, ripreso])
+	# Introduzione: pagine sul nero, una dopo l'altra.
+	d.forza_attesa = false
+	var p0 := d.pagine_mostrate
+	d.introduzione()
+	await _fotogrammi(50)
+	await _scatta("introduzione")
+	attesa = 0
+	while d.in_corso() and attesa < 1200:
+		await _fotogrammi(1)
+		attesa += 1
+	_verifica("dialoghi: l'introduzione mostra tutte le pagine e poi si chiude", d.pagine_mostrate - p0 == pagine.size() and not d.in_corso(),
+			"pagine %d di %d" % [d.pagine_mostrate - p0, pagine.size()])
+	# Le lapidi con un indizio si leggono nel riquadro.
+	var lapide := Segreto.new()
+	lapide.tipo = "lapide"
+	lapide.testo = "Prova."
+	lapide.position = g.position
+	g.get_parent().add_child(lapide)
+	await _fotogrammi(2)
+	var r0 := d.righe_mostrate
+	lapide.interagisci(g)
+	await _fotogrammi(2)
+	var letta := d.righe_mostrate == r0 + 1 and String(d.riga_attuale().get("chi", "")) == "Incisione"
+	while d.in_corso():
+		await _fotogrammi(1)
+	lapide.queue_free()
+	_verifica("dialoghi: una lapide con un indizio si legge nel riquadro", letta)

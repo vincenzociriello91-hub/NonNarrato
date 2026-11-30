@@ -356,7 +356,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    (pioggia rossa e luce che si arrossa), silenzio (la musica tace); nelle prove e col bot sempre sereno. Il Dormiente
    si agita ogni 4 minuti di sogno: il mondo trema, poi arrivano nemici strani (pallidi, più duri). Bot spettatore
    (menu: "Guarda il bot"): la partita del bot a velocità doppia con le sue scelte scritte in alto.
-35. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
+35. [x] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
+   Fatta nella 0.1.97: `Dialogo` (riquadro in basso nello stile dell'HUD, nome di chi parla, testo che scorre, un
+   tocco finisce la riga e il secondo passa alla prossima, gioco fermo mentre si legge; velocità del testo nel menu).
+   Niente voci: ogni battuta ha un verso (mormorio, pietra sfregata). Testi in `dati/testi.json`, scritti da zero:
+   introduzione a pagine sul nero al primo sogno (le leggende come ninna nanna del Dormiente, il Non Narrato che
+   rinasce) e prime parole della Voce sotto la pietra. Le lapidi con un indizio si leggono nel riquadro.
 36. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
     versione all'altra.
 37. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.

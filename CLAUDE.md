@@ -1555,3 +1555,16 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `_dormiente(delta)` (tremiti; dal livello 2 `_nemico_strano()`, meta "strano"; non nelle prove).
 - `Bot.spettatore` (menu "Guarda il bot (veloce)"): `Effetti.velocita_base()` = 2 col bot spettatore; `_concludi` lo
   spegne. Prova `_prova_sogno`.
+
+## Testi, dialoghi, introduzione (0.1.97, riga 35, fase 9.0)
+
+- `Dialogo` (`script/dialogo.gd`, CanvasLayer 19, gruppo "dialogo", figlio di Principale): `mostra(righe)` (battute
+  {chi, testo, verso}; un'altra chiamata mentre legge si mette in coda), `introduzione()` (pagine sul nero),
+  `avanza()`, `in_corso()`, `riga_attuale()`, `testo_visibile()`, `riga_completa()`. Chi gioca legge a gioco fermo
+  (`pause_messe`); col bot e nelle prove le righe vanno da sole senza pausa (`forza_attesa` = come chi gioca, per le
+  prove). Velocità `gioco/velocita_testo` (3 = subito). Tocco, Afferra, Salto, Attacca avanzano.
+- Testi in `dati/testi.json` (`Dialogo.testi()`, `dialogo(id)`, `pagine_introduzione()`, `riga_incisione(testo)`).
+  Un dialogo nuovo = una voce in "dialoghi"; ogni battuta col suo verso (suono che esiste: la prova lo controlla).
+- Introduzione e "primo_risveglio" in `Principale._entra` solo al primissimo sogno (niente salvataggio, `Memoria.sogni`
+  0, non col bot né nelle prove). Le lapidi con un indizio (`Segreto`) si leggono nel riquadro.
+- Suoni `verso_voce`, `verso_incisione`, `pagina` (`genera_suoni.py`). Prova `_prova_dialoghi`.

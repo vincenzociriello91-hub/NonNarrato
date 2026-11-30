@@ -198,6 +198,7 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_sezione(p, "Interfaccia")
 	_cursore(p, "Grandezza di vita e munizioni", "gioco/dimensione_hud", 0.7, 1.4, 0.05, "×%.2f", true)
 	_cursore(p, "Visibilità di vita e munizioni", "gioco/opacita_hud", 0.3, 1.0, 0.05, "%d%%", false, 100.0)
+	_cursore(p, "Velocità del testo dei dialoghi", "gioco/velocita_testo", 0.5, 3.0, 0.25, "×%.2f", true)
 	_sezione(p, "Crescita")
 	_info["crescita"] = _nota(p, "")
 	for chiave: String in Crescita.STATISTICHE:

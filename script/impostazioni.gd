@@ -22,6 +22,7 @@ const PREDEFINITE := {
 	"gioco/messaggi": true,              # frasi delle nemesi e messaggi della storia
 	"gioco/debug": false,
 	"gioco/dimensione_hud": -1.0,        # grandezza di vita e munizioni in alto a sinistra (-1 = consigliata)
+	"gioco/velocita_testo": 1.0,         # riga 35: velocità del testo dei dialoghi (3 = riga intera subito)
 	"gioco/opacita_hud": 1.0,            # visibilità di vita e munizioni                # schermata con FPS e dati del dispositivo (copre l'angolo: spenta di base)
 	"gioco/controlla_aggiornamenti": true,
 	# --- Schermo

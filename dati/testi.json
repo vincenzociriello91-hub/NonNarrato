@@ -1,0 +1,20 @@
+{
+	"_nota": "Riga 35 (fase 9.0): testi della storia, scritti da zero. Li legge Dialogo (script/dialogo.gd). Niente voci: ogni battuta ha un verso (suono) al posto della voce.",
+	"introduzione": [
+		"Sotto ogni racconto c'è qualcosa che dorme.",
+		"Le leggende dei popoli non nacquero per spaventare i bambini. Nacquero come una ninna nanna.",
+		"A ogni storia ripetuta una palpebra si chiude un po' di più. Così il Dormiente non si sveglia.",
+		"Ma c'è una leggenda che nessuno ha mai finito. Nessuno ne conosce la fine. Nessuno ne ricorda l'inizio.",
+		"Prende forma nei sogni del Dormiente. Muore, e il sogno la rifà.",
+		"Sei tu. Il Non Narrato.",
+		"Scendi. Ascolta le pietre. La fine, questa volta, la decidi tu."
+	],
+	"dialoghi": {
+		"primo_risveglio": [
+			{"chi": "Voce sotto la pietra", "verso": "verso_voce", "testo": "Ancora tu. La storia senza fine."},
+			{"chi": "Voce sotto la pietra", "verso": "verso_voce", "testo": "Le ossa di questa cripta ricordano chi le ha battute. Ricorderanno anche te."},
+			{"chi": "Voce sotto la pietra", "verso": "verso_voce", "testo": "Cerca i frammenti. Sono le parole che il sogno ha perso."}
+		]
+	},
+	"chi_incisione": "Incisione"
+}

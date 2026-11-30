@@ -575,6 +575,30 @@ def s_tamburo():
     battente = passa(rumore(0.05), "bandpass", [400, 1600]) * decad(0.05, 0.01) * 0.5
     return riverbero(somma(pelle, corpo, battente), 0.7, 0.22)
 
+def s_verso_voce():
+    # Riga 35: niente doppiaggio. Chi parla emette un verso: un mormorio grave di gola, senza parole.
+    n = 0.62
+    sorgente = tono(scorri(118, 96, n) * (1.0 + 0.012 * np.sin(2 * np.pi * 5.5 * t(n))), n, "sega")
+    v = somma(*[passa(sorgente, "bandpass", [f * 0.88, f * 1.12]) * peso
+                for f, peso in ((450, 1.0), (800, 0.5), (2830, 0.15))]) * inviluppo(n_(n), 0.06, 0.3)
+    fiato = passa(rumore(n), "bandpass", [500, 1500]) * inviluppo(n_(n), 0.02, 0.25) * 0.18
+    return riverbero(passa(somma(v, fiato), "lowpass", 2200), 0.5, 0.2)
+
+
+def s_verso_incisione():
+    # Riga 35: leggere un'iscrizione. Pietra sfregata e un soffio che passa nelle fessure.
+    n = 0.5
+    sfrega = banda_mobile(rumore(n), 900, 2400, 0.6) * inviluppo(n_(n), 0.03, 0.3) * 0.6
+    sotto = passa(rumore_marrone(n), "lowpass", 300) * inviluppo(n_(n), 0.05, 0.3) * 0.5
+    return riverbero(somma(sfrega, sotto), 0.6, 0.25)
+
+
+def s_pagina():
+    # Riga 35: una pagina dell'introduzione che cambia, un soffio corto e basso.
+    n = 0.4
+    return passa(banda_mobile(rumore(n), 600, 1600, 0.5) * inviluppo(n_(n), 0.08, 0.25), "lowpass", 2500) * 0.7
+
+
 # ------------------------------------------------------------------ anelli (ambiente e musica)
 
 def s_bevi():
@@ -919,6 +943,7 @@ def scrivi_ogg(nome, x, sr, livello, qualita=3):
 
 SUONI = {
     "battito": s_battito, "tamburo": s_tamburo,
+    "verso_voce": s_verso_voce, "verso_incisione": s_verso_incisione, "pagina": s_pagina,
     "passo": s_passo, "salto": s_salto, "atterra": s_atterra, "rotola": s_rotola, "schiva": s_schiva,
     "fendente": s_fendente, "colpo": s_colpo, "colpito": s_colpito, "parata": s_parata, "morte": s_morte,
     "tiro_vuoto": s_tiro_vuoto, "magia": s_magia, "carica_pronta": s_carica_pronta, "esplosione": s_esplosione,
@@ -940,7 +965,7 @@ LUNGHI = {"musica_base": (s_musica_base, 0.42), "musica_presenza": (s_musica_pre
           "musica_lotta": (s_musica_lotta, 0.42), "ambiente_cripta": (s_ambiente_cripta, 0.55),
           "ambiente_sotto": (s_ambiente_sotto, 0.55)}
 # I suoni della 0.1.43 non sono più forti di "colpo" (picco 0,62, 100 ms più rumorosi a -15,9 dB RMS).
-LIVELLI = {"carica": 0.31, "carica_piena": 0.58, "colpo_pesante": 0.43, "parata_perfetta": 0.52, "esecuzione": 0.39, "stordito": 0.46,
+LIVELLI = {"verso_voce": 0.45, "verso_incisione": 0.4, "pagina": 0.35, "carica": 0.31, "carica_piena": 0.58, "colpo_pesante": 0.43, "parata_perfetta": 0.52, "esecuzione": 0.39, "stordito": 0.46,
            "pozione_cade": 0.5, "presa": 0.5, "bolle": 0.5, "passo": 0.5, "ui_tocco": 0.5, "ui_indietro": 0.5, "tiro_vuoto": 0.5}
 
 
