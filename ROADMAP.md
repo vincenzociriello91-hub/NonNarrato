@@ -129,6 +129,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    usate nel rapporto (`bot.partita.mosse_nemici`). Partita del bot di 25 minuti: memoria pulita 4 morti e 98 colpi
    (0.1.66: 9 e 119; 0.1.54: 6 e 74), memoria cresciuta 7 morti e 118 colpi (prima delle correzioni 18-20). Tana e
    frenesia del Ghoul restano rare (richiedono distanze precise e si sbloccano tardi): normale, non un difetto.
+   Issue #19 (Vincenzo, 30/11/2026: gioco difficile e punitivo come i Souls, corregge #17 e #18): la dose della 0.1.67
+   (sfera che insegue più lenta e più rara, stoccata più rara) è tolta; le morti del bot sono la misura della difficoltà.
+   Fatto nella 0.1.69: tolta la dose; ogni mossa dei nemici parte da sola nel gioco vero (prova `_prova_mosse_in_partita`:
+   14 mosse su 14). Trovati e corretti così: mago e Balestriere svegliati dal sonno che inseguivano a piedi senza tirare,
+   mosse mai provate che non venivano mai scelte (ora curiosità e parità a caso), rotolata del Sepolto e tana del Ghoul
+   quasi impossibili, finestra stretta della stoccata, errore di un dardo in volo dopo la morte del Balestriere. Il bot si
+   guarda intorno prima degli enigmi (nemici svegli vicini, tiratori che lo vedono), si ritira se sono più d'uno con poca
+   vita e va a prendere i tiratori raggiungibili. Partita del bot con memoria pulita: 10 morti e 130 colpi (il mago ora
+   tira davvero: 44 colpi delle sue sfere).
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
    A tappe (scelta di Claude, che Vincenzo può cambiare): 11a acquatici e granchio, 11b tentacoli e figure a più pezzi
    (kraken, idra), 11c giganti e arpia. Ricerca del 30/11/2026 (10 giri, fonti CC0 con licenza letta e ossa che si
