@@ -1,0 +1,56 @@
+class_name Finale
+extends RefCounted
+# Riga 40 (fase 9.5): lo scheletro dei due finali. Il Sogno (finale normale) chiede i sigilli dei boss (mid boss e boss
+# dei mondi), Il Dormiente (finale vero) anche quelli dei boss segreti. I sigilli richiesti si leggono da dati/boss.json:
+# un boss nuovo col suo sigillo entra da solo nel conto. Finire il gioco apre il ciclo dopo (più difficile) e un aspetto.
+
+const FINALI := {"sogno": "Il Sogno", "dormiente": "Il Dormiente"}
+const VITA_PER_CICLO := 0.5     # nemici: +50% di vita a ogni ciclo
+const CORSA_PER_CICLO := 0.08
+
+
+static func sigilli_per(gradi: Array) -> Array:
+	var elenco: Array = []
+	var tutti := Boss.tutti()
+	for tipo: String in tutti:
+		var d: Dictionary = tutti[tipo]
+		if String(d.get("grado", "")) in gradi and d.has("sigillo"):
+			elenco.append(String(d["sigillo"]))
+	return elenco
+
+
+static func mancano(gradi: Array) -> Array:
+	return sigilli_per(gradi).filter(func(s: String) -> bool: return not Crescita.sigilli.has(s))
+
+
+static func disponibili() -> Array:
+	var elenco: Array = []
+	if mancano(["mid", "boss"]).is_empty():
+		elenco.append("sogno")
+		if mancano(["segreto"]).is_empty():
+			elenco.append("dormiente")
+	return elenco
+
+
+static func pagine(nome: String) -> Array:
+	var t := Dialogo.testi()
+	return ((t.get("finali", {}) as Dictionary).get(nome, []) as Array) + (t.get("titoli_di_coda", []) as Array)
+
+
+static func conclude(nome: String) -> void:
+	# Il finale è visto: si ricorda, il ciclo dopo è più difficile, il colore del finale si può indossare.
+	Crescita.carica()
+	if not Crescita.finali.has(nome):
+		Crescita.finali.append(nome)
+	Crescita.ciclo += 1
+	Crescita.salva()
+	Equipaggiamento.sblocca_colore(Equipaggiamento.COLORE_FINALE)
+	Rapporto.conta("finali_" + nome)
+
+
+static func moltiplicatore_vita() -> float:
+	return 1.0 + VITA_PER_CICLO * float(Crescita.ciclo)
+
+
+static func moltiplicatore_corsa() -> float:
+	return 1.0 + CORSA_PER_CICLO * float(Crescita.ciclo)

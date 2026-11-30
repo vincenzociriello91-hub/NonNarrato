@@ -467,6 +467,29 @@ func _togli_velo() -> void:
 	_in_transizione = false
 
 
+func finale(nome: String, al_titolo: bool = true) -> void:
+	# Riga 40: il finale scelto alla soglia: pagine sul nero, titoli di coda, poi il ciclo dopo (più duro) dal titolo.
+	if _in_transizione:
+		return
+	_in_transizione = true
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, 1.2)
+	await tw.finished
+	Rapporto.evento("finale", {"nome": nome, "sogno": sogno})
+	await dialogo.mostra_pagine(Finale.pagine(nome))
+	Finale.conclude(nome)
+	Crescita.scrivi_diario("Ho visto un finale: %s." % String(Finale.FINALI.get(nome, nome)))
+	_in_transizione = false
+	if al_titolo:
+		Partita.cancella()
+		_al_primo_livello()
+		mostra_titolo()
+	else:
+		var tw2 := create_tween()
+		tw2.tween_property(_velo, "color:a", 0.0, 0.6)
+		await tw2.finished
+
+
 func ricomincia_stanza() -> void:
 	# Stessa stanza da capo (per il bot), senza contare un nuovo sogno.
 	_nuova_stanza()

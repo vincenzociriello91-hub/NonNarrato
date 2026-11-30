@@ -2254,6 +2254,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_boss(g)
 	await _prova_boss_segreto()
 	await _prova_npc()
+	await _prova_finali()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -6776,3 +6777,62 @@ func _prova_npc() -> void:
 	Crescita.salva()
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
+
+
+func _prova_finali() -> void:
+	# Riga 40: la soglia apre i finali coi sigilli (Il Sogno coi boss, Il Dormiente anche coi segreti), le pagine del
+	# finale e i titoli di coda, il ciclo più duro, il colore del finale, il pacchetto per il cloud.
+	var crescita_vera := Crescita.stato()
+	var colori_veri: Array = Equipaggiamento.trovati.duplicate()
+	Crescita.ripristina_stato({})
+	var soglia := get_tree().get_first_node_in_group("soglie") as Soglia
+	var nessuno := Finale.disponibili().is_empty()
+	for s: String in Finale.sigilli_per(["mid", "boss"]):
+		Crescita.prendi_sigillo(s)
+	var solo_sogno := Finale.disponibili() == ["sogno"]
+	for s: String in Finale.sigilli_per(["segreto"]):
+		Crescita.prendi_sigillo(s)
+	var tutti_e_due := Finale.disponibili() == ["sogno", "dormiente"]
+	_verifica("finali: la soglia c'è; Il Sogno coi sigilli dei boss, Il Dormiente anche con quelli dei boss segreti",
+			soglia != null and nessuno and solo_sogno and tutti_e_due and not Finale.pagine("dormiente").is_empty(),
+			"sogno %s, dormiente %s" % [Finale.sigilli_per(["mid", "boss"]), Finale.sigilli_per(["segreto"])])
+	if soglia != null:
+		soglia.aggiorna()
+		var g := _g()
+		g.position = soglia.global_position + Vector2(-50, -4)
+		g.velocity = Vector2.ZERO
+		g.camera.reset_smoothing()
+		await _fotogrammi(20)
+		await _scatta("soglia")
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var p0 := d.pagine_mostrate
+	await _principale.finale("dormiente", false)
+	var pagine_ok := d.pagine_mostrate - p0 == Finale.pagine("dormiente").size()
+	var ciclo := Crescita.ciclo == 1 and Crescita.finali.has("dormiente")
+	var colore := Equipaggiamento.disponibile(Equipaggiamento.COLORE_FINALE)
+	var n := Nemico.new()
+	n.tipo = "scheletro"
+	n.position = Vector2(400, Stanza.PAVIMENTO)
+	n.add_to_group("nemici")
+	_principale.stanza.add_child(n)
+	var vita_ciclo := n._vita_massima == roundi(float(Nemico.TIPI["scheletro"]["vita"]) * Finale.moltiplicatore_vita()) or n._vita_massima > int(Nemico.TIPI["scheletro"]["vita"])
+	n.remove_from_group("nemici")
+	n.queue_free()
+	_verifica("finali: le pagine del finale e i titoli di coda, poi il ciclo dopo più duro e il colore del finale",
+			pagine_ok and ciclo and colore and vita_ciclo, "pagine %s, ciclo %s, colore %s, vita %s" % [pagine_ok, ciclo, colore, vita_ciclo])
+	var pac := Salvataggio.pacchetto()
+	var testo := JSON.stringify(pac)
+	var riletto: Variant = JSON.parse_string(testo)
+	var cartella := "user://prova_cloud"
+	var scritto := riletto is Dictionary and Salvataggio.da_pacchetto(riletto, cartella)
+	var uguale := scritto and FileAccess.file_exists(cartella.path_join("crescita.cfg")) \
+			and FileAccess.get_file_as_string(cartella.path_join("crescita.cfg")) == String((pac["file"] as Dictionary).get("crescita.cfg", ""))
+	var rifiuta := not Salvataggio.da_pacchetto({"versione": 99, "file": {}}, cartella)
+	_verifica("finali: il pacchetto per il cloud si scrive e si rilegge uguale (formato sconosciuto rifiutato)",
+			(pac["file"] as Dictionary).size() >= 2 and uguale and rifiuta and not Salvataggio.invia_al_cloud(pac),
+			"file " + str((pac["file"] as Dictionary).keys()))
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	Equipaggiamento.trovati = colori_veri
+	Equipaggiamento.call("_salva")
+	await _fotogrammi(4)

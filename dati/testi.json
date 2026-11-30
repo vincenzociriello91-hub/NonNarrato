@@ -11,10 +11,43 @@
 	],
 	"dialoghi": {
 		"primo_risveglio": [
-			{"chi": "Voce sotto la pietra", "verso": "verso_voce", "testo": "Ancora tu. La storia senza fine."},
-			{"chi": "Voce sotto la pietra", "verso": "verso_voce", "testo": "Le ossa di questa cripta ricordano chi le ha battute. Ricorderanno anche te."},
-			{"chi": "Voce sotto la pietra", "verso": "verso_voce", "testo": "Cerca i frammenti. Sono le parole che il sogno ha perso."}
+			{
+				"chi": "Voce sotto la pietra",
+				"verso": "verso_voce",
+				"testo": "Ancora tu. La storia senza fine."
+			},
+			{
+				"chi": "Voce sotto la pietra",
+				"verso": "verso_voce",
+				"testo": "Le ossa di questa cripta ricordano chi le ha battute. Ricorderanno anche te."
+			},
+			{
+				"chi": "Voce sotto la pietra",
+				"verso": "verso_voce",
+				"testo": "Cerca i frammenti. Sono le parole che il sogno ha perso."
+			}
 		]
 	},
-	"chi_incisione": "Incisione"
+	"chi_incisione": "Incisione",
+	"finali": {
+		"sogno": [
+			"Hai raccolto i sigilli. Ognuno era una storia che non voleva finire.",
+			"Il Dormiente si gira nel sonno. Le leggende tornano a cantare, una dopo l'altra.",
+			"E tu, il Non Narrato, diventi l'ultima strofa della ninna nanna.",
+			"Il sogno continua. Il Dormiente dorme. Nessuno saprà mai che c'eri.",
+			"Il Sogno. Fine."
+		],
+		"dormiente": [
+			"Hai raccolto anche i sigilli che nessuno doveva trovare.",
+			"L'occhio nella pietra si apre del tutto. Dietro, non c'è buio: c'è uno sguardo.",
+			"Il Dormiente si sveglia, e ti riconosce. Eri tu il sogno che lo teneva addormentato.",
+			"Le leggende tacciono. Per la prima volta una storia finisce davvero: la tua.",
+			"Il Dormiente. Fine."
+		]
+	},
+	"titoli_di_coda": [
+		"NonNarrato",
+		"Modelli e animazioni liberi (CC0): Quaternius, KayKit, Poly Haven, OpenGameArt, Mesh2Motion, ambientCG. Suoni: Kenney (CC0) e suoni generati.",
+		"Grazie per aver sognato fin qui. Il sogno ricomincia, più duro."
+	]
 }

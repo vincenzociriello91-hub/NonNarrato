@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — La soglia del Dormiente
+
+- **Nel salone c'è una soglia** con un occhio chiuso nella pietra. Coi sigilli dei boss si apre e puoi scegliere
+  come finisce: Il Sogno, oppure, con i sigilli dei boss segreti, Il Dormiente.
+- **Dopo un finale** il sogno ricomincia più duro, e puoi indossare il colore "Velo del Dormiente".
+
 ## 0.1 — La Velata
 
 - **Un'NPC sulla terrazza della cripta**: vende pozioni per essenza, e a chi torna spesso fa lo sconto.

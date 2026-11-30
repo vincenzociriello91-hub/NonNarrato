@@ -173,7 +173,11 @@ func mostra(righe: Array) -> void:
 
 
 func introduzione() -> void:
-	var pagine := pagine_introduzione()
+	await mostra_pagine(pagine_introduzione())
+
+
+func mostra_pagine(pagine: Array) -> void:
+	# Pagine a tutto schermo sul nero (introduzione, finali, titoli di coda).
 	if pagine.is_empty() or _attivo:
 		return
 	_comincia(pagine, true)

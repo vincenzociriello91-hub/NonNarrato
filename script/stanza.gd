@@ -553,7 +553,8 @@ func _controlla_ondate(delta: float) -> void:
 
 var _penitenza_chiamata := false
 const POSTO_PENITENZA := Vector2(720, 480)
-const POSTO_VELATA := Vector2(1165, 384)   # riga 39: sulla terrazza, lontano da casse e forzieri
+const POSTO_VELATA := Vector2(1165, 384)
+const POSTO_SOGLIA := Vector2(2600, 480)   # riga 40: nel salone   # riga 39: sulla terrazza, lontano da casse e forzieri
 const AIUTO_VELATA := 6.0                  # secondi dopo l'arrivo del mid boss
 
 
@@ -1907,6 +1908,9 @@ func _segreti_della_cripta() -> void:
 		l.testo = String(voce[3])
 		l.position = voce[2]
 		add_child(l)
+	var soglia := Soglia.new()   # riga 40: la soglia del Dormiente, dove si sceglie il finale
+	soglia.position = POSTO_SOGLIA
+	add_child(soglia)
 	var velata := Npc.new()   # riga 39: la Velata, sulla terrazza della cripta
 	velata.position = POSTO_VELATA
 	add_child(velata)

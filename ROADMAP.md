@@ -393,8 +393,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    racconta chi ti dà la caccia (le nemesi), vende cosa ha imparato la tua nemesi, insegna le magie del ramo mistico,
    dà una missione (tre Sepolti). Ricorda tutto nel suo quaderno, come i nemici: se la colpisci ricorda il tradimento
    (prezzi doppi, la missione salta). Salvata, quando arriva la Penitenza le apre la guardia.
-40. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
+40. [x] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
     dopo, predisposizione del salvataggio nel cloud.
+   Fatta nella 0.1.102: `Finale` e la soglia del Dormiente (`Soglia`, nel salone): un occhio chiuso nella pietra si apre
+   coi sigilli dei boss (Il Sogno) e, con quelli dei boss segreti, offre anche Il Dormiente (i sigilli richiesti si
+   leggono da `dati/boss.json`). Pagine del finale e titoli di coda sul nero (`dati/testi.json`), poi il ciclo dopo:
+   nemici con +50% di vita e un po' più rapidi a ogni ciclo, e il colore "Velo del Dormiente" da indossare. Salvataggio
+   nel cloud: solo il formato (`Salvataggio.pacchetto`, `da_pacchetto`) e il punto d'aggancio `invia_al_cloud`, che
+   non fa niente (tutto offline).
 41. [ ] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
 42. [ ] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
 43. [ ] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.

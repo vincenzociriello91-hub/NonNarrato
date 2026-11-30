@@ -264,6 +264,10 @@ func _ready() -> void:
 	for m: String in mosse:   # issue #17: quante volte una mossa nuova è stata sbloccata (per capire quelle mai viste)
 		if not bool((MosseNemici.mossa(tipo, m)).get("base", false)):
 			Rapporto.conta("sbloccata_" + m)
+	if Crescita.ciclo > 0 and not evocato:
+		# Riga 40: dopo un finale il sogno ricomincia più duro.
+		_dati["vita"] = roundi(float(_dati["vita"]) * Finale.moltiplicatore_vita())
+		_dati["corsa"] = float(_dati["corsa"]) * Finale.moltiplicatore_corsa()
 	vita = _dati["vita"]
 	_vita_massima = vita
 	_casa = position

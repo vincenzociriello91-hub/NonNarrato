@@ -108,9 +108,11 @@ const COLORI := {
 	"brace": ["Brace", Color(1.0, 0.5, 0.32), 1.35, 1.05],
 	"abisso": ["Abisso", Color(0.45, 0.62, 0.9), 0.9, 0.72],
 	"argento_lunare": ["Argento lunare", Color(0.9, 0.95, 1.05), 0.2, 1.32],
+	"velo_dormiente": ["Velo del Dormiente", Color(0.72, 0.62, 1.1), 0.7, 0.95],
 }
 # Colori che si ottengono solo dai forzieri d'oro, in quest'ordine.
 const DA_TROVARE: Array[String] = ["brace", "abisso", "argento_lunare"]
+const COLORE_FINALE := "velo_dormiente"   # riga 40: si indossa dopo aver visto un finale
 
 # Frammenti della storia del Dormiente, uno per forziere, in quest'ordine.
 const FRAMMENTI: Array[String] = [
@@ -178,7 +180,7 @@ func _leggi_tesori(colori_trovati: Variant, letti: Variant) -> void:
 	frammenti.clear()
 	if typeof(colori_trovati) == TYPE_ARRAY:
 		for c in colori_trovati:
-			if DA_TROVARE.has(str(c)) and not trovati.has(str(c)):
+			if (DA_TROVARE.has(str(c)) or str(c) == COLORE_FINALE) and not trovati.has(str(c)):
 				trovati.append(str(c))
 	if typeof(letti) == TYPE_ARRAY:
 		for i in letti:
@@ -247,7 +249,16 @@ func indossa(posto: String, id: String) -> void:
 
 
 func disponibile(colore: String) -> bool:
+	if colore == COLORE_FINALE:
+		return trovati.has(colore)
 	return COLORI.has(colore) and (not DA_TROVARE.has(colore) or trovati.has(colore))
+
+
+func sblocca_colore(colore: String) -> void:
+	if not trovati.has(colore):
+		trovati.append(colore)
+		_salva()
+		cambiato.emit()
 
 
 func trova_colore() -> String:

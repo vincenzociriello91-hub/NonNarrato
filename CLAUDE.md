@@ -1613,3 +1613,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   Il bot non la può tradire. Salvata: `Stanza._aiuto_della_velata` apre la guardia al mid boss dopo `AIUTO_VELATA` s.
 - `Dialogo.scegli(riga, opzioni) -> int`: pulsanti sopra il riquadro, gioco fermo; col bot e nelle prove prende
   `prossime_scelte` (o l'ultima opzione). Prova `_prova_npc`.
+
+## Finali, ciclo più duro, formato per il cloud (0.1.102, riga 40, fase 9.5)
+
+- `Finale` (`script/finale.gd`, statica): `sigilli_per(gradi)` (dai `sigillo` di `dati/boss.json`), `mancano`,
+  `disponibili()` ("sogno" coi mid boss e boss, "dormiente" anche coi segreti), `pagine(nome)` (finale + titoli di coda da
+  `dati/testi.json`), `conclude(nome)` (`Crescita.finali`, `Crescita.ciclo` + 1, `Equipaggiamento.COLORE_FINALE`).
+  Nemici del ciclo: vita × `moltiplicatore_vita()`, corsa × `moltiplicatore_corsa()` (in `Nemico._ready`, non gli evocati).
+- `Soglia` (`script/soglia.gd`, gruppo "soglie", `Stanza.POSTO_SOGLIA`): `Dialogo.scegli` fra i finali disponibili,
+  poi `Principale.finale(nome, al_titolo)` (`Dialogo.mostra_pagine`, poi titolo e partita cancellata).
+- `Salvataggio.pacchetto(cartella)` / `da_pacchetto(p, cartella)` (`FILE_CLOUD`, `VERSIONE_CLOUD`), `invia_al_cloud` =
+  punto d'aggancio vuoto. Prova `_prova_finali`.

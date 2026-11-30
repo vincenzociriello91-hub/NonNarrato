@@ -56,3 +56,42 @@ static func cancella(percorso: String) -> void:
 	for p: String in [percorso, percorso + ".bak", percorso + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+# ------------------------------------------------------------------ salvataggio nel cloud (riga 40: solo il formato)
+# Tutto ciò che un giocatore porterebbe da un telefono all'altro, in un solo pacchetto JSON. Il gioco resta offline
+# (decisione di Vincenzo): invia_al_cloud è il punto d'aggancio per un servizio futuro e oggi non fa niente.
+
+const FILE_CLOUD := ["partita.cfg", "memoria.cfg", "crescita.cfg", "equipaggiamento.cfg", "impostazioni.cfg"]
+const VERSIONE_CLOUD := 1
+
+
+static func pacchetto(cartella: String = "user://") -> Dictionary:
+	var file := {}
+	for nome: String in FILE_CLOUD:
+		var percorso := cartella.path_join(nome)
+		if FileAccess.file_exists(percorso):
+			file[nome] = FileAccess.get_file_as_string(percorso)
+	return {"versione": VERSIONE_CLOUD, "quando": int(Time.get_unix_time_from_system()), "gioco": "NonNarrato", "file": file}
+
+
+static func da_pacchetto(p: Dictionary, cartella: String = "user://") -> bool:
+	# Riscrive i file del pacchetto (scrittura sicura: prima .tmp, poi al suo posto). Formato sconosciuto = niente.
+	if int(p.get("versione", 0)) < 1 or int(p.get("versione", 0)) > VERSIONE_CLOUD or not p.get("file") is Dictionary:
+		return false
+	DirAccess.make_dir_recursive_absolute(cartella)
+	for nome: String in (p["file"] as Dictionary):
+		if not FILE_CLOUD.has(nome):
+			continue
+		var tmp := cartella.path_join(nome + ".tmp")
+		var f := FileAccess.open(tmp, FileAccess.WRITE)
+		if f == null:
+			return false
+		f.store_string(String(p["file"][nome]))
+		f.close()
+		DirAccess.rename_absolute(tmp, cartella.path_join(nome))
+	return true
+
+
+static func invia_al_cloud(_p: Dictionary) -> bool:
+	return false   # punto d'aggancio: nessun server (tutto offline)
