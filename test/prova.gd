@@ -4491,16 +4491,35 @@ func _prova_creature(g: Giocatore) -> void:
 	vita0 = g.vita
 	var punture := Rapporto.contatore("punture_medusa")
 	fuori = 0
-	Input.action_press("giu")
 	for i in 120:
+		# Chi resta accanto alla medusa (sotto i tentacoli) viene punto dopo l'avviso; chi si allontana no (vedi sotto).
+		g.global_position = medusa.global_position + Vector2(0, 30)
+		g.velocity = Vector2.ZERO
 		await _fotogrammi(1)
 		g.set("respiro", Giocatore.RESPIRO_MASSIMO)
 		if not vasca.has_point(medusa.global_position):
 			fuori += 1
-	Input.action_release("giu")
 	_verifica("creature: la medusa punge chi la tocca (una volta per volta), non è solida e resta nell'acqua",
 			vita0 - g.vita >= 1 and Rapporto.contatore("punture_medusa") > punture and not medusa.solido() and fuori == 0,
 			"vita %d -> %d, punture %d, solida %s, fuori %d" % [vita0, g.vita, Rapporto.contatore("punture_medusa") - punture, medusa.solido(), fuori])
+	# Chi si allontana durante l'avviso rosso non viene punto.
+	await _fotogrammi(90)
+	g.vita = Giocatore.VITA_MASSIMA
+	var vita_via := g.vita
+	medusa.set("_t_riposo", 0.0)
+	g.global_position = medusa.global_position + Vector2(0, 30)
+	var avvisata := false
+	for i in 60:
+		await _fotogrammi(1)
+		g.set("respiro", Giocatore.RESPIRO_MASSIMO)
+		if medusa.call("avviso_medusa") and not avvisata:
+			avvisata = true
+			g.global_position = medusa.global_position + Vector2(-110, 30)
+		if avvisata:
+			g.global_position.x = medusa.global_position.x - 110.0
+			g.velocity = Vector2.ZERO
+	_verifica("creature: chi si allontana quando la medusa si accende di rosso non viene punto", avvisata and g.vita == vita_via,
+			"avviso %s, vita %d -> %d" % [avvisata, vita_via, g.vita])
 	medusa.queue_free()
 	# Granchio: cammina verso chi gioca, chiude le chele, si ferisce e muore.
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
