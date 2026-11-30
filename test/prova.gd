@@ -6344,6 +6344,10 @@ func _prova_sogno() -> void:
 			and Sogno.agitazione(9999.0) == 3
 	var testo := Sogno.riassunto("il Sepolto")
 	# Foto: la pioggia di sangue (solo per guardarla; poi di nuovo sereno).
+	var luci_prima := {}
+	for cm: Node in _principale.stanza.get_children():
+		if cm is CanvasModulate:
+			luci_prima[cm] = (cm as CanvasModulate).color
 	Sogno.meteo = "sangue"
 	_principale.stanza.call("_meteo")
 	await _fotogrammi(60)
@@ -6351,8 +6355,9 @@ func _prova_sogno() -> void:
 	var pioggia: Node = _principale.stanza.giocatore.camera.get_node_or_null("Pioggia")
 	if pioggia != null:
 		pioggia.queue_free()
+	for cm: CanvasModulate in luci_prima:
+		cm.color = luci_prima[cm]
 	Sogno.meteo = "sereno"
-	await _principale.ricomincia_con_velo("")
 	var vera := Crescita.stato()
 	Crescita.ripristina_stato({})
 	Crescita.diario = ["Sogno 1. Prova."]
