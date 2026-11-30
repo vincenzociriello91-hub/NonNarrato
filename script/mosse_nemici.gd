@@ -42,7 +42,12 @@ static func sbloccata(dati_mossa: Dictionary, livello: int, ondata: int, capacit
 	return s.has("capacita") and capacita.has(String(s["capacita"]))
 
 
-static func riuscita(conti: Dictionary, nome: String) -> float:
+static func riuscita(conti: Dictionary, nome: String, chi: String = "") -> float:
+	# Riga 24: se il quaderno di "chi" ha una regola per la situazione di adesso (provata abbastanza), vale quella.
+	if chi != "":
+		var r: Array = Memoria.regola(chi, Memoria.situazione(), "mossa:" + nome)
+		if int(r[0]) >= Memoria.PROVE_PER_REGOLA:
+			return (1.0 + float(r[1])) / (2.0 + float(r[0]))
 	var c: Array = conti.get("mossa:" + nome, [0, 0])
 	return (1.0 + float(c[1])) / (2.0 + float(c[0]))   # mai provata: metà
 
@@ -68,7 +73,7 @@ static func attive(tipo: String, livello: int, ondata: int, capacita: Array, cas
 	return base + sbloccate
 
 
-static func preferita(candidate: Array, conti: Dictionary, caso: RandomNumberGenerator) -> String:
+static func preferita(candidate: Array, conti: Dictionary, caso: RandomNumberGenerator, chi: String = "") -> String:
 	# Fra più mosse possibili: quella che ha funzionato di più, a volte una a caso (per imparare).
 	if candidate.is_empty():
 		return ""
@@ -83,7 +88,7 @@ static func preferita(candidate: Array, conti: Dictionary, caso: RandomNumberGen
 	var migliori: Array = []
 	var meglio := -1.0
 	for nome: String in candidate:
-		var r := riuscita(conti, nome)
+		var r := riuscita(conti, nome, chi)
 		if r > meglio + 0.0001:
 			meglio = r
 			migliori = [nome]

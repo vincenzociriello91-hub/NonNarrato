@@ -2227,6 +2227,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_finti(g)
 	await _prova_arena(g)
 	await _prova_aiuto(g)
+	await _prova_quaderni()
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5834,3 +5835,34 @@ func _prova_aiuto(g: Giocatore) -> void:
 			and Dispositivo.energia_da(0, 1, 60, false) == 0 and Dispositivo.energia_da(0, 2, 5, false) == 0 \
 			and Dispositivo.energia_da(1, 1, 90, true) == 1 and Dispositivo.energia_da(0, 0, -1, false) == 0
 	_verifica("aiuto: batteria bassa senza caricatore = risparmio, la modalità prestazioni vince", e)
+
+
+func _prova_quaderni() -> void:
+	# Riga 24 (fase 6.1): le regole si scrivono per situazione e cambiano la scelta; la storia resta; tutto torna dopo
+	# un salvataggio (stato e ripristino). Su una memoria di prova (quella vera si rimette com'era).
+	var vera := Memoria.stato()
+	Memoria.ripristina_stato({})
+	Memoria.abitudini = {"rotolate": 20.0}   # chi gioca rotola spesso
+	var quando := Memoria.situazione()
+	for i in 4:
+		Memoria.esito_tattica("prova_q", "mossa:alfa", false)
+		Memoria.esito_tattica("prova_q", "mossa:beta", true)
+	var conti: Dictionary = Memoria.tattiche.get("prova_q", {})
+	var regola_letta := int(Memoria.regola("prova_q", quando, "mossa:beta")[1]) == 4
+	var caso := RandomNumberGenerator.new()
+	var scelte := {"alfa": 0, "beta": 0}
+	for i in 200:
+		caso.seed = i
+		scelte[MosseNemici.preferita(["alfa", "beta"], conti, caso, "prova_q")] += 1
+	# In un'altra situazione la regola non vale: si torna ai conti di sempre (qui uguali per le due mosse? no: anche lì beta).
+	Memoria.racconta("prova_q", {"esito": "battuto da chi gioca"})
+	var storia := (Memoria.quaderno("prova_q")["storia"] as Array).size() == 1 and int(Memoria.quaderno("prova_q")["incontri"]) == 1
+	var righe := Memoria.regole_lette("prova_q")
+	var salvato := Memoria.stato()
+	Memoria.ripristina_stato({})
+	Memoria.ripristina_stato(salvato)
+	var tornato := int(Memoria.regola("prova_q", quando, "mossa:beta")[0]) == 4
+	Memoria.ripristina_stato(vera)
+	_verifica("quaderni: la regola scritta per la situazione si rilegge e fa scegliere la mossa che riesce; storia e regole restano",
+			quando == "rotolate" and regola_letta and scelte["beta"] > scelte["alfa"] * 3 and storia and righe.size() == 2 and tornato,
+			"situazione %s, scelte %s, righe %s, tornato %s" % [quando, scelte, righe, tornato])

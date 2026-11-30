@@ -274,7 +274,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    alle voci di prima (danni, velocità, mira, stamina e respiro infiniti, daltonismo, didascalie, contorni, lampi,
    scosse, testi). Batteria: sotto il 15% senza caricatore il gioco risparmia come col risparmio energetico (un livello
    in meno e 30 FPS, solo con le scelte automatiche); la modalità gioco "prestazioni" vince; il caldo lo faceva già.
-24. [ ] 6.1 Quaderno di regole per ogni personaggio.
+24. [x] 6.1 Quaderno di regole per ogni personaggio.
+   Fatta nella 0.1.86: `Memoria.quaderni` (mai cancellati, nel salvataggio della memoria): per ogni personaggio (tipo di
+   nemico, ogni nemesi, il protagonista; poi boss, Sogno, Dormiente, NPC con le stesse funzioni) le regole "in questa
+   situazione questa scelta riesce N su M", scritte dopo ogni esito (la situazione è l'abitudine principale di chi
+   gioca) e rilette quando si sceglie una mossa (`MosseNemici.riuscita/preferita` con chi: con almeno 3 prove vale la
+   regola della situazione, altrimenti i conti di sempre), e la storia con chi gioca (chi ha ucciso chi, con che arma).
+   Nel rapporto: quanti quaderni e quante regole valide. Il bestiario le mostrerà in parole (riga 43).
 25. [ ] 6.2 Nemici che si comportano da gruppo.
 26. [ ] 6.3 Nemesi più profonde.
 27. [ ] 6.4 Il protagonista impara.

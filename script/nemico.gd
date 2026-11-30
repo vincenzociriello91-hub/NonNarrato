@@ -1248,7 +1248,7 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		if _caso.randf() < p:
 			var scelta := "schivata"
 			if ha_mossa("rotolata") and _spazio_dietro(g):
-				scelta = MosseNemici.preferita(["schivata", "rotolata"], Memoria.tattiche.get(tipo, {}), _caso)
+				scelta = MosseNemici.preferita(["schivata", "rotolata"], Memoria.tattiche.get(tipo, {}), _caso, tipo)
 			if scelta == "rotolata":
 				_inizia_rotolata()
 			else:
@@ -1275,19 +1275,19 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		if distanza > portata + 4.0 and distanza < portata + allungo + 60.0:   # issue #19: finestra più larga (si vedeva di rado)
 			_t_firma = float(MosseNemici.mossa(tipo, "stoccata").get("attesa", 2.5))
 			# Issue #19 (gioco difficile come i Souls): la dose della 0.1.67 (0,2 + 0,35 e 4,5 s) è tolta.
-			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):
+			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata", tipo):
 				_inizia_attacco(false, false, false, "stoccata")
 				return
 	# Bestione: colpo di scudo a chi gli sta addosso; mazzata a terra (firma) quando sei a portata dell'onda.
 	if pronto and ha_mossa("colpo_scudo") and distanza < portata - 6.0 and _t_scudo <= 0.0:
 		_t_scudo = 1.5
-		if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "colpo_scudo"):
+		if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "colpo_scudo", tipo):
 			_inizia_attacco(false, false, false, "colpo_scudo")
 			return
 	if pronto and ha_mossa("mazzata") and _t_firma <= 0.0:
 		if distanza < float(MosseNemici.mossa(tipo, "mazzata").get("raggio", 150.0)) * 0.85:
 			_t_firma = 3.0
-			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "mazzata"):
+			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "mazzata", tipo):
 				_inizia_attacco(false, false, false, "mazzata")
 				return
 	match tattica:
@@ -2222,7 +2222,7 @@ func _mossa_del_mago(g: Giocatore, dx: float, dy: float) -> String:
 		return base   # issue #19: niente più dose (la 0.1.67 la abbassava al 45%)
 	if candidate.has("colonna") and _caso.randf() < 0.5:
 		return "colonna"   # la firma, quando c'è l'occasione (prima vinceva sempre la sfera che insegue: colonna usata 1 volta su 15)
-	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso)
+	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso, tipo)
 
 
 func _pavimento_sotto(punto: Vector2) -> Vector2:
@@ -2994,7 +2994,7 @@ func _mossa_dell_arciere(g: Giocatore, dx: float, dy: float) -> String:
 		return base
 	if candidate.has("mira") and _caso.randf() < 0.5:
 		return "mira"   # la firma, quando c'è l'occasione (issue #17: tiro mirato mai visto in partita)
-	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso)
+	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso, tipo)
 
 
 func _inizia_salto_tiro(g: Giocatore) -> bool:
@@ -3937,7 +3937,7 @@ func _radicato(g: Giocatore, dx: float, dy: float) -> void:
 	var portata := float(_dati["portata"])
 	if _t_ricarica <= 0.0 and absf(dx) < portata and dy > -70.0 and dy < 30.0 and _posto_per_attaccare():
 		var scelte: Array = MosseNemici.attive(tipo, 0, 1, [], _caso)
-		var m: String = MosseNemici.preferita(scelte, Memoria.tattiche.get(tipo, {}), _caso)
+		var m: String = MosseNemici.preferita(scelte, Memoria.tattiche.get(tipo, {}), _caso, tipo)
 		_inizia_attacco(false, false, false, m)
 		_t_ricarica = 1.1 + _caso.randf() * 0.6
 

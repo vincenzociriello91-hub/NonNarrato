@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — I nemici prendono appunti
+
+- **Ogni tipo di nemico tiene un quaderno**: si segna cosa funziona contro di te secondo come giochi (se rotoli
+  spesso, se ti allontani, se salti) e la volta dopo lo usa. Si ricorda anche la vostra storia.
+
 ## 0.1 — La modalità che aiuta
 
 - **Modalità che aiuta** (Impostazioni, Accessibilità): i danni che ricevi calano del 20%, e un po' di più a ogni

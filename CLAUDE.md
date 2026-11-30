@@ -1432,3 +1432,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   batteria <= `BATTERIA_BASSA` (15) senza caricatore; "prestazioni" vince. `in_carica` da `BatteryManager.isCharging()` in
   `_leggi_android`; `_controllo_periodico` ricalcola l'energia a ogni lettura.
 - Prova `_prova_aiuto`.
+
+## Quaderni di regole (0.1.86, riga 24, fase 6.1)
+
+- `Memoria.quaderni[chi]` = {"regole": {"situazione|scelta": [prove, riuscite]}, "storia": [...], "incontri"}; chi = tipo,
+  "nemesi:<id>", "protagonista". `situazione()` (abitudine principale o "solito"), `quaderno(chi)`, `scrivi_regola`,
+  `regola`, `racconta(chi, fatto)` (ultimi `STORIA_MASSIMA`), `regole_lette(chi)` (in parole, almeno `PROVE_PER_REGOLA`).
+  `esito_tattica` scrive anche la regola; `nemico_ha_ucciso` e `nemico_sconfitto` raccontano.
+- `MosseNemici.riuscita(conti, nome, chi)` e `preferita(candidate, conti, caso, chi)`: con chi la regola della situazione
+  vince sui conti di sempre. In `nemico.gd` tutte le chiamate passano `tipo`.
+- `Memoria.crescita()` ha "quaderni" e "regole_valide". Prova `_prova_quaderni`.

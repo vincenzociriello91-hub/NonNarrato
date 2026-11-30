@@ -130,6 +130,12 @@ const AIUTO_MASSIMO := 0.8
 var abitudini_totali := {}      # azione -> conteggio di sempre (senza decadimento)
 var armi_totali := {}           # famiglia d'arma -> colpi di sempre
 var cronaca: Array = []         # nemesi che riposano o hanno lasciato il posto, con come è finita
+# Riga 24: quaderno di ogni personaggio (chi = tipo di nemico, "nemesi:<id>", "protagonista"; poi boss, Sogno, Dormiente,
+# NPC). "regole": "situazione|scelta" -> [prove, riuscite] (le situazioni sono le abitudini di chi gioca); "storia": gli
+# ultimi STORIA_MASSIMA fatti con chi gioca; "incontri": quante volte si sono incrociati.
+var quaderni := {}
+const STORIA_MASSIMA := 40
+const PROVE_PER_REGOLA := 3     # una regola vale quando è stata provata almeno tanto in quella situazione
 var _caso := RandomNumberGenerator.new()
 var _contatore_id := 0
 
@@ -151,6 +157,7 @@ func _ready() -> void:
 	abitudini_totali = cfg.get_value("memoria", "abitudini_totali", {})
 	armi_totali = cfg.get_value("memoria", "armi_totali", {})
 	cronaca = cfg.get_value("memoria", "cronaca", [])
+	quaderni = cfg.get_value("memoria", "quaderni", {})
 
 
 # ------------------------------------------------------------------ abitudini
@@ -242,6 +249,60 @@ func esito_tattica(tipo: String, tattica: String, riuscita: bool) -> void:
 	var c: Array = (tattiche[tipo] as Dictionary).get(tattica, [0, 0])
 	c = [int(c[0]) + 1, int(c[1]) + (1 if riuscita else 0)]
 	tattiche[tipo][tattica] = c
+	scrivi_regola(tipo, situazione(), tattica, riuscita)   # riga 24: anche nel quaderno, per la situazione di adesso
+
+
+# ------------------------------------------------------------------ quaderni (riga 24)
+
+func situazione() -> String:
+	# Com'è chi gioca adesso, per le regole: la sua abitudine principale (o "solito" se non ne ha una).
+	var a := abitudine_principale()
+	return a if a != "" else "solito"
+
+
+func quaderno(chi: String) -> Dictionary:
+	if not quaderni.has(chi):
+		quaderni[chi] = {"regole": {}, "storia": [], "incontri": 0}
+	return quaderni[chi]
+
+
+func scrivi_regola(chi: String, quando: String, scelta: String, riuscita: bool) -> void:
+	var q := quaderno(chi)
+	var chiave := "%s|%s" % [quando, scelta]
+	var c: Array = (q["regole"] as Dictionary).get(chiave, [0, 0])
+	q["regole"][chiave] = [int(c[0]) + 1, int(c[1]) + (1 if riuscita else 0)]
+
+
+func regola(chi: String, quando: String, scelta: String) -> Array:
+	# [prove, riuscite] di quella scelta in quella situazione ([0, 0] se mai provata).
+	if not quaderni.has(chi):
+		return [0, 0]
+	return (quaderni[chi]["regole"] as Dictionary).get("%s|%s" % [quando, scelta], [0, 0])
+
+
+func racconta(chi: String, fatto: Dictionary) -> void:
+	# Un fatto nella storia del personaggio con chi gioca (si tengono gli ultimi STORIA_MASSIMA).
+	var q := quaderno(chi)
+	fatto["sogno"] = sogni
+	(q["storia"] as Array).append(fatto)
+	while (q["storia"] as Array).size() > STORIA_MASSIMA:
+		(q["storia"] as Array).pop_front()
+	q["incontri"] = int(q["incontri"]) + 1
+
+
+func regole_lette(chi: String) -> Array:
+	# Il quaderno in parole (per il rapporto e, più avanti, per il bestiario): le regole provate abbastanza.
+	var righe: Array = []
+	if not quaderni.has(chi):
+		return righe
+	var regole: Dictionary = quaderni[chi]["regole"]
+	for chiave: String in regole:
+		var c: Array = regole[chiave]
+		if int(c[0]) < PROVE_PER_REGOLA:
+			continue
+		var parti := chiave.split("|")
+		righe.append("con chi gioca %s: %s riesce %d su %d" % [parti[0], parti[1].trim_prefix("mossa:"), int(c[1]), int(c[0])])
+	return righe
 
 
 # ------------------------------------------------------------------ nemesi
@@ -261,6 +322,9 @@ func nemico_ha_ucciso(n: Node) -> void:
 		rec = _nuova_nemesi(n.get("tipo"))
 		_metti(rec)
 		Rapporto.evento("nemesi_nasce", {"nome": nome_completo(rec), "motivo": "vittoria"})
+	racconta(String(n.get("tipo")), {"esito": "ha ucciso chi gioca", "abitudine": situazione()})
+	racconta("protagonista", {"esito": "ucciso da", "chi": String(n.get("tipo"))})
+	racconta("nemesi:" + String(rec["id"]), {"esito": "vittoria"})
 	rec["vittorie"] = int(rec["vittorie"]) + 1
 	rec["potere"] = mini(POTERE_MAX, int(rec["potere"]) + (1 if int(rec["vittorie"]) > 1 else 0))
 	rec["titolo"] = TITOLI_VINCITORE[clampi(int(rec["vittorie"]) - 1, 0, TITOLI_VINCITORE.size() - 1)]
@@ -281,6 +345,8 @@ func nemico_ha_ucciso(n: Node) -> void:
 func nemico_sconfitto(n: Node, famiglia_arma: String = "") -> String:
 	# Restituisce una frase da mostrare, se c'è qualcosa da dire. famiglia_arma = con che cosa l'hai battuto
 	# (la nemesi impara a difendersene).
+	if n != null and "tipo" in n:
+		racconta(String(n.get("tipo")), {"esito": "battuto da chi gioca", "arma": famiglia_arma, "abitudine": situazione()})
 	if n == null or not ("tipo" in n) or Nemico.SENZA_NEMESI.has(n.get("tipo")):
 		return ""
 	var rec: Dictionary = n.get("nemesi")
@@ -453,7 +519,7 @@ func stato() -> Dictionary:
 	return {"nemesi": nemesi.duplicate(true), "abitudini": abitudini.duplicate(), "tattiche": tattiche.duplicate(true),
 			"sogni": sogni, "contatore": _contatore_id, "armi": armi.duplicate(), "veterani": veterani.duplicate(true),
 			"sogni_completati": sogni_completati, "abitudini_totali": abitudini_totali.duplicate(), "morti_con_aiuto": morti_con_aiuto,
-			"armi_totali": armi_totali.duplicate(), "cronaca": cronaca.duplicate(true)}
+			"armi_totali": armi_totali.duplicate(), "cronaca": cronaca.duplicate(true), "quaderni": quaderni.duplicate(true)}
 
 
 func ripristina_stato(s: Dictionary) -> void:
@@ -468,6 +534,7 @@ func ripristina_stato(s: Dictionary) -> void:
 	morti_con_aiuto = int(s.get("morti_con_aiuto", 0))
 	abitudini_totali = (s.get("abitudini_totali", {}) as Dictionary).duplicate()
 	armi_totali = (s.get("armi_totali", {}) as Dictionary).duplicate()
+	quaderni = (s.get("quaderni", {}) as Dictionary).duplicate(true)
 	cronaca = (s.get("cronaca", []) as Array).duplicate(true)
 	_salva()
 
@@ -520,7 +587,15 @@ func crescita() -> Dictionary:
 		"livello_medio": snappedf(float(somma) / maxf(1.0, livelli.size()), 0.01), "livello_massimo": massimo,
 		"nemesi": nemesi.size(), "potere_massimo": nemesi.reduce(func(m: int, r: Dictionary) -> int: return maxi(m, int(r["potere"])), 0),
 		"tattiche_provate": prove, "tattiche_riuscite": riuscite, "nemesi_in_cronaca": cronaca.size(),
+		"quaderni": quaderni.size(), "regole_valide": _regole_valide(),
 	}
+
+
+func _regole_valide() -> int:
+	var n := 0
+	for chi: String in quaderni:
+		n += regole_lette(chi).size()
+	return n
 
 
 func _riassunto_veterani() -> Dictionary:
@@ -546,5 +621,6 @@ func _salva() -> void:
 	cfg.set_value("memoria", "abitudini_totali", abitudini_totali)
 	cfg.set_value("memoria", "armi_totali", armi_totali)
 	cfg.set_value("memoria", "cronaca", cronaca)
+	cfg.set_value("memoria", "quaderni", quaderni)
 	Salvataggio.scrivi_cfg(cfg, PERCORSO)
 	cambiata.emit()
