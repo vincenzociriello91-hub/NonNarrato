@@ -1416,6 +1416,9 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 	if is_instance_valid(chi) and chi is Nemico:
 		autore = (chi as Nemico).tipo
 		modo = "tiro" if da.distance_to((chi as Nemico).global_position) > 50.0 else "mischia"
+	if has_meta("modo_colpo"):   # issue #17: chi colpisce senza essere lì (i chiodi del Balestriere) lo dice da sé
+		modo = String(get_meta("modo_colpo"))
+		remove_meta("modo_colpo")
 	Rapporto.evento("colpito", {"vita": vita, "x": roundi(global_position.x), "y": roundi(global_position.y), "da": autore,
 			"modo": modo, "stato": String(Stato.keys()[stato])})
 	Controlli.vibra_ritmo("ferito")

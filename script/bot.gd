@@ -1007,6 +1007,32 @@ func _minaccia() -> Nemico:
 				return n
 		elif absf(d.x) < 110.0 and absf(d.y) < (60.0 if n.tipo in Nemico.SALTANO else 40.0) and _visibile(n):
 			return n   # dietro un muro non è una minaccia
+	if _in_partita:
+		return _minaccia_in_partita()
+	return null
+
+
+func _minaccia_in_partita() -> Nemico:
+	# Issue #17 e #18 (rapporti della Odin, 0.1.64-0.1.65): due terzi dei colpi arrivavano mentre il bot faceva un enigma o
+	# camminava, da nemici che non stava combattendo. Nella partita (non nelle prove tecniche, tarate su _minaccia)
+	# per strada e negli enigmi conta anche chi è sveglio e viene verso di te più lontano, chi tira da lontano e il
+	# pipistrello che gira qui attorno: si affronta prima, poi si riprende quello che si stava facendo.
+	var g := _g()
+	for n: Nemico in _nemici_vivi():
+		if n.stato in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO, Nemico.Stato.MORTO] or _ignorato(n) or not n.bersagliabile():
+			continue
+		var d := n.global_position - g.global_position
+		var all_attacco := n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO, Nemico.Stato.LANCIA]
+		if n.tipo == "pipistrello":
+			if d.length() < 220.0 and n.get("_fase_volo") in ["scende", "risale", "giro"] and _visibile(n):
+				return n
+			continue
+		if n.tipo in Nemico.TIRATORI:
+			if all_attacco and d.length() < 380.0 and _visibile(n):
+				return n
+			continue
+		if all_attacco and absf(d.x) < 240.0 and absf(d.y) < (120.0 if n.tipo in Nemico.SALTANO else 80.0) and _visibile(n):
+			return n
 	return null
 
 
@@ -3568,7 +3594,7 @@ func _partita() -> void:
 	_partita_finale = {
 		"fine": _fine_partita, "secondi": roundi(durata), "dal_titolo": _dal_titolo, "sogni_giocati": _sogni_giocati,
 		"sogni_completati": _sogni_completati, "cambi_arma_dal_menu": _cambi_dal_menu, "copertura": copertura,
-		"colpi_subiti": ferite,
+		"colpi_subiti": ferite, "mosse_nemici": _mosse_nemici_partita(),
 		"carattere": _umore, "obiettivi": _obiettivi, "diario": _diario.slice(-60), "esiti": _esiti_partita, "perche_non_riusciti": _dettagli_partita,
 		"zone_viste": "%d su %d" % [viste, da_vedere.size()], "uccisi": Rapporto.contatore("nemici_uccisi") - uccisi_prima,
 		"morti": Rapporto.contatore("morti") - morti_prima, "ondate": Rapporto.contatore("ondate") - ondate_prima,
@@ -3826,6 +3852,16 @@ func _osserva_ferite() -> void:
 				"vicini": _nemici_vivi().filter(func(n: Nemico) -> bool:
 					return n.global_position.distance_to(g.global_position) < 260.0).size()})
 	_vita_vista = g.vita
+
+
+func _mosse_nemici_partita() -> Dictionary:
+	# Issue #17: quante volte ogni mossa nuova è stata sbloccata (nemici nati con quella mossa) e quante usata.
+	var esito := {}
+	for chiave: String in Rapporto.chiavi_contatori():
+		if chiave.begins_with("sbloccata_"):
+			var nome := chiave.trim_prefix("sbloccata_")
+			esito[nome] = {"sbloccata": Rapporto.contatore(chiave), "usata": Rapporto.contatore("mossa_" + nome)}
+	return esito
 
 
 func _resoconto_ferite() -> Dictionary:

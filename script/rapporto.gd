@@ -173,6 +173,10 @@ func contatore(chiave: String) -> int:
 	return int(_contatori.get(chiave, 0))
 
 
+func chiavi_contatori() -> Array:
+	return _contatori.keys()
+
+
 func sezione(nome: String, dati: Variant) -> void:
 	# Una parte in più del rapporto (per esempio l'esito del bot).
 	_sezioni[nome] = dati

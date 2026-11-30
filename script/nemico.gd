@@ -232,6 +232,9 @@ func _ready() -> void:
 	if capacita.has("pelle_dura"):
 		_dati["vita"] = int(_dati["vita"]) + 3
 	mosse = MosseNemici.attive(tipo, livello, ondata, capacita, _caso, Memoria.tattiche.get(tipo, {}))
+	for m: String in mosse:   # issue #17: quante volte una mossa nuova è stata sbloccata (per capire quelle mai viste)
+		if not bool((MosseNemici.mossa(tipo, m)).get("base", false)):
+			Rapporto.conta("sbloccata_" + m)
 	vita = _dati["vita"]
 	_vita_massima = vita
 	_casa = position
@@ -2764,9 +2767,12 @@ class Chiodi extends Node2D:
 		var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
 		if attivi() and g != null and g.is_on_floor() and _attesa_colpo <= 0.0 and zona().grow(2.0).has_point(g.global_position):
 			_attesa_colpo = 0.8
+			g.set_meta("modo_colpo", "chiodi")
 			if g.subisci(danno, global_position, 140.0, autore if is_instance_valid(autore) else null):
 				colpito = true
 				Rapporto.conta("colpiti_dai_chiodi")
+			if g.has_meta("modo_colpo"):
+				g.remove_meta("modo_colpo")   # colpo non andato a segno (protetto, parata): non vale per il prossimo
 		if _t >= durata - 1.0 and _t < durata:
 			modulate = Color(1.6, 1.6, 1.6, 1.0) if fmod(_t, 0.2) < 0.1 else Color.WHITE   # stanno per sparire: lampeggiano chiari
 		if _t >= durata:
