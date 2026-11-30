@@ -421,7 +421,7 @@ const ACCELERAZIONE_PASSO := 520.0   # camminando si parte e ci si ferma in circ
 const ACCELERAZIONE_PESANTE := 260.0 # ...il bestione ci mette il doppio: pesa
 const FORZIERE_MEZZO := 17.0   # metà della larghezza visibile di un forziere (36 px dalla 0.1.45)
 const CASSA_MEZZO := 17.0      # metà della cassa (Stanza._cassa: 34 px)
-const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 17.0}   # mimic largo 31 px dalla 0.1.45 (prima 51)
+const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 22.0}   # mimic largo 31 px dalla 0.1.45 (prima 51)
 
 
 func mezza_larghezza() -> float:
@@ -1273,6 +1273,10 @@ func _attacca(g: Giocatore) -> void:
 		return
 	var tempi := tempi_attacco()
 	velocity.x = 0.0
+	if tipo == "granchio":
+		# Chele alzate: si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
+		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
+		sprite.self_modulate = Color.WHITE.lerp(Color(1.7, 0.75, 0.75), carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
 	if _affondo and _t_stato < float(tempi[1]) and not (is_on_wall() or _vuoto_davanti()):
 		velocity.x = verso * AFFONDO_VELOCITA  # passo in avanti mentre carica il colpo
 	var dati_m := MosseNemici.mossa(tipo, mossa)
@@ -3158,7 +3162,7 @@ func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
 # ------------------------------------------------------------------ creature dell'acqua (riga 11a, fase 15.6)
 
 const LANTERNA := Vector2(15, -9)        # punta della lanterna del pesce rispetto al centro (foglio pesce_abissale, a destra)
-const MIRA_PESCE := 0.45                 # il pesce si ferma e la lanterna lampeggia tanto prima di scattare (il suo segnale)
+const MIRA_PESCE := 0.65                 # il pesce si ferma e la lanterna lampeggia tanto prima di scattare (il suo segnale)
 const SCATTO_PESCE := 1.0                # quanto dura lo scatto al massimo
 const PORTATA_SCATTO := 130.0            # scatta solo da così vicino (165 px/s per SCATTO_PESCE: arriva sempre)
 const RIPOSO_PESCE := 2.4                # dopo un assalto torna a girare per tanto
@@ -3168,7 +3172,7 @@ const MARGINE_ACQUA := 10.0              # resta così lontana dalla superficie 
 const TINTA_ACQUATICI := Color(0.82, 0.88, 1.0)
 const LUCE_LANTERNA := 0.45
 const LUCE_MEDUSA := 0.35
-const AVVISO_MEDUSA := 0.4               # i tentacoli si accendono di rosso tanto prima di pungere
+const AVVISO_MEDUSA := 0.65              # i tentacoli si accendono di rosso tanto prima di pungere
 const COLORE_PUNTURA := Color(0.85, 0.16, 0.2)
 
 var _acqua := Rect2()                    # il rettangolo d'acqua dove vive (non ne esce mai)
@@ -3233,6 +3237,10 @@ func _acquatico(g: Giocatore, delta: float) -> void:
 	_t_riposo = maxf(0.0, _t_riposo - delta)
 	if tipo == "pesce":
 		_pesce(g, delta)
+		if _assalto != "scatto" and g != null and nuota_in(g):
+			var lontano := global_position - (g.global_position + Vector2(0, -12))
+			if lontano.length() < 30.0:   # mai sopra chi nuota: si scosta
+				velocity += lontano.normalized() * 80.0
 	else:
 		_medusa(g, delta)
 	sprite.flip_h = verso < 0
@@ -3241,6 +3249,8 @@ func _acquatico(g: Giocatore, delta: float) -> void:
 
 
 func _pesce(g: Giocatore, delta: float) -> void:
+	if _assalto != "scatto":
+		sprite.scale = sprite.scala_base   # anche dopo un colpo subito a metà scatto
 	var dentro := nuota_in(g)
 	var bersaglio := g.global_position + Vector2(0, -12) if g != null else global_position
 	match _assalto:
@@ -3274,9 +3284,10 @@ func _pesce(g: Giocatore, delta: float) -> void:
 			_t_assalto -= delta
 			velocity = velocity.move_toward(Vector2(-verso * 34.0, 0.0), 260.0 * delta)
 			verso = 1 if bersaglio.x > global_position.x else -1
-			var lampo := 1.0 if fmod(_t_assalto, 0.12) < 0.06 else 0.0
-			_lume.energy = LUCE_LANTERNA + 2.2 * lampo
-			_lampadina(1.0 + 1.3 * lampo)
+			var lampo := 1.0 if fmod(_t_assalto, 0.16) < 0.09 else 0.35
+			var cresce := 1.0 - _t_assalto / MIRA_PESCE   # la lampadina si gonfia fino allo scatto
+			_lume.energy = LUCE_LANTERNA + 2.4 * lampo
+			_lampadina((1.2 + 1.8 * cresce) * lampo + 1.0 - lampo)
 			if _t_assalto <= 0.0:
 				_assalto = "scatto"
 				_t_assalto = SCATTO_PESCE
@@ -3285,6 +3296,7 @@ func _pesce(g: Giocatore, delta: float) -> void:
 				_forma_colpo.position = Vector2(12.0 * verso, 0.0)
 				_lampadina(1.0)
 				sprite.riproduci("scatto")
+				sprite.scale = Vector2(1.22, 0.86) * sprite.scala_base   # allungato nello scatto
 		"scatto":
 			# Dritto con la bocca avanti; si ferma al contatto (mai dentro chi gioca) e lì morde.
 			_t_assalto -= delta
@@ -3292,11 +3304,14 @@ func _pesce(g: Giocatore, delta: float) -> void:
 			velocity = _dir_scatto * float(_dati["corsa"])
 			_forma_colpo.position = Vector2(12.0 * verso, 0.0)
 			_colpisci_a_contatto(g, 1, 170.0)
+			if Engine.get_physics_frames() % 3 == 0:   # scia di bolle dietro la coda
+				Effetti.scoppio(get_parent(), global_position - _dir_scatto * 14.0, Color(0.7, 0.8, 0.9, 0.7), 3, 25.0, 0.5, -30.0, false, 1.2)
 			var passato := davanti < 2.0   # arrivato alla sua altezza senza averlo preso: non lo attraversa
 			if _colpo_dato or _t_assalto <= 0.0 or passato or is_on_wall():   # sul fondo o sotto la volta scivola e continua
 				if _colpo_dato:
 					sprite.riproduci("morso", true)
 				velocity = -_dir_scatto * 90.0   # rimbalza indietro: i due corpi si separano
+				sprite.scale = Vector2.ONE * sprite.scala_base
 				_assalto = "torna"
 				_t_assalto = 1.0
 				_t_riposo = RIPOSO_PESCE
@@ -3333,12 +3348,13 @@ func _medusa(g: Giocatore, delta: float) -> void:
 	if _t_riposo <= 0.0 and _t_assalto <= 0.0 and vicino:
 		_t_assalto = AVVISO_MEDUSA
 		_lume.color = COLORE_PUNTURA
-		sprite.riproduci("punge", true)
 	if _t_assalto > 0.0:
 		_t_assalto -= delta
 		_lume.energy = LUCE_MEDUSA + 1.6 * (1.0 - _t_assalto / AVVISO_MEDUSA)
 		sprite.self_modulate = TINTA_ACQUATICI.lerp(Color(1.4, 0.6, 0.65), 1.0 - _t_assalto / AVVISO_MEDUSA)
 		if _t_assalto <= 0.0:
+			sprite.riproduci("punge", true)   # tentacoli tesi verso il basso: la puntura
+			Effetti.scoppio(get_parent(), global_position + Vector2(0, 14), Color(1.0, 0.75, 0.75, 0.9), 6, 40.0, 0.3, -20.0, false, 1.2, Vector2.DOWN, 50.0)
 			_colpo_dato = false
 			_colpisci_a_contatto(g, 1, 130.0)
 			_t_riposo = RIPOSO_MEDUSA

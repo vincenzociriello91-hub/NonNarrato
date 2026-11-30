@@ -534,10 +534,18 @@ func _metti_in_posa(modello: Node3D, nodi: Array, k: float) -> void:
 				var i := sk.find_bone(v["osso"])
 				if i < 0:
 					continue
-				var d0: Array = (v.get("da", {}) as Dictionary).get("rot", [0.0, 0.0, 0.0])
-				var d1: Array = (v.get("a", v.get("da", {})) as Dictionary).get("rot", d0)
-				var e := Vector3(d0[0], d0[1], d0[2]).lerp(Vector3(d1[0], d1[1], d1[2]), k) * PI / 180.0
-				sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion.from_euler(e))
+				var da_o: Dictionary = v.get("da", {})
+				var a_o: Dictionary = v.get("a", da_o)
+				if da_o.has("rot") or a_o.has("rot"):
+					var d0: Array = da_o.get("rot", [0.0, 0.0, 0.0])
+					var d1: Array = a_o.get("rot", d0)
+					var e := Vector3(d0[0], d0[1], d0[2]).lerp(Vector3(d1[0], d1[1], d1[2]), k) * PI / 180.0
+					sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion.from_euler(e))
+				if da_o.has("scala") or a_o.has("scala"):
+					# Ossa ingrandite (0.1.66: le chele del granchio, sottili nel modello); senza "rot" la clip resta.
+					var s0: Array = da_o.get("scala", [1.0, 1.0, 1.0])
+					var s1: Array = a_o.get("scala", s0)
+					sk.set_bone_pose_scale(i, Vector3(s0[0], s0[1], s0[2]).lerp(Vector3(s1[0], s1[1], s1[2]), k))
 			continue
 		var nodo := modello.find_child(v["nodo"], true, false) as Node3D
 		if nodo == null:
