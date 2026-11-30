@@ -1056,4 +1056,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (con `1H_Ranged_Aiming` la balestra restava bassa sul petto e non si leggeva); le clip UAL Pistol_Aim_Down (piegato a
   terra) e OverhandThrow (sembrava lanciare la balestra) erano sbagliate. Prove in `_prova_mosse_arciere`; foto con
   `strumenti/controllo/mosse_nemici.gd -- --tipo=arciere`.
+- Revisione della 0.1.64 (un Opus, 6 gravi): dardo a mano rimpicciolito in `Proiettile._aspetto_freccia` (il foglio "freccia"
+  è lungo più di un metro: serve alle balestre murate; prova "il dardo in volo è lungo come un dardo"), dardo mirato più
+  spesso e scuro con una scia (`Proiettile.pesante`), filo di mira più spesso, chiodi come triboli di ferro scuro a quattro
+  punte che lampeggiano e affondano alla fine, mucchietto lanciato ad arco dalla mano (`_volo_chiodi`, `_posa_chiodi`).
+  Accucciato (mira e getta) il balestriere sembra più chiaro: è la giubba grigia che si vede di più, non trasparenza
+  (provato togliendo filo e ombra); resta per la riga 12 (nemici leggibili al buio).
 

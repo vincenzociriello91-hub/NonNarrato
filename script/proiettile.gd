@@ -26,6 +26,7 @@ var cerca: Node2D                 # sfera che insegue del mago (riga 10c): vira 
 var virata := 0.0                 # radianti al secondo
 var durata := -1.0                # -1 = quella del tipo
 var _giro: Node2D                 # schegge che girano attorno alla sfera che insegue
+var pesante := false              # dardo mirato del balestriere: più spesso, con la scia
 var _gia_colpiti: Array = []
 var _vita := 3.5
 var _spenta := false
@@ -168,6 +169,21 @@ func _aspetto_freccia() -> void:
 	s.light_mask = Effetti.L_DAVANTI
 	s.set_process(false)
 	add_child(s)
+	if autore != null:
+		# Dardo di balestra a mano (revisione 0.1.64): il foglio è lungo più di un metro (quello delle balestre murate);
+		# in mano al balestriere è un dardo di 40 cm, legno e ferro scuri. Il dardo mirato è più spesso e lascia una scia.
+		s.scale = s.scale * (Vector2(0.5, 0.75) if pesante else Vector2(0.4, 0.55))
+		s.modulate = Color(0.62, 0.56, 0.52) if pesante else Color(0.8, 0.72, 0.64)
+		rett.size = Vector2(10, 4)
+		if pesante:
+			var scia := Line2D.new()
+			scia.points = PackedVector2Array([Vector2(4, 0), Vector2(26, 0)])   # dietro: lo sprite punta a sinistra
+			scia.width = 2.0
+			scia.gradient = Gradient.new()
+			scia.gradient.set_color(0, Color(0.92, 0.86, 0.74, 0.8))
+			scia.gradient.set_color(1, Color(0.92, 0.86, 0.74, 0.0))
+			scia.material = Catena.materiale()
+			add_child(scia)
 	rotation = (-velocita).angle()   # lo sprite guarda a sinistra: punta dove vola (prima restava orizzontale)
 
 

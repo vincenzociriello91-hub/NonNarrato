@@ -2427,6 +2427,19 @@ func _prova_mosse_arciere(g: Giocatore) -> void:
 			and tutte.size() == base.size() + int(scheda.get("tetto", 0))
 			and MosseNemici.attive("arciere", 2, 1, [], caso).has("salto_indietro")
 			and MosseNemici.attive("arciere", 3, 1, [], caso).has("chiodi"), "%s / %s" % [base, tutte])
+	# Revisione 0.1.64: il dardo del balestriere era lungo più di un metro (il foglio delle balestre murate) e sembrava un'ascia.
+	var prova_dardo := Proiettile.new()
+	prova_dardo.tipo = "freccia"
+	prova_dardo.autore = g   # un autore qualsiasi: è il dardo a mano, non quello delle balestre murate
+	prova_dardo.velocita = Vector2(-100, 0)
+	_principale.stanza.add_child(prova_dardo)
+	var lungo := 0.0
+	for f in prova_dardo.get_children():
+		if f is SpriteAnimato:
+			lungo = (f as SpriteAnimato).dimensione().x * absf((f as SpriteAnimato).scale.x / (f as SpriteAnimato).scala_base.x)
+	prova_dardo.queue_free()
+	_verifica("arciere: il dardo in volo è lungo come un dardo (circa 40 cm), non più di un metro", lungo > 6.0 and lungo < 0.6 * Stanza.PIXEL_PER_METRO,
+			"%.1f px" % lungo)
 	# Salto indietro tirando: gli vai addosso, balza via e il dardo parte mentre è in aria.
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 	g.vita = Giocatore.VITA_MASSIMA

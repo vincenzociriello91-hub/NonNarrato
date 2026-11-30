@@ -144,7 +144,7 @@ func _righe_arciere(stanza: Node, righe: Array) -> void:
 	n.call("_cambia", 6)
 	(n.get("sprite") as Node).call("riproduci", "getta", true)
 	await _riga(n, 12, righe)
-	n = _nemico(stanza, 170.0, ["mira"])
+	n = _nemico(stanza, 130.0, ["mira"])
 	await _attendi(2)
 	n.set("mossa", "mira")
 	n.call("_cambia", 6)
