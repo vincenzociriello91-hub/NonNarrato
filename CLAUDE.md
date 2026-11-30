@@ -1269,3 +1269,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Scelte: vedi ROADMAP riga 11b. Le clip pronte a due mani non vanno sul Boia (scudo davanti alla faccia); quelle con
   spostamento del corpo dentro la clip (`_RM`, Ledge Climb Up) non vanno dove il codice muove già il personaggio.
 
+## Prove tecniche senza disturbi (0.1.72, Vincenzo: "trova una soluzione")
+
+- I nemici restano svegli (mai pausa né tregua). Prima di ogni tentativo `_sicurezza(raggio, true)` ripulisce la zona come
+  farebbe un giocatore: chi viene verso di te, chi è di ronda o fermo entro il raggio sullo stesso piano, chi dorme entro il
+  raggio (`_minaccia_vicina(raggio, zona)`). Prima si affrontava solo chi stava già venendo: gli altri arrivavano a prova
+  cominciata (cinque prove disturbate nella prova completa della 0.1.72).
+- I nemici battuti in una prova tecnica restano morti nei tentativi dopo (`_caduti_prova` con gli `id_posto`, `_togli_caduti`
+  dopo che la stanza riparte per rimettere i meccanismi). Contatore `caduti_tolti_nelle_prove`.
+- Ritirata: se il bot non si è allontanato (chiuso contro il bordo) è fallita, così dopo due volte si cambia scelta (0.1.72:
+  scelta 87854 volte di fila, 1481 s fermo). Niente ritirata da chi dorme. Prova `_prova_ritirata_bot`.
+
