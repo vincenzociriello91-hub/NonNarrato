@@ -4563,6 +4563,15 @@ func _sicurezza(raggio: float = 300.0) -> void:
 		await _fotogrammi(10)
 
 
+func _affrontabile(n: Nemico) -> bool:
+	# Nella partita un tiratore che non si può raggiungere non si va a cercare dentro un enigma (0.1.70: il Balestriere
+	# della sala, che dalla 0.1.69 resta in balconata a tirare, teneva il bot fermo 141 s davanti alla terrazza).
+	if not _in_partita or n.tipo not in Nemico.TIRATORI:
+		return true
+	var sup := _nav.superficie_per(n.global_position)
+	return sup != "" and _raggiungibile(sup)
+
+
 func _insidie() -> Array:
 	# Issue #19: i nemici che renderebbero pericoloso cominciare un enigma adesso, il più vicino per primo: svegli entro
 	# 320 px sullo stesso piano o quasi, pipistrelli in volo entro 260, tiratori svegli che ti vedono entro 480 (anche da
@@ -4785,7 +4794,7 @@ func _enigma_cassa() -> void:
 	# Prima si sistema chi c'è nella sala.
 	for giro in 8:
 		var nella_sala := _nemici_vivi().filter(func(n: Nemico) -> bool:
-			return n.global_position.x > 2208.0 and n.global_position.y > 300.0 and not _ignorato(n))
+			return n.global_position.x > 2208.0 and n.global_position.y > 300.0 and not _ignorato(n) and _affrontabile(n))
 		if nella_sala.is_empty():
 			break
 		await _combatti_contro(nella_sala[0], 1800)
@@ -4960,7 +4969,7 @@ func _enigma_bracieri() -> void:
 		return
 	for giro in 6:
 		var nel_salone := _nemici_vivi().filter(func(n: Nemico) -> bool:
-			return n.global_position.y < 200.0 and n.global_position.x > 2340.0 and not _ignorato(n))
+			return n.global_position.y < 200.0 and n.global_position.x > 2340.0 and not _ignorato(n) and _affrontabile(n))
 		if nel_salone.is_empty():
 			break
 		await _combatti_contro(nel_salone[0], 1800)
