@@ -30,7 +30,7 @@
 			"sfera": {"base": true, "animazione": "lancia"},
 			"raffica": {"base": true, "animazione": "lancia"},
 			"passo_ombra": {"sblocco": {"livello": 2, "ondata": 2}, "animazione": "svanisce", "attesa": 4.0},
-			"sfera_cercante": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "richiamo", "tempi": [1.0, 0.55, 0.55], "velocita": 95, "virata": 2.2, "durata": 4.0, "danno": 1},
+			"sfera_cercante": {"sblocco": {"livello": 3, "ondata": 3}, "animazione": "richiamo", "tempi": [1.1, 0.8, 0.8], "punta_ferma": 0.45, "velocita": 95, "virata": 2.2, "durata": 4.0, "danno": 1},
 			"colonna": {"firma": true, "sblocco": {"livello": 5, "ondata": 4, "capacita": "furia"}, "animazione": "evoca", "tempi": [1.6, 1.15, 1.4], "segue": 0.45, "danno": 2, "spinta": 200, "attesa": 6.0}
 		}
 	}

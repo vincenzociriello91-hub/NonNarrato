@@ -1023,8 +1023,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Colonna: `_inizia_colonna` mette il sigillo (`_segno`, senza luci) sotto chi gioca; per `segue` s lo segue, poi
   `colonna_fissata`; a `tempi[1]` `_erutta` (poligono additivo `COLONNA_LARGA` × `COLONNA_ALTA`) e colpisce chi è sopra
   fino a `tempi[2]`. `_cambia` toglie il sigillo e azzera `colonna_punto` quando il mago lascia LANCIA (anche colpito).
-- Pose in `crea_manichino.gd`: Evoca, Svanisce, Richiamo (bastone nella mano destra: `"hand.r": {"lama": ...}` = verso
-  della punta). Didascalie solo testo "ombra" e "colonna" in `Suoni.DIDASCALIE` (i suoni veri vengono con la riga 14).
+- Pose in `crea_manichino.gd`: Evoca (bastone in orizzontale sopra la testa, poi piantato), Svanisce (accucciato; al
+  ritorno la stessa animazione al contrario con `posa`), Richiamo (bastone indietro, poi avanti fermo mentre la luce si
+  raccoglie: `punta_ferma` nella scheda). Bastone nella mano destra: `"hand.r": {"lama": ...}` = verso della punta.
+- Segnale di ogni tiro del mago: `_raccogli_luce` (luce che cresce e granelli che convergono) parte in `_lancia` al primo
+  fotogramma di LANCIA (`_luce_data`), così vale anche per chi entra in LANCIA da fuori (strumento delle foto). Punti
+  misurati sui fogli (pixel rossi della punta rispetto ai piedi): `PUNTA_RICHIAMO`, `PUNTA_EVOCA`, `MANO_LANCIO`.
+  Sfere tonde a tre toni (`Proiettile.cerchio`), la cercante con schegge che girano e una crepa (`COLORE_CERCANTE`).
+- Dopo aver rifatto un foglio: `godot --headless --path . --import` prima di foto e prove (errore della 0.1.63: il
+  gioco usava il PNG vecchio con il JSON nuovo e il mago usciva spezzato a pezzi nelle foto). Didascalie solo testo "ombra" e "colonna" in `Suoni.DIDASCALIE` (i suoni veri vengono con la riga 14).
 - Bot: pericolo "colonna" (`_sopra_il_segno`, anche da un mago lontano in `_pericolo`) con difese rotolo avanti o
   scatti; contro chi è sparito aspetta girato (`ombre_viste`); contro il mago col passo d'ombra a volte tira da lontano
   (`_voglia(..., "tiro_contro_ombra")`, `tiri_contro_ombra`). Prove in `_prova_mosse_mago`; foto con

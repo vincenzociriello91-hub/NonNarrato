@@ -141,7 +141,7 @@ func _righe_mago(stanza: Node, righe: Array) -> void:
 	n.set("_lanciato", false)
 	n.call("_cambia", 6)
 	(n.get("sprite") as Node).call("riproduci", "richiamo", true)
-	await _riga(n, 16, righe)
+	await _riga(n, 18, righe)
 	n = _nemico(stanza, 130.0, ["colonna"])
 	await _attendi(2)
 	n.set("mossa", "colonna")

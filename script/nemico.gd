@@ -131,6 +131,7 @@ var _t_schiva := 0.0
 var _t_giro := 0.0
 var _colpo_dato := false
 var _lanciato := false
+var _luce_data := false            # il segnale luminoso di questo tiro del mago è già partito
 var _secondo := false
 var _affondo := false
 var _finta := false
@@ -1689,10 +1690,6 @@ func _tiratore(g: Giocatore, dx: float, dy: float, visto: bool, delta: float) ->
 		sprite.riproduci(String(MosseNemici.mossa(tipo, mossa).get("animazione", "lancia")) if tipo == "mago" else "lancia", true)
 		if mossa == "colonna":
 			_inizia_colonna(g)
-		elif tipo == "mago" and mossa == "sfera_cercante":
-			_raccogli_luce(PUNTA_RICHIAMO, float(MosseNemici.tempi(tipo, mossa)[1]))
-		elif tipo == "mago":
-			_raccogli_luce(Vector2(16.0, -34.0), LANCIO_MOMENTO)   # la luce cresce sulla mano: il colpo sta per partire
 
 
 func _lancia(g: Giocatore) -> void:
@@ -1706,6 +1703,12 @@ func _lancia(g: Giocatore) -> void:
 		var tempi_m := MosseNemici.tempi(tipo, mossa)
 		durata = float(tempi_m[0])
 		momento = float(tempi_m[1])
+	if tipo == "mago" and not _luce_data:
+		# Il segnale dei tiri: la luce cresce dove partirà il colpo (sulla mano; per la sfera che insegue sulla punta
+		# del bastone, che resta ferma in avanti mentre la luce si raccoglie).
+		_luce_data = true
+		var ferma := float(MosseNemici.mossa(tipo, mossa).get("punta_ferma", 0.0))
+		_raccogli_luce(PUNTA_RICHIAMO if mossa == "sfera_cercante" else MANO_LANCIO, momento - ferma, ferma)
 	if not _lanciato and _t_stato >= momento:
 		_lanciato = true
 		if mossa == "sfera_cercante":
@@ -1774,7 +1777,7 @@ const OMBRA_SPARISCE := 0.36   # secondi per svanire (si accuccia, poi sbiadisce
 const OMBRA_ASSENTE := 0.3     # secondi senza corpo
 const OMBRA_RIAPPARE := 0.3    # secondi per tornare (accucciato che si rialza); poi aspetta un attimo prima di tirare
 const SIGILLO := Color(0.66, 0.76, 0.86)   # azzurro spento della colonna e del suo sigillo (non l'accento)
-const COLONNA_LARGA := 30.0
+const COLONNA_LARGA := 40.0   # poco più del corpo di chi gioca: la zona che fa male si legge
 const COLONNA_ALTA := 150.0
 
 
@@ -1839,9 +1842,9 @@ func _posto_per_ombra(g: Giocatore) -> Vector2:
 
 func _fumo(dove: Vector2) -> void:
 	# Fumo d'ombra: chiazze scure viola-nere di grandezze diverse che si gonfiano, qualche bordo più chiaro.
-	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -22.0), Color(0.14, 0.11, 0.18, 0.92), 10, 40.0, 0.6, -25.0, false, 4.2)
-	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -16.0), Color(0.24, 0.2, 0.3, 0.85), 12, 55.0, 0.5, -35.0, false, 2.6)
-	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -20.0), Color(0.5, 0.48, 0.58, 0.7), 6, 70.0, 0.35, -20.0, false, 1.2)
+	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -22.0), Color(0.14, 0.11, 0.18, 0.92), 16, 40.0, 0.6, -25.0, false, 2.6)
+	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -16.0), Color(0.24, 0.2, 0.3, 0.85), 16, 55.0, 0.5, -35.0, false, 1.7)
+	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -20.0), Color(0.5, 0.48, 0.58, 0.7), 8, 70.0, 0.35, -20.0, false, 1.0)
 
 
 func _inizia_passo_ombra(g: Giocatore) -> bool:
@@ -1877,6 +1880,8 @@ func _passo_ombra(delta: float) -> void:
 			sprite.visible = false
 			_ombra.visible = false
 			_bersaglio.set_deferred("monitorable", false)
+			Effetti.scoppio(get_parent(), _ombra_meta + Vector2(0.0, -14.0), Color(0.18, 0.14, 0.22, 0.7), 8, 18.0, OMBRA_ASSENTE + 0.2,
+					-15.0, false, 1.6)   # un fumo debole dove riapparirà: si capisce dove guardare
 			global_position = _ombra_meta
 			velocity = Vector2.ZERO
 		return
@@ -1904,22 +1909,29 @@ func _passo_ombra(delta: float) -> void:
 		_cambia(Stato.FERMO)
 
 
-const PUNTA_RICHIAMO := Vector2(30.0, -36.0)   # punta del bastone spinto avanti nel richiamo (verso 1)
+# Punte misurate sui fogli (pixel rossi della punta del bastone rispetto ai piedi, verso 1).
+const PUNTA_RICHIAMO := Vector2(30.0, -46.0)   # bastone spinto avanti nel richiamo
+const PUNTA_EVOCA := Vector2(12.0, -48.0)      # bastone alzato nell'evoca
+const MANO_LANCIO := Vector2(16.0, -34.0)      # mano che lancia la sfera
 
 
-func _raccogli_luce(dove: Vector2, durata: float) -> void:
+func _raccogli_luce(dove: Vector2, durata: float, ritardo: float = 0.0) -> void:
 	# Il segnale dei tiri del mago: una luce che cresce dove partirà il colpo, con granelli che ci convergono.
 	var punto := Vector2(dove.x * verso, dove.y)
 	var luce := Polygon2D.new()
-	luce.polygon = Proiettile.cerchio(4.0)
+	luce.polygon = Proiettile.cerchio(6.0)
 	luce.color = Proiettile.COLORE.lerp(Color.WHITE, 0.5)
 	luce.material = Effetti.materiale_luminoso()
 	luce.light_mask = 0
 	luce.position = punto
 	luce.z_index = 3
-	luce.scale = Vector2.ONE * 0.15
+	luce.scale = Vector2.ONE * 0.3
+	luce.visible = ritardo <= 0.0
 	add_child(luce)
 	var tw := luce.create_tween()
+	if ritardo > 0.0:
+		tw.tween_interval(ritardo)
+		tw.tween_callback(func() -> void: luce.visible = true)
 	tw.tween_property(luce, "scale", Vector2.ONE, durata * 0.9)
 	tw.tween_property(luce, "modulate:a", 0.0, durata * 0.1 + 0.05)
 	tw.tween_callback(luce.queue_free)
@@ -1937,7 +1949,11 @@ func _raccogli_luce(dove: Vector2, durata: float) -> void:
 	granelli.light_mask = 0
 	granelli.position = punto
 	add_child(granelli)
+	granelli.emitting = ritardo <= 0.0
 	var fine := granelli.create_tween()
+	if ritardo > 0.0:
+		fine.tween_interval(ritardo)
+		fine.tween_callback(func() -> void: granelli.emitting = true)
 	fine.tween_interval(durata * 0.8)
 	fine.tween_callback(func() -> void: granelli.emitting = false)
 	fine.tween_interval(0.35)
@@ -2011,7 +2027,7 @@ func _inizia_colonna(g: Giocatore) -> void:
 		tacca.use_parent_material = true
 		davanti.add_child(tacca)
 	_segno.modulate.a = 0.7
-	_raccogli_luce(Vector2(18.0, -48.0), float(MosseNemici.tempi(tipo, "colonna")[1]))   # la punta del bastone alzato si carica
+	_raccogli_luce(PUNTA_EVOCA, float(MosseNemici.tempi(tipo, "colonna")[1]) - 0.3, 0.3)   # la punta del bastone alzato si carica
 	get_parent().add_child(_segno)
 	Suoni.suona("carica", global_position, -4.0, 0.6)
 	Suoni.suona("colonna", colonna_punto)   # solo didascalia
@@ -2113,6 +2129,13 @@ func _erutta() -> void:
 	corpo.material = Effetti.materiale_luminoso()
 	corpo.light_mask = 0
 	colonna.add_child(corpo)
+	var nucleo := Polygon2D.new()   # nucleo chiaro dal bordo netto, fino alla cima
+	nucleo.polygon = PackedVector2Array([Vector2(-4, 0), Vector2(-3, -COLONNA_ALTA), Vector2(3, -COLONNA_ALTA), Vector2(4, 0)])
+	var bianco := SIGILLO.lerp(Color.WHITE, 0.6)
+	nucleo.vertex_colors = PackedColorArray([Color(bianco, 0.7), Color(bianco, 0.2), Color(bianco, 0.2), Color(bianco, 0.7)])
+	nucleo.material = corpo.material
+	nucleo.light_mask = 0
+	colonna.add_child(nucleo)
 	for k in 4:   # strisce chiare verticali dentro il fascio
 		var x := roundf(caso.randf_range(-mezzo * 0.55, mezzo * 0.55))
 		var alta := COLONNA_ALTA * caso.randf_range(0.5, 0.95)
@@ -2165,6 +2188,8 @@ func _cambia(nuovo: Stato) -> void:
 	elif nuovo == Stato.INSEGUE and tipo == "bestione" and not _ha_ruggito:
 		_ha_ruggito = true
 		Suoni.suona("ruggito", global_position)
+	if nuovo == Stato.LANCIA:
+		_luce_data = false
 	if stato == Stato.LANCIA and nuovo != Stato.LANCIA:
 		_togli_segno()   # fine della colonna, o colonna interrotta (colpito, morto): il segno sparisce
 		colonna_punto = Vector2.INF
