@@ -532,6 +532,13 @@ func _avvia() -> void:
 				for a: Dictionary in voce.get("animazioni", []):
 					clip_usate[a["clip"]] = true
 
+	# Clip in più solo per confrontarle (riga 11b, ripasso delle animazioni): -- --anche=M2M_Climb Wall,M2M_Roll
+	# Dopo il confronto si rifà il manichino senza: nel gioco restano solo le clip usate.
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--anche="):
+			for c: String in arg.trim_prefix("--anche=").split(","):
+				clip_usate[c] = true
+
 	var base := _carica(SCHELETRO_BASE)
 	var scheletro_base: Skeleton3D = base.find_children("*", "Skeleton3D", true, false)[0]
 
