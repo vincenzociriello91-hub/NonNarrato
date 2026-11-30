@@ -802,8 +802,13 @@ func _physics_process(delta: float) -> void:
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 				if tipo in ACQUATICI:   # morto, sale piano a galla e resta lì
 					velocity.y = move_toward(velocity.y, -42.0, 80.0 * delta)
-				if _t_stato >= (6.0 if tipo in ACQUATICI else 2.6):   # il pesce morto fa in tempo a salire a galla
-					sprite.modulate.a = maxf(0.0, sprite.modulate.a - delta * 1.6)
+				if tipo == "arpia" and _t_stato >= 0.9 and _t_stato - delta < 0.9:
+					# L'arpia caduta si sfalda in cenere e piume (guida di stile: i nemici si dissolvono).
+					Effetti.cenere(get_parent(), global_position + Vector2(0, -6), 28)
+					Effetti.scoppio(get_parent(), global_position, Color(0.3, 0.27, 0.3, 0.9), 10, 50.0, 0.9, -30.0, false, 1.4,
+							Vector2.UP, 90.0)
+				if _t_stato >= (6.0 if tipo in ACQUATICI else (0.9 if tipo == "arpia" else 2.6)):   # il pesce morto fa in tempo a salire a galla
+					sprite.modulate.a = maxf(0.0, sprite.modulate.a - delta * (2.2 if tipo == "arpia" else 1.6))
 					if sprite.modulate.a <= 0.0:
 						queue_free()
 
@@ -2396,6 +2401,8 @@ func _vuoto_davanti() -> bool:
 
 
 func _cambia(nuovo: Stato) -> void:
+	if tipo == "arpia" and not (nuovo == Stato.INSEGUE and _fase_volo == "scende"):
+		sprite.rotation = 0.0   # inclinata solo lungo la picchiata
 	if _luce_strido != null and (nuovo != Stato.INSEGUE or _fase_volo != "strido"):
 		_luce_strido.energy = 0.0   # arpia colpita mentre gridava: gli occhi non restano accesi
 		sprite.self_modulate = Color.WHITE
@@ -3838,6 +3845,7 @@ func _bagliore_testa(k: float) -> void:
 const ARPIA_SOPRA := 92.0        # quanto sta sopra il centro di chi gioca mentre gira
 const ARPIA_LATO := 84.0         # quanto sta di lato
 const ARPIA_RISALITA := 70.0     # velocità della risalita dopo la picchiata: lenta, scoperta
+const ARPIA_ARTIGLI_LATO := 30.0   # da che distanza di lato graffia (non entra nel corpo di chi gioca)
 const ARPIA_OCCHI := Vector2(18, -6)   # dove stanno gli occhi nel foglio (che guarda a destra), dal centro del corpo
 var _picchiate_di_fila := 0
 var _t_piume := 0.0
@@ -3909,8 +3917,12 @@ func _arpia(g: Giocatore, delta: float, dx: float, dy: float, allerta: bool) -> 
 			velocity = dir.normalized() * float(dati_p.get("velocita", 330.0)) if dir.length() > 6.0 else Vector2.ZERO
 			if dir.x != 0.0:
 				verso = 1 if dir.x > 0.0 else -1
+			# Punta su chi gioca: il corpo si inclina lungo la linea della picchiata (artigli avanti).
+			var dir_vista := dir if verso > 0 else -dir
+			sprite.rotation = clampf(dir_vista.angle(), -1.1, 1.1)
 			_colpisci_a_contatto(g, int(dati_p.get("danno", 2)), float(dati_p.get("spinta", 240.0)))
 			if _t_stato > 1.4 or dir.length() < 8.0 or _colpo_dato or is_on_floor() or is_on_wall() or is_on_ceiling():
+				sprite.rotation = 0.0
 				Memoria.esito_tattica(tipo, "mossa:" + mossa, _colpo_dato)
 				if is_on_floor() or is_on_wall():
 					Effetti.scoppio(get_parent(), global_position + Vector2(0, 8), Color(0.62, 0.58, 0.55, 0.8), 8, 60.0, 0.35, 60.0,
@@ -3927,7 +3939,7 @@ func _arpia(g: Giocatore, delta: float, dx: float, dy: float, allerta: bool) -> 
 					_picchiate_di_fila = 0
 					mossa = "picchiata"
 					_fase_volo = "risale"
-					velocity = velocity.limit_length(ARPIA_RISALITA)   # frena di colpo: resta lì, scoperta
+					velocity = Vector2(-verso * 0.8, -0.6) * ARPIA_RISALITA   # frena di colpo e si stacca da chi gioca: resta lì, scoperta
 				_cambia(Stato.INSEGUE)
 		"risale":
 			sprite.riproduci("vola")
@@ -4003,8 +4015,17 @@ func _inizia_artigli() -> void:
 
 func _artigli_arpia(g: Giocatore, delta: float) -> void:
 	var tempi := tempi_attacco()
-	velocity = velocity.move_toward(Vector2.ZERO, 500.0 * delta)
+	if g != null:
+		# Graffia di lato e dall'alto, senza entrare nel corpo di chi gioca (revisione 0.1.71).
+		var lato := -1.0 if g.global_position.x > global_position.x else 1.0
+		var posto := g.global_position + Vector2(lato * ARPIA_ARTIGLI_LATO, -40.0)
+		_vola_verso(posto, 160.0, delta)
+		verso = -int(lato)
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, 500.0 * delta)
 	var dati_a := MosseNemici.mossa(tipo, "artigli")
+	if _t_stato >= float(tempi[1]) and _t_stato - delta < float(tempi[1]):
+		_graffio_arpia()
 	# Gli artigli si accendono di cremisi fino al colpo, come chele e pugni.
 	var k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
 	sprite.self_modulate = Color.WHITE.lerp(Color(1.4, 0.86, 0.9), k) if _t_stato < float(tempi[1]) else Color.WHITE
@@ -4018,19 +4039,44 @@ func _artigli_arpia(g: Giocatore, delta: float) -> void:
 		_cambia(Stato.INSEGUE)
 
 
+func _graffio_arpia() -> void:
+	# Tre righe chiare d'artiglio dove arrivano le zampe (senza luci: si leggono anche al buio).
+	var segno := Node2D.new()
+	segno.z_index = 6
+	segno.position = global_position + Vector2(verso * 14.0, 22.0)
+	for k in 3:
+		var riga := Line2D.new()
+		var x := (float(k) - 1.0) * 5.0
+		riga.points = PackedVector2Array([Vector2(x - verso * 6.0, -10.0), Vector2(x + verso * 8.0, 12.0)])
+		riga.width = 2.0
+		riga.default_color = Color(0.95, 0.88, 0.86, 0.95)
+		riga.material = Catena.materiale()
+		segno.add_child(riga)
+	get_parent().add_child(segno)
+	var tw := segno.create_tween()
+	tw.tween_property(segno, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(segno.queue_free)
+
+
 func _inizia_piume() -> void:
 	mossa = "piume"
 	_piume_lanciate = false
 	_t_piume = float(MosseNemici.mossa(tipo, "piume").get("attesa", 5.0))
 	_cambia(Stato.LANCIA)
-	sprite.riproduci("piume", true)
+	sprite.posa("piume", 0.0)   # ali spalancate e ferme: il segnale, poi il colpo d'ali
 	Suoni.suona("pipistrello", global_position, -4.0, 0.7)
 
 
 func _piume_arpia(g: Giocatore, delta: float) -> void:
 	velocity = velocity.move_toward(Vector2.ZERO, 500.0 * delta)
 	var dati_p := MosseNemici.mossa(tipo, "piume")
-	var tempi: Array = dati_p.get("tempi", [0.5, 0.3, 0.5])
+	var tempi: Array = dati_p.get("tempi", [0.75, 0.5, 0.75])
+	var ferma := float(dati_p.get("ferma", 0.25))
+	if _t_stato < ferma:
+		sprite.self_modulate = Color.WHITE.lerp(Color(1.25, 1.2, 1.15), absf(sin(_t_stato * 24.0)) * 0.6)
+	elif _t_stato - delta < ferma:
+		sprite.self_modulate = Color.WHITE
+		sprite.riproduci("piume", true)
 	# Le ali si aprono all'indietro (il segnale), poi un colpo d'ali lancia il ventaglio verso chi gioca.
 	if not _piume_lanciate and _t_stato >= float(tempi[1]):
 		_piume_lanciate = true

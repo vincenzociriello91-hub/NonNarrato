@@ -198,19 +198,19 @@ func _aspetto_piuma() -> void:
 	forma.shape = rett
 	add_child(forma)
 	var bordo := Polygon2D.new()
-	bordo.polygon = PackedVector2Array([Vector2(-8, 0), Vector2(-2, -3), Vector2(6, -2.4), Vector2(8, 0), Vector2(6, 2.4), Vector2(-2, 3)])
-	bordo.color = Color(0.82, 0.78, 0.74)
+	bordo.polygon = PackedVector2Array([Vector2(-10, 0), Vector2(-2, -2.6), Vector2(6, -2.0), Vector2(9, 0), Vector2(6, 2.0), Vector2(-2, 2.6)])   # appuntita
+	bordo.color = Color(0.46, 0.42, 0.44)
 	bordo.material = Catena.materiale()
 	add_child(bordo)
 	var lama := Polygon2D.new()
 	lama.polygon = PackedVector2Array([Vector2(-6.5, 0), Vector2(-1.5, -2), Vector2(5.5, -1.4), Vector2(6.5, 0), Vector2(5.5, 1.4), Vector2(-1.5, 2)])
-	lama.color = Color(0.26, 0.22, 0.26)
+	lama.color = Color(0.17, 0.14, 0.17)
 	lama.material = Catena.materiale()
 	add_child(lama)
 	var stelo := Line2D.new()
-	stelo.points = PackedVector2Array([Vector2(-8, 0), Vector2(10, 0)])
+	stelo.points = PackedVector2Array([Vector2(-10, 0), Vector2(-3, 0)])   # solo la punta
 	stelo.width = 1.0
-	stelo.default_color = Color(0.7, 0.66, 0.62)
+	stelo.default_color = Color(0.86, 0.8, 0.74)   # il filo di luce: si vede al buio
 	stelo.material = Catena.materiale()
 	add_child(stelo)
 	rotation = (-velocita).angle()   # come le frecce: il lato sinistro punta dove vola
