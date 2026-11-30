@@ -1490,7 +1490,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (fantasmi delle partite passate = `Finto` figura col foglio "protagonista" e `colore` pallido). Menu: sezione
   "Crescita" (`_testi_crescita`, pulsanti per statistica). Prova `_prova_crescita`.
 
-## Albero delle abilità e armi che si evolvono (0.1.91, riga 29, fase 7.2)
+## Albero delle abilità e armi che si evolvono (0.1.92, riga 29, fase 7.2)
 
 - `Crescita.ALBERO` (rami: [id, nome, effetto]), `abilita`, `ha(id)`, `prossima(ramo)`, `sblocca(id)` (un punto, solo la
   prossima del ramo). Effetti nel giocatore: portata ×1,2; furia e contrattacco (+1 al colpo seguente:
@@ -1525,7 +1525,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   protetto, una volta per sogno: `_rinascita_usata`, il giocatore nuovo a ogni sogno la rimette a falso).
 - Prova `_prova_stati`.
 
-## La Penitenza, primo mid boss (0.1.94, riga 32, fase 8.1)
+## La Penitenza, primo mid boss (0.1.93, riga 32, fase 8.1)
 
 - Tipo "penitenza" (voce del foglio col manichino, scala 1,25; scheda in `dati/mosse_nemici.json`: colpo, stoccata,
   mazzata), `Nemico.MID_BOSS` (nome per la barra), `fase_boss`, `_giuramento` (a metà vita, una volta: in ginocchio, +1
@@ -1534,7 +1534,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Stanza.chiama_penitenza()` (a `POSTO_PENITENZA`): in `_controlla_ondate`, nella stanza di prova, dopo l'ultima ondata
   (`_penitenza_chiamata`); battuta, il sogno si completa come prima. Prova `_prova_penitenza`.
 
-## Segreti, mappa, sfide (0.1.95, riga 33, fase 8.2)
+## Segreti, mappa, sfide (0.1.94, riga 33, fase 8.2)
 
 - `Segreto` (`script/segreto.gd`, gruppi "interagibili" e "segreti"): "lapide" (indizio: `testo`; sfida: `arena`, la fa
   cominciare; `murale` = incisa nel muro), "frammento" (`Crescita.prendi_sigillo(sigillo)`, accende le porte), "porta"
@@ -1545,7 +1545,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   "solo_arco" e in `Nemico.subisci` solo le frecce feriscono), `esito`, `tempo_restante()`; vinta = forziere d'oro
   (`Stanza._forziere`), persa = `_fallisci`. Nei livelli `"lapide"` nell'arena della stanza. Prova `_prova_segreti`.
 
-## Il sogno: statistiche, diario, meteo, Dormiente (0.1.96, riga 34, fase 8.3)
+## Il sogno: statistiche, diario, meteo, Dormiente (0.1.95, riga 34, fase 8.3)
 
 - `Sogno` (`script/sogno.gd`, statica): `comincia(n)` (in `Principale._nuova_stanza`), `secondi()`, `uccisi()`, `meteo`
   (da `METEO` col numero del sogno; sereno nelle prove e col bot), `agitazione()` 0-3 (ogni `MINUTI_PER_AGITAZIONE`),
@@ -1556,7 +1556,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Bot.spettatore` (menu "Guarda il bot (veloce)"): `Effetti.velocita_base()` = 2 col bot spettatore; `_concludi` lo
   spegne. Prova `_prova_sogno`.
 
-## Testi, dialoghi, introduzione (0.1.97, riga 35, fase 9.0)
+## Testi, dialoghi, introduzione (0.1.96, riga 35, fase 9.0)
 
 - `Dialogo` (`script/dialogo.gd`, CanvasLayer 19, gruppo "dialogo", figlio di Principale): `mostra(righe)` (battute
   {chi, testo, verso}; un'altra chiamata mentre legge si mette in coda), `introduzione()` (pagine sul nero),
@@ -1569,7 +1569,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   0, non col bot né nelle prove). Le lapidi con un indizio (`Segreto`) si leggono nel riquadro.
 - Suoni `verso_voce`, `verso_incisione`, `pagina` (`genera_suoni.py`). Prova `_prova_dialoghi`.
 
-## Struttura della partita (0.1.98, riga 36, fase 9.1)
+## Struttura della partita (0.1.97, riga 36, fase 9.1)
 
 - `Percorso` (`script/percorso.gd`, statica, `dati/percorso.json`): `mondi()`, `livello(m, l)`, `esiste`, `prossimo(m, l)`
   ((-1, -1) = sogno finito), `nome(m, l)` (mondo e livello su due righe), `costruisci(m, l, seme)` (vuoto = stanza di
@@ -1582,7 +1582,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Partita.VERSIONE` 2 (mondo, livello, seme), `converti(dati, versione)`: un formato nuovo = un passo lì, mai scartare.
   Prova `_prova_percorso`.
 
-## Sistema dei boss (0.1.99, riga 37, fase 9.2)
+## Sistema dei boss (0.1.98, riga 37, fase 9.2)
 
 - `Boss` (`script/boss.gd`, statica, `dati/boss.json`): `e_boss(tipo)`, `dati`, `nome`, `sottotitolo` (virtù fatta
   vizio, sotto la barra), `fase_per(frazione, soglie)`, `contromisura(abitudine)` (`CONTROMISURE`, `SPIEGA`).
@@ -1593,7 +1593,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Un boss nuovo = voce in `dati/boss.json` + tipo in `Nemico.TIPI` + foglio + scheda in `dati/mosse_nemici.json`.
   Prova `_prova_boss`.
 
-## Boss segreto completo (0.1.100, riga 38, fase 9.3)
+## Boss segreto completo (0.1.99, riga 38, fase 9.3)
 
 - `Segreto` porta: `sigilli_richiesti` (`SIGILLI_PORTA`: sigillo_cripta, sigillo_sotto, sigillo_torre), tre simboli
   (`_simboli`), `simboli_accesi()`, "Entra" con tutti e tre: `Principale.entra_area_segreta(area, porta)`.
@@ -1604,7 +1604,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Il Custode del Nome: voce `custode` in `dati/boss.json` (con `tinta` e `scala`, che `_prepara_boss` applica: usa il
   foglio della Penitenza) e nella scheda delle mosse. Prova `_prova_boss_segreto`.
 
-## NPC con memoria (0.1.101, riga 39, fase 9.4)
+## NPC con memoria (0.1.99, riga 39, fase 9.4)
 
 - `Npc` (`script/npc.gd`, gruppo "npc", interagibile "Parla", bersaglio dei colpi): la Velata, `Stanza.POSTO_VELATA`.
   Memoria nel quaderno `Memoria.quaderno(Npc.ID)` (visite, missione "", "in_corso", "compiuta", "tradita", tradito).
@@ -1614,7 +1614,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Dialogo.scegli(riga, opzioni) -> int`: pulsanti sopra il riquadro, gioco fermo; col bot e nelle prove prende
   `prossime_scelte` (o l'ultima opzione). Prova `_prova_npc`.
 
-## Finali, ciclo più duro, formato per il cloud (0.1.102, riga 40, fase 9.5)
+## Finali, ciclo più duro, formato per il cloud (0.1.101, riga 40, fase 9.5)
 
 - `Finale` (`script/finale.gd`, statica): `sigilli_per(gradi)` (dai `sigillo` di `dati/boss.json`), `mancano`,
   `disponibili()` ("sogno" coi mid boss e boss, "dormiente" anche coi segreti), `pagine(nome)` (finale + titoli di coda da
@@ -1625,10 +1625,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Salvataggio.pacchetto(cartella)` / `da_pacchetto(p, cartella)` (`FILE_CLOUD`, `VERSIONE_CLOUD`), `invia_al_cloud` =
   punto d'aggancio vuoto. Prova `_prova_finali`.
 
-## Riposo, fiasca, scorciatoie (0.1.103, riga 41, fase 14.3)
+## Riposo, fiasca, scorciatoie (0.1.101, riga 41, fase 14.3)
 
 - `Giocatore.fiasche` (`FIASCHE` 3, `FIASCA_CURA` 3), `bevi_fiasca()`, `sta_bevendo()`, `_aggiorna_fiasca` (cura a
-  `FIASCA_EFFETTO`; uno stato diverso da NORMALE la fa perdere). Azione "fiasca" (R, croce su), tasto a schermo "Fiasca"
+  `FIASCA_EFFETTO`; uno stato diverso da NORMALE la fa perdere). Azione "fiasca" (R, Back), tasto a schermo "Fiasca"
   (solo con fiasche e vita non piena), icona "fiasca" in `Hud.Risorse` (prima voce).
 - `Riposo` (`script/riposo.gd`, gruppo "riposi", `Stanza.POSTO_RIPOSO`): vita, fiasche, `Principale.punto_riposo`,
   `Partita.salva`. `Partita` salva "fiasche" e "riposo"; `applica` rimette chi gioca all'altare. Morte e cambio di
@@ -1636,7 +1636,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Scorciatoia` (`script/scorciatoia.gd`, gruppo "scorciatoie"): "catena" che si cala solo da sopra, `Crescita.scorciatoie`
   (per sempre), zona in `Stanza.scalabili_extra` (letta da `zona_scalabile`). Prova `_prova_riposo`.
 
-## Rifugio e monete (0.1.104, riga 42, fase 14.4)
+## Rifugio e monete (0.1.103, riga 42, fase 14.4)
 
 - `Principale.vai_al_rifugio()` (`in_rifugio`; da `_su_morte` solo per chi gioca: col bot e nelle prove si rinasce come
   prima) e `parti_dal_rifugio(mondo)`. `livelli/rifugio.json`: una stanza con "postazioni" [tipo, x, y] (`Livello` le porta
@@ -1646,20 +1646,20 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Monete: `Giocatore.monete`, `Raccoglibile` "monete" (le lasciano i forti, `Bottino.forte`), icona "monete" in
   `Hud.Risorse`, `Partita` salva "monete" e "rifugio". La Velata vende in monete (`Npc._paga`). Prova `_prova_rifugio`.
 
-## Mappa e diario (0.1.105, riga 43, fase 14.5)
+## Mappa e diario (0.1.103, riga 43, fase 14.5)
 
 - `Menu`: pagina "sogno" (`_costruisci_sogno`, dal tasto a sinistra "Mappa e diario", come "aspetto"): mappa
   (`_disegna_mappa`, spostata qui dalla scheda Gioco), `testo_inventario()`, `testo_bestiario()`, diario. I testi si
   aggiornano in `_carica_valori`. Prova `_prova_schermate`.
 
-## Primo avvio, consigli sui comandi (0.1.106, riga 44, fase 14.6)
+## Primo avvio, consigli sui comandi (0.1.103, riga 44, fase 14.6)
 
 - `Consigli` (`script/consigli.gd`, Label figlia dell'HUD, gruppo "consigli"): `LEZIONI` [id, tastiera, controller,
   tocco, contatore del rapporto], `imparate` in `user://consigli.cfg`, `impara(id)`, `ricomincia()`, `attuale()`.
   Impostazione `gioco/consigli` (riaccesa = da capo). Col bot e nelle prove spenti (`attivo_in_prova` per la prova).
   Prova `_prova_consigli`.
 
-## Comandi riassegnabili, licenze, traguardi (0.1.107, riga 45a, fase 14.7)
+## Comandi riassegnabili, licenze, traguardi (0.1.103, riga 45a, fase 14.7)
 
 - `Controlli`: `RIASSEGNABILI`, `NOMI_AZIONI`, `NOMI_PULSANTI`, `tasto_di(azione, del_controller)`, `riassegna(azione,
   evento)` (scambio col tasto già usato), `ripristina_comandi()`, `user://comandi.cfg`. Fiasca sul controller = Back
@@ -1670,7 +1670,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `controlla()` (Principale ogni 180 fotogrammi; col bot e nelle prove niente), `statistiche()`, `elenco_testo()`.
   Prova `_prova_comandi_e_traguardi`.
 
-## Tasti spostabili, posti di salvataggio, lingue (0.1.108, riga 45b, fase 14.7)
+## Tasti spostabili, posti di salvataggio, lingue (0.1.103, riga 45b, fase 14.7)
 
 - `Hud.disposizione` (`user://tasti.cfg`: azione -> sposta, scala), `sposta_tasto`, `scala_tasto`, `ripristina_tasti`,
   `raggio_tasto`, `modifica_tasti(si)` (trascina e +/−; "Fatto" riapre il menu); `_disponi` le applica.
@@ -1679,7 +1679,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Lingua` (`script/lingua.gd`): `dati/lingue/<codice>.json` (chiave = scritta italiana esatta) in un `Translation`;
   `gioco/lingua`. Una scritta nuova da tradurre = una riga nel file. Prova `_prova_rifiniture`.
 
-## Materiali, migliorie, magie che crescono (riga 30b, fase 7.3)
+## Materiali, migliorie, magie che crescono (0.1.104, riga 30b, fase 7.3)
 
 - `Crescita.materiali`, `migliorie` (famiglia -> 0-3), `costo_miglioria`, `migliora`, `moltiplicatore_arma` (in
   `Giocatore._colpisci` col resto della maestria), `EVOLUZIONE_MAGIA` (`registra_uso("magia")` in `_spara`: costo × 0,85

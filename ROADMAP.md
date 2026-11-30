@@ -310,7 +310,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    volte prima restano sagome pallide che si sfaldano avvicinandosi (fantasmi delle partite passate). Per ora nella
    stanza di prova; nei livelli con la riga 36. Spendere l'essenza in un posto (altari, rifugio) viene con le righe 30 e 42.
 29. [x] 7.2 Albero delle abilità, armi che si evolvono.
-   Fatta nella 0.1.91: quattro rami (guerriero, cacciatore, mistico, acrobata) di tre abilità ciascuno, in fila dentro
+   Fatta nella 0.1.92: quattro rami (guerriero, cacciatore, mistico, acrobata) di tre abilità ciascuno, in fila dentro
    il ramo e mescolabili fra i rami; ogni abilità costa un punto di livello (menu, Gioco, "Abilità"). Effetti: portata,
    furia, spaccascudi; faretra, mira ferma, tiro doppio; riserva di magia, esplosione larga, sfera veloce; rotolata lunga,
    scatto rapido, contrattacco. Le armi si evolvono con l'uso (attacchi per famiglia, solo di chi gioca: col bot e nelle
@@ -324,7 +324,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    tutto), con gli effetti nel nome. Armature ed elmi con effetti (danni presi in meno, velocità, costo della magia,
    stamina, respiro: chi pesa rallenta). Reliquie (una per sogno, dal forziere d'oro): dente di lupo, piuma di corvo,
    cuore di cenere, occhio chiuso, moneta del sogno, sale del lume. Altari del patto (uno nella cappella del livello di
-   prova): un cuore in meno e +1 da vicino fino al sogno nuovo. 30b fatta prima del Mondo 1: le magie crescono con
+   prova): un cuore in meno e +1 da vicino fino al sogno nuovo. 30b fatta nella 0.1.104: le magie crescono con
    l'uso (dopo 60 costano meno, dopo 200 esplodono più larghe); i nemici forti lasciano materiali (ossa e cenere, restano)
    che migliorano l'arma in mano (menu, Crescita: tre livelli, +10% di danno ciascuno, 5/10/20 materiali); i boss ne
    lasciano secondo il grado (mid 5, boss 10, segreto 15) oltre alla loro ricompensa (riga 37). Equilibrio: i costi
@@ -338,14 +338,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    Giuramento (l'aggancio è nella morte, `_rinasci_se_puoi`). Il fuoco dei nemici e chi lo evita (nemesi bruciate)
    vengono con le armi di fuoco (riga 30b).
 32. [x] 8.1 Mid boss La Penitenza.
-   Fatta nella 0.1.94: dopo la quarta ondata della stanza di prova arriva La Penitenza (cavaliere col manichino: elmo,
+   Fatta nella 0.1.93: dopo la quarta ondata della stanza di prova arriva La Penitenza (cavaliere col manichino: elmo,
    spadone, mantello), al centro della cripta; barra della vita in basso al centro col nome. Mosse: colpo, stoccata e
    mazzata (con l'onda), più lenta e più forte dei nemici normali; a metà vita il giuramento (si inginocchia e si cura un
    punto ogni 0,6 s: colpendola si interrompe e resta scoperta), poi la seconda fase (più veloce). Battuta, il sogno si
    quieta. Il "riflesso del Non Narrato" (mosse copiate da chi gioca) e i premi del mid boss vengono col sistema dei
    boss (riga 37) e il bottino per grado (30b).
 33. [x] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
-   Fatta nella 0.1.95: `Segreto` (lapide con l'indizio inciso, frammento di sigillo, porta del sigillo). Nella stanza di
+   Fatta nella 0.1.94: `Segreto` (lapide con l'indizio inciso, frammento di sigillo, porta del sigillo). Nella stanza di
    prova il frammento sta nella stanzetta dietro il muro crepato, l'indizio è inciso sul muro della cripta e la porta
    del sigillo, nella galleria, si accende quando il frammento è preso (resta per sempre: `Crescita.sigilli`; oltre la
    porta il boss segreto della riga 38). Mappa dei segreti nel menu (Gioco): si disegna dove si passa e segna con un
@@ -353,21 +353,21 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    lapide) con una regola: a tempo, senza danni, solo con l'arco; vinta dà un forziere d'oro, persa riapre le porte.
    Stanza "sala_sfida" (a tempo) nel livello di prova.
 34. [x] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
-   Fatta nella 0.1.96: `Sogno` (durata, nemici caduti, meteo, agitazione). Morendo, sul velo nero le statistiche del
+   Fatta nella 0.1.95: `Sogno` (durata, nemici caduti, meteo, agitazione). Morendo, sul velo nero le statistiche del
    sogno (quanto è durato, quanti nemici, chi ti ha preso, cosa hanno capito i nemici). Diario del Non Narrato nel menu
    (Gioco), scritto da solo (morti, mid boss, sigilli). Meteo per sogno: sereno, nebbia più fitta, pioggia, sangue
    (pioggia rossa e luce che si arrossa), silenzio (la musica tace); nelle prove e col bot sempre sereno. Il Dormiente
    si agita ogni 4 minuti di sogno: il mondo trema, poi arrivano nemici strani (pallidi, più duri). Bot spettatore
    (menu: "Guarda il bot"): la partita del bot a velocità doppia con le sue scelte scritte in alto.
 35. [x] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
-   Fatta nella 0.1.97: `Dialogo` (riquadro in basso nello stile dell'HUD, nome di chi parla, testo che scorre, un
+   Fatta nella 0.1.96: `Dialogo` (riquadro in basso nello stile dell'HUD, nome di chi parla, testo che scorre, un
    tocco finisce la riga e il secondo passa alla prossima, gioco fermo mentre si legge; velocità del testo nel menu).
    Niente voci: ogni battuta ha un verso (mormorio, pietra sfregata). Testi in `dati/testi.json`, scritti da zero:
    introduzione a pagine sul nero al primo sogno (le leggende come ninna nanna del Dormiente, il Non Narrato che
    rinasce) e prime parole della Voce sotto la pietra. Le lapidi con un indizio si leggono nel riquadro.
 36. [x] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
     versione all'altra.
-   Fatta nella 0.1.98: `Percorso` (`dati/percorso.json`): mondi fatti di livelli in fila, il primo è la stanza di prova,
+   Fatta nella 0.1.97: `Percorso` (`dati/percorso.json`): mondi fatti di livelli in fila, il primo è la stanza di prova,
    il secondo il livello costruito "Le gallerie sepolte"; dopo l'ultimo il sogno ricomincia. `Uscita`: varco di luce
    (Afferra, "Prosegui"), nella stanza di prova si apre a sogno quieto, nei livelli sta sull'uscita dell'ultima stanza.
    Passaggio dietro il velo col nome del mondo e del livello; vita, energia, munizioni e arma passano con chi gioca, la
@@ -375,7 +375,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    delle versioni vecchie convertiti (`Partita.converti`) invece che scartati. Morendo si ricomincia dal primo livello.
    Il mid boss alla fine di ogni livello e il boss del mondo come porte vengono con la riga 37.
 37. [x] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
-   Fatta nella 0.1.99: `Boss` (`dati/boss.json`): ogni boss è una voce (nome, grado mid o boss, virtù e vizio, soglie
+   Fatta nella 0.1.98: `Boss` (`dati/boss.json`): ogni boss è una voce (nome, grado mid o boss, virtù e vizio, soglie
    di vita delle fasi, giuramento, preparazione, alleati, ricompensa, sigillo). La Penitenza è la prima voce: barra col
    nome e sotto "la Fede fatta Fanatismo"; si prepara alla tua abitudine principale (tiri: para metà dei tiri; rotoli,
    scatti o salti: colpisce più lontano; attacchi o colpi caricati: para un colpo su tre da vicino) e lo dice quando
@@ -384,57 +384,57 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    una voce in `dati/boss.json` più il suo foglio e la sua scheda di mosse; il boss del mondo (grado boss, tre fasi)
    arriva col Mondo 1.
 38. [x] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
-   Fatta nella 0.1.100: tre frammenti di sigillo nella stanza di prova (dietro il muro crepato, oltre l'arco sommerso,
+   Fatta nella 0.1.99: tre frammenti di sigillo nella stanza di prova (dietro il muro crepato, oltre l'arco sommerso,
    in cima alla torre), ognuno con la sua lapide incisa che lo indica. La porta della galleria ha tre simboli che si
    accendono uno per frammento (restano fra un sogno e l'altro); con tutti e tre "Entra" porta nell'area segreta
    (`livelli/area_segreta.json`: anticamera e sala), dove aspetta il Custode del Nome (boss segreto: la Memoria fatta
    Rancore, tre fasi, alleati, ricompensa e sigillo). Battuto, il varco si riapre e riporta davanti alla porta, col
    sogno com'era. Gli altri cinque boss segreti useranno lo stesso sistema nei loro mondi.
 39. [x] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
-   Fatta nella 0.1.101: la Velata (`Npc`, sulla terrazza della cripta), figura velata e calda; si parla con Afferra e si
+   Fatta nella 0.1.99: la Velata (`Npc`, sulla terrazza della cripta), figura velata e calda; si parla con Afferra e si
    sceglie fra le risposte (`Dialogo.scegli`). Vende pozioni per essenza (chi torna spesso paga meno, fino al 30%),
    racconta chi ti dà la caccia (le nemesi), vende cosa ha imparato la tua nemesi, insegna le magie del ramo mistico,
    dà una missione (tre Sepolti). Ricorda tutto nel suo quaderno, come i nemici: se la colpisci ricorda il tradimento
    (prezzi doppi, la missione salta). Salvata, quando arriva la Penitenza le apre la guardia.
 40. [x] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
     dopo, predisposizione del salvataggio nel cloud.
-   Fatta nella 0.1.102: `Finale` e la soglia del Dormiente (`Soglia`, nel salone): un occhio chiuso nella pietra si apre
+   Fatta nella 0.1.101: `Finale` e la soglia del Dormiente (`Soglia`, nel salone): un occhio chiuso nella pietra si apre
    coi sigilli dei boss (Il Sogno) e, con quelli dei boss segreti, offre anche Il Dormiente (i sigilli richiesti si
    leggono da `dati/boss.json`). Pagine del finale e titoli di coda sul nero (`dati/testi.json`), poi il ciclo dopo:
    nemici con +50% di vita e un po' più rapidi a ogni ciclo, e il colore "Velo del Dormiente" da indossare. Salvataggio
    nel cloud: solo il formato (`Salvataggio.pacchetto`, `da_pacchetto`) e il punto d'aggancio `invia_al_cloud`, che
    non fa niente (tutto offline).
 41. [x] 14.3 Punti di riposo e rinascita con la fiasca che si ricarica, scorciatoie che si aprono, dove si rinasce.
-   Fatta nella 0.1.103: fiasca di cura (tre sorsi, +3 vita, R o croce su, tasto a schermo "Fiasca" solo se serve): bere
+   Fatta nella 0.1.101: fiasca di cura (tre sorsi, +3 vita, R o Back sul controller, tasto a schermo "Fiasca" solo se serve): bere
    è un impegno (si cammina piano e un colpo la fa perdere). Altare del riposo nella sala della cripta (piedistallo e
    candele): vita piena, fiasche ricaricate, partita salvata, "Continua" riparte da lì. Morendo si rinasce all'inizio
    del mondo (come oggi) e l'altare si scorda. Scorciatoia: in cima alla torre ovest si cala una catena (solo da
    sopra) che poi resta per sempre: da sotto ci si arrampica (`Scorciatoia`, `Stanza.scalabili_extra`). Il rifugio
    come posto dove si rinasce viene con la riga 42.
 42. [x] 14.4 Rifugio fra un sogno e l'altro: essenza e monete, NPC salvati, albero delle abilità, scelta del mondo.
-   Fatta nella 0.1.104: morendo, chi gioca si risveglia nel rifugio (`livelli/rifugio.json`; col bot e nelle prove no):
+   Fatta nella 0.1.103: morendo, chi gioca si risveglia nel rifugio (`livelli/rifugio.json`; col bot e nelle prove no):
    altare del riposo, la Velata se è stata salvata, il tavolo della crescita (apre statistiche e abilità), il leggio col
    diario, il portale dei mondi (si sceglie da quale ripartire). Monete del sogno (scelta di Claude: l'essenza fa
    crescere, le monete pagano i mercanti): le lasciano i nemici forti (i deboli niente), si contano in alto accanto alla
    fiasca, si perdono morendo; la Velata vende in monete. "Continua" riprende anche dal rifugio.
 43. [x] 14.5 Mappa del mondo, schermata di pausa con mappa, inventario di reliquie e oggetti, diario e bestiario.
-   Fatta nella 0.1.105: nel menu di pausa il tasto "Mappa e diario" apre la pagina del sogno: la mappa che si disegna
+   Fatta nella 0.1.103: nel menu di pausa il tasto "Mappa e diario" apre la pagina del sogno: la mappa che si disegna
    esplorando (coi segreti della riga 33), l'inventario (reliquia, patti, fiasche, monete, essenza, sigilli, abilità e
    magie, armi e armature trovate), il bestiario (nemici battuti e quanto li conosci, le nemesi con le loro ferite) e
    il diario.
 44. [x] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
-   Fatta nella 0.1.106: `Consigli` (in basso, sopra i tasti): un consiglio breve alla volta (muoversi, saltare,
+   Fatta nella 0.1.103: `Consigli` (in basso, sopra i tasti): un consiglio breve alla volta (muoversi, saltare,
    colpire, rotolare, afferrare quando c'è qualcosa, la fiasca quando serve, tirare), scritto per tastiera, controller o
    tocco, che sparisce quando la mossa è stata usata e non torna. Interruttore nel menu (Gioco): riacceso, ricominciano.
    L'introduzione della storia è della riga 35.
 45. [x] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
     rete, lingua inglese, licenze e riconoscimenti dentro il gioco.
-   A tappe (scelta di Claude). 45a fatta nella 0.1.107: comandi riassegnabili per tastiera e controller (menu, Gioco,
+   A tappe (scelta di Claude). 45a fatta nella 0.1.103: comandi riassegnabili per tastiera e controller (menu, Gioco,
    "Tasti e pulsanti": si tocca l'azione e si preme il tasto nuovo; un tasto già usato si scambia; "Tasti
    predefiniti"), salvati in `user://comandi.cfg`; la fiasca sul controller passa a Back (sulla croce su beveva anche
    arrampicandosi). Licenze e crediti nel gioco (tasto "Licenze e crediti": licenza MIT di Godot, componenti di terze
    parti, crediti dei pacchetti CC0). Statistiche e dieci traguardi senza rete (`Traguardi`, nella pagina "Mappa e
-   diario"; un messaggio quando se ne raggiunge uno). 45b fatta nella 0.1.108: tasti a schermo che si trascinano e
+   diario"; un messaggio quando se ne raggiunge uno). 45b fatta nella 0.1.103: tasti a schermo che si trascinano e
    si ingrandiscono uno per uno (menu, "Sposta i tasti a schermo"; "Ripristina"), tre posti di salvataggio (tasto
    nella schermata iniziale: sogno e crescita per posto; la memoria dei nemici resta una sola), lingua inglese
    (`dati/lingue/en.json`: menu, titolo, tasti, introduzione; il motore traduce da solo le scritte uguali; i testi

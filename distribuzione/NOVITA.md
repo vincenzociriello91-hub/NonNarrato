@@ -38,7 +38,7 @@
 
 ## 0.1 — Riposo e fiasca
 
-- **La fiasca di cura**: tre sorsi che ridanno vita (R, croce su, o il tasto "Fiasca"). Bere richiede un attimo:
+- **La fiasca di cura**: tre sorsi che ridanno vita (R, Back sul controller, o il tasto "Fiasca"). Bere richiede un attimo:
   se ti colpiscono mentre bevi, il sorso è perso.
 - **L'altare del riposo** nella sala della cripta riempie la fiasca, ti cura e segna il punto da cui riprendere.
 - **Una scorciatoia**: in cima alla torre puoi calare una catena. Da quel momento da sotto si sale, per sempre.
