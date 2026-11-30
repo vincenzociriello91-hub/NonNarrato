@@ -1012,7 +1012,7 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		var allungo := float(MosseNemici.mossa(tipo, "stoccata").get("portata", 30.0))
 		if distanza > portata + 10.0 and distanza < portata + allungo + 40.0:
 			_t_firma = float(MosseNemici.mossa(tipo, "stoccata").get("attesa", 4.5))   # issue #17: prima 2,5 s, troppo spesso
-			if _caso.randf() < 0.3 + 0.5 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):
+			if _caso.randf() < 0.2 + 0.35 * MosseNemici.riuscita(Memoria.tattiche.get(tipo, {}), "stoccata"):   # issue #17: prima 0,3 + 0,5
 				_inizia_attacco(false, false, false, "stoccata")
 				return
 	# Bestione: colpo di scudo a chi gli sta addosso; mazzata a terra (firma) quando sei a portata dell'onda.
@@ -1917,8 +1917,8 @@ func _mossa_del_mago(g: Giocatore, dx: float, dy: float) -> String:
 		candidate.append("colonna")
 	if ha_mossa("sfera_cercante") and not is_instance_valid(_cercante) and _t_vivo >= _cercante_pronta:
 		candidate.append("sfera_cercante")
-	if candidate.size() == 1 or _caso.randf() < 0.4:
-		return base
+	if candidate.size() == 1 or _caso.randf() < 0.55:
+		return base   # issue #17: le sfere di base restano la scelta più comune (la sfera che insegue era usata 44-67 volte a partita)
 	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso)
 
 
