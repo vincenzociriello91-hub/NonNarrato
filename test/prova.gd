@@ -2232,6 +2232,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_nemesi_profonde(g)
 	await _prova_impara(g)
 	await _prova_crescita(g)
+	await _prova_abilita(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -6073,3 +6074,30 @@ func _prova_crescita(g: Giocatore) -> void:
 			salito and piu_veloce and resto_ok and ripresa and tenuto and chiamato and fantasma != null and colpisce,
 			"salito %s, più veloce %s, resto %s, ripresa %s, tenuto %s, chiamato %s, colpisce %s" % [salito, piu_veloce, resto_ok, ripresa,
 			tenuto, chiamato, colpisce])
+
+
+func _prova_abilita(g: Giocatore) -> void:
+	# Riga 29 (fase 7.2): le abilità si sbloccano in ordine nel ramo e costano un punto; i rami si mescolano; l'arma si
+	# evolve con l'uso (colpo finale, poi carica più rapida).
+	var vera := Crescita.stato()
+	Crescita.ripristina_stato({})
+	Crescita.punti = 3
+	var fuori_ordine := not Crescita.sblocca("furia")           # prima va "portata"
+	var primo := Crescita.sblocca("portata")
+	var altro_ramo := Crescita.sblocca("faretra")
+	var faretra := g.munizioni_massime("frecce") == int(Giocatore.MUNIZIONI_MASSIME["frecce"]) + 3
+	var punti_ok := Crescita.punti == 1
+	var colpi0 := (Armi.attuali()["colpi"] as Array).size()
+	var fam := String(Armi.attuali()["famiglia"])
+	var carica0 := Armi.tempo_carica(fam)
+	Crescita.usi_armi[fam] = Crescita.EVOLUZIONE[0] - 1
+	var nuova := Crescita.registra_uso(fam, true)
+	var colpi1 := (Armi.attuali()["colpi"] as Array).size()
+	Crescita.usi_armi[fam] = Crescita.EVOLUZIONE[1]
+	var carica1 := Armi.tempo_carica(fam)
+	Crescita.ripristina_stato(vera)
+	Crescita.salva()
+	_verifica("abilità: si sbloccano in ordine pagando un punto, i rami si mescolano, l'arma si evolve con l'uso",
+			fuori_ordine and primo and altro_ramo and faretra and punti_ok and nuova == 1 and colpi1 == colpi0 + 1 and carica1 < carica0,
+			"fuori ordine rifiutata %s, portata %s, faretra %s/%s, punti %s, evoluta %d, colpi %d -> %d, carica %.2f -> %.2f" % [
+			fuori_ordine, primo, altro_ramo, faretra, punti_ok, nuova, colpi0, colpi1, carica0, carica1])

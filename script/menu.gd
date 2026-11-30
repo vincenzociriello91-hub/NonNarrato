@@ -198,6 +198,10 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_info["crescita"] = _nota(p, "")
 	for chiave: String in Crescita.STATISTICHE:
 		_crescita_pulsanti[chiave] = _pulsante(p, "", _assegna.bind(chiave))
+	_sezione(p, "Abilità")
+	_nota(p, "Quattro rami da mescolare: ogni abilità costa un punto, come le statistiche.")
+	for ramo: String in Crescita.ALBERO:
+		_abilita_pulsanti[ramo] = _pulsante(p, "", _sblocca.bind(ramo))
 	_sezione(p, "Partita")
 	_interruttore(p, "Numeri dei danni sopra i nemici", "gioco/numeri_danno")
 	_interruttore(p, "Telecamera da regista", "gioco/regia")
@@ -930,6 +934,14 @@ func _testi_informativi() -> void:
 
 
 var _crescita_pulsanti := {}
+var _abilita_pulsanti := {}
+
+
+func _sblocca(ramo: String) -> void:
+	var p := Crescita.prossima(ramo)
+	if not p.is_empty():
+		Crescita.sblocca(String(p[0]))
+	_testi_crescita()
 
 
 func _assegna(chiave: String) -> void:
@@ -950,6 +962,16 @@ func _testi_crescita() -> void:
 		var b: Button = _crescita_pulsanti[chiave]
 		b.text = "%s %d — %s%s" % [Crescita.NOMI[chiave], int(Crescita.stat[chiave]), Crescita.SPIEGA[chiave], "  (+)" if Crescita.punti > 0 else ""]
 		b.disabled = Crescita.punti <= 0
+	for ramo: String in _abilita_pulsanti:
+		var bb: Button = _abilita_pulsanti[ramo]
+		var p := Crescita.prossima(ramo)
+		var fatte := (Crescita.ALBERO[ramo] as Array).size() - (0 if p.is_empty() else (Crescita.ALBERO[ramo] as Array).find(p))
+		if p.is_empty():
+			bb.text = "%s: ramo completo" % ramo.capitalize()
+			bb.disabled = true
+		else:
+			bb.text = "%s (%d/3): %s — %s" % [ramo.capitalize(), (Crescita.ALBERO[ramo] as Array).find(p), p[1], p[2]]
+			bb.disabled = Crescita.punti <= 0
 
 
 func _testo_dispositivo() -> String:

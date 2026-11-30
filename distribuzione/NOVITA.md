@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Abilità e armi che crescono
+
+- **Albero delle abilità** (menu, scheda Gioco): guerriero, cacciatore, mistico e acrobata, tre abilità per ramo.
+  Ogni abilità costa un punto di livello, come le statistiche: mescola i rami come preferisci.
+- **Le armi si evolvono con l'uso**: dopo tanti colpi con la stessa arma impari un colpo finale in fondo alla
+  combinazione, e più avanti il colpo caricato diventa più rapido.
+
 ## 0.1 — Essenza e livelli
 
 - **I nemici lasciano essenza**: raccoglila per salire di livello e assegna i punti (menu, scheda Gioco) a vita,

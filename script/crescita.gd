@@ -9,6 +9,20 @@ const NOMI := {"vita": "Vita", "forza": "Forza", "agilita": "Agilità", "resiste
 const SPIEGA := {"vita": "un cuore in più ogni due punti", "forza": "colpi più forti", "agilita": "più veloce",
 	"resistenza": "meno stamina per arrampicarsi e ancorarsi", "mente": "la magia costa meno"}
 const MORTI_RICORDATE := 6
+# Riga 29: albero delle abilità. Quattro rami, tre abilità ciascuno in fila (si sblocca la successiva dopo la precedente);
+# ogni abilità costa un punto (gli stessi dei livelli: statistiche o abilità, a scelta). I rami si mescolano.
+const ALBERO := {
+	"guerriero": [["portata", "Colpi più lunghi", "+20% di portata da vicino"], ["furia", "Furia", "dopo un nemico battuto il colpo seguente fa +1"],
+		["spaccascudi", "Spaccascudi", "anche il colpo caricato a metà rompe le parate"]],
+	"cacciatore": [["faretra", "Faretra capiente", "+3 dardi e frecce"], ["mira_ferma", "Mira ferma", "l'arco si carica il 30% prima"],
+		["tiro_doppio", "Tiro doppio", "a carica piena partono due frecce"]],
+	"mistico": [["riserva", "Riserva", "la magia torna il 30% più in fretta"], ["esplosione", "Esplosione larga", "la magia caricata esplode il 40% più larga"],
+		["sfera_veloce", "Sfera veloce", "la magia vola il 30% più veloce"]],
+	"acrobata": [["rotolata_lunga", "Rotolata lunga", "si rotola più lontano"], ["scatto_rapido", "Scatto rapido", "la schivata torna pronta prima"],
+		["contrattacco", "Contrattacco", "dopo aver evitato un colpo, il seguente fa +1"]],
+}
+const EVOLUZIONE := [120, 400]       # attacchi con una famiglia d'arma: colpo finale, poi carica più rapida
+const NOMI_EVOLUZIONE := ["colpo finale nella combinazione", "colpo caricato più rapido"]
 
 static var livello := 1
 static var punti := 0                 # punti da assegnare
@@ -17,6 +31,8 @@ static var essenza := 0               # verso il prossimo livello: si perde more
 static var resto := {}                # l'essenza persa: {"x", "y", "quante", "sogno"} ({} = nessuna)
 static var fantasma := 0              # forza del fantasma del Non Narrato tenuto da parte (0 = nessuno)
 static var morti_passate: Array = []  # dove si è morti nelle partite passate (per i fantasmi pallidi)
+static var abilita: Array = []        # riga 29: abilità sbloccate
+static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (le armi si evolvono con l'uso)
 static var percorso := PERCORSO       # le prove ne usano uno a parte
 static var _caricata := false
 
@@ -55,7 +71,8 @@ static func salva() -> void:
 static func stato() -> Dictionary:
 	carica()
 	return {"livello": livello, "punti": punti, "stat": stat.duplicate(), "essenza": essenza, "resto": resto.duplicate(),
-			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true)}
+			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true), "abilita": abilita.duplicate(),
+			"usi_armi": usi_armi.duplicate()}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -70,6 +87,8 @@ static func ripristina_stato(s: Dictionary) -> void:
 	resto = (s.get("resto", {}) as Dictionary).duplicate()
 	fantasma = int(s.get("fantasma", 0))
 	morti_passate = (s.get("morti_passate", []) as Array).duplicate(true)
+	abilita = (s.get("abilita", []) as Array).duplicate()
+	usi_armi = (s.get("usi_armi", {}) as Dictionary).duplicate()
 
 
 static func raccogli_essenza(n: int) -> int:
@@ -154,3 +173,57 @@ static func risparmio_stamina() -> float:
 static func risparmio_magia() -> float:
 	carica()
 	return clampf(1.0 - 0.05 * int(stat["mente"]), 0.5, 1.0)
+
+
+# ------------------------------------------------------------------ abilità e armi (riga 29)
+
+static func ha(id: String) -> bool:
+	carica()
+	return abilita.has(id)
+
+
+static func prossima(ramo: String) -> Array:
+	# La prossima abilità del ramo ([id, nome, effetto]) o [] se il ramo è completo.
+	carica()
+	for voce: Array in ALBERO[ramo]:
+		if not abilita.has(voce[0]):
+			return voce
+	return []
+
+
+static func sblocca(id: String) -> bool:
+	carica()
+	if punti <= 0 or abilita.has(id):
+		return false
+	for ramo: String in ALBERO:
+		var p := prossima(ramo)
+		if not p.is_empty() and p[0] == id:
+			punti -= 1
+			abilita.append(id)
+			salva()
+			return true
+	return false   # non è la prossima del suo ramo
+
+
+static func evoluzione(famiglia: String) -> int:
+	carica()
+	var n := int(usi_armi.get(famiglia, 0))
+	var l := 0
+	for s: int in EVOLUZIONE:
+		if n >= s:
+			l += 1
+	return l
+
+
+static func registra_uso(famiglia: String, anche_in_prova: bool = false) -> int:
+	# Un attacco con quella famiglia; se l'arma si evolve restituisce il livello nuovo (0 altrimenti). Salva ogni tanto.
+	# Le armi sono di chi gioca: col bot e nelle prove non si evolvono (cambierebbero le combinazioni a metà prova).
+	if (Dispositivo.bot_attivo or Dispositivo.in_prova) and not anche_in_prova:
+		return 0
+	carica()
+	var prima := evoluzione(famiglia)
+	usi_armi[famiglia] = int(usi_armi.get(famiglia, 0)) + 1
+	var dopo := evoluzione(famiglia)
+	if dopo > prima or int(usi_armi[famiglia]) % 20 == 0:
+		salva()
+	return dopo if dopo > prima else 0

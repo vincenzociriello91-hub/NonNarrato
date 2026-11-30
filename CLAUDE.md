@@ -1489,3 +1489,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   destra premuta; tasto a schermo solo con un fantasma tenuto). `Stanza._resti_e_fantasmi()` nella stanza di prova
   (fantasmi delle partite passate = `Finto` figura col foglio "protagonista" e `colore` pallido). Menu: sezione
   "Crescita" (`_testi_crescita`, pulsanti per statistica). Prova `_prova_crescita`.
+
+## Albero delle abilità e armi che si evolvono (0.1.91, riga 29, fase 7.2)
+
+- `Crescita.ALBERO` (rami: [id, nome, effetto]), `abilita`, `ha(id)`, `prossima(ramo)`, `sblocca(id)` (un punto, solo la
+  prossima del ramo). Effetti nel giocatore: portata ×1,2; furia e contrattacco (+1 al colpo seguente:
+  `_furia`, `_contrattacco`); spaccascudi (caricato = `rompe`); `munizioni_massime(cosa)` (+3 con faretra);
+  `_carica_arma(dati)` (arco ×0,7 con mira ferma); tiro doppio (seconda freccia a carica piena); riserva (ricarica
+  ×1,3); esplosione (raggio ×1,4); sfera veloce (×1,3); rotolata lunga (×1,2); scatto rapido (pausa ×0,6).
+- Armi: `Crescita.usi_armi`, `registra_uso(famiglia)` in `_inizia_attacco` (non col bot né nelle prove),
+  `evoluzione(famiglia)` 0-2 (`EVOLUZIONE` 120/400): `Armi.attuali()` aggiunge il colpo finale ("finale": true),
+  `Armi.tempo_carica` ×0,75 al livello 2. Menu: sezione "Abilità" (un pulsante per ramo). Prova `_prova_abilita`.

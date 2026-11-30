@@ -138,13 +138,20 @@ static func attuali() -> Dictionary:
 	dati["famiglia"] = fam
 	dati["mano"] = dote_mano(mano)
 	dati["colpi"] = colpi(fam, mano)
+	if Crescita.evoluzione(fam) >= 1:
+		# Riga 29: arma evoluta con l'uso: un colpo finale in fondo alla combinazione, più forte e un po' più lento.
+		var finale: Dictionary = ((dati["colpi"] as Array)[-1] as Dictionary).duplicate()
+		finale["d"] = int(finale["d"]) + 1
+		finale["t"] = float(finale["t"]) + 0.06
+		finale["spinta"] = float(finale.get("spinta", 80.0)) * 1.5
+		finale["finale"] = true
+		(dati["colpi"] as Array).append(finale)
 	return dati
 
 
 static func tempo_carica(fam: String) -> float:
-	if RAPIDE.has(fam):
-		return CARICA_RAPIDE
-	return CARICA_LENTE if LENTE.has(fam) else CARICA_MEDIE
+	var t := CARICA_RAPIDE if RAPIDE.has(fam) else (CARICA_LENTE if LENTE.has(fam) else CARICA_MEDIE)
+	return t * (0.75 if Crescita.evoluzione(fam) >= 2 else 1.0)   # riga 29: evoluta due volte carica prima
 
 
 static func colpo_caricato(dati: Dictionary, k: float) -> Dictionary:

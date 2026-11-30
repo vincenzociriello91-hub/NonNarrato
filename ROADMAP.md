@@ -309,7 +309,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    un tempo e con una forza in proporzione all'essenza, con lo stile di chi gioca, poi si sfalda. Dove si è morti le
    volte prima restano sagome pallide che si sfaldano avvicinandosi (fantasmi delle partite passate). Per ora nella
    stanza di prova; nei livelli con la riga 36. Spendere l'essenza in un posto (altari, rifugio) viene con le righe 30 e 42.
-29. [ ] 7.2 Albero delle abilità, armi che si evolvono.
+29. [x] 7.2 Albero delle abilità, armi che si evolvono.
+   Fatta nella 0.1.91: quattro rami (guerriero, cacciatore, mistico, acrobata) di tre abilità ciascuno, in fila dentro
+   il ramo e mescolabili fra i rami; ogni abilità costa un punto di livello (menu, Gioco, "Abilità"). Effetti: portata,
+   furia, spaccascudi; faretra, mira ferma, tiro doppio; riserva di magia, esplosione larga, sfera veloce; rotolata lunga,
+   scatto rapido, contrattacco. Le armi si evolvono con l'uso (attacchi per famiglia, solo di chi gioca: col bot e nelle
+   prove no): a 120 un colpo finale in fondo alla combinazione, a 400 il colpo caricato si carica prima. Altre mosse
+   per arma (una per famiglia) vengono con le armi trovate nel sogno (riga 30).
 30. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
     equilibrio della crescita.
 31. [ ] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.

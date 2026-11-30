@@ -3047,17 +3047,25 @@ func _bottino() -> void:
 	await _fotogrammi(30)
 
 
+func _prima_le_pozioni(a: Node, b: Node) -> bool:
+	var pa := (a as Raccoglibile).cosa == "pozione"
+	var pb := (b as Raccoglibile).cosa == "pozione"
+	if pa != pb:
+		return pa
+	return (a as Node2D).global_position.distance_to(_g().global_position) < (b as Node2D).global_position.distance_to(_g().global_position)
+
+
 func _raccogli_vicini(punto: Vector2, raggio: float) -> void:
-	# Passa sopra a pozioni e munizioni attorno a un punto, dalla più vicina.
-	for giro in 8:
+	# Passa sopra a pozioni e munizioni attorno a un punto: prima le pozioni, dalla più vicina (dalla 0.1.90 i nemici
+	# lasciano anche l'essenza, che prima prendeva i giri delle pozioni del mimic).
+	for giro in 10:
 		await _fotogrammi(10)   # quelle appena uscite devono prima atterrare
 		var vicini := get_tree().get_nodes_in_group("raccoglibili").filter(func(r: Node) -> bool:
 			return is_instance_valid(r) and (r as Node2D).global_position.distance_to(punto) < raggio \
 					and (r as Raccoglibile).lancio == Vector2.ZERO)
 		if vicini.is_empty():
 			return
-		vicini.sort_custom(func(a: Node, b: Node) -> bool:
-			return (a as Node2D).global_position.distance_to(_g().global_position) < (b as Node2D).global_position.distance_to(_g().global_position))
+		vicini.sort_custom(_prima_le_pozioni)
 		var r := vicini[0] as Raccoglibile
 		if r.cosa != "pozione" and int(_g().munizioni.get(r.cosa, 0)) >= int(Giocatore.MUNIZIONI_MASSIME.get(r.cosa, 99)):
 			return   # munizioni già piene: restano lì

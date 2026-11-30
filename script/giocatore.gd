@@ -201,6 +201,8 @@ var _t_raffica := 0.0
 var _tiro_alternato := false        # accessibilità "premi una volta": il tiro si carica senza tenere premuto
 var _resto_danni := 0.0             # accessibilità "danni ricevuti": le frazioni di danno si sommano
 var _resto_maestria := 0.0          # riga 27: contro chi conosci bene ogni tanto un punto in più
+var _furia := false                 # riga 29: dopo un nemico battuto (abilità "furia") il colpo seguente fa +1
+var _contrattacco := false          # riga 29: dopo un colpo evitato (abilità "contrattacco") il seguente fa +1
 const MAESTRIA_DANNO := 0.15        # per livello di maestria: un colpo su sette in più al primo, quasi uno su due al terzo
 var _t_passo := 0.0
 var stamina := STAMINA_MASSIMA
@@ -382,7 +384,7 @@ func _physics_process(delta: float) -> void:
 func _scorri_tempi(delta: float) -> void:
 	if energia < ENERGIA_MASSIMA:
 		var prima := colpi_rimasti("magia")
-		energia = minf(ENERGIA_MASSIMA, energia + RICARICA_ENERGIA * _dote_magia("magia_ricarica") * delta)
+		energia = minf(ENERGIA_MASSIMA, energia + RICARICA_ENERGIA * _dote_magia("magia_ricarica") * (1.3 if Crescita.ha("riserva") else 1.0) * delta)
 		if colpi_rimasti("magia") != prima:
 			armi_cambiate.emit()
 	if Input.is_action_just_pressed("cambia_arma") and stato != Stato.MORTO:
@@ -502,7 +504,7 @@ func _inizia_attacco(numero: int, a_terra: bool, pesante: Dictionary = {}) -> vo
 	_colpo_numero = numero
 	_colpo_prenotato = false
 	_gia_colpiti.clear()
-	var portata := float(_colpo_ora["p"])
+	var portata := float(_colpo_ora["p"]) * (1.2 if Crescita.ha("portata") else 1.0)   # riga 29: guerriero
 	(_forma_colpo.shape as RectangleShape2D).size = Vector2(portata, float(_colpo_ora["h"]))
 	_forma_colpo.position = Vector2((portata * 0.5 + 4.0) * verso, -float(_colpo_ora["h"]) * 0.5)
 	# Le animazioni sono due (attacco1, attacco2): si alternano e si adattano ai tempi dell'arma.
@@ -513,6 +515,10 @@ func _inizia_attacco(numero: int, a_terra: bool, pesante: Dictionary = {}) -> vo
 		velocity.x = verso * float(_colpo_ora["passo"])
 	_conta("attacchi")
 	Memoria.registra_arma(String(_arma["famiglia"]))
+	var evoluta := Crescita.registra_uso(String(_arma["famiglia"]))   # riga 29
+	if evoluta > 0:
+		get_tree().call_group("hud", "messaggio", "La tua arma si è evoluta: %s" % Crescita.NOMI_EVOLUZIONE[evoluta - 1], 2.5)
+		Rapporto.conta("armi_evolute")
 
 
 func colpo_attuale() -> Dictionary:
@@ -730,7 +736,16 @@ func _colpisci() -> void:
 				_resto_maestria -= 1.0
 				danno += 1   # riga 27: lo conosci, sai dove colpirlo
 				Rapporto.conta("colpi_da_maestria")
+			if _furia or _contrattacco:
+				danno += 1
+				Rapporto.conta("colpi_furia" if _furia else "contrattacchi")
+				_furia = false
+				_contrattacco = false
+			if Crescita.ha("spaccascudi") and caricato:
+				dettagli["rompe"] = true
 			riuscito = nemico.subisci(danno, global_position, float(_colpo_ora["spinta"]), "mischia", dettagli)
+			if riuscito and nemico.stato == Nemico.Stato.MORTO and Crescita.ha("furia"):
+				_furia = true
 		else:
 			riuscito = chi.subisci(danno, global_position, float(_colpo_ora["spinta"]))
 		if deviato:
@@ -865,7 +880,7 @@ func _inizia_rotolata(direzione: float) -> void:
 func _rotolata(delta: float) -> void:
 	_t_stato += delta
 	var k := clampf(_t_stato / ROTOLATA_DURATA, 0.0, 1.0)
-	velocity.x = _dir_rotolata * lerpf(ROTOLATA_VELOCITA, 150.0, k)
+	velocity.x = _dir_rotolata * lerpf(ROTOLATA_VELOCITA, 150.0, k) * (1.2 if Crescita.ha("rotolata_lunga") else 1.0)
 	_gravita(delta)
 	if is_on_wall():
 		if _spazio_in_piedi():
@@ -924,7 +939,7 @@ func _schivata(delta: float) -> void:
 		_gravita(delta)
 	if _t_stato >= SCHIVATA_DURATA:
 		stato = Stato.NORMALE
-		_t_pausa_schivata = SCHIVATA_PAUSA
+		_t_pausa_schivata = SCHIVATA_PAUSA * (0.6 if Crescita.ha("scatto_rapido") else 1.0)
 
 
 func _inizia_scavalco(arrivo: Vector2, appeso: bool = false) -> void:
@@ -1112,6 +1127,14 @@ func puo_tirare(arma: String = "") -> bool:
 	return int(munizioni.get(a, 0)) > 0
 
 
+func munizioni_massime(cosa: String) -> int:
+	return int(MUNIZIONI_MASSIME[cosa]) + (3 if Crescita.ha("faretra") else 0)   # riga 29: cacciatore
+
+
+func _carica_arma(dati: Dictionary) -> float:
+	return float(dati["carica"]) * (0.7 if arma_distanza == "frecce" and Crescita.ha("mira_ferma") else 1.0)
+
+
 func colpi_rimasti(arma: String = "") -> int:
 	var a := arma if arma != "" else arma_distanza
 	if a == "magia":
@@ -1126,7 +1149,7 @@ func raccogli(cosa: String, quante: int) -> int:
 	if not MUNIZIONI_MASSIME.has(cosa):
 		return 0
 	var prima: int = munizioni[cosa]
-	munizioni[cosa] = mini(int(MUNIZIONI_MASSIME[cosa]), prima + quante)
+	munizioni[cosa] = mini(munizioni_massime(cosa), prima + quante)
 	if munizioni[cosa] != prima:
 		armi_cambiate.emit()
 		Suoni.suona("raccogli", global_position, -4.0)
@@ -1185,7 +1208,7 @@ func carica_tiro() -> float:
 	var dati: Dictionary = ARMI_DISTANZA[arma_distanza]
 	if stato != Stato.TIRO or not dati.has("carica"):
 		return 0.0
-	return clampf(_carica / float(dati["carica"]), 0.0, 1.0)
+	return clampf(_carica / _carica_arma(dati), 0.0, 1.0)
 
 
 func _tiro(delta: float, a_terra: bool) -> void:
@@ -1208,7 +1231,7 @@ func _tiro(delta: float, a_terra: bool) -> void:
 			_carica += delta
 			_t_stato = momento
 			sprite.velocita = 0.0
-			if _carica >= float(dati["carica"]):
+			if _carica >= _carica_arma(dati):
 				_carica_piena = true
 				Suoni.suona("carica_pronta", global_position, -8.0)
 				Effetti.scoppio(get_parent(), bocca(), Color(1.0, 0.9, 0.6), 6, 40.0, 0.3, 0.0)
@@ -1246,7 +1269,7 @@ func _spara() -> void:
 			energia -= costo_magia(caricata)
 			if caricata:
 				colpo.danno = int(dati["danno_carica"])
-				colpo.raggio_esplosione = float(dati["raggio"])
+				colpo.raggio_esplosione = float(dati["raggio"]) * (1.4 if Crescita.ha("esplosione") else 1.0)
 				Rapporto.conta("tiri_carichi")
 		"ascia":
 			ascia_in_volo = true
@@ -1272,9 +1295,21 @@ func _spara() -> void:
 		colpo.velocita = Proiettile.lancio(bocca(), bersaglio.centro(), velocita, Proiettile.gravita_di(colpo.tipo))
 	else:
 		colpo.velocita = direzione_tiro(_mira_in_alto) * velocita
+	if arma_distanza == "magia" and Crescita.ha("sfera_veloce"):
+		colpo.velocita *= 1.3
 	colpo.position = bocca()
 	colpo.autore = self
 	get_parent().add_child(colpo)
+	if arma_distanza == "frecce" and _carica_piena and Crescita.ha("tiro_doppio"):
+		var seconda := Proiettile.new()   # riga 29: tiro doppio
+		seconda.tipo = colpo.tipo
+		seconda.danno = colpo.danno
+		seconda.perfora = colpo.perfora
+		seconda.velocita = colpo.velocita.rotated(-0.09 * signf(colpo.velocita.x))
+		seconda.position = bocca()
+		seconda.autore = self
+		get_parent().add_child(seconda)
+		Rapporto.conta("tiri_doppi")
 	Suoni.suona({"magia": "magia", "dardi": "dardo", "frecce": "freccia", "ascia": "dardo"}[arma_distanza], bocca(), -3.0,
 			0.75 if arma_distanza == "ascia" else 1.0)
 	armi_cambiate.emit()
@@ -1470,6 +1505,8 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 	if intoccabile():
 		if stato == Stato.ROTOLATA or stato == Stato.SCHIVATA:
 			Rapporto.conta("colpi_evitati")
+			if Crescita.ha("contrattacco"):
+				_contrattacco = true
 		return false
 	# Accessibilità "danni ricevuti": si toglie solo la parte scelta (0 = invincibile); le frazioni si sommano.
 	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto())   # riga 23
