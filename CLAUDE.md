@@ -1006,3 +1006,27 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Onda della mazzata: fronte a `Nemico.VELOCITA_ONDA` (480 px/s) dai due lati con sbuffi a ogni passo e una crepa chiara
   (`_crepa`, senza luci); colpisce chi è a terra quando il fronte arriva a lui. Il bot salta 0,25 s prima dell'arrivo.
 
+
+## Mosse dei nemici, tappa del mago (0.1.63, riga 10c, issue #16)
+
+- Scheda `mago` ("Eremita", tetto 2): sfera e raffica di base (le tattiche dritto/anticipo/raffica di `Memoria` restano;
+  `esito_sfera` conta anche `mossa:sfera`/`mossa:raffica`), passo_ombra (livello 2 o ondata 2), sfera_cercante (livello 3
+  o ondata 3), colonna firma (livello 5, ondata 4 o capacità "furia"). Il mago sceglie la mossa entrando in LANCIA
+  (`_mossa_del_mago`: le sfere di base restano la scelta più comune, poi `MosseNemici.preferita`).
+- Passo d'ombra (`_inizia_passo_ombra`, `_passo_ombra` chiamato in testa a `_physics_process` finché `_t_ombra > 0`): al
+  posto di arretrare a piedi quando chi gioca è entro 70 px; animazione "svanisce" e sbiadisce in `OMBRA_SPARISCE`, poi
+  sparito (`_ombra_sparito`: `subisci` falso, `solido()` falso, bersaglio spento) per `OMBRA_ASSENTE`, riappare in
+  `_posto_per_ombra` (stesso piano, 100-160 px da chi gioca, in vista, fuori da pietra e trappole) con fumo; attesa 4 s.
+  `in_ombra()` per il bot.
+- Sfera che insegue: `Proiettile.cerca`/`virata`/`durata` (vira verso chi gioca, gruppo `sfere_cercanti`, raggio 7 e
+  pulsa), una alla volta (`_cercante`); si spezza con un colpo (è nei bersagli come le altre sfere).
+- Colonna: `_inizia_colonna` mette il sigillo (`_segno`, senza luci) sotto chi gioca; per `segue` s lo segue, poi
+  `colonna_fissata`; a `tempi[1]` `_erutta` (poligono additivo `COLONNA_LARGA` × `COLONNA_ALTA`) e colpisce chi è sopra
+  fino a `tempi[2]`. `_cambia` toglie il sigillo e azzera `colonna_punto` quando il mago lascia LANCIA (anche colpito).
+- Pose in `crea_manichino.gd`: Evoca, Svanisce, Richiamo (bastone nella mano destra: `"hand.r": {"lama": ...}` = verso
+  della punta). Didascalie solo testo "ombra" e "colonna" in `Suoni.DIDASCALIE` (i suoni veri vengono con la riga 14).
+- Bot: pericolo "colonna" (`_sopra_il_segno`, anche da un mago lontano in `_pericolo`) con difese rotolo avanti o
+  scatti; contro chi è sparito aspetta girato (`ombre_viste`); contro il mago col passo d'ombra a volte tira da lontano
+  (`_voglia(..., "tiro_contro_ombra")`, `tiri_contro_ombra`). Prove in `_prova_mosse_mago`; foto con
+  `strumenti/controllo/mosse_nemici.gd -- --tipo=mago`. Strumento nello scratchpad `fogli_anim.py NOME USCITA anim,anim [ogni]`
+  (fotogrammi di un foglio `_x2`).

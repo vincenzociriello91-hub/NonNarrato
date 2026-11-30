@@ -1,5 +1,17 @@
 # Novità di NonNarrato
 
+## 0.1 — L'Eremita impara a combattere
+
+- **Il mago (l'Eremita col bastone) ha mosse nuove** che impara crescendo: il **passo d'ombra** (se gli vai addosso si
+  accuccia, svanisce in un fumo e riappare lontano: mentre è sparito non lo si colpisce), la **sfera che insegue** (più
+  grande e pulsante, lenta, ti segue per qualche secondo: si spezza con un colpo di spada o si schiva contro un muro).
+- **La sua mossa speciale, la colonna di luce**: alza il bastone sopra la testa e sotto i tuoi piedi compare un sigillo
+  di luce che ti segue per un attimo, poi si ferma e si accende. **Esci dal sigillo**: poco dopo una colonna di luce sale
+  da terra e fa male il doppio.
+- Passo d'ombra dalla seconda ondata, sfera che insegue dalla terza, colonna dalla quarta (o subito, se è una nemesi
+  furiosa); ne tiene due insieme e sceglie quelle che con te funzionano.
+- **Il bot impara a uscire dal sigillo**, aspetta girato verso dove il mago riappare e prova a tirargli da lontano.
+
 ## 0.1 — Il Boia impara a combattere
 
 - **Il bestione (il Boia con ascia e scudo) ha mosse nuove**: il colpo d'ascia ora parte con l'ascia alzata dietro la

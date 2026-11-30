@@ -2143,6 +2143,7 @@ func _prova_mosse_nemici() -> void:
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
 	await _prova_mosse_bestione(g)
+	await _prova_mosse_mago(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -2249,6 +2250,133 @@ func _prova_mosse_bestione(g: Giocatore) -> void:
 	_verifica("bestione: il colpo di scudo ferisce poco e respinge lontano", vita1 - g.vita == 1 and x0 - g.global_position.x > 20.0,
 			"vita %d -> %d, respinto di %.0f px" % [vita1, g.vita, x0 - g.global_position.x])
 	b.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(2)
+
+
+func _prova_mosse_mago(g: Giocatore) -> void:
+	# Mago, l'Eremita (0.1.63, ROADMAP riga 10c): passo d'ombra, sfera che insegue, colonna di luce.
+	var scheda := MosseNemici.di("mago")
+	var mosse: Dictionary = scheda.get("mosse", {})
+	var mancano: Array = []
+	var tempi_storti: Array = []
+	for foglio in ["mago", "mago_x2"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % foglio))
+		var anims: Dictionary = d.get("animazioni", {})
+		for nome: String in mosse:
+			var m: Dictionary = mosse[nome]
+			var anim := String(m.get("animazione", ""))
+			if not anims.has(anim):
+				mancano.append("%s:%s" % [foglio, anim])
+				continue
+			var t: Array = m.get("tempi", [])
+			if t.size() == 3:
+				var dur := float((anims[anim]["frame"] as Array).size()) / float(anims[anim]["fps"])
+				if not (float(t[1]) <= float(t[2]) and float(t[2]) < float(t[0]) and absf(dur - float(t[0])) < 0.15):
+					tempi_storti.append("%s %.2f/%s" % [nome, dur, t])
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 12
+	var tutte := MosseNemici.attive("mago", 9, 4, ["furia"], caso)
+	var base := MosseNemici.attive("mago", 0, 1, [], caso)
+	_verifica("mago: ogni mossa ha la sua animazione e i tempi stanno nell'animazione",
+			mancano.is_empty() and tempi_storti.is_empty(), "%s %s" % [mancano, tempi_storti])
+	_verifica("mago: di base sfera e raffica; crescendo passo d'ombra, sfera che insegue e colonna (tetto 2, la firma resta)",
+			base.size() == 2 and base.has("sfera") and base.has("raffica") and tutte.has("colonna")
+			and tutte.size() == base.size() + int(scheda.get("tetto", 0))
+			and MosseNemici.attive("mago", 2, 1, [], caso).has("passo_ombra")
+			and MosseNemici.attive("mago", 3, 1, [], caso).has("sfera_cercante"), "%s / %s" % [base, tutte])
+	# Passo d'ombra: andandogli addosso sparisce (intoccabile, senza corpo) e riappare lontano sullo stesso piano.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var m := _bersaglio_colpi("mago", 50.0)
+	m.mosse = m.mosse + ["passo_ombra"]
+	await _fotogrammi(2)
+	m.set_physics_process(true)
+	m.call("_cambia", Nemico.Stato.FERMO)
+	var sparito := false
+	var intoccabile := false
+	var senza_corpo := false
+	for i in 90:
+		await _fotogrammi(1)
+		if bool(m.get("_ombra_sparito")) and not sparito:
+			sparito = true
+			intoccabile = not m.subisci(1, g.global_position, 50.0, "mischia")
+			senza_corpo = not m.solido() and not m.bersagliabile()
+		if sparito and not m.in_ombra():
+			break
+	var dist := absf(m.global_position.x - g.global_position.x)
+	_verifica("mago: col passo d'ombra sparisce quando gli vai addosso e riappare lontano, intoccabile nel mezzo",
+			sparito and intoccabile and senza_corpo and not m.in_ombra() and dist >= 90.0 and absf(m.global_position.y - g.global_position.y) < 40.0
+			and m.sprite.visible and m.sprite.modulate.a > 0.99 and m.stato == Nemico.Stato.FERMO,
+			"sparito %s, intoccabile %s, senza corpo %s, ora a %.0f px, stato %s" % [sparito, intoccabile, senza_corpo, dist, Nemico.Stato.keys()[m.stato]])
+	m.queue_free()
+	await _fotogrammi(2)
+	# Sfera che insegue: vira verso chi gioca, colpisce chi resta fermo, si spezza con un colpo.
+	var sfera := Proiettile.new()
+	sfera.tipo = "sfera"
+	sfera.position = g.global_position + Vector2(-120.0, -60.0)
+	sfera.velocita = Vector2(0.0, -95.0)
+	sfera.cerca = g
+	sfera.virata = 2.2
+	sfera.durata = 4.0
+	sfera.autore = null
+	_principale.stanza.add_child(sfera)
+	var verso_te := (g.global_position + Vector2(0, -22) - sfera.global_position).angle()
+	var scarto0 := absf(angle_difference(sfera.velocita.angle(), verso_te))
+	await _fotogrammi(30)
+	var scarto1 := absf(angle_difference(sfera.velocita.angle(), (g.global_position + Vector2(0, -22) - sfera.global_position).angle()))
+	var spezzata := is_instance_valid(sfera) and sfera.subisci(1, g.global_position, 0.0)
+	await _fotogrammi(2)
+	_verifica("mago: la sfera che insegue vira verso chi gioca e si spezza con un colpo",
+			scarto1 < scarto0 - 0.6 and spezzata and not is_instance_valid(sfera), "scarto %.2f -> %.2f rad" % [scarto0, scarto1])
+	g.vita = Giocatore.VITA_MASSIMA
+	m = _bersaglio_colpi("mago", 150.0)
+	m.mosse = m.mosse + ["sfera_cercante"]
+	await _fotogrammi(2)
+	var vita0 := g.vita
+	m.call("_lancia_cercante", g)
+	for i in 240:
+		await _fotogrammi(1)
+		if g.vita < vita0:
+			break
+	_verifica("mago: la sfera che insegue colpisce chi resta fermo", vita0 - g.vita == 1, "vita %d -> %d" % [vita0, g.vita])
+	m.queue_free()
+	await _fotogrammi(40)
+	# Colonna di luce: il segno segue, si ferma, la colonna colpisce chi resta sopra; chi esce di lato si salva.
+	for esce in [false, true]:
+		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+		g.vita = Giocatore.VITA_MASSIMA
+		m = _bersaglio_colpi("mago", 150.0)
+		m.mosse = m.mosse + ["colonna"]
+		await _fotogrammi(2)
+		var prove_prima := int(((Memoria.tattiche.get("mago", {}) as Dictionary).get("mossa:colonna", [0, 0]))[0])
+		var vita1 := g.vita
+		m.mossa = "colonna"
+		m.call("_cambia", Nemico.Stato.LANCIA)
+		m.call("_inizia_colonna", g)
+		m.set_physics_process(true)
+		var tempi := MosseNemici.tempi("mago", "colonna")
+		var segno_visto := false
+		var fissata := false
+		for i in 150:
+			await _fotogrammi(1)
+			segno_visto = segno_visto or is_instance_valid(m.get("_segno"))
+			fissata = fissata or m.colonna_fissata
+			if esce and m.colonna_fissata and float(m.get("_t_stato")) > float(tempi[1]) - 0.4 and absf(g.global_position.x - m.colonna_punto.x) < 30.0:
+				g.position.x -= 70.0
+			if m.stato != Nemico.Stato.LANCIA:
+				break
+		var prove_dopo := int(((Memoria.tattiche.get("mago", {}) as Dictionary).get("mossa:colonna", [0, 0]))[0])
+		if esce:
+			_verifica("mago: chi esce dal segno della colonna non è colpito", g.vita == vita1 and fissata,
+					"vita %d -> %d, fissata %s" % [vita1, g.vita, fissata])
+		else:
+			_verifica("mago: la colonna di luce si annuncia col segno a terra e colpisce forte chi resta sopra",
+					segno_visto and fissata and vita1 - g.vita == 2 and prove_dopo == prove_prima + 1
+					and not is_instance_valid(m.get("_segno")) and m.colonna_punto == Vector2.INF,
+					"segno %s, fissata %s, danno %d, prove %d -> %d" % [segno_visto, fissata, vita1 - g.vita, prove_prima, prove_dopo])
+		m.queue_free()
+		await _fotogrammi(40)
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
 

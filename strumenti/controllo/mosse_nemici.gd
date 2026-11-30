@@ -28,7 +28,7 @@ func _foto(strip: Array) -> void:
 	if is_instance_valid(nem):
 		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
 	var sp := dove * (vp / tela)
-	var largo := 440 if _arg("tipo", "scheletro") == "bestione" else 320   # il bestione è più alto: ritaglio più ampio
+	var largo := 440 if _arg("tipo", "scheletro") in ["bestione", "mago"] else 320   # il bestione è più alto: ritaglio più ampio
 	var alto := largo * 9 / 16
 	var c := Vector2i(clampi(int(sp.x), largo / 2, int(vp.x) - largo / 2), clampi(int(sp.y) + alto / 10, alto * 9 / 10, int(vp.y) - alto / 10))
 	var pezzo := im.get_region(Rect2i(c.x - largo / 2, c.y - alto * 9 / 10, largo, alto))   # spazio sopra per armi alzate
@@ -85,6 +85,8 @@ func _vai() -> void:
 	var righe: Array = []
 	if _arg("tipo", "scheletro") == "bestione":
 		await _righe_bestione(stanza, righe)
+	elif _arg("tipo", "scheletro") == "mago":
+		await _righe_mago(stanza, righe)
 	else:
 		await _righe_sepolto(stanza, righe)
 	_salva(righe)
@@ -117,6 +119,36 @@ func _righe_bestione(stanza: Node, righe: Array) -> void:
 	n.set("_t_parata", 0.45)
 	(n.get("sprite") as Node).call("riproduci", "parata", true)
 	await _riga(n, 6, righe)
+
+
+func _righe_mago(stanza: Node, righe: Array) -> void:
+	# 1) sfera; 2) passo d'ombra (gli si va addosso); 3) sfera che insegue; 4) colonna di luce
+	var n := _nemico(stanza, 120.0, [])
+	await _attendi(2)
+	n.set("tattica", "dritto")
+	n.set("mossa", "sfera")
+	n.set("_lanciato", false)
+	n.call("_cambia", 6)   # LANCIA
+	(n.get("sprite") as Node).call("riproduci", "lancia", true)
+	await _riga(n, 12, righe)
+	n = _nemico(stanza, 46.0, ["passo_ombra"])
+	await _attendi(2)
+	n.call("_inizia_passo_ombra", g)
+	await _riga(n, 12, righe)
+	n = _nemico(stanza, 130.0, ["sfera_cercante"])
+	await _attendi(2)
+	n.set("mossa", "sfera_cercante")
+	n.set("_lanciato", false)
+	n.call("_cambia", 6)
+	(n.get("sprite") as Node).call("riproduci", "richiamo", true)
+	await _riga(n, 16, righe)
+	n = _nemico(stanza, 130.0, ["colonna"])
+	await _attendi(2)
+	n.set("mossa", "colonna")
+	n.call("_cambia", 6)
+	(n.get("sprite") as Node).call("riproduci", "evoca", true)
+	n.call("_inizia_colonna", g)
+	await _riga(n, 18, righe)
 
 
 func _righe_sepolto(stanza: Node, righe: Array) -> void:

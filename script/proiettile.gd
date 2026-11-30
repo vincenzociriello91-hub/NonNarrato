@@ -21,6 +21,9 @@ var tattica := ""
 var raggio_esplosione := 0.0      # magia caricata: esplode e colpisce tutti attorno
 var perfora := 0                  # freccia a carica piena: quanti altri nemici può ancora attraversare
 var gravita := -1.0               # -1 = quella del tipo (GRAVITA_TIPO); 0 = dritto
+var cerca: Node2D                 # sfera che insegue del mago (riga 10c): vira verso chi gioca
+var virata := 0.0                 # radianti al secondo
+var durata := -1.0                # -1 = quella del tipo
 var _gia_colpiti: Array = []
 var _vita := 3.5
 var _spenta := false
@@ -63,8 +66,16 @@ func _ready() -> void:
 		add_to_group("sfere")  # il bot le guarda arrivare
 		if tipo == "freccia":
 			_aspetto_freccia()
+		elif cerca != null:
+			_aspetto_sfera(COLORE, 7.0)   # più grande e pulsante: si riconosce da quelle dritte
+			var pulsa := create_tween().set_loops()
+			pulsa.tween_property(self, "scale", Vector2.ONE * 1.25, 0.25)
+			pulsa.tween_property(self, "scale", Vector2.ONE * 0.9, 0.25)
+			add_to_group("sfere_cercanti")
 		else:
 			_aspetto_sfera(COLORE, 4.0)
+	if durata > 0.0:
+		_vita = durata
 	body_entered.connect(func(corpo: Node2D) -> void:
 		if amico() and corpo is Struttura:
 			_colpisci_nemico(corpo)   # un muro crepato o un ripiano di legno: anche un tiro lo crepa
@@ -148,6 +159,9 @@ func _aspetto_lungo(foglio: String, misura: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if virata > 0.0 and is_instance_valid(cerca):
+		var voluta := (cerca.global_position + Vector2(0.0, -22.0) - global_position).angle()
+		velocita = velocita.rotated(clampf(angle_difference(velocita.angle(), voluta), -virata * delta, virata * delta))
 	velocita.y += gravita * delta
 	position += velocita * delta
 	if LUNGHI.has(tipo) and velocita.length_squared() > 1.0:

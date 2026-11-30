@@ -92,6 +92,14 @@ var _schivata_in_corso := false
 var _t_prep_carica := 0.0          # il bestione raspa il terreno prima di caricare (il segnale della carica)
 var _t_scudo := 0.0                # attesa prima di ripensare al colpo di scudo
 var _onda_data := false            # la mazzata ha già mandato l'onda a terra   # balzo indietro in corso: riuscito se finisce senza essere colpito
+var _t_ombra := 0.0                # passo d'ombra del mago in corso (secondi passati; 0 = no)
+var _ombra_meta := Vector2.ZERO    # dove riappare
+var _ombra_sparito := false        # già sparito (corpo spento, intoccabile)
+var _t_passo_ombra := 0.0          # attesa prima del prossimo passo d'ombra
+var colonna_punto := Vector2.INF   # colonna di luce del mago: il segno a terra (il bot lo legge)
+var colonna_fissata := false       # il segno non segue più chi gioca: ora si deve uscire
+var _segno: Node2D                 # il segno disegnato
+var _cercante: Proiettile          # la sfera che insegue lanciata da questo mago (una alla volta)
 
 var _dati := {}
 var _t_stato := 0.0
@@ -363,7 +371,7 @@ func materiale() -> String:
 func solido() -> bool:
 	# Ha un corpo che non si attraversa: non chi è morto, chi dorme a terra, chi vola, chi è in tregua.
 	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and not in_tregua and is_inside_tree() \
-			and _t_rotola <= 0.0   # rotolando passa attraverso chi gioca
+			and _t_rotola <= 0.0 and not _ombra_sparito   # rotolando (o sparito nell'ombra) passa attraverso chi gioca
 
 
 const SALTA_CASSE := ["scheletro", "saltatore", "mimic"]   # il bestione è troppo pesante
@@ -596,6 +604,7 @@ func _physics_process(delta: float) -> void:
 		Memoria.esito_tattica(tipo, "mossa:schivata", true)
 	_t_firma = maxf(0.0, _t_firma - delta)
 	_t_scudo = maxf(0.0, _t_scudo - delta)
+	_t_passo_ombra = maxf(0.0, _t_passo_ombra - delta)
 	if _t_rotola > 0.0:
 		_t_rotola -= delta
 		if _t_rotola <= 0.0:
@@ -610,6 +619,11 @@ func _physics_process(delta: float) -> void:
 	var vola := tipo == "pipistrello" and stato != Stato.MORTO
 	if not vola:
 		velocity.y = minf(velocity.y + GRAVITA * delta, 500.0)
+
+	if _t_ombra > 0.0:
+		_passo_ombra(delta)   # sparisce e riappare: per quel mezzo secondo non guarda e non pensa
+		move_and_slide()
+		return
 
 	# Osserva.
 	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
@@ -1656,8 +1670,10 @@ func _tiratore(g: Giocatore, dx: float, dy: float, visto: bool, delta: float) ->
 	_t_senza_vista = 0.0
 	if absf(dx) > 4.0:
 		verso = 1 if dx > 0.0 else -1
-	# Tiene le distanze: se ti avvicini troppo sulla sua quota, arretra.
+	# Tiene le distanze: se ti avvicini troppo sulla sua quota, arretra (il mago cresciuto sparisce e riappare lontano).
 	if absf(dx) < (90.0 if tipo == "arciere" else 70.0) and absf(dy) < 30.0:
+		if tipo == "mago" and ha_mossa("passo_ombra") and _t_passo_ombra <= 0.0 and _inizia_passo_ombra(g):
+			return
 		verso = -verso
 		_cammina(float(_dati["passo"]) * 1.4)
 		verso = -verso
@@ -1666,19 +1682,36 @@ func _tiratore(g: Giocatore, dx: float, dy: float, visto: bool, delta: float) ->
 			_scegli_tattica()
 		_lanciato = false
 		_secondo = false
+		mossa = "raffica" if tattica == "raffica" else "sfera"
+		if tipo == "mago":
+			mossa = _mossa_del_mago(g, dx, dy)
 		_cambia(Stato.LANCIA)
-		sprite.riproduci("lancia", true)
+		sprite.riproduci(String(MosseNemici.mossa(tipo, mossa).get("animazione", "lancia")) if tipo == "mago" else "lancia", true)
+		if mossa == "colonna":
+			_inizia_colonna(g)
 
 
 func _lancia(g: Giocatore) -> void:
 	velocity.x = 0.0
-	if not _lanciato and _t_stato >= LANCIO_MOMENTO:
+	if tipo == "mago" and mossa == "colonna":
+		_colonna(g)
+		return
+	var momento := LANCIO_MOMENTO
+	var durata := LANCIO_DURATA
+	if tipo == "mago" and mossa == "sfera_cercante":
+		var tempi_m := MosseNemici.tempi(tipo, mossa)
+		durata = float(tempi_m[0])
+		momento = float(tempi_m[1])
+	if not _lanciato and _t_stato >= momento:
 		_lanciato = true
-		_tira(g)
+		if mossa == "sfera_cercante":
+			_lancia_cercante(g)
+		else:
+			_tira(g)
 	if tipo == "arciere" and tattica == "doppio" and _lanciato and not _secondo and _t_stato >= LANCIO_MOMENTO + 0.22:
 		_secondo = true
 		_tira(g)
-	if _t_stato >= LANCIO_DURATA:
+	if _t_stato >= durata:
 		var ricarica := RICARICA_MAGO * (1.0 - 0.06 * potere) * (1.0 - 0.03 * _forza)
 		if tipo == "mago" and tattica == "raffica":
 			ricarica += 0.8
@@ -1720,7 +1753,281 @@ func _tira(g: Giocatore) -> void:
 
 
 func esito_sfera(tattica_sfera: String, colpito: bool) -> void:
+	if tattica_sfera == "cercante":
+		Memoria.esito_tattica(tipo, "mossa:sfera_cercante", colpito)
+		return
 	Memoria.esito_tattica(tipo, tattica_sfera, colpito)
+	if tipo == "mago":
+		Memoria.esito_tattica(tipo, "mossa:" + ("raffica" if tattica_sfera == "raffica" else "sfera"), colpito)
+
+
+# ------------------------------------------------------------------ mosse del mago (ROADMAP riga 10c, issue #16)
+# Eremita: sfere e raffica di base; crescendo il passo d'ombra (sparisce quando gli vai addosso e riappare lontano),
+# la sfera che insegue (lenta, si spezza con un colpo) e la colonna di luce (firma: un segno a terra sotto chi gioca,
+# che lo segue per un attimo e poi si ferma; poco dopo la colonna esce da terra).
+
+const OMBRA_SPARISCE := 0.28   # secondi per svanire (si vede accucciarsi e sbiadire: il segnale)
+const OMBRA_ASSENTE := 0.3     # secondi senza corpo
+const OMBRA_RIAPPARE := 0.22   # secondi per tornare; poi aspetta un attimo prima di tirare
+const COLONNA_LARGA := 30.0
+const COLONNA_ALTA := 150.0
+
+
+func in_ombra() -> bool:
+	return _t_ombra > 0.0
+
+
+func _mossa_del_mago(g: Giocatore, dx: float, dy: float) -> String:
+	# Le sfere di base restano la scelta più comune; fra le mosse grandi sceglie quella che ha funzionato di più
+	# (a volte una a caso, per imparare).
+	var base := "raffica" if tattica == "raffica" else "sfera"
+	var candidate: Array = [base]
+	if ha_mossa("colonna") and _t_firma <= 0.0 and g != null and g.is_on_floor() and absf(dx) < 260.0 and absf(dy) < 120.0:
+		candidate.append("colonna")
+	if ha_mossa("sfera_cercante") and not is_instance_valid(_cercante):
+		candidate.append("sfera_cercante")
+	if candidate.size() == 1 or _caso.randf() < 0.4:
+		return base
+	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso)
+
+
+func _pavimento_sotto(punto: Vector2) -> Vector2:
+	var domanda := PhysicsRayQueryParameters2D.create(punto + Vector2(0.0, -30.0), punto + Vector2(0.0, 60.0),
+			Effetti.S_MONDO | Effetti.S_PIATTAFORME)
+	var esito := get_world_2d().direct_space_state.intersect_ray(domanda)
+	return Vector2.INF if esito.is_empty() else (esito["position"] as Vector2)
+
+
+func _nella_pietra(punto: Vector2) -> bool:
+	var domanda := PhysicsPointQueryParameters2D.new()
+	domanda.position = punto
+	domanda.collision_mask = Effetti.S_MONDO
+	return not get_world_2d().direct_space_state.intersect_point(domanda, 1).is_empty()
+
+
+func _posto_per_ombra(g: Giocatore) -> Vector2:
+	# Dove riapparire: sullo stesso piano, lontano da chi gioca (prima dalla sua parte, poi alle sue spalle), in vista,
+	# fuori dalla pietra e dalle trappole.
+	var via := signf(global_position.x - g.global_position.x)
+	if via == 0.0:
+		via = float(-verso)
+	var spazio := get_world_2d().direct_space_state
+	for lato: float in [via, -via]:
+		for distanza: float in [160.0, 130.0, 100.0]:
+			var p := _pavimento_sotto(Vector2(g.global_position.x + lato * distanza, global_position.y))
+			if p == Vector2.INF or absf(p.y - global_position.y) > 40.0:
+				continue
+			if _nella_pietra(p + Vector2(0.0, -20.0)) or _nella_pietra(p + Vector2(0.0, -40.0)):
+				continue
+			var vista := PhysicsRayQueryParameters2D.create(g.global_position + Vector2(0.0, -22.0), p + Vector2(0.0, -22.0), Effetti.S_MONDO)
+			if not spazio.intersect_ray(vista).is_empty():
+				continue
+			var in_trappola := false
+			for t: Node in get_tree().get_nodes_in_group("trappole"):
+				if t.has_method("zona") and (t.zona() as Rect2).grow(12.0).has_point(p + Vector2(0.0, -4.0)):
+					in_trappola = true
+					break
+			if not in_trappola:
+				return p
+	return Vector2.INF
+
+
+func _fumo(dove: Vector2) -> void:
+	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -20.0), Color(0.62, 0.66, 0.78, 0.85), 16, 60.0, 0.5, -30.0, false, 2.2)
+
+
+func _inizia_passo_ombra(g: Giocatore) -> bool:
+	var meta := _posto_per_ombra(g)
+	if meta == Vector2.INF:
+		_t_passo_ombra = 1.0   # nessun posto buono: per ora arretra a piedi
+		return false
+	var dati_m := MosseNemici.mossa(tipo, "passo_ombra")
+	_t_passo_ombra = float(dati_m.get("attesa", 4.0))
+	_ombra_meta = meta
+	_t_ombra = 0.0001
+	_ombra_sparito = false
+	velocity.x = 0.0
+	sprite.riproduci(String(dati_m.get("animazione", "svanisce")), true)
+	_fumo(global_position)
+	Suoni.suona("sfera_nemica", global_position, -6.0, 0.5)
+	Suoni.suona("ombra", global_position)   # solo didascalia
+	Rapporto.conta("mossa_passo_ombra")
+	return true
+
+
+func _passo_ombra(delta: float) -> void:
+	if not _ombra_sparito and stato in [Stato.COLPITO, Stato.MORTO]:
+		_t_ombra = 0.0   # colpito mentre svaniva: resta dov'è
+		sprite.modulate.a = 1.0
+		return
+	_t_ombra += delta
+	velocity.x = 0.0
+	if not _ombra_sparito:
+		sprite.modulate.a = clampf(1.0 - _t_ombra / OMBRA_SPARISCE, 0.0, 1.0)
+		if _t_ombra >= OMBRA_SPARISCE:
+			_ombra_sparito = true
+			sprite.visible = false
+			_ombra.visible = false
+			_bersaglio.set_deferred("monitorable", false)
+			global_position = _ombra_meta
+			velocity = Vector2.ZERO
+		return
+	if _t_ombra < OMBRA_SPARISCE + OMBRA_ASSENTE:
+		return
+	if not sprite.visible:
+		sprite.visible = true
+		_ombra.visible = true
+		_bersaglio.set_deferred("monitorable", true)
+		_fumo(global_position)
+		sprite.riproduci("fermo")
+		var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+		if g != null:
+			verso = 1 if g.global_position.x > global_position.x else -1
+			_verso_mostrato = verso
+			sprite.flip_h = verso < 0
+	var t := _t_ombra - OMBRA_SPARISCE - OMBRA_ASSENTE
+	sprite.modulate.a = clampf(t / OMBRA_RIAPPARE, 0.0, 1.0)
+	if t >= OMBRA_RIAPPARE:
+		_t_ombra = 0.0
+		_ombra_sparito = false
+		sprite.modulate.a = 1.0
+		_t_ricarica = maxf(_t_ricarica, 0.45)   # appena riapparso non tira subito: si ha il tempo di girarsi
+		_cambia(Stato.FERMO)
+
+
+func _lancia_cercante(g: Giocatore) -> void:
+	var dati_m := MosseNemici.mossa(tipo, "sfera_cercante")
+	var da := global_position + Vector2(verso * 16.0, -40.0)
+	var mira := da + Vector2(verso * 100.0, 0.0) if g == null else g.global_position + Vector2(0.0, -22.0)
+	var colpo := Proiettile.new()
+	colpo.tipo = "sfera"
+	colpo.position = da
+	colpo.velocita = (mira - da).normalized() * float(dati_m.get("velocita", 95.0))
+	colpo.cerca = g
+	colpo.virata = float(dati_m.get("virata", 2.2))
+	colpo.durata = float(dati_m.get("durata", 4.0))
+	colpo.danno = int(dati_m.get("danno", 1))
+	colpo.autore = self
+	colpo.tattica = "cercante"
+	get_parent().add_child(colpo)
+	_cercante = colpo
+	Suoni.suona("sfera_nemica", da, -2.0, 0.7)
+	Rapporto.conta("mossa_sfera_cercante")
+
+
+func _inizia_colonna(g: Giocatore) -> void:
+	_colpo_dato = false
+	_segnale_dato = false
+	colonna_fissata = false
+	colonna_punto = _pavimento_sotto(g.global_position) if g != null else Vector2.INF
+	if colonna_punto == Vector2.INF:
+		colonna_punto = g.global_position if g != null else global_position
+	_togli_segno()
+	_segno = Node2D.new()
+	_segno.z_index = 4
+	_segno.material = Catena.materiale()
+	_segno.position = colonna_punto
+	for k in 2:   # due ellissi di luce schiacciate sul pavimento, con quattro tacche: un sigillo
+		var anello := Line2D.new()
+		anello.width = 1.6 - k * 0.6
+		anello.default_color = Proiettile.COLORE.lerp(Color.WHITE, 0.3 + k * 0.3)
+		anello.use_parent_material = true
+		var r := 20.0 - k * 7.0
+		for a in 25:
+			anello.add_point(Vector2(cos(TAU * a / 24.0) * r, sin(TAU * a / 24.0) * r * 0.28 - 1.0))
+		_segno.add_child(anello)
+	for k in 4:
+		var tacca := Polygon2D.new()
+		var x := (-1.0 if k < 2 else 1.0) * (10.0 + 12.0 * (k % 2))
+		tacca.polygon = PackedVector2Array([Vector2(x - 1.5, -1.0), Vector2(x, -5.0), Vector2(x + 1.5, -1.0)])
+		tacca.color = Color(0.85, 0.97, 1.0)
+		tacca.use_parent_material = true
+		_segno.add_child(tacca)
+	_segno.modulate.a = 0.55
+	get_parent().add_child(_segno)
+	Suoni.suona("carica", global_position, -4.0, 0.6)
+	Suoni.suona("colonna", colonna_punto)   # solo didascalia
+	Rapporto.conta("mossa_colonna")
+
+
+func _togli_segno() -> void:
+	if is_instance_valid(_segno):
+		_segno.queue_free()
+	_segno = null
+
+
+func _colonna(g: Giocatore) -> void:
+	# Mossa firma del mago: il bastone alzato, il segno segue chi gioca per un attimo, poi si ferma e si accende;
+	# la colonna esce da terra e colpisce chi è ancora sopra il segno.
+	var dati_m := MosseNemici.mossa(tipo, "colonna")
+	var tempi := MosseNemici.tempi(tipo, "colonna")
+	var segue := float(dati_m.get("segue", 0.45))
+	if not colonna_fissata:
+		if _t_stato < segue and g != null:
+			var sotto := _pavimento_sotto(g.global_position)
+			if sotto != Vector2.INF and absf(sotto.y - colonna_punto.y) < 50.0:
+				colonna_punto = colonna_punto.move_toward(sotto, 160.0 * get_physics_process_delta_time())
+			if is_instance_valid(_segno):
+				_segno.position = colonna_punto
+				_segno.modulate.a = 0.45 + 0.25 * sin(_t_stato * 30.0)
+		else:
+			colonna_fissata = true
+			if is_instance_valid(_segno):
+				_segno.modulate.a = 1.0
+				var tw := _segno.create_tween()
+				tw.tween_property(_segno, "scale", Vector2(0.85, 1.0), 0.12)
+	if not _segnale_dato and _t_stato >= float(tempi[1]):
+		_segnale_dato = true
+		_erutta()
+	if _segnale_dato and not _colpo_dato and _t_stato <= float(tempi[2]) and g != null:
+		var d := g.global_position - colonna_punto
+		if absf(d.x) < COLONNA_LARGA * 0.5 + 6.0 and d.y > -COLONNA_ALTA and d.y < 10.0:
+			_colpo_dato = true
+			if g.subisci(int(dati_m.get("danno", 2)), colonna_punto + Vector2(0.0, 20.0), float(dati_m.get("spinta", 200.0)), self):
+				_danno_inflitto += int(dati_m.get("danno", 2))
+				Rapporto.conta("colpiti_dalla_colonna")
+	if _t_stato >= float(tempi[0]):
+		Memoria.esito_tattica(tipo, "mossa:colonna", _colpo_dato)
+		_t_firma = float(dati_m.get("attesa", 6.0))
+		_t_ricarica = RICARICA_MAGO * (1.0 - 0.03 * _forza)
+		_cambia(Stato.FERMO)
+
+
+func _erutta() -> void:
+	# La colonna: luce che sale da terra, sfuma verso l'alto (senza ombre, si vede anche al buio).
+	_togli_segno()
+	var p := colonna_punto
+	var colonna := Polygon2D.new()
+	var mezzo := COLONNA_LARGA * 0.5
+	colonna.polygon = PackedVector2Array([Vector2(-mezzo, 0), Vector2(-mezzo * 0.7, -COLONNA_ALTA), Vector2(mezzo * 0.7, -COLONNA_ALTA), Vector2(mezzo, 0)])
+	var forte := Proiettile.COLORE.lerp(Color.WHITE, 0.55)
+	colonna.vertex_colors = PackedColorArray([forte, Color(forte, 0.0), Color(forte, 0.0), forte])
+	colonna.material = Effetti.materiale_luminoso()
+	colonna.light_mask = 0
+	colonna.z_index = 11
+	colonna.position = p
+	colonna.scale = Vector2(0.3, 0.2)
+	get_parent().add_child(colonna)
+	var cuore := Polygon2D.new()
+	cuore.polygon = PackedVector2Array([Vector2(-3, 0), Vector2(-2, -COLONNA_ALTA * 0.9), Vector2(2, -COLONNA_ALTA * 0.9), Vector2(3, 0)])
+	cuore.vertex_colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color.WHITE])
+	cuore.material = colonna.material
+	cuore.light_mask = 0
+	colonna.add_child(cuore)
+	var tw := colonna.create_tween()
+	tw.tween_property(colonna, "scale", Vector2.ONE, 0.07)
+	tw.tween_interval(0.18)
+	tw.tween_property(colonna, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(colonna.queue_free)
+	if Dispositivo.profilo.get("luci_doppie", true):
+		var luce := Effetti.luce(Proiettile.COLORE, 90.0, 1.6, 24.0)
+		luce.position = Vector2(0.0, -40.0)
+		colonna.add_child(luce)
+	Effetti.scoppio(get_parent(), p + Vector2(0.0, -4.0), Color(0.85, 0.97, 1.0, 0.95), 18, 140.0, 0.45, -60.0, true, 1.6, Vector2(0.0, -1.0), 25.0)
+	Suoni.suona("esplosione", p, -6.0, 1.4)
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	if g != null and g.global_position.distance_to(p) < 200.0:
+		g.scuoti(3.0)
 
 
 func _vuoto_davanti() -> bool:
@@ -1745,6 +2052,10 @@ func _cambia(nuovo: Stato) -> void:
 	elif nuovo == Stato.INSEGUE and tipo == "bestione" and not _ha_ruggito:
 		_ha_ruggito = true
 		Suoni.suona("ruggito", global_position)
+	if stato == Stato.LANCIA and nuovo != Stato.LANCIA:
+		_togli_segno()   # fine della colonna, o colonna interrotta (colpito, morto): il segno sparisce
+		colonna_punto = Vector2.INF
+		colonna_fissata = false
 	stato = nuovo
 	_t_stato = 0.0
 
@@ -1907,6 +2218,8 @@ func esposto() -> bool:
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
 	if stato == Stato.MORTO or stato == Stato.RISVEGLIO:
 		return false
+	if _ombra_sparito:
+		return false   # passo d'ombra: non c'è
 	if _t_rotola > 0.08 and tipo_colpo != "trappola":
 		Rapporto.conta("rotolate_schivate")   # rotolando non lo si prende (tranne nell'ultimo istante)
 		return false

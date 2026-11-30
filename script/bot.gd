@@ -60,6 +60,7 @@ var _difese_in_cammino := 0      # frecce e sfere schivate mentre camminava
 var _tesori_bot := {}
 var _piastre_saltate := 0
 var _alle_spalle := 0            # volte che è passato alle spalle del bestione
+var _ombra_vista := false        # il mago sparito che si sta aspettando è già contato
 var _contro_mosse := {}          # risposte alle mosse dei nemici (parate, rotolate) per il rapporto
 var _usa_tiri := true            # spento quando una fase vuole provare il corpo a corpo
 var _stanza_segnalata: Node = null
@@ -124,7 +125,9 @@ const NOMI_PROVE := {"movimento": "movimento", "oggetti": "casse e barili", "tas
 # Colpi che si sentono (0.1.43): quanto spesso il bot prova le mosse nuove (poi conta com'è andata, per tipo di nemico).
 const CONTATORI_MOSSE_NEMICI := {"schivata": "balzi_nemici", "parata": "parate_nemici", "fendente": "mossa_fendente",
 		"rotolata": "mossa_rotolata", "stoccata": "mossa_stoccata", "carica di spalla": "preparazioni_carica",
-		"colpo di scudo": "mossa_colpo_scudo", "mazzata": "mossa_mazzata"}
+		"colpo di scudo": "mossa_colpo_scudo", "mazzata": "mossa_mazzata", "passo d'ombra": "mossa_passo_ombra",
+		"sfera che insegue": "mossa_sfera_cercante", "colonna di luce": "mossa_colonna"}
+const VOGLIA_TIRO_OMBRA := 0.5       # contro il mago che sparisce: tirargli da lontano invece di rincorrerlo
 const VOGLIA_ALLE_SPALLE := 0.4       # contro chi para: rotolargli attraverso e colpirlo alle spalle
 const VOGLIA_CARICATO_PARATA := 0.5    # contro chi para (lo scheletro con lo scudo alzato): il colpo pieno rompe la guardia
 const VOGLIA_CARICATO_BESTIONE := 0.35 # contro il bestione da davanti: in alternativa alla magia e al rotolo alle spalle
@@ -997,6 +1000,9 @@ func _pericolo(n: Nemico) -> String:
 	if mio != "":
 		return mio
 	for altro: Nemico in _nemici_vivi():
+		if altro != n and _sopra_il_segno(altro):
+			_pericolo_da_chi = altro   # la colonna arriva anche da un mago lontano
+			return "colonna"
 		if altro == n or altro.global_position.distance_to(_g().global_position) > 110.0:
 			continue
 		var suo := _pericolo_da(altro)
@@ -1014,6 +1020,8 @@ func _pericolo_da(n: Nemico) -> String:
 	var tempi := n.tempi_attacco()
 	var portata := n.portata_pericolo()   # la stoccata del Sepolto arriva più lontano
 	var arrivo := float(tempi[1]) + absf(d.x) / Nemico.VELOCITA_ONDA   # quando il fronte dell'onda arriva qui
+	if _sopra_il_segno(n):
+		return "colonna"   # il segno della colonna di luce del mago si è fermato sotto i piedi: si esce
 	if n.stato == Nemico.Stato.ATTACCO and n.mossa == "mazzata" and t > arrivo - 0.25 and t < arrivo - 0.02 \
 			and absf(d.x) < portata and absf(d.y) < 40.0 and g.is_on_floor():
 		return "onda"   # la mazzata del bestione manda un'onda lungo il pavimento: si salta
@@ -1030,6 +1038,16 @@ func _pericolo_da(n: Nemico) -> String:
 	if _sfera_in_arrivo() != null:
 		return "sfera"
 	return ""
+
+
+func _sopra_il_segno(n: Nemico) -> bool:
+	# Colonna di luce (riga 10c): appena il segno smette di seguire si esce di lato, prima che la colonna salga.
+	if not is_instance_valid(n) or n.tipo != "mago" or n.stato != Nemico.Stato.LANCIA or not n.colonna_fissata:
+		return false
+	var tempi := MosseNemici.tempi("mago", "colonna")
+	var d := _g().global_position - n.colonna_punto
+	return float(n.get("_t_stato")) < float(tempi[1]) - 0.04 and absf(d.x) < Nemico.COLONNA_LARGA * 0.5 + 10.0 \
+			and d.y > -Nemico.COLONNA_ALTA and d.y < 12.0
 
 
 func _scegli_arma(n: Nemico) -> String:
@@ -1133,6 +1151,8 @@ func _scegli_difesa(pericolo: String, n: Node2D = null) -> String:
 		opzioni = ["salto", "rotolo_avanti"]   # l'onda corre a terra: arretrare non basta
 	elif pericolo == "carica":
 		opzioni = ["rotolo_avanti", "salto"]   # una carica non si scansa arretrando: la si passa
+	elif pericolo == "colonna":
+		opzioni = ["rotolo_avanti", "scatto_indietro", "rotolo_indietro"]   # basta uscire dal segno, di lato
 	# Prova cose nuove più spesso finché è inesperto, ma non smette mai del tutto (niente azioni sempre uguali).
 	var esplora := clampf(0.35 - 0.025 * livello("schivare"), 0.1, 0.35)
 	if _caso.randf() < esplora:
@@ -1585,6 +1605,17 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 				await _fotogrammi(8)
 				Input.action_release("sinistra" if v > 0 else "destra")
 				continue
+		if n.in_ombra():
+			# Il mago è sparito: lo si aspetta girati verso dove riappare (la sua posizione è già quella nuova).
+			Input.action_release(avanti)
+			if not _ombra_vista:
+				_contro_mosse["ombre_viste"] = int(_contro_mosse.get("ombre_viste", 0)) + 1
+			_ombra_vista = true
+			await _fotogrammi(2)
+			if is_instance_valid(n):
+				await _guarda(1 if n.global_position.x > _g().global_position.x else -1)
+			continue
+		_ombra_vista = false
 		if n.rotola():
 			# Il Sepolto rotola attraverso: colpirlo ora è a vuoto. Si aspetta e ci si gira verso dove si rialza.
 			Input.action_release(avanti)
@@ -1652,6 +1683,19 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 					await _fotogrammi(8)
 					await _tocca("attacca")
 					await _fotogrammi(10)
+				continue
+		# Il mago che sparisce quando gli si va addosso: da lontano gli si tira, invece di rincorrerlo (si impara se paga).
+		if n.tipo == "mago" and n.ha_mossa("passo_ombra") and absf(d.x) > 80.0 and t_tiro <= 0 and scegli \
+				and _scegli_arma(n) != "" and _a_tiro(n) != 0:
+			prossima_scelta = Engine.get_physics_frames() + 60
+			if _voglia(n.tipo, "tiro_contro_ombra", VOGLIA_TIRO_OMBRA):
+				var vita_n := n.vita
+				await _tira_contro(n, _scegli_arma(n))
+				t_tiro = 30
+				await _fotogrammi(20)
+				var ok := is_instance_valid(n) and n.vita < vita_n or not is_instance_valid(n)
+				_ricorda_mossa(n.tipo if is_instance_valid(n) else "mago", "tiro_contro_ombra", ok)
+				_contro_mosse["tiri_contro_ombra"] = int(_contro_mosse.get("tiri_contro_ombra", 0)) + 1
 				continue
 		if carica and absf(d.x) < 90.0:
 			Input.action_release(avanti)
