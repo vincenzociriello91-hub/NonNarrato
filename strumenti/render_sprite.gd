@@ -516,6 +516,20 @@ func _componi(modello: Node3D, pezzi: Array) -> bool:
 		if forma == "modello":
 			nodo.scale = Vector3.ONE * float(p.get("scala", 1.0))   # dopo la rotazione, che la azzerava
 		var genitore: Node = modello
+		if p.has("osso"):
+			# Su un osso del modello (0.1.68, figure a più pezzi: la testa dell'idra in cima al collo-tentacolo).
+			var scheletri := modello.find_children("*", "Skeleton3D", true, false)
+			if scheletri.is_empty():
+				printerr("Nessuno scheletro per l'osso ", p["osso"])
+				return false
+			var nome_attacco := "osso_" + String(p["osso"])
+			var attacco := (scheletri[0] as Node).get_node_or_null(nome_attacco) as BoneAttachment3D
+			if attacco == null:
+				attacco = BoneAttachment3D.new()
+				attacco.name = nome_attacco
+				(scheletri[0] as Node).add_child(attacco)
+				attacco.bone_name = p["osso"]
+			genitore = attacco
 		if p.has("genitore"):
 			genitore = modello.find_child(p["genitore"], true, false)
 			if genitore == null:
