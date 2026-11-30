@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — I nemici fanno gruppo
+
+- **Il mago cura i compagni feriti**: quando alza il bastone e si accende la luce viola, colpiscilo prima.
+- **Il Balestriere si ripara dietro ai compagni** che ti tengono a distanza.
+- **I deboli, feriti e soli, scappano**: e poco dopo tornano con altri. Chi viene lasciato solo da un compagno che
+  scappa, poi non lo aiuta più.
+
 ## 0.1 — I nemici prendono appunti
 
 - **Ogni tipo di nemico tiene un quaderno**: si segna cosa funziona contro di te secondo come giochi (se rotoli

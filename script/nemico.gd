@@ -409,6 +409,123 @@ func _aspetto_nemesi() -> void:
 		add_child(occhi)
 
 
+func _compagni_vicini(raggio: float) -> Array:
+	var vicini: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var altro := n as Nemico
+		if altro != null and altro != self and altro.stato != Stato.MORTO and altro.tipo not in CAPI \
+				and altro.global_position.distance_to(global_position) < raggio:
+			vicini.append(altro)
+	return vicini
+
+
+func _valuta_paura() -> void:
+	# I deboli feriti scappano: soli sempre, coi compagni intorno a volte (e quelli si sentono abbandonati).
+	# Le nemesi, gli evocati e chi è già scappato una volta restano.
+	if tipo not in DEBOLI or vita > PAURA_VITA or vita <= 0 or _fuggito or not nemesi.is_empty() or evocato or in_acqua or aggrappato:
+		return
+	var vicini := _compagni_vicini(260.0)
+	if not vicini.is_empty() and _caso.randf() > 0.3:
+		return
+	_fuggito = true
+	_t_fuga = FUGA_DURATA
+	for altro: Nemico in vicini:
+		altro.abbandonato_da.append(get_instance_id())
+	if not vicini.is_empty():
+		Rapporto.conta("compagni_abbandonati")
+	Rapporto.conta("fughe")
+
+
+func in_fuga() -> bool:
+	return _t_fuga > 0.0
+
+
+func _fuggi(g: Giocatore, delta: float) -> void:
+	# Scappa lontano da chi gioca; alla fine chiama chi trova (più lontano del solito) e torna con loro.
+	_t_fuga -= delta
+	var via := -1 if g != null and g.global_position.x > global_position.x else 1
+	verso = via
+	if is_on_wall() or _vuoto_davanti():
+		velocity.x = 0.0
+		sprite.riproduci("fermo")
+	else:
+		_cammina(float(_dati["passo"]) * 1.7)
+		sprite.riproduci("cammina", false, 1.6)
+	if _t_fuga <= 0.0:
+		_t_fuga = 0.0
+		var portati := 0
+		for altro: Nemico in _compagni_vicini(RINFORZI_RAGGIO):
+			if altro.abbandonato_da.has(get_instance_id()):
+				continue
+			if altro.stato in [Stato.DORME, Stato.PATTUGLIA, Stato.FERMO, Stato.INSEGUE]:
+				altro._sveglia_da_richiamo(g.global_position if g != null else global_position)
+				portati += 1
+		if portati > 0:
+			Rapporto.conta("rinforzi_portati")
+		Suoni.suona("avviso_attacco", global_position, -4.0, 0.8)   # il grido di chi torna con gli altri
+		_cambia(Stato.FERMO if tipo in TIRATORI else Stato.INSEGUE)
+
+
+func _dietro_al_compagno(g: Giocatore, dx: float) -> bool:
+	# Il balestriere vuole un compagno da mischia fra sé e chi gioca: se c'è un compagno che combatte e lui sta davanti
+	# (o allo stesso punto), arretra dietro di lui di 70 px. Vero mentre si sposta.
+	var lato := signf(dx)
+	if lato == 0.0:
+		return false
+	for altro: Nemico in _compagni_vicini(240.0):
+		if altro.tipo not in CORPO_A_CORPO or altro.stato not in [Stato.INSEGUE, Stato.ATTACCO] or absf(altro.global_position.y - global_position.y) > 30.0:
+			continue
+		var meta := altro.global_position.x - lato * 70.0
+		if (global_position.x - meta) * lato > 8.0 and absf(dx) < 200.0:
+			verso = -int(lato)
+			_cammina(float(_dati["passo"]) * 1.3)
+			verso = int(lato)
+			Rapporto.conta("dietro_al_compagno")
+			return true
+	return false
+
+
+func _inizia_cura() -> bool:
+	# Il mago cura un compagno ferito vicino (non sé stesso): bastone alzato e luce, poi un punto di vita.
+	var migliore: Nemico = null
+	for altro: Nemico in _compagni_vicini(CURA_RAGGIO):
+		if altro.vita < altro._vita_massima and altro.tipo not in CAPI and altro.tipo not in RADICATI \
+				and (migliore == null or altro.vita < migliore.vita):
+			migliore = altro
+	if migliore == null:
+		return false
+	_da_curare = migliore
+	_cura_data = false
+	mossa = "cura"
+	_t_cura = CURA_ATTESA
+	_cambia(Stato.LANCIA)
+	sprite.riproduci("evoca" if sprite.ha("evoca") else "lancia", true)
+	Effetti.scoppio(get_parent(), global_position + Vector2(verso * 8.0, -50.0), Color(0.68, 0.55, 0.95, 0.85), 8, 30.0, 0.6, -40.0)
+	# Il segnale per tutta la durata: una luce viola sul bastone alzato, che si spegne quando la cura arriva.
+	var luce := Effetti.luce(Color(0.68, 0.55, 0.95), 60.0, 1.0)
+	luce.position = Vector2(0, -58)
+	add_child(luce)
+	var tw := luce.create_tween()
+	tw.tween_property(luce, "energy", 1.6, float(CURA_TEMPI[1]))
+	tw.tween_property(luce, "energy", 0.0, float(CURA_TEMPI[0]) - float(CURA_TEMPI[1]))
+	tw.tween_callback(luce.queue_free)
+	return true
+
+
+func _cura() -> void:
+	velocity.x = 0.0
+	if not _cura_data and _t_stato >= float(CURA_TEMPI[1]):
+		_cura_data = true
+		if is_instance_valid(_da_curare) and _da_curare.stato != Stato.MORTO:
+			_da_curare.vita = mini(_da_curare._vita_massima, _da_curare.vita + 1)
+			Effetti.scoppio(get_parent(), _da_curare.centro(), Color(0.7, 0.58, 1.0, 0.9), 14, 50.0, 0.7, -60.0)
+			Suoni.suona("carica_piena", _da_curare.centro(), -8.0, 1.3)
+			Rapporto.conta("cure_del_mago")
+	if _t_stato >= float(CURA_TEMPI[0]):
+		_t_ricarica = 0.8
+		_cambia(Stato.FERMO)
+
+
 func _controlla_acqua_nemico() -> void:
 	if tipo not in NUOTANO:
 		return
@@ -610,6 +727,20 @@ const ISTERESI_PASSO := 6.0        # avvicinandosi ci si ferma tanto dentro la d
 const GIRO_NEMICO := 0.14           # mezzo giro (il bestione ci mette il doppio)
 # Riga 18b (fase 15.4, issue #16): i nemici agili inseguono in acqua e su per le pareti, come chi gioca. Gli altri
 # (bestione, gigante, tiratori) non nuotano e non si arrampicano.
+# Riga 25 (fase 6.2): comportamento da gruppo.
+const DEBOLI := ["scheletro", "saltatore", "arciere", "mago"]   # chi ha paura quando è ferito e solo
+const PAURA_VITA := 1
+const FUGA_DURATA := 2.6
+const RINFORZI_RAGGIO := 460.0
+const CURA_RAGGIO := 220.0
+const CURA_ATTESA := 7.0
+const CURA_TEMPI := [1.0, 0.62]      # durata, momento in cui la cura arriva (il bastone alzato e la luce sono il segnale)
+var _t_fuga := 0.0
+var _fuggito := false                # scappa una volta sola: poi torna con chi ha trovato
+var abbandonato_da: Array = []       # chi l'ha lasciato solo scappando: ai suoi richiami non risponde più
+var _t_cura := 0.0
+var _da_curare: Nemico
+var _cura_data := false
 const NUOTANO := ["scheletro", "saltatore"]
 const SCALANO := ["scheletro", "saltatore"]
 const NUOTO_NEMICO := 62.0
@@ -859,6 +990,7 @@ func _physics_process(delta: float) -> void:
 	_t_ricarica_parata = maxf(0.0, _t_ricarica_parata - delta)
 	_t_fianco = maxf(0.0, _t_fianco - delta)
 	_t_spinto = maxf(0.0, _t_spinto - delta)
+	_t_cura = maxf(0.0, _t_cura - delta)
 	if stato != Stato.MORTO:
 		_t_vivo += delta
 	_controlla_acqua_nemico()
@@ -937,9 +1069,14 @@ func _physics_process(delta: float) -> void:
 				else:
 					_pattuglia(visto or sentito)
 			Stato.FERMO:
-				_tiratore(g, dx, dy, visto, delta)
+				if _t_fuga > 0.0:
+					_fuggi(g, delta)
+				else:
+					_tiratore(g, dx, dy, visto, delta)
 			Stato.INSEGUE:
-				if aggrappato:
+				if _t_fuga > 0.0:
+					_fuggi(g, delta)
+				elif aggrappato:
 					_scala(g, delta, dx, dy)
 				elif in_acqua:
 					_nuota_nemico(g, delta, dx, dy, visto)
@@ -2084,6 +2221,10 @@ func _tiratore(g: Giocatore, dx: float, dy: float, visto: bool, delta: float) ->
 		verso = -verso
 		_cammina(float(_dati["passo"]) * 1.4)
 		verso = -verso
+	if tipo == "arciere" and _dietro_al_compagno(g, dx):
+		return   # si sposta dietro a chi tiene chi gioca a distanza (riga 25)
+	if tipo == "mago" and _t_ricarica <= 0.0 and _t_cura <= 0.0 and _inizia_cura():
+		return
 	if _t_ricarica <= 0.0:
 		if tattica == "" or _caso.randf() < 0.35:
 			_scegli_tattica()
@@ -2115,6 +2256,9 @@ func _lancia(g: Giocatore) -> void:
 		return
 	if tipo == "mago" and mossa == "colonna":
 		_colonna(g)
+		return
+	if tipo == "mago" and mossa == "cura":
+		_cura()
 		return
 	var momento := LANCIO_MOMENTO
 	var durata := LANCIO_DURATA
@@ -2652,6 +2796,9 @@ func _chiama_compagni(g: Giocatore) -> void:
 			continue
 		if altro.global_position.distance_to(global_position) > RICHIAMO:
 			continue
+		if altro.abbandonato_da.has(get_instance_id()):
+			Rapporto.conta("richiami_ignorati")   # riga 25: mi hai lasciato solo, ora arrangiati
+			continue
 		if altro.stato in [Stato.DORME, Stato.PATTUGLIA, Stato.FERMO]:
 			altro._sveglia_da_richiamo(g.global_position)
 			chiamati += 1
@@ -2877,6 +3024,7 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 		sprite.riproduci("colpito", true)
 		_aggiorna_stelle()   # sotto la soglia le stelle diventano rosse
 		return true
+	_valuta_paura()
 	_cambia(Stato.COLPITO)
 	if stordisce > 0.0:
 		apri_guardia(stordisce)

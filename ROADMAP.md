@@ -281,7 +281,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    gioca) e rilette quando si sceglie una mossa (`MosseNemici.riuscita/preferita` con chi: con almeno 3 prove vale la
    regola della situazione, altrimenti i conti di sempre), e la storia con chi gioca (chi ha ucciso chi, con che arma).
    Nel rapporto: quanti quaderni e quante regole valide. Il bestiario le mostrerà in parole (riga 43).
-25. [ ] 6.2 Nemici che si comportano da gruppo.
+25. [x] 6.2 Nemici che si comportano da gruppo.
+   Fatta nella 0.1.87: il Balestriere si mette dietro a chi blocca (un compagno da mischia fra sé e chi gioca); il mago
+   cura un compagno ferito vicino (bastone alzato e luce viola: il segnale; colpendolo lo si interrompe); paura: un
+   debole ferito (Sepolto, ghoul, Balestriere, mago a 1 di vita) scappa se è solo, o a volte anche coi compagni, poi
+   torna chiamando chi trova più lontano del solito (rinforzi); rivalità: chi è stato lasciato solo da un compagno che
+   scappa non risponde più ai suoi richiami. Le nemesi non scappano. Gli osservatori che vanno a riferire in un'altra
+   stanza vengono con la riga 36 (più stanze collegate).
 26. [ ] 6.3 Nemesi più profonde.
 27. [ ] 6.4 Il protagonista impara.
 28. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.

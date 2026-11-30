@@ -2228,6 +2228,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_arena(g)
 	await _prova_aiuto(g)
 	await _prova_quaderni()
+	await _prova_gruppo(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5866,3 +5867,59 @@ func _prova_quaderni() -> void:
 	_verifica("quaderni: la regola scritta per la situazione si rilegge e fa scegliere la mossa che riesce; storia e regole restano",
 			quando == "rotolate" and regola_letta and scelte["beta"] > scelte["alfa"] * 3 and storia and righe.size() == 2 and tornato,
 			"situazione %s, scelte %s, righe %s, tornato %s" % [quando, scelte, righe, tornato])
+
+
+func _prova_gruppo(g: Giocatore) -> void:
+	# Riga 25 (fase 6.2): il mago cura un compagno ferito; un debole ferito e solo scappa e torna chiamando gli altri;
+	# chi è stato abbandonato non risponde al richiamo di chi l'ha lasciato.
+	await _sposta(Vector2(300, Stanza.PAVIMENTO), 1)
+	var mago := _bersaglio_colpi("mago", 220.0)
+	var ferito := _bersaglio_colpi("scheletro", 160.0)
+	await _fotogrammi(3)
+	ferito.vita = 1
+	mago.set_physics_process(true)
+	mago.call("_cambia", Nemico.Stato.FERMO)
+	var curato := false
+	for i in 240:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if mago.mossa == "cura" and i % 20 == 10:
+			await _scatta("mago_cura")
+		if ferito.vita > 1:
+			curato = true
+			break
+	_verifica("gruppo: il mago cura il compagno ferito", curato, "vita del ferito %d" % ferito.vita)
+	for n: Nemico in [mago, ferito]:
+		n.queue_free()
+	await _fotogrammi(3)
+	# Fuga: solo, ferito, scappa; poi chiama un compagno che dormiva lontano.
+	var debole := _bersaglio_colpi("scheletro", 60.0)
+	var lontano := _bersaglio_colpi("scheletro", 380.0)
+	await _fotogrammi(3)
+	lontano.call("_cambia", Nemico.Stato.PATTUGLIA)
+	debole.evocato = false   # gli evocati non scappano
+	debole.vita = 2
+	debole.set_physics_process(true)
+	debole.call("_cambia", Nemico.Stato.INSEGUE)
+	debole.subisci(1, g.global_position, 0.0, "tiro")
+	var scappa := debole.in_fuga()
+	var x0 := debole.global_position.x
+	var richiamato := false
+	for i in 240:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if lontano.stato == Nemico.Stato.INSEGUE:
+			richiamato = true
+			break
+	var allontanato := absf(debole.global_position.x - g.global_position.x) > absf(x0 - g.global_position.x) + 20.0
+	_verifica("gruppo: il debole ferito e solo scappa, poi torna chiamando gli altri", scappa and allontanato and richiamato,
+			"scappa %s, allontanato %s, richiamato %s" % [scappa, allontanato, richiamato])
+	# Rivalità: chi è stato abbandonato non risponde.
+	lontano.call("_cambia", Nemico.Stato.PATTUGLIA)
+	lontano.abbandonato_da.append(debole.get_instance_id())
+	debole.call("_chiama_compagni", g)
+	_verifica("gruppo: chi è stato abbandonato non risponde al richiamo di chi l'ha lasciato", lontano.stato == Nemico.Stato.PATTUGLIA)
+	for n: Nemico in [debole, lontano]:
+		if is_instance_valid(n):
+			n.queue_free()
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)

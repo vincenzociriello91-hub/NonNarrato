@@ -1442,3 +1442,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `MosseNemici.riuscita(conti, nome, chi)` e `preferita(candidate, conti, caso, chi)`: con chi la regola della situazione
   vince sui conti di sempre. In `nemico.gd` tutte le chiamate passano `tipo`.
 - `Memoria.crescita()` ha "quaderni" e "regole_valide". Prova `_prova_quaderni`.
+
+## Nemici in gruppo (0.1.87, riga 25, fase 6.2)
+
+- `Nemico.DEBOLI`, `_valuta_paura()` (in `subisci`, prima di COLPITO: a `PAURA_VITA`, solo sempre, coi compagni entro
+  260 px il 30%; mai nemesi, evocati, chi è già scappato, in acqua o sulla parete), `_fuggi` (`FUGA_DURATA`, poi
+  `_sveglia_da_richiamo` ai compagni entro `RINFORZI_RAGGIO`), `in_fuga()`. `abbandonato_da` (id di chi è scappato
+  lasciandolo): `_chiama_compagni` e i rinforzi lo saltano (rivalità).
+- Balestriere: `_dietro_al_compagno` in `_tiratore`. Mago: `_inizia_cura` / `_cura` (mossa "cura", fuori dalla scheda:
+  non conta per il tetto; `CURA_TEMPI`, `CURA_ATTESA`, `CURA_RAGGIO`).
+- Contatori `fughe`, `compagni_abbandonati`, `rinforzi_portati`, `richiami_ignorati`, `dietro_al_compagno`,
+  `cure_del_mago`. Prova `_prova_gruppo`.
