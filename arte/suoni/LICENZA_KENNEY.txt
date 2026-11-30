@@ -1,0 +1,14 @@
+Suoni veri di NonNarrato (dalla 0.1.76, ROADMAP riga 14): file <nome>_<n>.wav (varianti scelte a caso dal gioco).
+Tutti CC0 1.0 (pubblico dominio), https://creativecommons.org/publicdomain/zero/1.0/
+Scaricati da kenney.nl (licenza letta nel License.txt di ogni pacchetto: "Creative Commons Zero, CC0"), convertiti in WAV
+mono 44,1 kHz con ffmpeg e portati allo stesso picco del suono fatto al computer che sostituiscono.
+
+- Impact Sounds (1.0), https://kenney.nl/assets/impact-sounds: colpo (impactPunch_medium), colpo_pesante
+  (impactPunch_heavy), parata (impactMetal_medium), parata_perfetta (impactBell_heavy), passo (footstep_concrete),
+  atterra (impactSoft_heavy), barile (impactWood_heavy), legno_rotto (impactPlank_medium), crepa (impactMining),
+  spuntoni (impactMetal_light).
+- RPG Audio, https://kenney.nl/assets/rpg-audio: porta (doorOpen), forziere (creak), leva (metalLatch), piastra
+  (metalClick), raccogli (handleCoins), presa (cloth).
+- Interface Sounds, https://kenney.nl/assets/interface-sounds: ui_tocco (click), ui_apri (open), ui_indietro (back).
+
+Gli altri suoni (magia, sfere, ruggiti, musica, battito, tamburo...) sono fatti dal codice: strumenti/genera_suoni.py.

@@ -1299,3 +1299,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   tempo o al primo comando, salto, attacco, movimento (`_aggiorna_ginocchio`). `Principale._su_morte` la chiama dopo la stanza
   nuova. Prova `_prova_figure_13`.
 
+## Suoni veri e musica che segue le azioni (0.1.76, riga 14)
+
+- Kenney (kenney.nl, CC0): le pagine rispondono solo con un user agent da browser (`curl -A "Mozilla/5.0"`); il download:
+  `data-download-id` della pagina, poi `kenney.nl/download-link/<id>` (con la pagina come referer) dà un JSON con l'url.
+  Pacchetti usati e mappa in `arte/suoni/LICENZA_KENNEY.txt`. I file sono `<nome>_<n>.wav`, allo stesso picco del suono vecchio.
+- `Suoni._flusso(nome)`: se c'è `<nome>_1.wav` usa un AudioStreamRandomizer con tutte le varianti (vincono sul `<nome>.wav`
+  che `genera_suoni.py` rifarebbe). `Suoni.ha_suono(nome)` per le prove.
+- `dati/musica.json`: strati e tono per zona, soglia del pericolo. `Suoni.imposta_pericolo(si)` (la chiama la stanza ogni
+  0,25 s con vita <= soglia): battito ogni 1,05 s e passa-basso sulla musica. Tamburo in `Nemico._muori`. Suoni nuovi
+  `battito` e `tamburo` in `genera_suoni.py`. Prova `_prova_suoni_14`.
+

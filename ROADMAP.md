@@ -198,7 +198,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    e 44, quando ci saranno), luce di taglio sul protagonista (la sua figura è una foto in tempo reale da un viewport:
    copiarla come per i nemici rischia l'errore Vulkan "invalid ID"; da fare nel suo shader) e i difetti minori di armi e
    armature della fase 10.2.
-14. [ ] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
+14. [x] 5.1 Suoni veri e musica che segue le azioni (anche per livello e per fase dei boss).
+   Fatta nella 0.1.76: 19 suoni sostituiti con quelli veri di tre pacchetti Kenney (CC0, licenza letta nei file, scaricati
+   davvero): colpi, parate, passi, atterraggi, legno, pietra, porte, forzieri, leve, interfaccia, con 1-5 varianti scelte a
+   caso (`Suoni._flusso`, AudioStreamRandomizer); quasi morti il cuore batte e la musica si fa lontana; un tamburo grave
+   quando cade un nemico; la musica come dati (`dati/musica.json`: strati e tono per zona, pericolo). Restano: brani nuovi
+   nello stile della guida (bordoni, cori, campane) e il silenzio prima dei momenti forti, con i boss (righe 32 e 37) e i
+   livelli dei mondi, che aggiungono le loro voci a `dati/musica.json`.
 15. [ ] 5.3 Ambiente come arma.
 16. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
 17. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".

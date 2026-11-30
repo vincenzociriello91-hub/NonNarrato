@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Suoni veri
+
+- **Colpi, parate, passi, porte, forzieri e leve hanno suoni veri** (registrati, liberi da usare) al posto di quelli fatti
+  al computer, e ognuno ha più varianti: due passi o due colpi di fila non suonano più uguali.
+- **Quando sei quasi morto senti il cuore battere** e la musica si fa lontana.
+- **Un tamburo grave** quando abbatti un nemico (più forte per i nemici grossi e le nemesi).
+- Nel sotterraneo la musica è un po' più grave.
+
 ## 0.1 — Cenere e risveglio
 
 - **I nemici sconfitti si dissolvono in cenere**: il corpo si scurisce e poi si sfalda, invece di restare a terra.

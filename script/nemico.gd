@@ -2710,6 +2710,7 @@ func _muori(lato: float) -> void:
 	Suoni.suona("morte_nemico", global_position, 0.0, 0.7 if tipo == "bestione" else (1.5 if tipo == "pipistrello" else 1.0))
 	# L'ultimo colpo pesa più degli altri: fermo un po' più lungo (vince su quello del colpo).
 	Effetti.fermo_immagine(self, 0.1 if tipo in ["bestione", "mimic"] or not nemesi.is_empty() else 0.07)
+	Suoni.suona("tamburo", global_position, -7.0 if tipo not in ["bestione", "gigante"] and nemesi.is_empty() else -3.0)   # riga 14
 	_cambia(Stato.MORTO)
 	_t_stordito = 0.0
 	_aggiorna_stelle()

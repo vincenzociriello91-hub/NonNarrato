@@ -808,7 +808,7 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	# Suoni: ogni file c'è, i canali esistono, suonare conta, le didascalie compaiono.
 	var mancanti: Array = []
 	for nome in ["passo", "salto", "fendente", "colpo", "colpito", "magia", "esplosione", "forziere", "porta", "ondata", "ui_tocco"]:
-		if not ResourceLoader.exists(Suoni.CARTELLA + nome + ".wav"):
+		if not Suoni.ha_suono(nome):
 			mancanti.append(nome)
 	for nome: String in Suoni.STRATI + Suoni.AMBIENTI:
 		if not ResourceLoader.exists(Suoni.CARTELLA + nome + ".ogg"):
@@ -2021,7 +2021,7 @@ func _prova_sensazioni() -> void:
 	var senza_file: Array = []
 	var senza_didascalia: Array = []
 	for nome: String in suoni_nuovi:
-		if not ResourceLoader.exists(Suoni.CARTELLA + nome + ".wav"):
+		if not Suoni.ha_suono(nome):
 			senza_file.append(nome)
 		if not Suoni.DIDASCALIE.has(nome):
 			senza_didascalia.append(nome)
@@ -2191,6 +2191,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_taglio(g)
 	await _prova_atmosfera_zone(g)
 	await _prova_figure_13(g)
+	await _prova_suoni_14()
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -5059,6 +5060,32 @@ func _prova_figure_13(g: Giocatore) -> void:
 			and g.sprite.animazione != "inginocchio", "in ginocchio %s, poi %s" % [in_ginocchio, g.sprite.animazione])
 	_rilascia_tutto()
 	await _fotogrammi(10)
+
+
+func _prova_suoni_14() -> void:
+	# Riga 14: suoni veri con le varianti (Kenney, CC0), battito e musica ovattata quando si è quasi morti, tamburo, musica
+	# come dati per zona.
+	var colpo: AudioStream = Suoni.call("_flusso", "colpo")
+	var passo: AudioStream = Suoni.call("_flusso", "passo")
+	var varianti := colpo is AudioStreamRandomizer and (colpo as AudioStreamRandomizer).streams_count >= 5 \
+			and passo is AudioStreamRandomizer
+	_verifica("suoni: colpi e passi veri, ogni volta una variante diversa", varianti,
+			"colpo %s, passo %s" % [colpo, passo])
+	_verifica("suoni: battito e tamburo esistono e hanno la didascalia", Suoni.ha_suono("battito") and Suoni.ha_suono("tamburo")
+			and Suoni.DIDASCALIE.has("battito") and Suoni.DIDASCALIE.has("tamburo"))
+	var bus := AudioServer.get_bus_index("Musica")
+	var g := _g()
+	g.vita = 1   # come in partita: è la stanza a vedere che la vita è poca
+	await _fotogrammi(80)
+	var ovattata := AudioServer.is_bus_effect_enabled(bus, 0)
+	var battiti := Suoni.ultimi.count("battito")
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(30)
+	_verifica("suoni: quasi morti il cuore batte e la musica si fa lontana", ovattata and battiti >= 1
+			and not AudioServer.is_bus_effect_enabled(bus, 0), "ovattata %s, battiti %d" % [ovattata, battiti])
+	var zone: Dictionary = Suoni.musica_dati().get("zone", {})
+	_verifica("suoni: la musica è descritta come dati per zona", zone.has("cripta") and zone.has("sotto")
+			and (zone["sotto"] as Dictionary).has("strati"), str(zone.keys()))
 
 
 func _prova_figure_composte(g: Giocatore) -> void:

@@ -15,6 +15,7 @@ const PIATTI := 4                # suoni dell'interfaccia
 const DI_AMBIENTE := ["porta", "crollo", "bracere", "pendolo", "ondata", "sogno_quieto"]
 # Didascalie per i suoni importanti (accessibilità).
 const DIDASCALIE := {
+	"battito": "Il cuore batte forte", "tamburo": "Un tamburo lontano",
 	"avviso_attacco": "[un nemico carica il colpo]", "sfera_nemica": "[sfera magica]", "dardo_nemico": "[dardo in volo]",
 	"ruggito": "[ruggito]", "pipistrello": "[stridio d'ala]", "risveglio": "[ossa che si alzano]",
 	"porta": "[pietra che scorre]", "crollo": "[crollo]", "spuntoni": "[spuntoni]", "pendolo": "[lama che oscilla]",
@@ -172,6 +173,32 @@ func imposta_zona(sotto: bool) -> void:
 	if nuova != zona:
 		zona = nuova
 		_applica_eco()
+		# Riga 14: la musica come dati (dati/musica.json): ogni zona ha il suo tono.
+		var voce: Dictionary = (musica_dati().get("zone", {}) as Dictionary).get(zona, {})
+		if is_instance_valid(_musica):
+			var tw := create_tween()
+			tw.tween_property(_musica, "pitch_scale", float(voce.get("tono", 1.0)), 2.0)
+
+
+var _musica_dati := {}
+var pericolo := false              # riga 14: quasi morti (battito e musica ovattata)
+var _t_battito := 0.0
+
+
+func musica_dati() -> Dictionary:
+	if _musica_dati.is_empty():
+		var letto: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://dati/musica.json"))
+		_musica_dati = letto if letto is Dictionary else {"zone": {}}
+	return _musica_dati
+
+
+func imposta_pericolo(si: bool) -> void:
+	# Quasi morti: il cuore batte e la musica si fa lontana (come sott'acqua, ma solo la musica).
+	if si == pericolo:
+		return
+	pericolo = si
+	_t_battito = 0.0
+	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Musica"), 0, sotto_acqua or pericolo)
 
 
 func imposta_sott_acqua(si: bool) -> void:
@@ -179,7 +206,7 @@ func imposta_sott_acqua(si: bool) -> void:
 		return
 	sotto_acqua = si
 	for nome: String in ["Musica", "Effetti", "Ambiente"]:
-		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(nome), 0, si)
+		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(nome), 0, si or (pericolo and nome == "Musica"))
 
 
 func _applica_eco() -> void:
@@ -191,6 +218,11 @@ func _applica_eco() -> void:
 
 
 func _process(delta: float) -> void:
+	if pericolo:
+		_t_battito -= delta
+		if _t_battito <= 0.0:
+			_t_battito = float((musica_dati().get("pericolo", {}) as Dictionary).get("battito_ogni", 1.05))
+			suona("battito", null, -3.0)
 	# Gli strati vanno verso i guadagni della tensione di adesso: salgono in fretta, scendono piano.
 	var obiettivo: Array = LIVELLI_TENSIONE[tensione]
 	var cambiato := false
@@ -225,10 +257,26 @@ func guadagni_ambiente() -> Array:
 	return _guadagni_ambiente.duplicate()
 
 
+static func ha_suono(nome: String) -> bool:
+	# C'è il file (o le varianti <nome>_1.wav...): per le prove.
+	return ResourceLoader.exists(CARTELLA + nome + ".wav") or ResourceLoader.exists(CARTELLA + nome + "_1.wav")
+
+
 func _flusso(nome: String) -> AudioStream:
 	if not _flussi.has(nome):
 		var percorso := CARTELLA + nome + ".wav"
 		_flussi[nome] = load(percorso) if ResourceLoader.exists(percorso) else null
+		# Riga 14: suoni veri (Kenney, CC0) con le varianti <nome>_1.wav, <nome>_2.wav...: ogni volta una a caso, così
+		# passi e colpi ripetuti non suonano tutti uguali.
+		if ResourceLoader.exists(CARTELLA + nome + "_1.wav"):
+			var varianti := AudioStreamRandomizer.new()
+			varianti.random_pitch = 1.0   # il tono lo varia già suona()
+			varianti.random_volume_offset_db = 0.0
+			var i := 1
+			while ResourceLoader.exists(CARTELLA + "%s_%d.wav" % [nome, i]):
+				varianti.add_stream(-1, load(CARTELLA + "%s_%d.wav" % [nome, i]))
+				i += 1
+			_flussi[nome] = varianti
 	return _flussi[nome]
 
 
@@ -370,6 +418,7 @@ func stanza_tolta() -> void:
 	imposta_zona(false)
 	imposta_sott_acqua(false)
 	imposta_tensione(0)
+	imposta_pericolo(false)
 	for p in _effetti:
 		if p.get_parent() != self:
 			if p.get_parent() != null:

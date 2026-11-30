@@ -556,6 +556,25 @@ def s_stordito():
     return passa(somma(rintocco * 0.8, tonfo), "lowpass", 1400)
 
 
+
+def s_battito():
+    # Riga 14: il cuore quando si è quasi morti, lub-dub grave (con un po' di 120-300 Hz: l'altoparlante del telefono
+    # sotto i 100 Hz non suona).
+    def colpo(f0, n):
+        return somma(tono(scorri(f0, f0 * 0.55, n), n) * decad(n, n * 0.25),
+                     tono(scorri(f0 * 2.4, f0 * 1.3, n), n) * decad(n, n * 0.18) * 0.45,
+                     passa(rumore(n), "lowpass", 380) * decad(n, n * 0.12) * 0.35)
+    return passa(somma(colpo(70, 0.16), ritarda(colpo(62, 0.14) * 0.75, 0.2)), "lowpass", 900)
+
+
+def s_tamburo():
+    # Riga 14: un tamburo grave e lontano sui colpi forti e quando cade un nemico (taiko nella cripta, non una batteria).
+    n = 0.55
+    pelle = tono(scorri(150, 62, n), n) * decad(n, 0.16)
+    corpo = tono(scorri(320, 140, n), n, "triangolo") * decad(n, 0.05) * 0.35
+    battente = passa(rumore(0.05), "bandpass", [400, 1600]) * decad(0.05, 0.01) * 0.5
+    return riverbero(somma(pelle, corpo, battente), 0.7, 0.22)
+
 # ------------------------------------------------------------------ anelli (ambiente e musica)
 
 def s_bevi():
@@ -899,6 +918,7 @@ def scrivi_ogg(nome, x, sr, livello, qualita=3):
 
 
 SUONI = {
+    "battito": s_battito, "tamburo": s_tamburo,
     "passo": s_passo, "salto": s_salto, "atterra": s_atterra, "rotola": s_rotola, "schiva": s_schiva,
     "fendente": s_fendente, "colpo": s_colpo, "colpito": s_colpito, "parata": s_parata, "morte": s_morte,
     "tiro_vuoto": s_tiro_vuoto, "magia": s_magia, "carica_pronta": s_carica_pronta, "esplosione": s_esplosione,

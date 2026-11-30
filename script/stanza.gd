@@ -226,6 +226,9 @@ func _process(delta: float) -> void:
 	if _t_tensione <= 0.0 and tensione_automatica:
 		_t_tensione = 0.25
 		Suoni.imposta_tensione(tensione_musicale())
+		if is_instance_valid(giocatore):
+			var soglia := int((Suoni.musica_dati().get("pericolo", {}) as Dictionary).get("vita", 2))
+			Suoni.imposta_pericolo(giocatore.vita <= soglia and giocatore.stato != Giocatore.Stato.MORTO)
 	for t: Dictionary in _torce:
 		var fase: float = t["fase"]
 		var tremolio := sin(_tempo * 13.0 + fase) * 0.5 + sin(_tempo * 7.3 + fase * 2.0) * 0.3 + sin(_tempo * 23.0 + fase * 3.0) * 0.2
