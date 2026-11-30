@@ -4575,12 +4575,23 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 	_caduti_prova = {}
 	for tentativo in TENTATIVI_PROVA:
 		_togli_caduti()
-		var prima := _posti_vivi()
-		await _sicurezza(raggio, true)
-		for id: String in prima:
-			var n: Variant = prima[id]   # non tipizzato: chi è morto e già liberato non si può assegnare a un Nemico
-			if not is_instance_valid(n) or (n as Nemico).stato == Nemico.Stato.MORTO:
-				_caduti_prova[id] = true
+		# Ripulire la zona può rompere barili e spostare casse (0.1.93: la prova dei barili trovava i barili già rotti
+		# dallo scontro col mago): se è successo, la stanza riparte com'era, senza i nemici già battuti.
+		for pulizia in 3:
+			var prima := _posti_vivi()
+			var lotte_prima := _lotte
+			var oggetti_prima := get_tree().get_nodes_in_group("rompibili").size()
+			await _sicurezza(raggio, true)
+			for id: String in prima:
+				var n: Variant = prima[id]   # non tipizzato: chi è morto e già liberato non si può assegnare a un Nemico
+				if not is_instance_valid(n) or (n as Nemico).stato == Nemico.Stato.MORTO:
+					_caduti_prova[id] = true
+			if _lotte == lotte_prima or get_tree().get_nodes_in_group("rompibili").size() == oggetti_prima:
+				break
+			Rapporto.conta("stanza_rimessa_dopo_la_pulizia")
+			await _principale.ricomincia_con_velo("La stanza torna com'era")
+			await _fotogrammi(30)
+			_togli_caduti()
 		var colpi := Rapporto.contatore("colpi_subiti")
 		var morti := Rapporto.contatore("morti")
 		var lotte := _lotte
