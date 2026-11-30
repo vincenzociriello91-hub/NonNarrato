@@ -35,6 +35,7 @@ const RELIQUIE := {
 	"occhio_chiuso": ["Occhio chiuso", "i nemici ti vedono meno da lontano"],
 	"moneta_sogno": ["Moneta del sogno", "metà essenza in più"],
 	"sale_lume": ["Sale del lume", "le pozioni durano la metà in più"],
+	"giuramento": ["Giuramento", "la prima morte del sogno non arriva (riga 31)"],
 }
 
 static var livello := 1

@@ -1512,3 +1512,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Reliquie `Crescita.RELIQUIE`, `reliquia` (dal forziere d'oro, `nuova_reliquia`), patti `patti_sogno` (`Altare`,
   interagibile "Patto": `bonus_vita` -1 e +1 ai colpi da mischia ciascuno). `Crescita.nuovo_sogno()` (da
   `Memoria.nuovo_sogno`) le scioglie. Nei livelli chiave "altari" della stanza. Prova `_prova_oggetti`.
+
+## Stati, tipi di danno, rinascita (0.1.93, riga 31, fase 15.3)
+
+- `Giocatore.stati_effetto`, `applica_stato(nome, secondi, dati)`, `ha_stato(nome)`, `_aggiorna_stati` (segno sulla
+  testa, `COLORI_STATO`): rallentato (`moltiplicatore_velocita` ×0,6), confuso (`_verso_comandi()` in `_normale`),
+  trascinato ("verso", "forza": sommata in `_applica_forze`), fermo (in testa a `_physics_process`: solo gravità).
+- `subisci(..., chi, tipo_danno)` e `ferita_ambiente(danno, causa)` impostano `TIPO_DANNO_ATTUALE` (`TIPI_DANNO`);
+  `resistenza(tipo)` = 1 - `Equipaggiamento.effetto("res_<tipo>")` moltiplica la quota. Onda delle mazzate =
+  "schiacciamento", marea di fuoco = "fuoco".
+- Rinascita: reliquia "giuramento" (`Crescita.RELIQUIE`), `_rinasci_se_puoi()` prima di `_muori` (metà vita, 1,5 s
+  protetto, una volta per sogno: `_rinascita_usata`, il giocatore nuovo a ogni sogno la rimette a falso).
+- Prova `_prova_stati`.

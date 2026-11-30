@@ -3715,7 +3715,7 @@ func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
 	Effetti.scoppio(get_parent(), punto + Vector2(0.0, -4.0), Color(0.48, 0.45, 0.5, 0.95), 10, 200.0, 0.6, 420.0, false, 2.4, Vector2.UP, 40.0)   # pezzi di lastra
 	Suoni.suona("crollo", punto, -6.0, 1.3)
 	if g != null and absf(g.global_position.x - punto.x) < 24.0 and absf(g.global_position.y - punto.y) < 40.0:
-		if g.subisci(int(dati_m.get("danno", 2)), punto + Vector2(0.0, 20.0), float(dati_m.get("spinta", 220.0)), self):
+		if g.subisci(int(dati_m.get("danno", 2)), punto + Vector2(0.0, 20.0), float(dati_m.get("spinta", 220.0)), self, "schiacciamento"):
 			colpito = true
 			_danno_inflitto += int(dati_m.get("danno", 2))
 			Rapporto.conta("colpiti_dalla_tana")
@@ -3944,6 +3944,7 @@ func _medusa(g: Giocatore, delta: float) -> void:
 			_registra_assalto("mossa:puntura", _colpo_dato)
 			if _colpo_dato:
 				Rapporto.conta("punture_medusa")
+				g.applica_stato("rallentato", 2.5)   # riga 31: il veleno della medusa
 			var tw := create_tween().set_parallel()
 			tw.tween_property(_lume, "energy", LUCE_MEDUSA, 0.6)
 			tw.tween_property(_lume, "color", Color(0.6, 0.68, 0.8), 0.6)

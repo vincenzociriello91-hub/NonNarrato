@@ -4700,6 +4700,9 @@ func _minaccia_vicina(raggio: float, zona: bool = false) -> Nemico:
 		if zona and n.stato in [Nemico.Stato.PATTUGLIA, Nemico.Stato.FERMO] and not _ignorato(n) and n.bersagliabile() \
 				and absf(d0.x) < raggio and absf(d0.y) < 90.0 and n.tipo not in Nemico.VOLANTI and _visibile(n):
 			return n   # di ronda lì vicino: arriverebbe a prova cominciata
+		if zona and n.tipo in Nemico.TIRATORI and not _ignorato(n) and n.bersagliabile() and d0.length() < 450.0 and _visibile(n):
+			return n   # tiratore da un altro piano (mago in balconata), anche fermo o addormentato: a prova cominciata
+			           # ti vedrebbe e tirerebbe (0.1.92: la prova "ambiente" disturbata quattro volte dalle sfere)
 		if n.stato in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO] or _ignorato(n) or not n.bersagliabile():
 			continue
 		var d := n.global_position - g.global_position

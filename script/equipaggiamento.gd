@@ -85,11 +85,12 @@ const OGGETTI := {
 const EFFETTI := {
 	"elmo_cavaliere": {"riduzione": 0.15, "velocita": -0.03}, "elmo_cornuto": {"riduzione": 0.1},
 	"elmo_sepolti": {"riduzione": 0.1, "respiro": 0.2}, "cappuccio_sepolti": {"stamina": 0.1},
-	"cappello_eremita": {"magia": 0.15}, "cappello_negromante": {"magia": 0.1, "riduzione": 0.05},
+	"cappello_eremita": {"magia": 0.15, "res_fuoco": 0.2}, "cappello_negromante": {"magia": 0.1, "riduzione": 0.05},
 	"corazza_cavaliere": {"riduzione": 0.2, "velocita": -0.05}, "pelliccia_barbaro": {"riduzione": 0.1},
 	"veste_eremita": {"magia": 0.1}, "bracciali_cavaliere": {"riduzione": 0.05},
 	"gambali_cavaliere": {"riduzione": 0.05}, "stivali_barbaro": {"velocita": 0.04},
-	"mantello_barbaro": {"stamina": 0.1}, "mantello_eremita": {"magia": 0.05}, "mantello_sepolti": {"respiro": 0.3},
+	"mantello_barbaro": {"stamina": 0.1, "res_schiacciamento": 0.2}, "mantello_eremita": {"magia": 0.05, "res_fuoco": 0.2},
+	"mantello_sepolti": {"respiro": 0.3, "res_annegamento": 0.3},
 	"mantello_cavaliere": {"riduzione": 0.05},
 }
 var effetti_in_prova := false   # nelle prove gli effetti valgono solo se la prova li chiede (i danni esatti cambierebbero)
@@ -206,7 +207,8 @@ func effetto(nome_effetto: String) -> float:
 func descrivi_effetti(id: String) -> String:
 	var e: Dictionary = EFFETTI.get(id, {})
 	var parti: Array = []
-	var nomi := {"riduzione": "danni presi", "velocita": "velocità", "magia": "costo della magia", "stamina": "stamina", "respiro": "respiro"}
+	var nomi := {"riduzione": "danni presi", "velocita": "velocità", "magia": "costo della magia", "stamina": "stamina", "respiro": "respiro",
+		"res_fuoco": "fuoco", "res_schiacciamento": "schiacciamento", "res_annegamento": "annegamento"}
 	for k: String in e:
 		var v := float(e[k])
 		var segno := "-" if k != "velocita" or v < 0.0 else "+"

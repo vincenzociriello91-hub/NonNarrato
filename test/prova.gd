@@ -2234,6 +2234,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_crescita(g)
 	await _prova_abilita(g)
 	await _prova_oggetti(g)
+	await _prova_stati(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -6148,3 +6149,56 @@ func _prova_oggetti(g: Giocatore) -> void:
 			base and resta and is_equal_approx(rid, 0.2) and lento and tolti == 8 and con_reliquia and patto and sciolti,
 			"base %s, trovato %s, riduzione %.2f, lento %s, 10 colpi tolgono %d, reliquia %s, patto %s, sciolti %s" % [base, trovato, rid,
 			lento, tolti, con_reliquia, patto, sciolti])
+
+
+func _prova_stati(g: Giocatore) -> void:
+	# Riga 31 (fase 15.3): rallentato, confuso (sinistra e destra scambiate), fermo, trascinato; una resistenza al fuoco
+	# toglie la sua parte; il Giuramento fa rinascere una volta sola.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	var v0 := g.moltiplicatore_velocita()
+	g.applica_stato("rallentato", 1.0)
+	var lento := g.moltiplicatore_velocita() < v0 * 0.7
+	g.stati_effetto.clear()
+	g.applica_stato("confuso", 1.5)
+	await _fotogrammi(8)
+	await _scatta("stato_confuso")
+	var x0 := g.global_position.x
+	await _tieni("destra", 30)
+	var confuso := g.global_position.x < x0 - 10.0
+	g.stati_effetto.clear()
+	await _fotogrammi(5)
+	g.applica_stato("fermo", 1.0)
+	x0 = g.global_position.x
+	await _tieni("destra", 30)
+	var fermo := absf(g.global_position.x - x0) < 2.0
+	g.stati_effetto.clear()
+	await _fotogrammi(5)
+	g.applica_stato("trascinato", 1.0, {"verso": Vector2.LEFT, "forza": 300.0})
+	x0 = g.global_position.x
+	await _fotogrammi(40)
+	var trascinato := g.global_position.x < x0 - 10.0
+	g.stati_effetto.clear()
+	# Resistenza al fuoco: il cappello dell'eremita toglie il 20%.
+	var aspetto := Equipaggiamento.stato()
+	Equipaggiamento.effetti_in_prova = true
+	Equipaggiamento.indossa("copricapo", "cappello_eremita")
+	var res := g.resistenza("fuoco")
+	Equipaggiamento.effetti_in_prova = false
+	Equipaggiamento.ripristina_stato(aspetto)
+	# Giuramento: la prima morte non arriva, la seconda sì (la vita si rimette subito).
+	var vera := Crescita.stato()
+	Crescita.reliquia = "giuramento"
+	g.set("_rinascita_usata", false)
+	g.vita = 1
+	g.set("_t_protetto", 0.0)
+	g.subisci(5, g.global_position + Vector2(20, 0), 0.0, null)
+	var rinato := g.stato != Giocatore.Stato.MORTO and g.vita > 0
+	var una_volta := bool(g.get("_rinascita_usata"))
+	g.vita = Giocatore.VITA_MASSIMA
+	g.set("_t_protetto", 0.0)
+	Crescita.ripristina_stato(vera)
+	Crescita.salva()
+	_verifica("stati: rallentato, confuso, fermo e trascinato funzionano; la resistenza al fuoco toglie la sua parte; il Giuramento fa rinascere",
+			lento and confuso and fermo and trascinato and is_equal_approx(res, 0.8) and rinato and una_volta,
+			"lento %s, confuso %s, fermo %s, trascinato %s, resistenza %.2f, rinato %s" % [lento, confuso, fermo, trascinato, res, rinato])
+	g.set("_rinascita_usata", false)

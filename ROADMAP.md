@@ -326,7 +326,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    cuore di cenere, occhio chiuso, moneta del sogno, sale del lume. Altari del patto (uno nella cappella del livello di
    prova): un cuore in meno e +1 da vicino fino al sogno nuovo. 30b: magie che crescono con l'uso, materiali dei
    nemici e miglioramenti, bottino per grado dei mid boss e dei boss (con le righe 32, 37 e 38), equilibrio.
-31. [ ] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
+31. [x] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
+   Fatta nella 0.1.93: `Giocatore.applica_stato(nome, secondi, dati)`: rallentato (×0,6), confuso (sinistra e destra
+   scambiate), trascinato (una spinta come le correnti), fermo (non si muove né agisce); segno colorato sulla testa e
+   didascalia. La medusa rallenta. Tipi di danno (taglio, schiacciamento, fuoco, annegamento) con le resistenze
+   dell'equipaggiamento (cappello e mantello dell'eremita contro il fuoco, mantello del barbaro contro lo schiacciamento
+   delle mazzate, sudario dei sepolti contro l'annegamento). Rinascita una volta per sogno con la reliquia del
+   Giuramento (l'aggancio è nella morte, `_rinasci_se_puoi`). Il fuoco dei nemici e chi lo evita (nemesi bruciate)
+   vengono con le armi di fuoco (riga 30b).
 32. [ ] 8.1 Mid boss La Penitenza.
 33. [ ] 8.2 Segreti: frammento di sigillo d'esempio, mappa dei segreti, stanze sfida.
 34. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.

@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Veleni, fuoco e un giuramento
+
+- **Effetti su di te**: la puntura della medusa ti rallenta per qualche secondo; un segno colorato sulla testa ti
+  dice cosa ti tiene.
+- **Tipi di danno**: fuoco, schiacciamento e annegamento. Alcuni vestiti ti proteggono da uno di questi.
+- **Il Giuramento**: una reliquia che ti fa rialzare una volta, la prima volta che dovresti morire nel sogno.
+
 ## 0.1 — Armi da trovare, reliquie e patti
 
 - **Armi e armature si trovano nel sogno**: si comincia col viandante; i forzieri danno armi, armature ed elmi che

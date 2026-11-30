@@ -202,6 +202,12 @@ var _tiro_alternato := false        # accessibilità "premi una volta": il tiro 
 var _resto_danni := 0.0             # accessibilità "danni ricevuti": le frazioni di danno si sommano
 var _resto_maestria := 0.0          # riga 27: contro chi conosci bene ogni tanto un punto in più
 var _uccisi_reliquia := 0
+# Riga 31: effetti di stato su chi gioca: nome -> {"tempo", ...}. rallentato (velocità ×0,6), confuso (sinistra e destra
+# scambiate), trascinato ("verso" e "forza": una spinta come le correnti), fermo (non si muove e non agisce).
+var stati_effetto := {}
+const COLORI_STATO := {"rallentato": Color(0.55, 0.7, 1.0, 0.8), "confuso": Color(0.8, 0.55, 1.0, 0.8),
+	"trascinato": Color(0.75, 0.75, 0.7, 0.8), "fermo": Color(0.85, 0.85, 0.9, 0.9)}
+var _rinascita_usata := false       # riga 31: con la reliquia del Giuramento si rinasce una volta per sogno
 var _furia := false                 # riga 29: dopo un nemico battuto (abilità "furia") il colpo seguente fa +1
 var _contrattacco := false          # riga 29: dopo un colpo evitato (abilità "contrattacco") il seguente fa +1
 const MAESTRIA_DANNO := 0.15        # per livello di maestria: un colpo su sette in più al primo, quasi uno su due al terzo
@@ -335,6 +341,12 @@ func _physics_process(delta: float) -> void:
 		_t_memoria_salto = TEMPO_MEMORIA
 
 	_controlla_acqua()
+	_aggiorna_stati(delta)
+	if ha_stato("fermo") and stato != Stato.MORTO:
+		velocity.x = 0.0   # riga 31: fermo nel tempo, solo la caduta continua
+		_gravita(delta)
+		move_and_slide()
+		return
 	if _t_colpo_stato >= 0.0 and stato not in [Stato.NUOTO, Stato.ARRAMPICATA]:
 		_t_colpo_stato = -1.0   # colpito, fuori dall'acqua o staccato dalla parete: il colpo si interrompe
 	match stato:
@@ -417,7 +429,7 @@ func _scorri_tempi(delta: float) -> void:
 # ------------------------------------------------------------------ stati
 
 func _normale(delta: float, a_terra: bool) -> void:
-	var direzione := Input.get_axis("sinistra", "destra")
+	var direzione := Input.get_axis("sinistra", "destra") * _verso_comandi()   # riga 31: confuso
 	_spinta = absf(direzione)
 	if absf(direzione) > 0.01:
 		var nuovo := 1 if direzione > 0.0 else -1
@@ -1361,7 +1373,93 @@ func forza_effetto(tipo: String) -> float:
 
 func moltiplicatore_velocita() -> float:
 	return (1.0 + minf(VELOCITA_POZIONE_MASSIMA, VELOCITA_PER_FORZA * forza_effetto("velocita"))) * Crescita.moltiplicatore_velocita() \
-			* (1.0 + Equipaggiamento.effetto("velocita"))
+			* (1.0 + Equipaggiamento.effetto("velocita")) * (0.6 if ha_stato("rallentato") else 1.0)
+
+
+# Tipi di danno (riga 31): taglio (di solito), schiacciamento, fuoco, annegamento. Le resistenze vengono dall'equipaggiamento
+# ("res_<tipo>" in Equipaggiamento.EFFETTI) e tolgono quella parte del danno.
+const TIPI_DANNO := ["taglio", "schiacciamento", "fuoco", "annegamento"]
+var TIPO_DANNO_ATTUALE := "taglio"
+
+
+func resistenza(tipo_danno: String) -> float:
+	return 1.0 - clampf(Equipaggiamento.effetto("res_" + tipo_danno), 0.0, 0.8)
+
+
+func applica_stato(nome_stato: String, secondi: float, dati: Dictionary = {}) -> void:
+	# Riga 31: un effetto di stato (si somma il tempo più lungo). Lo usano medusa, reti e più avanti la Cera di Ulisse.
+	if stato == Stato.MORTO:
+		return
+	var e: Dictionary = stati_effetto.get(nome_stato, {})
+	e["tempo"] = maxf(float(e.get("tempo", 0.0)), secondi)
+	e.merge(dati, true)
+	stati_effetto[nome_stato] = e
+	Rapporto.conta("stati_" + nome_stato)
+	get_tree().call_group("hud", "didascalia", "[%s]" % nome_stato)
+
+
+func ha_stato(nome_stato: String) -> bool:
+	return float((stati_effetto.get(nome_stato, {}) as Dictionary).get("tempo", 0.0)) > 0.0
+
+
+var _segno_stati: Node2D
+
+
+func _disegna_segno_stati() -> void:
+	# Un rombo colorato per ogni stato sopra la testa, con il bordo scuro: si legge anche al buio.
+	var i := 0
+	var t := float(Engine.get_physics_frames()) / 60.0
+	for n: String in stati_effetto:
+		var x := (float(i) - float(stati_effetto.size() - 1) * 0.5) * 10.0
+		var y := sin(t * 4.0 + float(i)) * 1.5
+		var punti := PackedVector2Array([Vector2(x, y - 5), Vector2(x + 4, y), Vector2(x, y + 5), Vector2(x - 4, y)])
+		_segno_stati.draw_colored_polygon(punti, COLORI_STATO.get(n, Color.WHITE))
+		punti.append(punti[0])
+		_segno_stati.draw_polyline(punti, Color(0.05, 0.04, 0.07, 0.9), 1.0)
+		i += 1
+
+
+func _aggiorna_stati(delta: float) -> void:
+	if _segno_stati == null:
+		_segno_stati = Node2D.new()
+		_segno_stati.position = Vector2(0, -ALTO.y - 12.0)
+		_segno_stati.z_index = 20
+		var m := CanvasItemMaterial.new()
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_segno_stati.material = m
+		_segno_stati.draw.connect(_disegna_segno_stati)
+		add_child(_segno_stati)
+	_segno_stati.visible = not stati_effetto.is_empty()
+	if _segno_stati.visible:
+		_segno_stati.queue_redraw()
+	for n: String in stati_effetto.keys():
+		var e: Dictionary = stati_effetto[n]
+		e["tempo"] = float(e["tempo"]) - delta
+		if float(e["tempo"]) <= 0.0:
+			stati_effetto.erase(n)
+		elif Engine.get_physics_frames() % 12 == 0:
+			Effetti.scoppio(get_parent(), global_position + Vector2(0, -ALTO.y - 4.0), COLORI_STATO.get(n, Color.WHITE), 3, 20.0, 0.4,
+					-20.0, false, 1.0, Vector2.UP, 60.0)   # il segno sulla testa: si capisce cosa ti tiene
+
+
+func _rinasci_se_puoi() -> bool:
+	# Riga 31: con la reliquia del Giuramento, la prima morte del sogno non arriva: si torna in piedi con metà vita.
+	if _rinascita_usata or Crescita.reliquia != "giuramento":
+		return false
+	_rinascita_usata = true
+	vita = maxi(1, vita_massima() / 2)
+	vita_cambiata.emit(vita, vita_massima())
+	_t_protetto = 1.5
+	stati_effetto.clear()
+	Effetti.scoppio(get_parent(), global_position + Vector2(0, -24), Color(1.0, 0.85, 0.55, 0.9), 30, 120.0, 0.9, -60.0)
+	Suoni.suona("carica_piena", global_position, 0.0, 0.7)
+	get_tree().call_group("hud", "messaggio", "Il Giuramento ti tiene in piedi. Non succederà due volte.", 2.5)
+	Rapporto.conta("rinascite")
+	return true
+
+
+func _verso_comandi() -> float:
+	return -1.0 if ha_stato("confuso") else 1.0
 
 
 func vita_massima() -> int:
@@ -1491,7 +1589,8 @@ func intoccabile() -> bool:
 	return stato == Stato.ROTOLATA and _t_stato > 0.03 and _t_stato < 0.33
 
 
-func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
+func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null, tipo_danno: String = "") -> bool:
+	TIPO_DANNO_ATTUALE = tipo_danno if tipo_danno != "" else ("taglio" if is_instance_valid(chi) else String(get_meta("tipo_danno", "taglio")))
 	# Issue #20: il modo detto da chi colpisce (i chiodi) si legge e si toglie subito, prima di ogni uscita: un colpo parato
 	# o evitato non deve lasciarlo al colpo dopo.
 	var modo_detto := ""
@@ -1520,7 +1619,7 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 				_contrattacco = true
 		return false
 	# Accessibilità "danni ricevuti": si toglie solo la parte scelta (0 = invincibile); le frazioni si sommano.
-	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto()) * (1.0 - clampf(Equipaggiamento.effetto("riduzione"), 0.0, 0.6))   # righe 23 e 30
+	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto()) * (1.0 - clampf(Equipaggiamento.effetto("riduzione"), 0.0, 0.6)) * resistenza(TIPO_DANNO_ATTUALE)   # righe 23, 30, 31
 	_resto_danni += float(danno) * quota
 	var tolti := floori(_resto_danni + 0.0001)
 	_resto_danni -= tolti
@@ -1544,6 +1643,8 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null) -> bool:
 	Effetti.lampo(sprite)
 	Effetti.fermo_immagine(self, 0.09)   # un attimo per capire cosa ti ha colpito
 	Suoni.suona("colpito", global_position)
+	if vita <= 0 and _rinasci_se_puoi():
+		return true
 	if vita <= 0:
 		_muori()
 		return true
@@ -1946,10 +2047,11 @@ func _aggiorna_fiato(delta: float) -> void:
 
 
 func ferita_ambiente(danno: int, causa: String) -> void:
+	TIPO_DANNO_ATTUALE = causa if causa in TIPI_DANNO else "taglio"   # riga 31: l'annegamento è un tipo di danno
 	# Danno senza spinta (annegamento): stessa regola dei "danni ricevuti" e della protezione dopo un colpo.
 	if stato == Stato.MORTO or _t_protetto > 0.0:
 		return
-	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto()) * (1.0 - clampf(Equipaggiamento.effetto("riduzione"), 0.0, 0.6))   # righe 23 e 30
+	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto()) * (1.0 - clampf(Equipaggiamento.effetto("riduzione"), 0.0, 0.6)) * resistenza(TIPO_DANNO_ATTUALE)   # righe 23, 30, 31
 	_resto_danni += float(danno) * quota
 	var tolti := floori(_resto_danni + 0.0001)
 	_resto_danni -= tolti
@@ -1962,6 +2064,8 @@ func ferita_ambiente(danno: int, causa: String) -> void:
 	Suoni.suona("colpito", global_position, -4.0, 0.8)
 	Controlli.vibra_ritmo("ferito")
 	get_tree().call_group("hud", "didascalia", "[senza respiro]" if causa == "annegamento" else "[ferito]")
+	if vita <= 0 and _rinasci_se_puoi():
+		return
 	if vita <= 0:
 		_muori()
 		return
@@ -2137,6 +2241,9 @@ func _aggiorna_aspetto() -> void:
 func _applica_forze(delta: float) -> void:
 	var stanza := get_parent() as Stanza
 	var f := stanza.forza_su(global_position + Vector2(0, -20), in_acqua) if stanza != null else Vector2.ZERO
+	if ha_stato("trascinato"):
+		var tr: Dictionary = stati_effetto["trascinato"]
+		f += (tr.get("verso", Vector2.LEFT) as Vector2).normalized() * float(tr.get("forza", 160.0))   # riga 31
 	in_forza = f.length() > 1.0 and stato != Stato.MORTO
 	ancorato = in_forza and Input.is_action_pressed("ancora") and not _esausto \
 			and stato in [Stato.NORMALE, Stato.NUOTO, Stato.ARRAMPICATA, Stato.PARATA]
