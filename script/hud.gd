@@ -759,6 +759,10 @@ func _scopri_sotto_i_tasti() -> void:
 		# Solo nemici in piedi: quelli stesi a terra (morti o non ancora risvegliati) non fanno sbiadire i tasti.
 		if e != null and e.stato not in [Nemico.Stato.MORTO, Nemico.Stato.DORME] and e.is_visible_in_tree():
 			sotto.append(principale.schermo_da_mondo(e.centro()))
+			if float(Nemico.TESTA.get(e.tipo, 0.0)) > 60.0:
+				# I nemici alti (il gigante): anche testa e piedi, non solo il centro (revisione 0.1.70).
+				sotto.append(principale.schermo_da_mondo(e.global_position + Vector2(0, -float(Nemico.TESTA[e.tipo]))))
+				sotto.append(principale.schermo_da_mondo(e.global_position + Vector2(0, -6)))
 	if is_instance_valid(_stanza.giocatore):
 		sotto.append(principale.schermo_da_mondo(_stanza.giocatore.global_position + Vector2(0, -24)))
 	# Anche forzieri, bracieri e leve ancora da usare (revisione 0.1.56: «Colpo» copriva il forziere del salone).

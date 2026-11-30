@@ -4698,7 +4698,7 @@ func _prova_gigante(g: Giocatore) -> void:
 	var acceso := false
 	for i in 80:
 		await _fotogrammi(1)
-		if g.vita == vita0 and n.sprite.self_modulate.r > 1.2:
+		if g.vita == vita0 and bool(n.get("_contorno_rosso")):
 			acceso = true
 		if g.vita < vita0:
 			break

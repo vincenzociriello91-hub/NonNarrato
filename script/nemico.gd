@@ -327,6 +327,12 @@ func _ready() -> void:
 	add_child(sprite)
 	_applica_contorno()
 	sprite.densita_cambiata.connect(_applica_contorno)
+	if tipo == "gigante":
+		# Occhi sempre accesi: un filo di luce cremisi alla testa, così la sagoma si trova anche lontano dalle torce.
+		var occhi := Effetti.luce(Color(0.95, 0.18, 0.2), 18.0, 0.9, 8.0)
+		occhi.name = "Occhi"
+		occhi.position = Vector2(0, -float(TESTA["gigante"]) + 4.0)
+		add_child(occhi)
 	Impostazioni.cambiata.connect(_su_impostazione)
 
 	_bersaglio = Area2D.new()
@@ -1330,8 +1336,22 @@ func _attacca(g: Giocatore) -> void:
 		return
 	var tempi := tempi_attacco()
 	velocity.x = 0.0
-	if tipo in ["granchio", "tentacolo", "testa_idra", "gigante"]:
-		# Chele alzate (il pugno del gigante caricato dietro la spalla) (o tentacolo e collo che si tirano indietro): si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
+	if tipo == "gigante" and mossa == "colpo":
+		# Pugno caricato dietro la spalla: contorno cremisi senza luci che pulsa (revisione 0.1.70: la tinta su tutto il corpo
+		# si confondeva con la luce della torcia), poi torna com'era quando il colpo parte.
+		var acceso := _t_stato < float(tempi[1])
+		if acceso != _contorno_rosso:
+			_contorno_rosso = acceso
+			if acceso:
+				sprite.material = Effetti.materiale_contorno(Color(0.95, 0.12, 0.16), 2 * sprite.densita_px)
+			else:
+				_applica_contorno()
+		sprite.self_modulate = Color.WHITE.lerp(Color(1.15, 0.9, 0.9), absf(sin(_t_stato * 14.0))) if acceso else Color.WHITE
+		if _t_stato >= float(tempi[1]) and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
+			Effetti.scoppio(get_parent(), global_position + Vector2(verso * 50.0, -44.0), Color(0.5, 0.46, 0.42, 0.85), 6, 60.0, 0.35,
+					120.0, false, 2.0, Vector2(verso, -0.3), 40.0)
+	elif tipo in ["granchio", "tentacolo", "testa_idra"]:
+		# Chele alzate (o tentacolo e collo che si tirano indietro): si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
 		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
 		var rosso := Color(1.3, 0.86, 0.86) if tipo == "testa_idra" else Color(1.45, 0.86, 0.9)
 		sprite.self_modulate = Color.WHITE.lerp(rosso, carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
@@ -1572,7 +1592,7 @@ func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
 		velocity.x = 0.0
 		if not _segnale_dato:
 			_segnale_dato = true
-			_stella_stoccata(Vector2(-verso * 16.0, -66.0), carica)
+			_stella_stoccata(Vector2(-verso * 16.0, -float(TESTA.get(tipo, 50.0)) - 16.0) if tipo != "gigante" else Vector2(0.0, -118.0), carica)
 			Suoni.suona("carica", global_position, -4.0, 0.75)
 			Rapporto.conta("segnali_mazzata")
 		return
@@ -1590,8 +1610,9 @@ func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
 	var fronte := (_t_stato - float(tempi[1])) * VELOCITA_ONDA
 	if fronte <= raggio:
 		for lato in [-1.0, 1.0]:
-			Effetti.scoppio(get_parent(), global_position + Vector2(lato * maxf(fronte, 14.0), -2.0), Color(0.9, 0.86, 0.8, 0.95), 8,
-					110.0, 0.4, 220.0, false, 2.6, Vector2(lato * 0.25, -1.0), 22.0)
+			# Polvere scura a filo del pavimento (revisione 0.1.70: quella color crema saliva al bacino e sembrava scintille).
+			Effetti.scoppio(get_parent(), global_position + Vector2(lato * maxf(fronte, 14.0), -2.0), Color(0.5, 0.46, 0.42, 0.9), 6,
+					60.0, 0.45, 260.0, false, 2.2, Vector2(lato * 0.5, -1.0), 30.0)
 	if not _colpo_dato and g != null and g.is_on_floor() and fronte <= raggio + 16.0 \
 			and absf(g.global_position.x - global_position.x) <= fronte and absf(g.global_position.x - global_position.x) > fronte - 40.0 \
 			and absf(g.global_position.y - global_position.y) < 26.0:
@@ -2357,6 +2378,10 @@ func _vuoto_davanti() -> bool:
 
 
 func _cambia(nuovo: Stato) -> void:
+	if _contorno_rosso and nuovo != Stato.ATTACCO:
+		_contorno_rosso = false   # gigante colpito mentre caricava: il contorno cremisi non resta acceso
+		_applica_contorno()
+		sprite.self_modulate = Color.WHITE
 	# Suoni che servono a giocare: il colpo in carica si sente prima di vederlo, il bestione ruggisce quando ti scopre.
 	if nuovo == Stato.ATTACCO and stato != Stato.ATTACCO:
 		var avviso := "avviso_attacco"
@@ -3767,6 +3792,7 @@ func _moncone(i: int, mostra: bool) -> void:
 	_monconi[i] = m
 
 
+var _contorno_rosso := false   # gigante: contorno cremisi mentre carica il pugno
 const TESTA_IDRA := Vector2(-13, -58)   # dove sta la testa nella posa da fermo (foglio collo_idra, che guarda a sinistra)
 var _luce_testa: PointLight2D
 
