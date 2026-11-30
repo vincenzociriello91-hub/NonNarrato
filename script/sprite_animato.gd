@@ -225,8 +225,8 @@ static func materiale_taglio(d: int) -> ShaderMaterial:
 		s.code = """
 shader_type canvas_item;
 render_mode unshaded;
-uniform vec4 alto : source_color = vec4(0.70, 0.74, 0.86, 0.55);
-uniform vec4 fianco : source_color = vec4(0.62, 0.66, 0.78, 0.18);
+uniform vec4 alto : source_color = vec4(0.76, 0.80, 0.92, 0.85);
+uniform vec4 fianco : source_color = vec4(0.66, 0.70, 0.84, 0.30);
 uniform float spessore = 1.0;
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
@@ -234,8 +234,11 @@ void fragment() {
 	vec2 p = TEXTURE_PIXEL_SIZE * spessore;
 	float su = texture(TEXTURE, UV - vec2(0.0, p.y)).a;
 	float lato = min(texture(TEXTURE, UV + vec2(p.x, 0.0)).a, texture(TEXTURE, UV - vec2(p.x, 0.0)).a);
+	float su2 = texture(TEXTURE, UV - vec2(0.0, p.y * 2.0)).a;
 	if (su < 0.5) {
 		COLOR = vec4(alto.rgb, alto.a * COLOR.a);
+	} else if (su2 < 0.5) {
+		COLOR = vec4(alto.rgb, alto.a * 0.45 * COLOR.a);   // secondo pixel, più tenue: il filo si vede anche sul telefono
 	} else if (lato < 0.5) {
 		COLOR = vec4(fianco.rgb, fianco.a * COLOR.a);
 	} else {

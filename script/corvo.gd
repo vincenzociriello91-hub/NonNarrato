@@ -22,6 +22,7 @@ func _ready() -> void:
 	sprite.carica("corvo")
 	sprite.light_mask = Effetti.L_DAVANTI
 	add_child(sprite)
+	sprite.luce_di_taglio(0.8)   # sulla pietra scura si legge dal filo chiaro
 	sprite.riproduci("fermo")
 	sprite.flip_h = verso < 0
 	_t = randf() * 3.0

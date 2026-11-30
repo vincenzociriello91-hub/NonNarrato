@@ -764,7 +764,8 @@ func _scopri_sotto_i_tasti() -> void:
 				sotto.append(principale.schermo_da_mondo(e.global_position + Vector2(0, -float(Nemico.TESTA[e.tipo]))))
 				sotto.append(principale.schermo_da_mondo(e.global_position + Vector2(0, -6)))
 	if is_instance_valid(_stanza.giocatore):
-		sotto.append(principale.schermo_da_mondo(_stanza.giocatore.global_position + Vector2(0, -24)))
+		for alto: float in [-4.0, -24.0, -44.0]:   # piedi, centro e testa (revisione 0.1.73: "Schiva" e "Salto" restavano pieni)
+			sotto.append(principale.schermo_da_mondo(_stanza.giocatore.global_position + Vector2(0, alto)))
 	# Anche forzieri, bracieri e leve ancora da usare (revisione 0.1.56: «Colpo» copriva il forziere del salone).
 	for n: Node in get_tree().get_nodes_in_group("interagibili"):
 		var o := n as Node2D

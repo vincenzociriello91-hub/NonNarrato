@@ -2349,7 +2349,7 @@ func _erutta() -> void:
 	var punti := sinistra.duplicate()
 	var colori := PackedColorArray()
 	for k in passi + 1:
-		colori.append(Color(SIGILLO.darkened(0.2), 0.42 * (1.0 - float(k) / passi)))   # tenue: il bagliore la schiarisce già
+		colori.append(Color(SIGILLO.darkened(0.35), 0.3 * (1.0 - float(k) / passi)))   # tenue: il bagliore la schiarisce già
 	destra.reverse()
 	punti.append_array(destra)
 	var colori_destra := colori.duplicate()

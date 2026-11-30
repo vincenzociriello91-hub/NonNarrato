@@ -85,7 +85,7 @@ const RAGGIO_TORCIA := 250.0
 const FIAMMA_TORCIA := 14.0   # altezza della fiamma sopra il piede della torcia (0.1.45: torcia in scala, alta 13 px)
 const ENERGIA_TORCIA := 2.3
 const PULVISCOLO := 170
-const CENERE := 40               # fiocchi di cenere che cadono (riga 12b)
+const CENERE := 70               # fiocchi di cenere che cadono (riga 12b)
 # Sotterraneo (0.1.18): da y 600 (sotto il pavimento) a 1300, da x 0 a 1344.
 const SOTTO := 600
 const PAVIMENTO_SOTTO := 1040
@@ -160,8 +160,9 @@ const MURO_FONDO := "muro_fondo"   # gruppo: ciò che riceve le ombre corte di m
 var _nebbie: Array = []
 # Riga 12b (guida di stile): una sola tinta d'accento per zona, nella nebbia e nel pulviscolo. La cripta è blu notte, la
 # galleria (le fiaccole, il tesoro) arancio di brace spenta, il sotterraneo (l'acqua ferma, il Dormiente vicino) verde malato.
-const COLORI_ZONA := {"cripta": Color(0.30, 0.36, 0.58), "galleria": Color(0.50, 0.36, 0.26), "sotterraneo": Color(0.26, 0.44, 0.34)}
+const COLORI_ZONA := {"cripta": Color(0.30, 0.36, 0.58), "galleria": Color(0.66, 0.36, 0.17), "sotterraneo": Color(0.22, 0.52, 0.30)}
 var zona_tinta := ""
+var _dove_tinta := Vector2.ZERO
 var _cenere: CPUParticles2D
 var _pulviscolo: CPUParticles2D
 var _rett_solidi: Array[Rect2] = []   # blocchi di pietra (i raggi non escono da una finestra coperta)
@@ -254,9 +255,14 @@ func zona_di(punto: Vector2) -> String:
 func _tinta_per_zona(subito: bool = false) -> void:
 	if not is_instance_valid(giocatore):
 		return
-	var zona := zona_di(giocatore.global_position)
+	# Dalla telecamera (quel che si vede), non dai piedi di chi gioca: le foto delle zone spostano solo la vista.
+	var cam := giocatore.camera
+	var dove := cam.get_screen_center_position() if is_instance_valid(cam) else giocatore.global_position
+	var zona := zona_di(dove)
 	if zona == zona_tinta:
 		return
+	subito = subito or zona_tinta == "" or dove.distance_to(_dove_tinta) > 500.0   # salto di colpo (velo, stanza nuova)
+	_dove_tinta = dove
 	zona_tinta = zona
 	var c: Color = COLORI_ZONA[zona]
 	for velo: ColorRect in _nebbie:
@@ -1663,11 +1669,21 @@ func _corvi() -> void:
 			continue
 		if Vector2(x, float(sup["y"])).distance_to(inizio) < 200.0:
 			continue
+		# Solo sporgenze rialzate: almeno 60 px sopra il piano più basso sotto di loro (sul pavimento ci sono bracieri e casse).
+		var piu_basso := float(sup["y"])
+		for altra: Dictionary in superfici_qui():
+			if float(altra["x1"]) > float(sup["x0"]) and float(altra["x0"]) < float(sup["x1"]):
+				piu_basso = maxf(piu_basso, float(altra["y"]))
+		if piu_basso - float(sup["y"]) < 60.0:
+			continue
 		adatti.append(sup)
 	for k in mini(CORVI, adatti.size()):
 		var sup: Dictionary = adatti.pop_at(caso.randi() % adatti.size())
 		var corvo := Corvo.new()
 		corvo.position = Vector2(caso.randf_range(float(sup["x0"]) + 16.0, float(sup["x1"]) - 16.0), float(sup["y"]))
+		for cosa: Node in get_tree().get_nodes_in_group("interagibili") + get_tree().get_nodes_in_group("casse"):
+			if cosa is Node2D and (cosa as Node2D).global_position.distance_to(corvo.position) < 40.0:
+				corvo.position.x += 50.0 if corvo.position.x < (float(sup["x0"]) + float(sup["x1"])) * 0.5 else -50.0   # non sopra un oggetto
 		corvo.verso = 1 if caso.randf() < 0.5 else -1
 		add_child(corvo)
 
@@ -1740,7 +1756,7 @@ func _atmosfera() -> void:
 	_cenere.angular_velocity_max = 40.0
 	_cenere.scale_amount_min = 1.0
 	_cenere.scale_amount_max = 2.0
-	_cenere.color = Color(0.62, 0.6, 0.62, 0.7)
+	_cenere.color = Color(0.74, 0.72, 0.74, 0.8)
 	_cenere.color_ramp = respiro
 	_cenere.light_mask = Effetti.L_DAVANTI
 	_cenere.z_index = 24
