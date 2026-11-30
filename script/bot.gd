@@ -1622,6 +1622,21 @@ func _fiasca_se_serve() -> void:
 		Rapporto.conta("bot_fiasche")
 
 
+func _riposa_se_serve() -> void:
+	# Riga 41: fiasche finite e poca vita, nessuno vicino: si va all'altare del riposo (vita e fiasche tornano piene).
+	var g := _g()
+	if g.fiasche > 0 or g.vita > maxi(2, g.vita_massima() / 3) or g.stato != Giocatore.Stato.NORMALE:
+		return
+	var altare := get_tree().get_first_node_in_group("riposi") as Node2D
+	if altare == null or altare.global_position.distance_to(g.global_position) > 900.0:
+		return
+	for n: Nemico in _nemici_vivi():
+		if n.stato not in [Nemico.Stato.DORME, Nemico.Stato.MORTO] and n.global_position.distance_to(g.global_position) < 200.0:
+			return
+	if await _usa(altare):
+		Rapporto.conta("bot_riposi")
+
+
 func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 	_lotte += 1
 	var bersaglio_prima := _bersaglio_ora
@@ -3583,6 +3598,7 @@ func _partita() -> void:
 				_fine_partita = "sogno completato"
 				break
 		_fiasca_se_serve()   # riga 41: come chi gioca, beve quando è ferito e nessuno gli è addosso
+		await _riposa_se_serve()
 		if _g().stato == Giocatore.Stato.MORTO or _principale._in_transizione:
 			# Chi l'ha ucciso? La prossima volta ci starà più attento (e ci ripenserà prima di affrontarlo).
 			var eventi: Array = Rapporto.get("_eventi")

@@ -18,7 +18,7 @@ func _ready() -> void:
 	add_child(base)
 	var candele := SpriteAnimato.new()
 	candele.carica("candele")
-	candele.position = Vector2(20, 0)   # a terra accanto al piedistallo (sopra sembrava sospeso: prova della disposizione)
+	candele.position = Vector2(-20, 0)   # a terra accanto al piedistallo (sopra sembrava sospeso: prova della disposizione)
 	candele.light_mask = Effetti.L_DAVANTI
 	add_child(candele)
 	_luce = Effetti.luce(COLORE, 80.0, 0.9, 26.0)
