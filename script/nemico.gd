@@ -43,7 +43,7 @@ const TIPI := {
 	"bestione": {"foglio": "bestione", "vita": 8, "passo": 22.0, "corsa": 40.0, "vista": 190.0, "portata": 50.0},
 	"saltatore": {"foglio": "saltatore", "vita": 3, "passo": 44.0, "corsa": 88.0, "vista": 210.0, "portata": 30.0},
 	"mimic": {"foglio": "mimic", "vita": 6, "passo": 40.0, "corsa": 70.0, "vista": 240.0, "portata": 34.0},
-	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 52.0},
+	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 58.0},
 	"pesce": {"foglio": "pesce_abissale", "vita": 3, "passo": 30.0, "corsa": 165.0, "vista": 210.0, "portata": 0.0},
 	"medusa": {"foglio": "medusa", "vita": 2, "passo": 12.0, "corsa": 16.0, "vista": 120.0, "portata": 0.0},
 }
@@ -264,7 +264,7 @@ func _ready() -> void:
 		"granchio":
 			corpo = Vector2(30, 18)
 			bersaglio = Vector2(34, 22)
-			colpo = Vector2(48, 22)   # chele larghe: arrivano a chi gli sta a contatto (SPAZIO 30 + 14 di chi gioca = 44 px dal centro)
+			colpo = Vector2(58, 22)   # chele larghe: arrivano a chi gli sta a contatto (SPAZIO 36 + 14 di chi gioca = 50 px dal centro)
 		"pesce":
 			corpo = Vector2(30, 16)
 			bersaglio = Vector2(36, 22)
@@ -421,7 +421,7 @@ const ACCELERAZIONE_PASSO := 520.0   # camminando si parte e ci si ferma in circ
 const ACCELERAZIONE_PESANTE := 260.0 # ...il bestione ci mette il doppio: pesa
 const FORZIERE_MEZZO := 17.0   # metà della larghezza visibile di un forziere (36 px dalla 0.1.45)
 const CASSA_MEZZO := 17.0      # metà della cassa (Stanza._cassa: 34 px)
-const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 30.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
+const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 36.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
 
 
 func mezza_larghezza() -> float:
@@ -1276,7 +1276,11 @@ func _attacca(g: Giocatore) -> void:
 	if tipo == "granchio":
 		# Chele alzate: si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
 		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
-		sprite.self_modulate = Color.WHITE.lerp(Color(2.4, 0.8, 0.8), carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
+		sprite.self_modulate = Color.WHITE.lerp(Color(1.75, 0.82, 0.82), carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
+		if _t_stato >= float(tempi[1]) and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
+			# Le chele calano: polvere e schegge di pietra dove battono (l'impatto si vede anche se va a vuoto).
+			Effetti.scoppio(get_parent(), global_position + Vector2(verso * 30.0, -2.0), Color(0.72, 0.68, 0.62, 0.85), 10, 70.0, 0.4,
+					220.0, false, 1.6, Vector2.UP, 70.0)
 	if _affondo and _t_stato < float(tempi[1]) and not (is_on_wall() or _vuoto_davanti()):
 		velocity.x = verso * AFFONDO_VELOCITA  # passo in avanti mentre carica il colpo
 	var dati_m := MosseNemici.mossa(tipo, mossa)

@@ -1115,9 +1115,9 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   glb sono quelli delle tracce (`Swimming_Normal`, `idle`...); se manca una clip `render_sprite.gd` stampa quelle che ci sono.
 - Colori dei modelli senza texture (Anglerfish): regole `colori` con `"materiale"` e `"senza_tex": true` (tinta = colore).
   La medusa: voce `medusa` di soli `pezzi` (campana, orlo, 12 tentacoli a due segmenti, 4 braccia) e `pose` (pulsazione).
-- `Nemico.TIPI`: `granchio` (in `CORPO_A_CORPO`, tattiche diretto/attesa in `Memoria`, `SPAZIO` 30, portata 52, colpo largo
-  48: la portata deve superare `SPAZIO` + 14 di chi gioca, altrimenti resta fuori portata contro il suo corpo e non attacca
-  mai; lampo cremisi sulle chele alzate in `_attacca`), `pesce`, `medusa` (`ACQUATICI`). Tutti e tre in
+- `Nemico.TIPI`: `granchio` (in `CORPO_A_CORPO`, tattiche diretto/attesa in `Memoria`, `SPAZIO` 36, portata 58, colpo largo
+  58: la portata deve superare `SPAZIO` + 14 di chi gioca, altrimenti resta fuori portata contro il suo corpo e non attacca
+  mai; lampo cremisi sulle chele alzate e polvere quando calano, in `_attacca`), `pesce`, `medusa` (`ACQUATICI`). Tutti e tre in
   `SENZA_NEMESI` (niente frasi né titoli per ora).
 - Acquatici: `_prepara_acquatico` (rettangolo d'acqua da `Stanza.acqua_in`, luce, z `Giocatore.Z_SOTT_ACQUA` e
   `TINTA_SOTT_ACQUA`: sotto il velo dell'acqua sparivano), `_acquatico` in testa al cervello come `_pipistrello`,
