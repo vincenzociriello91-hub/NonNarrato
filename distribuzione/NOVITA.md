@@ -1,5 +1,18 @@
 # Novità di NonNarrato
 
+## 0.1 — Atmosfera
+
+- **Ogni zona ha il suo colore**: la nebbia della cripta è blu notte, quella della galleria e del salone color brace, quella
+  del sotterraneo verde malato. Passando da una zona all'altra il colore cambia piano.
+- **Cade la cenere**, piano, e si vede vicino alle torce.
+- **Corvi** sulle sporgenze alte: quando ti avvicini o combatti lì vicino prendono il volo.
+- **L'acqua del sotterraneo** ha una luce fredda appena sotto il pelo e la schiuma dove tocca i muri: non sembra più un buco nero.
+- Colori un po' più spenti: l'accento di ogni zona spicca di più.
+- La luce di taglio dei nemici è più forte, i tasti a schermo diventano trasparenti anche sopra la tua testa e i tuoi piedi,
+  la colonna di luce del mago è meno accecante.
+- Bot di prova: prima di una prova ripulisce la zona dai nemici, e quelli battuti non tornano se la prova va rifatta; non
+  resta più bloccato a ritirarsi contro un muro.
+
 ## 0.1 — Movimenti più naturali
 
 - **Il Sepolto si muove meglio**: il colpo dal basso, il fendente, la rotolata (ora una vera capriola) e la schivata

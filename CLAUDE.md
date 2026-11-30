@@ -1280,3 +1280,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Ritirata: se il bot non si è allontanato (chiuso contro il bordo) è fallita, così dopo due volte si cambia scelta (0.1.72:
   scelta 87854 volte di fila, 1481 s fermo). Niente ritirata da chi dorme. Prova `_prova_ritirata_bot`.
 
+## Atmosfera per zona, cenere, corvi (0.1.73, riga 12b)
+
+- `Stanza.COLORI_ZONA` (cripta, galleria, sotterraneo), `zona_di(punto)`, `_tinta_per_zona()` ogni 0,25 s dalla telecamera
+  (non dai piedi di chi gioca: gli strumenti delle foto spostano la vista); tween di 1,6 s, subito se la vista salta oltre
+  500 px. Cambia il parametro `colore` dello shader della nebbia (mai impostato = `null`: usare il valore di serie).
+- Cenere: nodo `Cenere` (CPUParticles2D, `CENERE`, legata a `Effetti.quantita`), illuminata dalle luci (al buio quasi non si vede).
+- `Corvo` (`script/corvo.gd`, foglio "corvo" = uccello Mesh2Motion piccolo e scuro): posato, vola via entro 110 px o col
+  rumore entro 170; `Stanza._corvi()` su sporgenze rialzate (almeno 60 px sopra il piano sotto) lontano da interagibili e casse.
+- Luce di taglio: `SpriteAnimato.luce_di_taglio(forza)` = figlio "Taglio" senza luci; due pixel sul bordo alto, uno tenue sui fianchi.
+- Acqua: fascia di luce fredda sotto il pelo e schiuma ai muri nello shader di `Acqua`. Prova `_prova_atmosfera_zone`.
+
