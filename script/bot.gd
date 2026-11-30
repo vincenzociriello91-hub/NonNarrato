@@ -1038,7 +1038,7 @@ func _pericolo_da(n: Nemico) -> String:
 	if n.stato == Nemico.Stato.ATTACCO and not n.get("_in_balzo") and n.mossa != "frenesia" and t < float(tempi[1]) - 0.06 \
 			and absf(d.x) < portata and absf(d.y) < 40.0:
 		return "colpo"
-	if n.tipo in Nemico.SALTANO and n.stato == Nemico.Stato.ATTACCO and n.get("_in_balzo") and t < 0.5 and d.length() < 90.0:
+	if n.tipo in Nemico.SALTANO and n.stato == Nemico.Stato.ATTACCO and n.get("_in_balzo") and t < (0.5 + Nemico.CARICA_BALZO if n.tipo == "saltatore" else 0.5) and d.length() < 90.0:
 		return "balzo"
 	if n.tipo == "bestione" and n.get("_carica") and absf(d.x) < 110.0 and absf(d.y) < 40.0:
 		return "carica"

@@ -59,6 +59,7 @@ const VELOCITA_DARDO := 185.0
 const UDITO := 150.0
 const RICERCA_MASSIMA := 3.5
 const BALZO_DURATA := 0.86
+const CARICA_BALZO := 0.2   # il ghoul resta accucciato tanto prima di lanciarsi (il segnale del balzo)
 const GIRO_BESTIONE := 0.8      # secondi che il bestione impiega a girarsi
 const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic"]
 const RICHIAMO := 200.0          # chi ti vede chiama i compagni entro questa distanza
@@ -108,7 +109,8 @@ var tana_punto := Vector2.INF      # dove sta per uscire (il bot lo legge)
 var _tumulo: Node2D                # la terra che si muove sopra di lui
 var _strati_tana := 0              # strati di collisione messi da parte mentre è sotto terra
 var _salti_frenesia := 0           # balzi rimasti della frenesia
-var _secondo_artiglio := false     # il secondo artiglio dell'artigliata è già arrivato
+var _secondo_artiglio := false
+var _spinta_balzo := Vector2.ZERO  # ghoul: la spinta del balzo, data dopo l'accucciata     # il secondo artiglio dell'artigliata è già arrivato
 var colonna_punto := Vector2.INF   # colonna di luce del mago: il segno a terra (il bot lo legge)
 var colonna_fissata := false       # il segno non segue più chi gioca: ora si deve uscire
 var _segno: Node2D                 # il segno disegnato
@@ -1597,8 +1599,12 @@ func _inizia_balzo(g: Giocatore, dall_alto: bool) -> void:
 		verso = 1 if dx > 0.0 else -1   # si lancia guardando chi gioca (revisione 0.1.65: a volte volava girato)
 		_verso_mostrato = verso
 		sprite.flip_h = verso < 0
-	var salto := -200.0 if dall_alto else -310.0
+	var salto := -200.0 if dall_alto else (-250.0 if mossa == "frenesia" else -310.0)
 	velocity = Vector2(clampf(dx * 2.0, -260.0, 260.0), salto)
+	if tipo == "saltatore":
+		# Il ghoul si accuccia prima di lanciarsi (revisione 0.1.65: partiva senza segnale): la spinta arriva dopo.
+		_spinta_balzo = velocity
+		velocity = Vector2.ZERO
 	_forma_colpo.position.x = 12.0 * verso
 	_cambia(Stato.ATTACCO)
 	sprite.riproduci("balzo", true)
@@ -1607,16 +1613,26 @@ func _inizia_balzo(g: Giocatore, dall_alto: bool) -> void:
 
 
 func _balzo(g: Giocatore) -> void:
-	if _t_stato > 0.08:
+	if tipo == "saltatore" and _spinta_balzo != Vector2.ZERO:
+		velocity.x = 0.0
+		if _t_stato < CARICA_BALZO:
+			return   # accucciato: sta per lanciarsi
+		velocity = _spinta_balzo
+		_spinta_balzo = Vector2.ZERO
+		_deforma(Vector2(-0.12, 0.14))
+	if _t_stato > 0.08 + (CARICA_BALZO if tipo == "saltatore" else 0.0):
 		var danno := 2 if tipo == "mimic" else 1
 		if mossa == "frenesia" and _salti_frenesia <= 1:
 			danno = int(MosseNemici.mossa(tipo, "frenesia").get("danno_ultimo", 2))   # l'ultimo balzo della frenesia morde forte
 		_colpisci_a_contatto(g, danno, 200.0 if tipo == "mimic" else 170.0)
-	if is_on_floor() and _t_stato > 0.12:
+	if is_on_floor() and _t_stato > 0.12 + (CARICA_BALZO if tipo == "saltatore" else 0.0):
 		velocity.x = move_toward(velocity.x, 0.0, 30.0)
+		if tipo == "saltatore":
+			_scosta_da_chi_gioca(g)   # a terra non scivola dentro chi gioca
 	if _t_stato >= BALZO_DURATA and is_on_floor():
 		_in_balzo = false
 		_verifica_attacco()
+		_scosta_da_chi_gioca(g)
 		if mossa == "frenesia" and _salti_frenesia > 1 and g != null and g.stato != Giocatore.Stato.MORTO:
 			_salti_frenesia -= 1   # frenesia: subito un altro balzo
 			verso = 1 if g.global_position.x > global_position.x else -1
@@ -2887,18 +2903,23 @@ func _scosta_da_chi_gioca(g: Giocatore) -> void:
 
 func _graffio(alto: bool) -> void:
 	# Il segno dell'artiglio: un arco chiaro che svanisce (si distinguono i due colpi: uno dall'alto, uno dal basso).
-	var arco := Line2D.new()
-	var y0 := -40.0 if alto else -14.0
-	var y1 := -14.0 if alto else -40.0
-	arco.points = PackedVector2Array([Vector2(verso * 8.0, y0), Vector2(verso * 20.0, (y0 + y1) * 0.5), Vector2(verso * 14.0, y1)])
-	arco.width = 2.0
-	arco.default_color = Color(0.92, 0.88, 0.82, 0.85)
-	arco.material = Catena.materiale()
-	arco.z_index = 4
-	add_child(arco)
-	var tw := arco.create_tween()
-	tw.tween_property(arco, "modulate:a", 0.0, 0.16)
-	tw.tween_callback(arco.queue_free)
+	var segno := Node2D.new()   # tre righe d'artiglio, larghe: si leggono anche sul telefono
+	segno.z_index = 4
+	var y0 := -44.0 if alto else -10.0
+	var y1 := -10.0 if alto else -44.0
+	for k in 3:
+		var arco := Line2D.new()
+		var o := Vector2(k * 3.0 * verso, k * 2.0 - 2.0)
+		arco.points = PackedVector2Array([Vector2(verso * 6.0, y0) + o, Vector2(verso * 26.0, (y0 + y1) * 0.5) + o, Vector2(verso * 16.0, y1) + o])
+		arco.width = 3.0 if k == 1 else 2.0
+		arco.default_color = Color(0.9, 0.93, 0.98, 0.95)
+		arco.material = Catena.materiale()
+		segno.add_child(arco)
+	add_child(segno)
+	var tw := segno.create_tween()
+	tw.tween_interval(0.08)
+	tw.tween_property(segno, "modulate:a", 0.0, 0.16)
+	tw.tween_callback(segno.queue_free)
 
 
 func _secondo_artiglio_colpisce(g: Giocatore, dati_m: Dictionary) -> void:
@@ -2910,8 +2931,10 @@ func _secondo_artiglio_colpisce(g: Giocatore, dati_m: Dictionary) -> void:
 		_graffio(true)
 	if sec.size() == 2 and prima < float(sec[0]) and _t_stato >= float(sec[0]):
 		_graffio(false)
-	if sec.size() == 2 and _t_stato > float(sec[0]) - 0.1 and _t_stato < float(sec[0]) and not (is_on_wall() or _vuoto_davanti()):
-		velocity.x = verso * 140.0
+	var contatto := float(SPAZIO.get(tipo, 12.0)) + Giocatore.SPAZIO
+	if sec.size() == 2 and _t_stato > float(sec[0]) - 0.1 and _t_stato < float(sec[0]) and not (is_on_wall() or _vuoto_davanti()) \
+			and g != null and absf(g.global_position.x - global_position.x) > contatto:
+		velocity.x = verso * 140.0   # solo fino al contatto: mai dentro chi gioca
 	if g == null or _secondo_artiglio or sec.size() != 2 or _t_stato < float(sec[0]) or _t_stato > float(sec[1]):
 		return
 	for area in _colpo.get_overlapping_areas():
@@ -2949,9 +2972,10 @@ func _frenesia(g: Giocatore) -> void:
 		Suoni.suona("frenesia", global_position)   # solo didascalia
 		var occhi := Rettangoli.new()   # occhi rossi con un alone, che lampeggiano
 		occhi.material = Catena.materiale()
-		occhi.aggiungi_poligono(Proiettile.cerchio(3.5), Color(0.8, 0.15, 0.1, 0.35))
-		occhi.aggiungi(Rect2(-2.0, -1.0, 1.5, 1.5), Color(1.0, 0.35, 0.25))
-		occhi.aggiungi(Rect2(0.5, -1.0, 1.5, 1.5), Color(1.0, 0.35, 0.25))
+		occhi.aggiungi_poligono(Proiettile.cerchio(7.0), Color(0.7, 0.1, 0.08, 0.3))
+		occhi.aggiungi_poligono(Proiettile.cerchio(4.0), Color(0.85, 0.15, 0.1, 0.45))
+		occhi.aggiungi(Rect2(-2.5, -1.0, 2.0, 2.0), Color(1.0, 0.4, 0.3))
+		occhi.aggiungi(Rect2(0.5, -1.0, 2.0, 2.0), Color(1.0, 0.4, 0.3))
 		occhi.position = Vector2(verso * 1.0, -TESTA["saltatore"] + 2.0)
 		occhi.z_index = 3
 		add_child(occhi)
@@ -2959,7 +2983,7 @@ func _frenesia(g: Giocatore) -> void:
 		tw.tween_property(occhi, "modulate:a", 0.3, float(tempi[0]) / 6.0)
 		tw.tween_property(occhi, "modulate:a", 1.0, float(tempi[0]) / 6.0)
 		get_tree().create_timer(float(tempi[0])).timeout.connect(occhi.queue_free)
-		Effetti.scoppio(get_parent(), global_position + Vector2(-verso * 2.0, -46.0), Color(0.8, 0.78, 0.76, 0.5), 8, 30.0, 0.6, -30.0, false, 2.2, Vector2.UP, 30.0)   # il fiato dell'ululato sale
+
 	if _t_stato >= float(tempi[0]):
 		if g != null:
 			verso = 1 if g.global_position.x > global_position.x else -1
@@ -3044,7 +3068,7 @@ func _tana(delta: float) -> void:
 				_tumulo.position.x = global_position.x + sin(_t_tana * 70.0) * 1.0
 			if fmod(_t_tana, 0.08) < delta:
 				for lato in [-1.0, 1.0]:   # zolle che saltano ai lati del corpo di chi gioca: l'avviso si vede
-					Effetti.scoppio(get_parent(), global_position + Vector2(lato * 16.0, -4.0), Color(0.5, 0.46, 0.5, 0.95), 3, 90.0, 0.35, 320.0, false, 1.6, Vector2(lato * 0.3, -1.0), 25.0)
+					Effetti.scoppio(get_parent(), global_position + Vector2(lato * 16.0, -4.0), Color(0.36, 0.32, 0.32, 0.95), 3, 90.0, 0.35, 320.0, false, 1.4, Vector2(lato * 0.3, -1.0), 25.0)
 			if _t_tana >= float(dati_m.get("avviso", 0.4)):
 				_erompi(g, dati_m)
 
@@ -3058,12 +3082,12 @@ func _crea_tumulo() -> Node2D:
 	var terra := Rettangoli.new()
 	terra.material = Catena.materiale()
 	terra.aggiungi_poligono(PackedVector2Array([Vector2(-15, 1), Vector2(-9, -3), Vector2(0, -5), Vector2(9, -3), Vector2(15, 1)]), Color(0.22, 0.18, 0.16))
-	var pietra := Color(0.44, 0.41, 0.46)
+	var pietra := Color(0.34, 0.32, 0.36)
 	var lastre := [[Vector2(-13, 0), Vector2(-11, -6), Vector2(-5, -8), Vector2(-4, -2)], [Vector2(-3, -3), Vector2(-1, -10), Vector2(5, -9), Vector2(4, -2)],
 			[Vector2(5, -1), Vector2(8, -7), Vector2(13, -5), Vector2(14, 0)]]
 	for l: Array in lastre:
 		terra.aggiungi_poligono(PackedVector2Array(l), pietra)
-		terra.aggiungi_poligono(PackedVector2Array([l[1], l[2], (l[2] as Vector2) + Vector2(0, 1.5), (l[1] as Vector2) + Vector2(0, 1.5)]), pietra.lightened(0.25))   # spigolo alto
+		terra.aggiungi_poligono(PackedVector2Array([l[1], l[2], (l[2] as Vector2) + Vector2(0, 1.0), (l[1] as Vector2) + Vector2(0, 1.0)]), pietra.lightened(0.15))   # spigolo alto
 	for x in [-20.0, -17.0, 17.0, 20.0]:
 		terra.aggiungi(Rect2(x, -1.0, 2.0, 1.0), Color(0.1, 0.08, 0.08))   # crepe nel pavimento
 	t.add_child(terra)

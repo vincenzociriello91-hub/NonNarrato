@@ -1090,4 +1090,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (`z_index` Giocatore.Z_NORMALE + 2) con zolle ai lati durante l'avviso; `_scosta_da_chi_gioca` all'atterraggio;
   ululato a schiena inarcata con alone rosso e fiato; graffi chiari dei due artigli (`_graffio`). Il lampeggio di chi
   gioca dopo un colpo va a 0,6 (a 0,35 il corpo scuro spariva al buio e restava la spada).
+  Secondo giro (Sonnet, 4 gravi): il ghoul si accuccia `CARICA_BALZO` (0,2 s) prima di ogni balzo (`_spinta_balzo` data
+  dopo; il bot allunga di tanto la finestra del pericolo "balzo"), si scosta da chi gioca a ogni fotogramma a terra dopo il
+  balzo e il passo dell'artigliata si ferma al contatto, graffi a tre righe larghe, alone rosso di due cerchi attorno agli
+  occhi, balzi della frenesia più bassi, lastre del dosso più scure.
+- Errore da non ripetere (0.1.65): rifare manichino o fogli mentre gira una prova di Godot la fa cadere (FiguraViva carica
+  `manichino.scn` mentre viene riscritto: crash in `figura_viva.gd`). Mai toccare i file del gioco con una prova in corso.
 
