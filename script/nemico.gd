@@ -1919,6 +1919,8 @@ func _mossa_del_mago(g: Giocatore, dx: float, dy: float) -> String:
 		candidate.append("sfera_cercante")
 	if candidate.size() == 1 or _caso.randf() < 0.55:
 		return base   # issue #17: le sfere di base restano la scelta più comune (la sfera che insegue era usata 44-67 volte a partita)
+	if candidate.has("colonna") and _caso.randf() < 0.5:
+		return "colonna"   # la firma, quando c'è l'occasione (prima vinceva sempre la sfera che insegue: colonna usata 1 volta su 15)
 	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso)
 
 
@@ -2666,11 +2668,15 @@ func _mossa_dell_arciere(g: Giocatore, dx: float, dy: float) -> String:
 	var candidate: Array = [base]
 	if ha_mossa("mira") and _t_firma <= 0.0 and g != null and absf(dx) > 70.0:
 		candidate.append("mira")
+	# Issue #17: anche dalla balconata, giù sul pavimento di chi gioca (prima solo sullo stesso piano: il Balestriere sta
+	# sempre in alto e i chiodi non comparivano mai).
 	if ha_mossa("chiodi") and _t_chiodi <= 0.0 and g != null and g.is_on_floor() and absf(dx) > 50.0 and absf(dx) < 200.0 \
-			and absf(dy) < 30.0 and _pavimento_sotto(global_position + Vector2(verso * 50.0, 0.0)) != Vector2.INF:
+			and dy > -30.0 and dy < 160.0 and _punto_chiodi(g) != Vector2.INF:
 		candidate.append("chiodi")
 	if candidate.size() == 1 or _caso.randf() < 0.4:
 		return base
+	if candidate.has("mira") and _caso.randf() < 0.5:
+		return "mira"   # la firma, quando c'è l'occasione (issue #17: tiro mirato mai visto in partita)
 	return MosseNemici.preferita(candidate, Memoria.tattiche.get(tipo, {}), _caso)
 
 
@@ -2786,12 +2792,20 @@ class Chiodi extends Node2D:
 				queue_free()
 
 
+func _punto_chiodi(g: Giocatore) -> Vector2:
+	# Dove cadono: davanti a sé sullo stesso piano, o sul pavimento di chi gioca se lui sta più in basso.
+	var dati_m := MosseNemici.mossa(tipo, "chiodi")
+	if g != null and g.global_position.y - global_position.y > 30.0:
+		return _pavimento_sotto(Vector2(g.global_position.x - verso * 10.0, g.global_position.y))
+	return _pavimento_sotto(global_position + Vector2(verso * float(dati_m.get("distanza", 50.0)), 0.0))
+
+
 func _getta_chiodi(g: Giocatore) -> void:
 	var dati_m := MosseNemici.mossa(tipo, "chiodi")
 	var tempi := MosseNemici.tempi(tipo, "chiodi")
 	if not _lanciato and _t_stato >= float(tempi[1]):
 		_lanciato = true
-		var dove := _pavimento_sotto(global_position + Vector2(verso * float(dati_m.get("distanza", 50.0)), 0.0))
+		var dove := _punto_chiodi(g)
 		if dove != Vector2.INF:
 			# Cinque triboli partono dalla mano (lampo) e volano ognuno col suo arco; dove toccano terra, polvere.
 			var mano := global_position + Vector2(verso * 10.0, -14.0)

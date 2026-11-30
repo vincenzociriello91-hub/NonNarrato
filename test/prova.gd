@@ -2496,6 +2496,19 @@ func _prova_mosse_arciere(g: Giocatore) -> void:
 	_verifica("arciere: i chiodi cadono davanti a lui, pungono chi ci sta sopra e per il bot sono una trappola",
 			chiodi != null and davanti and trappola_vera and vita0 - g.vita == 1,
 			"chiodi %s, davanti %s, trappola %s, vita %d -> %d" % [chiodi != null, davanti, trappola_vera, vita0, g.vita])
+	# Issue #17: il colpo dei chiodi nel rapporto è "chiodi", non una trappola qualsiasi né un colpo da vicino.
+	var modo_chiodi := ""
+	for ev: Dictionary in Rapporto._eventi:
+		if ev.get("tipo", "") == "colpito":
+			modo_chiodi = String(ev.get("modo", ""))
+	_verifica("arciere: nel rapporto il colpo dei chiodi si chiama chiodi", modo_chiodi == "chiodi", "ultimo colpo: %s" % modo_chiodi)
+	# Issue #17: dalla balconata i chiodi cadono giù, sul pavimento di chi gioca (prima solo sullo stesso piano: mai visti).
+	a.global_position = Vector2(2622, 352)
+	g.global_position = Vector2(2520, Stanza.PAVIMENTO)
+	a.verso = -1
+	var giu: Vector2 = a.call("_punto_chiodi", g)
+	_verifica("arciere: dalla balconata i chiodi cadono sul pavimento di chi gioca", giu != Vector2.INF
+			and absf(giu.y - Stanza.PAVIMENTO) < 6.0 and absf(giu.x - g.global_position.x) < 30.0, str(giu))
 	a.queue_free()
 	g.position = Vector2(600, Stanza.PAVIMENTO)
 	await _fotogrammi(320)   # i chiodi finiscono e spariscono
