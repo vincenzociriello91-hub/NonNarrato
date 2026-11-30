@@ -1059,7 +1059,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Revisione della 0.1.64 (un Opus, 6 gravi): dardo a mano rimpicciolito in `Proiettile._aspetto_freccia` (il foglio "freccia"
   è lungo più di un metro: serve alle balestre murate; prova "il dardo in volo è lungo come un dardo"), dardo mirato più
   spesso e scuro con una scia (`Proiettile.pesante`), filo di mira più spesso, chiodi come triboli di ferro scuro a quattro
-  punte che lampeggiano e affondano alla fine, mucchietto lanciato ad arco dalla mano (`_volo_chiodi`, `_posa_chiodi`).
+  punte che lampeggiano e affondano alla fine. Secondo giro (Sonnet, 3 gravi): triboli quasi neri con un filo di luce sulle
+  punte, a distanze e quote irregolari (chiari sembravano candeline in fila), cinque pezzi lanciati dalla mano ognuno col
+  suo arco e la sua polvere (`_volo_chiodi`, `_atterra_tribolo`, poi `_posa_chiodi`), dardo mirato corto, scuro e con la
+  scia chiara lunga.
   Accucciato (mira e getta) il balestriere sembra più chiaro: è la giubba grigia che si vede di più, non trasparenza
   (provato togliendo filo e ombra); resta per la riga 12 (nemici leggibili al buio).
 

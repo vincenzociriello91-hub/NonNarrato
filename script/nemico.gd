@@ -2626,20 +2626,24 @@ class Chiodi extends Node2D:
 		disegno.material = Catena.materiale()
 		var caso := RandomNumberGenerator.new()
 		caso.seed = int(global_position.x * 13.0)
-		var n := int(larghezza / 7.0)
-		var ferro := Color(0.4, 0.37, 0.38)       # ferro scuro (senza luci: si legge anche al buio)
-		var ruggine := Color(0.5, 0.33, 0.24)
-		var luce := Color(0.72, 0.7, 0.72)        # riflesso sulle punte
-		for k in n:
-			# Tribolo: quattro punte, una in su (inclinata a caso) e tre a terra.
-			var x := -larghezza * 0.5 + 4.0 + k * (larghezza - 8.0) / maxf(1.0, n - 1.0) + caso.randf_range(-2.0, 2.0)
-			var su := Vector2.from_angle(-PI * 0.5 + caso.randf_range(-0.5, 0.5)) * caso.randf_range(4.0, 6.0)
-			var c := Vector2(x, -1.5)
-			for p: Vector2 in [su, Vector2(-3.5, 1.0), Vector2(3.5, 1.0), Vector2(caso.randf_range(-1.5, 1.5), 1.5)]:
+		# Triboli sparsi: ferro quasi nero con un filo di luce sul bordo, distanze e quote irregolari, tre forme.
+		var ferro := Color(0.2, 0.18, 0.2)
+		var bordo := Color(0.62, 0.6, 0.62)
+		var x := -larghezza * 0.5 + caso.randf_range(2.0, 5.0)
+		while x < larghezza * 0.5 - 3.0:
+			var c := Vector2(x, -1.5 + caso.randf_range(-2.0, 1.5))
+			var forma := caso.randi() % 3
+			var su := Vector2.from_angle(-PI * 0.5 + caso.randf_range(-0.8, 0.8)) * caso.randf_range(3.5, 6.0)
+			var punte: Array = [su, Vector2(-3.5, 1.0), Vector2(3.5, 1.0)]
+			if forma == 1:
+				punte = [su, Vector2(-2.5, 1.5), Vector2(4.0, 0.0), Vector2(0.5, 2.0)]
+			elif forma == 2:
+				punte = [Vector2(-4.0, 0.5), Vector2(4.0, -0.5), su * 0.6]
+			for p: Vector2 in punte:
 				var lato := p.orthogonal().normalized() * 1.1
-				disegno.aggiungi_poligono(PackedVector2Array([c - lato, c + p, c + lato]), ruggine if p == su and k % 2 == 1 else ferro)
-			disegno.aggiungi(Rect2((c + su).round() - Vector2(0.5, 0.5), Vector2(1, 1)), luce)
-		disegno.aggiungi(Rect2(-larghezza * 0.5, -0.5, larghezza, 1.0), Color(0.12, 0.1, 0.12, 0.8))   # ombra a terra
+				disegno.aggiungi_poligono(PackedVector2Array([c - lato, c + p, c + lato]), ferro)
+				disegno.aggiungi(Rect2((c + p).round() - Vector2(0.5, 0.5), Vector2(1, 1)), bordo)
+			x += caso.randf_range(5.0, 10.0)
 		add_child(disegno)
 		scale = Vector2(0.4, 0.4)
 		create_tween().tween_property(self, "scale", Vector2.ONE, 0.12)
@@ -2666,10 +2670,10 @@ class Chiodi extends Node2D:
 				colpito = true
 				Rapporto.conta("colpiti_dai_chiodi")
 		if _t >= durata - 1.0 and _t < durata:
-			modulate.a = 0.45 if fmod(_t, 0.2) < 0.1 else 1.0   # stanno per sparire: lampeggiano
+			modulate = Color(1.6, 1.6, 1.6, 1.0) if fmod(_t, 0.2) < 0.1 else Color.WHITE   # stanno per sparire: lampeggiano chiari
 		if _t >= durata:
-			modulate.a = clampf(1.0 - (_t - durata) / 0.5, 0.0, 1.0)
-			position.y += 6.0 * get_physics_process_delta_time()   # affondano
+			modulate = Color(0.5, 0.5, 0.5, clampf(1.0 - (_t - durata) / 0.5, 0.0, 1.0))   # si scuriscono...
+			scale.y = clampf(1.0 - (_t - durata) / 0.5, 0.1, 1.0)   # ...e si abbassano
 			if _t >= durata + 0.5:
 				if is_instance_valid(autore) and autore.has_method("esito_sfera"):
 					autore.call("esito_sfera", "mossa:chiodi", colpito)
@@ -2683,18 +2687,23 @@ func _getta_chiodi(g: Giocatore) -> void:
 		_lanciato = true
 		var dove := _pavimento_sotto(global_position + Vector2(verso * float(dati_m.get("distanza", 50.0)), 0.0))
 		if dove != Vector2.INF:
-			# Un mucchietto parte dalla mano e vola in un arco breve; dove tocca terra si sparge (polvere e scintille).
+			# Cinque triboli partono dalla mano (lampo) e volano ognuno col suo arco; dove toccano terra, polvere.
 			var mano := global_position + Vector2(verso * 10.0, -14.0)
-			var mucchio := Polygon2D.new()
-			mucchio.polygon = PackedVector2Array([Vector2(-3, 0), Vector2(-1, -3), Vector2(2, -2), Vector2(3, 1), Vector2(0, 2)])
-			mucchio.color = Color(0.42, 0.39, 0.4)
-			mucchio.material = Catena.materiale()
-			mucchio.z_index = 4
-			mucchio.position = mano
-			get_parent().add_child(mucchio)
-			var volo := mucchio.create_tween()
-			volo.tween_method(_volo_chiodi.bind(mucchio, mano, dove), 0.0, 1.0, CADUTA_CHIODI)
-			volo.tween_callback(_posa_chiodi.bind(dove, dati_m, mucchio))
+			Effetti.scoppio(get_parent(), mano, Color(1.0, 0.95, 0.85, 0.9), 6, 40.0, 0.18, 0.0, true, 0.9)
+			var larga := float(dati_m.get("larghezza", 44.0))
+			for k in 5:
+				var meta := dove + Vector2((k - 2) * larga * 0.2 + _caso.randf_range(-3.0, 3.0), 0.0)
+				var pezzo := Polygon2D.new()
+				pezzo.polygon = PackedVector2Array([Vector2(-2.5, 1), Vector2(0, -3), Vector2(2.5, 1), Vector2(0, 2.5)])
+				pezzo.color = Color(0.3, 0.28, 0.3)
+				pezzo.material = Catena.materiale()
+				pezzo.z_index = 4
+				pezzo.position = mano
+				get_parent().add_child(pezzo)
+				var volo := pezzo.create_tween()
+				volo.tween_method(_volo_chiodi.bind(pezzo, mano, meta, 18.0 + 8.0 * float(k % 3)), 0.0, 1.0, CADUTA_CHIODI + 0.03 * k)
+				volo.tween_callback(_atterra_tribolo.bind(pezzo, meta))
+			get_tree().create_timer(CADUTA_CHIODI + 0.12).timeout.connect(_posa_chiodi.bind(dove, dati_m, null))
 		Rapporto.conta("mossa_chiodi")
 	if _t_stato >= float(tempi[0]):
 		_t_chiodi = float(dati_m.get("attesa", 6.0))
@@ -2705,9 +2714,17 @@ func _getta_chiodi(g: Giocatore) -> void:
 const CADUTA_CHIODI := 0.22   # secondi di volo del mucchietto di chiodi
 
 
-func _volo_chiodi(k: float, mucchio: Node2D, mano: Vector2, dove: Vector2) -> void:
-	mucchio.position = mano.lerp(dove, k) + Vector2(0.0, -24.0 * 4.0 * k * (1.0 - k))
-	mucchio.rotation = k * 6.0
+func _volo_chiodi(k: float, pezzo: Node2D, mano: Vector2, dove: Vector2, alto: float) -> void:
+	if is_instance_valid(pezzo):
+		pezzo.position = mano.lerp(dove, k) + Vector2(0.0, -alto * 4.0 * k * (1.0 - k))
+		pezzo.rotation = k * 8.0
+
+
+func _atterra_tribolo(pezzo: Node, dove: Vector2) -> void:
+	if is_instance_valid(pezzo):
+		pezzo.queue_free()
+	if is_inside_tree():
+		Effetti.scoppio(get_parent(), dove + Vector2(0.0, -1.0), Color(0.55, 0.52, 0.5, 0.85), 4, 35.0, 0.3, 250.0, false, 0.9, Vector2.UP, 60.0)
 
 
 func _posa_chiodi(dove: Vector2, dati_m: Dictionary, mucchio: Node) -> void:
@@ -2722,8 +2739,6 @@ func _posa_chiodi(dove: Vector2, dati_m: Dictionary, mucchio: Node) -> void:
 	chiodi.autore = self
 	chiodi.position = dove
 	get_parent().add_child(chiodi)
-	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -2.0), Color(0.55, 0.52, 0.5, 0.9), 10, 60.0, 0.35, 300.0, false, 1.0, Vector2.UP, 70.0)
-	Effetti.scoppio(get_parent(), dove + Vector2(0.0, -2.0), Color(1.0, 0.9, 0.7, 0.9), 5, 70.0, 0.2, 200.0, true, 0.8, Vector2.UP, 60.0)
 	Suoni.suona("dardo", dove, -8.0, 1.6)
 	Suoni.suona("chiodi", dove)   # solo didascalia
 
@@ -2737,8 +2752,8 @@ func _inizia_mira(g: Giocatore) -> void:
 	mira_fissata = false
 	mira_punto = g.global_position + Vector2(0.0, -22.0) if g != null else global_position + Vector2(verso * 200.0, -22.0)
 	_linea_mira = Line2D.new()
-	_linea_mira.width = 1.5
-	_linea_mira.default_color = Color(COLORE_MIRA, 0.55)
+	_linea_mira.width = 2.0
+	_linea_mira.default_color = Color(COLORE_MIRA, 0.65)
 	_linea_mira.material = Catena.materiale()
 	_linea_mira.z_index = 4
 	_linea_mira.points = PackedVector2Array([Vector2(PUNTA_BALESTRA.x * verso, PUNTA_BALESTRA.y), mira_punto - global_position])
@@ -2756,7 +2771,7 @@ func _mira(g: Giocatore) -> void:
 		if _t_stato < float(dati_m.get("segue", 0.6)) and g != null:
 			mira_punto = mira_punto.move_toward(g.global_position + Vector2(0.0, -22.0), 220.0 * get_physics_process_delta_time())
 			if is_instance_valid(_linea_mira):
-				_linea_mira.default_color.a = 0.5 + 0.15 * sin(_t_stato * 30.0)
+				_linea_mira.default_color.a = 0.6 + 0.15 * sin(_t_stato * 30.0)
 		else:
 			mira_fissata = true
 			if is_instance_valid(_linea_mira):
