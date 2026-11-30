@@ -144,6 +144,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    muovono): pesci Quaternius (Cute Fish, Animated Fish), granchio Vuena, tentacolo del Pirate Kit Quaternius, serpente
    OpenGameArt (per l'idra), Giant Mutant OpenGameArt e Mako del Pirate Kit (giganti), Ultimate Monsters Quaternius
    (corpi alati); medusa e arpia CC0 non esistono: medusa fatta a forme, arpia da comporre (corpo umano più ali).
+   La 11c si fa in due versioni (scelta di Claude, che Vincenzo può cambiare): 11c gigante, 11d arpia. Il Giant Mutant
+   di OpenGameArt è scartato (scheletro e animazioni di Mixamo): il gigante si fa col manichino Quaternius.
    11a fatta nella 0.1.66: granchio gigante (cammina di lato, chele), pesce abissale con la lanterna (vede chi nuota, la
    lanterna lampeggia, poi scatta e morde) e medusa fatta a forme (pulsa, va alla deriva, punge) nella vasca del
    sotterraneo; sopra il velo dell'acqua come chi nuota; il pesce morto sale a galla. Strada provata: FBX con più

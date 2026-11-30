@@ -1187,3 +1187,20 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   del bot e nella vasca cambiavano le prove tecniche). Il bot non prende i capi come bersagli (`_nemici_vivi`), combatte i
   pezzi. Prove `_prova_figure_composte`; foto con `strumenti/controllo/mosse_nemici.gd -- --tipo=figure` e
   `strumenti/foto_zone.gd -- --livello=cripta_prova --seme=7` (seme con tutte e due le stanze).
+
+## Il gigante (0.1.70, riga 11c, fase 15.6)
+
+- Il Giant Mutant di OpenGameArt (dichiarato CC0) ha scheletro e animazioni di Mixamo (ossa `mixamorig*`, clip "Giant
+  Run", "Jump Slam"): scartato per la regola "mai Mixamo". Prima di usare un modello animato si guardano i nomi delle ossa.
+- Gigante fatto col manichino: voce `gigante` in `strumenti/render_sprite.json` (`Corpo__Intero` pelle grigio-verde, cinta,
+  bracciali, spallaccio, scala 1,85, `ossa`: petto più largo, testa 0,7, braccia più grosse), clip Zombie_Idle,
+  Zombie_Walk_Fwd, pugno KK_Unarmed_Melee_Attack_Punch_A, schianto KK_Mazzata a mani nude, Hit_Knockback, Death01.
+  `MISURE_VERE` 2,6-3,6 m.
+- `Nemico.TIPI` "gigante" (vita 14, lento, portata 66, `SPAZIO` 26, `TESTA` 78), corpo a corpo col cervello generico
+  (`_insegui`), passo pesante come il bestione, lampo cremisi prima del pugno (come granchio e tentacoli). Scheda
+  `gigante` in `dati/mosse_nemici.json`: colpo (danno 2, `carica` 0,3) e mazzata di base (animazione "schianto", onda con
+  `raggio` 180): riusa `_mazzata` del bestione (la mossa si riconosce dal nome, non dal tipo). In `SENZA_NEMESI`.
+- Stanza `sala_gigante` nel livello `cripta_prova` (semi con il gigante: 1, 4, 5, 7, 12; il 12 anche con l'idra, il 7 con
+  la voragine). Prove `_prova_gigante`; foto con `strumenti/controllo/mosse_nemici.gd -- --tipo=gigante`.
+- `sorgenti3d/creature/*` escluse dall'APK (`exclude_filter`): servono solo ai fogli.
+- `-- --prova --solo-mosse`: solo la prova delle mosse scelte dal cervello, le creature e il gigante (pochi minuti).
