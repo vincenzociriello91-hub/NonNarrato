@@ -2578,8 +2578,11 @@ func _prova_mosse_in_partita(g: Giocatore) -> void:
 			n.set_physics_process(true)
 			var conto := Rapporto.contatore("mossa_" + nome)
 			var vista := false
+			var stati := {}
 			for f in 2400:
 				g.vita = Giocatore.VITA_MASSIMA
+				if is_instance_valid(n):
+					stati[n.stato] = int(stati.get(n.stato, 0)) + 1
 				if f % 150 == 149 and is_instance_valid(n) and n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.FERMO, Nemico.Stato.PATTUGLIA]:
 					var lato := -1.0 if caso.randf() < 0.5 else 1.0
 					var x := clampf(n.global_position.x + lato * caso.randf_range(30.0, 230.0), 380.0, 1100.0)
@@ -2593,6 +2596,8 @@ func _prova_mosse_in_partita(g: Giocatore) -> void:
 					break
 			if not vista:
 				mai.append("%s:%s" % [tipo, nome])
+				print("DEBUG19 %s:%s stato=%s pos=%s g=%s mosse=%s tattica=%s" % [tipo, nome, n.stato if is_instance_valid(n) else -1,
+						n.global_position if is_instance_valid(n) else Vector2.ZERO, g.global_position, n.mosse if is_instance_valid(n) else [], stati])
 			if is_instance_valid(n):
 				n.queue_free()
 			await _fotogrammi(10)
