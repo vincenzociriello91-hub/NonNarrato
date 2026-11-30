@@ -1,5 +1,15 @@
 # Novità di NonNarrato
 
+## 0.1 — Equilibrio dei nemici
+
+- **La sfera che insegue del mago** è più lenta, vira meno e il mago la lancia più di rado (al massimo una ogni pochi
+  secondi): era la cosa che colpiva di più.
+- **La stoccata del Sepolto** arriva meno spesso.
+- **Il Balestriere getta i chiodi anche dalla balconata**, giù sul pavimento dove sei tu.
+- Le mosse speciali del mago (colonna di luce) e del Balestriere (tiro mirato) ora si vedono quando c'è l'occasione.
+- **Il bot gioca meglio la partita**: mentre fa un enigma affronta chi gli viene incontro o lo sorvola, e spezza la sfera
+  che insegue con un colpo invece di provare a schivarla. In una partita di 25 minuti muore meno della metà di prima.
+
 ## 0.1 — Creature della vasca
 
 - **Nel sotterraneo ci sono creature nuove**, le prime che non hanno forma umana:

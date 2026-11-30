@@ -213,6 +213,19 @@ func _righe_arciere(stanza: Node, righe: Array) -> void:
 	(n.get("sprite") as Node).call("riproduci", "mira", true)
 	n.call("_inizia_mira", g)
 	await _riga(n, 16, righe)
+	# 5) chiodi lanciati giù dalla balconata della galleria sul pavimento di chi gioca (issue #17)
+	g.position = Vector2(2520, 480)
+	(g.get("camera") as Camera2D).reset_smoothing()
+	await _attendi(30)
+	n = _nemico(stanza, 0.0, ["chiodi"])
+	n.position = Vector2(2622, 352)
+	n.set("verso", -1)
+	await _attendi(4)
+	n.set("mossa", "chiodi")
+	n.set("_lanciato", false)
+	n.call("_cambia", 6)
+	(n.get("sprite") as Node).call("riproduci", "getta", true)
+	await _riga(n, 14, righe)
 
 
 func _righe_mago(stanza: Node, righe: Array) -> void:

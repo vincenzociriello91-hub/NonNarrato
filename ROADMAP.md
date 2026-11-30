@@ -122,6 +122,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    ignorato durante gli enigmi, 5 mosse nuove mai viste in 25 minuti, colpi dei chiodi contati come trappole. È il punto
    "equilibrio controllato sulle morti del bot" della riga 10 rimasto indietro: si corregge nella 0.1.67, subito dopo la
    11a e prima della 11b.
+   Fatto nella 0.1.67: nella partita il bot affronta chi gli viene incontro anche durante gli enigmi (ma non insegue i
+   tiratori irraggiungibili: fa peggio), spezza la sfera che insegue; sfera che insegue più lenta, meno virata e con
+   un'attesa fra una e l'altra, scelta meno spesso; stoccata meno frequente; chiodi anche dalla balconata; firme di mago
+   e arciere scelte quando c'è l'occasione; colpi dei chiodi distinti nel rapporto (`modo` "chiodi"); mosse sbloccate e
+   usate nel rapporto (`bot.partita.mosse_nemici`). Partita del bot di 25 minuti: memoria pulita 4 morti e 98 colpi
+   (0.1.66: 9 e 119; 0.1.54: 6 e 74), memoria cresciuta 7 morti e 118 colpi (prima delle correzioni 18-20). Tana e
+   frenesia del Ghoul restano rare (richiedono distanze precise e si sbloccano tardi): normale, non un difetto.
 11. [ ] 15.6 Creature non umane e figure grandi o a più pezzi dai modelli 3D.
    A tappe (scelta di Claude, che Vincenzo può cambiare): 11a acquatici e granchio, 11b tentacoli e figure a più pezzi
    (kraken, idra), 11c giganti e arpia. Ricerca del 30/11/2026 (10 giri, fonti CC0 con licenza letta e ossa che si

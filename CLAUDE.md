@@ -1136,3 +1136,20 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `_aspetta_le_creature` prima di tuffarsi (pesce in assalto, medusa entro 50 px da una riva; massimo 9 s; contatore
   `attese_creature`). Il controllo del respiro nella fase `sotterraneo` conta solo i danni da annegamento.
 - Prove `_prova_creature` in `test/prova.gd`; foto con `strumenti/controllo/mosse_nemici.gd -- --tipo=creature`.
+
+## Morti del bot ed equilibrio dei nemici (0.1.67, issue #17 e #18)
+
+- Rapporti della Odin 0.1.64-0.1.65 (solo partita): morti del bot quasi raddoppiate, due terzi dei colpi durante gli
+  enigmi da nemici che non stava combattendo, sfera che insegue del mago usata 44-67 volte a partita.
+- Bot: `_minaccia()` nella partita (`_in_partita`) chiama `_minaccia_in_partita()`: chi è sveglio e viene verso di te
+  entro 240 px, il pipistrello in volo entro 220, i tiratori solo sullo stesso piano (|dy| < 50) entro 300. Inseguire i
+  maghi irraggiungibili sotto le loro sfere era peggio (prima misura: 110 colpi su 193 dal mago). Le prove tecniche
+  restano su `_minaccia()` com'era. Contro la sfera che insegue (gruppo `sfere_cercanti`) la difesa è sempre "colpisci".
+- Mago: sfera che insegue scelta solo nel 45% dei casi in cui è possibile, `attesa` 6 s dopo la sua durata
+  (`_cercante_pronta`), velocità 80, virata 1,2, durata 3; colonna scelta nel 50% quando possibile. Sepolto: stoccata
+  con `attesa` 4,5 s e probabilità 0,2 + 0,35 × riuscita. Arciere: tiro mirato nel 50% quando possibile; chiodi anche
+  dall'alto (`_punto_chiodi`: sul pavimento di chi gioca se è più in basso).
+- Rapporto: `Giocatore.subisci` legge il meta `modo_colpo` (i chiodi lo mettono: `modo` "chiodi"); `Nemico._ready`
+  conta `sbloccata_<mossa>`; `bot.partita.mosse_nemici` = {mossa: {sbloccata, usata}}; `Rapporto.chiavi_contatori()`.
+- Misurare l'equilibrio con la cartella dei dati pulita (script `pulita_*` con `--fasi=partita`): la memoria vera non si
+  azzera mai e cresce a ogni morte del bot, quindi due giri di fila con la memoria vera non sono confrontabili.
