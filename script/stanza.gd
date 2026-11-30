@@ -230,6 +230,11 @@ func _process(delta: float) -> void:
 			var soglia := int((Suoni.musica_dati().get("pericolo", {}) as Dictionary).get("vita", 2))
 			Suoni.imposta_pericolo(giocatore.vita <= soglia and giocatore.stato != Giocatore.Stato.MORTO)
 	for t: Dictionary in _torce:
+		if float(t.get("spenta", 0.0)) > 0.0:
+			t["spenta"] = float(t["spenta"]) - delta
+			if float(t["spenta"]) <= 0.0:
+				_accendi_torcia(t, true)
+			continue
 		var fase: float = t["fase"]
 		var tremolio := sin(_tempo * 13.0 + fase) * 0.5 + sin(_tempo * 7.3 + fase * 2.0) * 0.3 + sin(_tempo * 23.0 + fase * 3.0) * 0.2
 		var energia: float = float(t["energia"]) * (0.9 + 0.1 * tremolio)
@@ -1053,11 +1058,12 @@ func _luci(elenco: Array = TORCE) -> void:
 		davanti.position = Vector2(0, -FIAMMA_TORCIA)
 		davanti.range_item_cull_mask = Effetti.L_DAVANTI
 		nodo.add_child(davanti)
-		_fiamma(dove + Vector2(0, -FIAMMA_TORCIA), 1.0)
-		_torce.append({"nodo": nodo, "muro": muro, "davanti": davanti, "fase": randf() * 10.0, "energia": ENERGIA_TORCIA})
+		var fuoco := _fiamma(dove + Vector2(0, -FIAMMA_TORCIA), 1.0)
+		_torce.append({"nodo": nodo, "muro": muro, "davanti": davanti, "fase": randf() * 10.0, "energia": ENERGIA_TORCIA,
+				"fuoco": fuoco, "dove": dove + Vector2(0, -FIAMMA_TORCIA), "spenta": 0.0})
 
 
-func _fiamma(dove: Vector2, grandezza: float) -> void:
+func _fiamma(dove: Vector2, grandezza: float) -> Array:
 	var colori := Gradient.new()
 	colori.offsets = PackedFloat32Array([0.0, 0.25, 0.6, 1.0])
 	colori.colors = PackedColorArray([Color(1.0, 0.95, 0.7, 1.0), Color(1.0, 0.65, 0.2, 0.95), Color(0.85, 0.25, 0.08, 0.7), Color(0.4, 0.05, 0.02, 0.0)])
@@ -1089,6 +1095,7 @@ func _fiamma(dove: Vector2, grandezza: float) -> void:
 	f.light_mask = 0
 	f.z_index = -29
 	add_child(f)
+	return [alone, f]
 
 
 func _oggetti() -> void:
@@ -1993,9 +2000,48 @@ func _aggiorna_luci() -> void:
 	var mezza := get_viewport_rect().size * 0.5 + Vector2(200.0, 200.0)
 	for t: Dictionary in _torce:
 		var d := ((t["nodo"] as Node2D).position - centro).abs()
-		var accesa := d.x < mezza.x and d.y < mezza.y
+		var accesa := d.x < mezza.x and d.y < mezza.y and float(t.get("spenta", 0.0)) <= 0.0
 		(t["muro"] as PointLight2D).enabled = accesa
 		(t["davanti"] as PointLight2D).enabled = accesa
+
+
+const TORCIA_SPENTA := 25.0   # secondi prima che una torcia spenta si riaccenda da sola (riga 15)
+const LUCE_TORCIA := 200.0    # entro questa distanza da una torcia accesa si è "alla luce"
+
+
+func spegni_torce_vicino(punto: Vector2, raggio: float) -> int:
+	# Riga 15: un colpo o un tiro sulla fiamma spegne la torcia; al buio i nemici vedono meno (Nemico._vista_efficace).
+	var spente := 0
+	for t: Dictionary in _torce:
+		if float(t.get("spenta", 0.0)) > 0.0 or not t.has("dove"):
+			continue
+		if (t["dove"] as Vector2).distance_to(punto) <= raggio:
+			_accendi_torcia(t, false)
+			spente += 1
+	if spente > 0:
+		Rapporto.conta("torce_spente")
+	return spente
+
+
+func _accendi_torcia(t: Dictionary, si: bool) -> void:
+	t["spenta"] = 0.0 if si else TORCIA_SPENTA
+	for pezzo: Node in t.get("fuoco", []):
+		if pezzo is CPUParticles2D:
+			(pezzo as CPUParticles2D).emitting = si
+		elif pezzo is CanvasItem:
+			(pezzo as CanvasItem).visible = si
+	if not si:
+		(t["muro"] as PointLight2D).enabled = false
+		(t["davanti"] as PointLight2D).enabled = false
+		Effetti.scoppio(self, t["dove"], Color(0.35, 0.33, 0.36, 0.8), 10, 30.0, 1.2, -40.0, false, 1.2, Vector2.UP, 30.0)   # fumo
+		Suoni.suona("tiro_vuoto", t["dove"], -6.0, 0.7)
+
+
+func illuminato(punto: Vector2) -> bool:
+	for t: Dictionary in _torce:
+		if float(t.get("spenta", 0.0)) <= 0.0 and t.has("dove") and (t["dove"] as Vector2).distance_to(punto) < LUCE_TORCIA:
+			return true
+	return false
 
 
 func riscalda_luci(durata: float) -> void:

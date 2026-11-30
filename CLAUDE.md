@@ -1310,3 +1310,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   0,25 s con vita <= soglia): battito ogni 1,05 s e passa-basso sulla musica. Tamburo in `Nemico._muori`. Suoni nuovi
   `battito` e `tamburo` in `genera_suoni.py`. Prova `_prova_suoni_14`.
 
+## Ambiente come arma (0.1.77, riga 15)
+
+- `Nemico._t_spinto` (`SPINTO_PER` 1,2 s dopo un tuo colpo di mischia, tiro o magia), `spinto_da_chi_gioca()`,
+  `critico_ambiente(danno, dove, causa)`: lo chiamano `Spuntoni.ferisci` (spuntoni e pendolo, 3), l'acqua (3, `_in_acqua_spinto`)
+  e la caduta oltre `CADUTA_CRITICA` misurata dal punto più alto (`_y_terra`, parte da INF). Contatori `critici_ambiente`,
+  `critici_<causa>`.
+- Torce: `Stanza.spegni_torce_vicino(punto, raggio)` (fendente in `Giocatore._colpisci`, tiri di chi gioca in `Proiettile`),
+  `_accendi_torcia`, `TORCIA_SPENTA` 25 s, `illuminato(punto)` (torcia accesa entro `LUCE_TORCIA`). `Nemico._vista_efficace`:
+  vista × `VISTA_AL_BUIO` se né chi gioca né il nemico sono alla luce. Prova `_prova_ambiente_arma`.
+

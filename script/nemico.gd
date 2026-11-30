@@ -707,6 +707,7 @@ func _physics_process(delta: float) -> void:
 	_t_parata = maxf(0.0, _t_parata - delta)
 	_t_ricarica_parata = maxf(0.0, _t_ricarica_parata - delta)
 	_t_fianco = maxf(0.0, _t_fianco - delta)
+	_t_spinto = maxf(0.0, _t_spinto - delta)
 	if stato != Stato.MORTO:
 		_t_vivo += delta
 	var vola := (tipo in VOLANTI and stato != Stato.MORTO) or tipo in ACQUATICI or tipo in RADICATI or tipo in CAPI   # morto, il pesce sale a galla
@@ -732,7 +733,7 @@ func _physics_process(delta: float) -> void:
 		dx = g.global_position.x - global_position.x
 		dy = g.global_position.y - global_position.y
 		var quota := 200.0 if tipo in TIRATORI or vola else (120.0 if tipo in SALTANO else 80.0)
-		visto = absf(dx) < float(_dati["vista"]) and absf(dy) < quota and _vede(g)
+		visto = absf(dx) < _vista_efficace(g) and absf(dy) < quota and _vede(g)
 		sentito = _sente(g, dx, dy)
 		_osserva_giocatore(g)
 		if visto or sentito:
@@ -831,6 +832,20 @@ func _physics_process(delta: float) -> void:
 	var a_terra_prima := is_on_floor()
 	move_and_slide()
 	_vx_passo = velocity.x
+	# Altezza della caduta: dal punto più alto in aria a dove si atterra (non da zero: un nemico appena nato in aria
+	# sembrava caduto da 480 px).
+	if a_terra_prima or _y_terra == INF:
+		_y_terra = global_position.y
+	else:
+		_y_terra = minf(_y_terra, global_position.y)
+		if is_on_floor() and stato != Stato.MORTO and tipo not in VOLANTI and global_position.y - _y_terra > CADUTA_CRITICA \
+				and _t_spinto > 0.0:
+			critico_ambiente(2, global_position + Vector2(0, -10), "caduta")   # spinto giù da una piattaforma
+	if _t_spinto > 0.0 and stato != Stato.MORTO and tipo not in ACQUATICI and tipo not in VOLANTI and not _in_acqua_spinto:
+		var st := get_parent() as Stanza
+		if st != null and not st.acqua_in(global_position + Vector2(0, -6)).is_empty():
+			_in_acqua_spinto = true
+			critico_ambiente(3, global_position, "acqua")   # spinto in acqua: non sa nuotare
 	if not a_terra_prima and is_on_floor() and vy_prima > 200.0 and tipo not in VOLANTI:
 		_deforma(Vector2(1.0, -1.0) * 0.14 * clampf((vy_prima - 200.0) / 300.0, 0.3, 1.0))   # atterrando si schiaccia
 	if stato != Stato.MORTO and tipo not in ACQUATICI and tipo not in RADICATI and tipo not in CAPI:
@@ -2652,6 +2667,8 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 		danno += 1   # stordito: incassa di più
 		Rapporto.conta("colpi_su_storditi")
 	vita -= danno
+	if tipo_colpo in ["mischia", "tiro", "magia"]:
+		_t_spinto = SPINTO_PER   # riga 15: per un attimo, se finisce in una trappola, in acqua o giù di sotto, è colpa tua
 	Effetti.lampo(sprite)
 	Effetti.numero_danno(get_parent(), centro() + Vector2(0, -14), danno)
 	var lato := signf(global_position.x - da.x)
@@ -4109,3 +4126,36 @@ func _piume_arpia(g: Giocatore, delta: float) -> void:
 		_fase_volo = "giro"
 		_t_ricarica = 0.8
 		_cambia(Stato.INSEGUE)
+
+
+# ------------------------------------------------------------------ ambiente come arma (ROADMAP riga 15)
+
+const SPINTO_PER := 1.2          # secondi dopo un tuo colpo in cui trappole, acqua e cadute contano come critico
+const CADUTA_CRITICA := 110.0    # px di caduta che fanno male a chi è stato spinto giù
+const VISTA_AL_BUIO := 0.65      # lontano dalle torce accese i nemici vedono meno
+var _t_spinto := 0.0
+var _y_terra := INF
+var _in_acqua_spinto := false
+
+
+func spinto_da_chi_gioca() -> bool:
+	return _t_spinto > 0.0
+
+
+func critico_ambiente(danno: int, dove: Vector2, causa: String) -> void:
+	# Spinto in una trappola, in acqua o giù di sotto da un tuo colpo: fa molto più male, e si vede e si sente.
+	_t_spinto = 0.0
+	Rapporto.conta("critici_ambiente")
+	Rapporto.conta("critici_" + causa)
+	Effetti.scoppio(get_parent(), dove, Color(0.95, 0.85, 0.6, 0.95), 12, 90.0, 0.35, 120.0, true, 1.4)
+	Suoni.suona("colpo_pesante", dove, -2.0)
+	subisci(danno, dove, 60.0, "trappola", {"critico": true})
+
+
+func _vista_efficace(g: Giocatore) -> float:
+	var vista := float(_dati["vista"])
+	var st := get_parent() as Stanza
+	if st != null and is_instance_valid(g) and not st.illuminato(g.global_position) and not st.illuminato(global_position):
+		vista *= VISTA_AL_BUIO
+	return vista
+

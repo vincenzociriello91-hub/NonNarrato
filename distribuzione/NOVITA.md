@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — L'ambiente come arma
+
+- **Spingi i nemici nelle trappole**: un nemico che hai appena colpito e che finisce sugli spuntoni, sotto il pendolo, in
+  acqua o giù da una piattaforma prende un **colpo critico** (lampo e colpo sordo).
+- **Spegni le torce**: un colpo o un tiro sulla fiamma la spegne (si riaccende dopo un po'). Al buio i nemici ti vedono
+  da meno lontano: puoi avvicinarti senza farti scoprire.
+
 ## 0.1 — Suoni veri
 
 - **Colpi, parate, passi, porte, forzieri e leve hanno suoni veri** (registrati, liberi da usare) al posto di quelli fatti

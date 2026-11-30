@@ -205,7 +205,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    quando cade un nemico; la musica come dati (`dati/musica.json`: strati e tono per zona, pericolo). Restano: brani nuovi
    nello stile della guida (bordoni, cori, campane) e il silenzio prima dei momenti forti, con i boss (righe 32 e 37) e i
    livelli dei mondi, che aggiungono le loro voci a `dati/musica.json`.
-15. [ ] 5.3 Ambiente come arma.
+15. [x] 5.3 Ambiente come arma.
+   Fatta nella 0.1.77: un nemico colpito da te da meno di 1,2 s che finisce sugli spuntoni o sotto il pendolo (3 di danno),
+   in acqua (3) o giù da una piattaforma per più di 110 px (2) prende un critico, con lampo e colpo pesante; un fendente o
+   un tiro sulla fiamma spegne una torcia (fumo), che si riaccende da sola dopo 25 s; lontano dalle torce accese i nemici
+   ti vedono a due terzi della distanza. Le lastre che crollano già ferivano i nemici; il bot non usa ancora apposta
+   l'ambiente (da fare con la riga 27, il protagonista impara).
 16. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
 17. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
 18. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.

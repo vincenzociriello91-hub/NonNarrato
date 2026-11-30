@@ -671,6 +671,9 @@ func _exit_tree() -> void:
 
 func _colpisci() -> void:
 	var caricato := bool(_colpo_ora.get("caricato", false))
+	var stanza := get_parent() as Stanza
+	if stanza != null:
+		stanza.spegni_torce_vicino(global_position + Vector2(verso * 26.0, -28.0), 22.0)   # riga 15: un fendente spegne la fiamma
 	for area in _colpo.get_overlapping_areas():
 		var chi: Variant = area.get_meta("bersaglio", null)
 		if chi == null or not is_instance_valid(chi) or _gia_colpiti.has(chi):

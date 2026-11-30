@@ -239,6 +239,11 @@ func _physics_process(delta: float) -> void:
 		velocita = velocita.rotated(clampf(angle_difference(velocita.angle(), voluta), -virata * delta, virata * delta))
 	velocita.y += gravita * delta
 	position += velocita * delta
+	if amico() and Engine.get_physics_frames() % 2 == 0:
+		var stanza := get_parent() as Stanza
+		if stanza != null and stanza.spegni_torce_vicino(global_position, 10.0) > 0:
+			_svanisci()   # riga 15: un tiro sulla fiamma spegne la torcia
+			return
 	if LUNGHI.has(tipo) and velocita.length_squared() > 1.0:
 		rotation = (-velocita).angle()
 	_vita -= delta

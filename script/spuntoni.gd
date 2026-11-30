@@ -85,6 +85,9 @@ static func ferisci(chi: Variant, da: Vector2, colpiti: Dictionary, ora: float, 
 			Rapporto.conta("trappole_subite")
 			var g := chi as Giocatore
 			Rapporto.evento("trappola", {"cosa": trappola, "x": roundi(g.global_position.x), "stato": Giocatore.Stato.keys()[g.stato]})
+	elif (chi as Nemico).spinto_da_chi_gioca():
+		colpiti[id] = ora
+		(chi as Nemico).critico_ambiente(3, da, trappola)   # riga 15: spinto sugli spuntoni o sotto il pendolo da un tuo colpo
 	elif (chi as Nemico).subisci(1, da, 80.0):
 		colpiti[id] = ora
 

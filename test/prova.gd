@@ -2192,6 +2192,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_atmosfera_zone(g)
 	await _prova_figure_13(g)
 	await _prova_suoni_14()
+	await _prova_ambiente_arma(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -5086,6 +5087,44 @@ func _prova_suoni_14() -> void:
 	var zone: Dictionary = Suoni.musica_dati().get("zone", {})
 	_verifica("suoni: la musica è descritta come dati per zona", zone.has("cripta") and zone.has("sotto")
 			and (zone["sotto"] as Dictionary).has("strati"), str(zone.keys()))
+
+
+func _prova_ambiente_arma(g: Giocatore) -> void:
+	# Riga 15: un nemico appena colpito che finisce sugli spuntoni prende un critico; un fendente spegne una torcia e al buio
+	# i nemici vedono meno; la torcia si riaccende da sola.
+	var st: Stanza = _principale.stanza
+	var n := _bersaglio_colpi("scheletro", 70.0)
+	await _fotogrammi(2)
+	var vita0 := n.vita
+	n.subisci(1, g.global_position, 10.0, "mischia", {"famiglia": "spada"})
+	var spinto := n.spinto_da_chi_gioca()
+	var prima := Rapporto.contatore("critici_ambiente")
+	Spuntoni.ferisci(n, n.global_position, {}, 100.0, "spuntoni")
+	_verifica("ambiente: un nemico appena colpito spinto sugli spuntoni prende un critico", spinto
+			and Rapporto.contatore("critici_ambiente") == prima + 1 and vita0 - n.vita >= 4,
+			"spinto %s, critici %d -> %d, vita %d -> %d" % [spinto, prima, Rapporto.contatore("critici_ambiente"), vita0, n.vita])
+	n.queue_free()
+	await _fotogrammi(5)
+	var torcia: Dictionary = {}
+	for t: Dictionary in st.get("_torce"):
+		if t.has("dove"):
+			torcia = t
+			break
+	var dove: Vector2 = torcia["dove"]
+	var luce_prima := st.illuminato(dove)
+	var spente := st.spegni_torce_vicino(dove, 5.0)
+	var buio := not st.illuminato(dove) or spente == 0
+	var n2 := _bersaglio_colpi("scheletro", 40.0)
+	await _fotogrammi(2)
+	n2.global_position = dove + Vector2(0, 40)
+	var vista_buio: float = n2.call("_vista_efficace", g)
+	torcia["spenta"] = 0.05
+	await _fotogrammi(10)
+	_verifica("ambiente: una torcia si spegne, al buio i nemici vedono meno, poi si riaccende", luce_prima and spente == 1
+			and float(torcia["spenta"]) <= 0.0 and vista_buio <= float(n2.get("_dati")["vista"]),
+			"luce %s, spente %d, buio %s, vista %.0f" % [luce_prima, spente, buio, vista_buio])
+	n2.queue_free()
+	await _fotogrammi(5)
 
 
 func _prova_figure_composte(g: Giocatore) -> void:
