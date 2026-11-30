@@ -515,6 +515,15 @@ func _giuramento_in_corso(delta: float) -> bool:
 	return true
 
 
+func nome_da_mostrare() -> String:
+	# Per le statistiche di fine sogno e il diario.
+	if not nemesi.is_empty():
+		return Memoria.nome_completo(nemesi)
+	if MID_BOSS.has(tipo):
+		return String(MID_BOSS[tipo])
+	return String(MosseNemici.di(tipo).get("nome", tipo)) if not MosseNemici.di(tipo).is_empty() else tipo.capitalize()
+
+
 func _compagni_vicini(raggio: float) -> Array:
 	var vicini: Array = []
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
@@ -3195,6 +3204,7 @@ func _muori(lato: float) -> void:
 	if MID_BOSS.has(tipo):
 		get_tree().call_group("hud", "barra_boss", "", -1.0)
 		Rapporto.conta("mid_boss_battuti")
+		Crescita.scrivi_diario("Ho battuto %s." % String(MID_BOSS[tipo]))
 	_aggiorna_stelle()
 	_controlla_ultimo()
 	velocity = Vector2(lato * 60.0, -80.0)

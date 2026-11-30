@@ -193,6 +193,8 @@ static func _rimetti(stato: Dictionary) -> void:
 	# del bot e con quelle di chi gioca (decisione di Vincenzo, 27/11/2026). Un vecchio file con "memoria" si ignora.
 
 
+static var spettatore := false   # riga 34: il bot gioca la partita a velocità doppia, con le sue scelte scritte in alto
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_principale = get_parent()
@@ -5219,6 +5221,8 @@ func _prova_limite_utente() -> void:
 # ------------------------------------------------------------------ fine
 
 func _concludi(motivo: String) -> void:
+	spettatore = false
+	Effetti.applica_velocita()
 	_rilascia_tutto()
 	_bersaglio_ora = ""
 	_ondate_permesse = true

@@ -473,6 +473,7 @@ func _nuova_stanza(ondata_iniziale: int = 1) -> void:
 		Suoni.stanza_tolta()
 		stanza.queue_free()
 	stanza = Stanza.new()
+	Sogno.comincia(sogno)   # riga 34
 	stanza.livello = livello_attivo
 	stanza.ondata = ondata_iniziale   # riprendendo un sogno: i caduti tornano già con l'esperienza di quell'ondata
 	mondo.add_child(stanza)
@@ -608,12 +609,19 @@ func _su_morte() -> void:
 	if _in_transizione:
 		return
 	_in_transizione = true
+	var chi := ""
+	if is_instance_valid(stanza) and is_instance_valid(stanza.giocatore):
+		var c: Variant = stanza.giocatore.get("_colpito_da")
+		if c is Nemico and is_instance_valid(c):
+			chi = (c as Nemico).nome_da_mostrare()
+	var riassunto := Sogno.riassunto(chi)   # riga 34: le statistiche di fine sogno
+	Crescita.scrivi_diario("Sono caduto%s, dopo %d minuti." % [" per mano di " + chi if chi != "" else "", int(Sogno.secondi() / 60.0)])
 	sogno += 1
 	Rapporto.evento("nuovo_sogno", {"sogno": sogno})
 	var tw := create_tween()
 	tw.tween_property(_velo, "color:a", 1.0, 0.6)
 	await tw.finished
-	_scritta_velo.text = "Il Dormiente ti sogna di nuovo."
+	_scritta_velo.text = riassunto + "\n\nIl Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
 	_nuova_stanza()
 	stanza.giocatore.inginocchia(3.2)   # riga 13b: ci si risveglia in ginocchio, appoggiati alla spada; al primo comando ci si alza
@@ -622,7 +630,7 @@ func _su_morte() -> void:
 		Partita.salva(self)
 	var tw2 := create_tween()
 	tw2.tween_property(_scritta_velo, "modulate:a", 1.0, 0.4)
-	tw2.tween_interval(1.1)
+	tw2.tween_interval(2.6)   # riga 34: il tempo di leggere le statistiche
 	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
 	tw2.tween_property(_velo, "color:a", 0.0, 0.7)
 	await tw2.finished

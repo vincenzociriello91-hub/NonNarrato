@@ -53,6 +53,8 @@ static var patti_sogno := 0           # riga 30: patti accettati in questo sogno
 static var sigilli: Array = []        # riga 33: frammenti di sigillo trovati (per sempre)
 static var mappa: Array = []          # riga 33: celle della stanza di prova già viste ("cx,cy", da 96 px)
 const CELLA_MAPPA := 96.0
+static var diario: Array = []         # riga 34: il diario del Non Narrato, si scrive da solo (ultime DIARIO_MASSIMO pagine)
+const DIARIO_MASSIMO := 40
 static var percorso := PERCORSO       # le prove ne usano uno a parte
 static var _caricata := false
 
@@ -93,7 +95,7 @@ static func stato() -> Dictionary:
 	return {"livello": livello, "punti": punti, "stat": stat.duplicate(), "essenza": essenza, "resto": resto.duplicate(),
 			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true), "abilita": abilita.duplicate(),
 			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno,
-			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate()}
+			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate()}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -115,6 +117,7 @@ static func ripristina_stato(s: Dictionary) -> void:
 	patti_sogno = int(s.get("patti_sogno", 0))
 	sigilli = (s.get("sigilli", []) as Array).duplicate()
 	mappa = (s.get("mappa", []) as Array).duplicate()
+	diario = (s.get("diario", []) as Array).duplicate()
 
 
 static func raccogli_essenza(n: int) -> int:
@@ -325,3 +328,14 @@ static func vista(punto: Vector2) -> bool:
 			if mappa.has("%d,%d" % [floori(punto.x / CELLA_MAPPA) + dx, floori(punto.y / CELLA_MAPPA) + dy]):
 				return true
 	return false
+
+
+static func scrivi_diario(testo: String) -> void:
+	# Riga 34: una pagina del diario (col bot e nelle prove no: è la storia di chi gioca).
+	if Dispositivo.bot_attivo or Dispositivo.in_prova:
+		return
+	carica()
+	diario.append("Sogno %d. %s" % [Sogno.numero, testo])
+	while diario.size() > DIARIO_MASSIMO:
+		diario.pop_front()
+	salva()

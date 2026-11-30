@@ -209,6 +209,7 @@ func _ready() -> void:
 	_forzieri_a_caso()
 	_nemici()
 	_crea_giocatore()
+	_meteo.call_deferred()   # riga 34
 	_resti_e_fantasmi()
 	_segreti_della_cripta()
 	_atmosfera()
@@ -220,6 +221,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_dormiente(delta)   # riga 34
 	if Engine.get_physics_frames() % 30 == 0:
 		esplora_mappa()   # riga 33
 	_tempo += delta
@@ -1951,6 +1953,97 @@ func _corvi() -> void:
 				corvo.position.x += 50.0 if corvo.position.x < (float(sup["x0"]) + float(sup["x1"])) * 0.5 else -50.0   # non sopra un oggetto
 		corvo.verso = 1 if caso.randf() < 0.5 else -1
 		add_child(corvo)
+
+
+var _t_tremito := 30.0
+var _t_strano := 90.0
+
+
+func _meteo() -> void:
+	# Riga 34: il meteo del sogno. Nebbia: più fitta; pioggia e sangue: gocce che cadono davanti (rosse col sangue, con
+	# la luce che si arrossa); silenzio: la musica tace.
+	match Sogno.meteo:
+		"nebbia":
+			for velo: ColorRect in _nebbie:
+				var m := velo.material as ShaderMaterial
+				if m != null:
+					m.set_shader_parameter("densita", float(m.get_shader_parameter("densita")) * 1.8)
+		"pioggia", "sangue":
+			var p := CPUParticles2D.new()
+			p.name = "Pioggia"
+			p.amount = Effetti.quantita(160)
+			p.lifetime = 0.9
+			p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			p.emission_rect_extents = Vector2(420, 10)
+			p.direction = Vector2(-0.15, 1)
+			p.spread = 2.0
+			p.gravity = Vector2.ZERO
+			p.initial_velocity_min = 380.0
+			p.initial_velocity_max = 460.0
+			p.scale_amount_min = 1.0
+			p.scale_amount_max = 1.6
+			p.color = Color(0.6, 0.68, 0.82, 0.55) if Sogno.meteo == "pioggia" else Color(0.75, 0.12, 0.14, 0.6)
+			var goccia := Image.create(1, 9, false, Image.FORMAT_RGBA8)   # gocce lunghe: un punto solo non si vedeva
+			for y in 9:
+				goccia.set_pixel(0, y, Color(1, 1, 1, float(y + 1) / 9.0))
+			p.texture = ImageTexture.create_from_image(goccia)
+			p.material = Effetti.materiale_luminoso()
+			p.z_index = 18
+			p.position = Vector2(0, -230)
+			if is_instance_valid(giocatore) and giocatore.camera != null:
+				giocatore.camera.add_child(p)   # segue la vista
+			if Sogno.meteo == "sangue":
+				for cm: Node in get_children():
+					if cm is CanvasModulate:
+						(cm as CanvasModulate).color = (cm as CanvasModulate).color.lerp(Color(0.5, 0.18, 0.2), 0.35)
+		"silenzio":
+			Suoni.imposta_tensione(0)
+			var bus := AudioServer.get_bus_index("Musica")
+			if bus >= 0:
+				AudioServer.set_bus_volume_db(bus, -40.0)
+	if Sogno.meteo != "sereno" and not Dispositivo.in_prova:
+		get_tree().call_group("hud", "messaggio", Sogno.NOMI_METEO[Sogno.meteo], 3.0)
+
+
+func _dormiente(delta: float) -> void:
+	# Riga 34: più si resta nel sogno, più il Dormiente si agita: il mondo trema (dal primo livello) e arrivano nemici
+	# strani, pallidi e più duri (dal secondo). Nelle prove no.
+	if Dispositivo.in_prova or not is_instance_valid(giocatore) or giocatore.stato == Giocatore.Stato.MORTO:
+		return
+	var livello_ag := Sogno.agitazione()
+	if livello_ag <= 0:
+		return
+	_t_tremito -= delta
+	if _t_tremito <= 0.0:
+		_t_tremito = 50.0 - 10.0 * livello_ag
+		giocatore.scuoti(2.0 + livello_ag)
+		Suoni.suona("crollo", giocatore.global_position + Vector2(0, -200), -10.0, 0.4)
+		Effetti.scoppio(self, giocatore.global_position + Vector2(0, -180), Color(0.6, 0.56, 0.5, 0.6), 12, 30.0, 1.0, 200.0, false, 1.2,
+				Vector2.DOWN, 80.0)
+		Rapporto.conta("tremiti_del_dormiente")
+	if livello_ag >= 2:
+		_t_strano -= delta
+		if _t_strano <= 0.0:
+			_t_strano = 140.0 - 30.0 * livello_ag
+			_nemico_strano()
+
+
+func _nemico_strano() -> void:
+	var tipi := ["scheletro", "saltatore", "mago"]
+	var n := Nemico.new()
+	n.tipo = tipi[randi() % tipi.size()]
+	n.evocato = true
+	n.set_meta("strano", true)
+	var lato := -1.0 if randf() < 0.5 else 1.0
+	n.position = giocatore.global_position + Vector2(lato * 180.0, -10.0)
+	n.add_to_group("nemici")
+	add_child(n)
+	n.vita += 2
+	n.set("_vita_massima", n.vita)
+	n.modulate = Color(0.75, 0.7, 1.0, 0.85)   # pallido: viene dal sonno del Dormiente
+	n.call_deferred("_cambia", Nemico.Stato.INSEGUE)
+	Effetti.scoppio(self, n.position + Vector2(0, -20), Color(0.7, 0.6, 1.0, 0.8), 20, 60.0, 0.8, -20.0)
+	Rapporto.conta("nemici_strani")
 
 
 func _atmosfera() -> void:

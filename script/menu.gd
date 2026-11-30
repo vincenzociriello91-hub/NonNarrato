@@ -168,6 +168,10 @@ func _costruisci() -> void:
 	_pulsante(sinistra, "Bot: solo partita", func() -> void:
 		chiudi()
 		bot_partita_richiesto.emit())
+	_pulsante(sinistra, "Guarda il bot (veloce)", func() -> void:
+		chiudi()
+		Bot.spettatore = true
+		bot_partita_richiesto.emit())
 	_pulsante(sinistra, "Copia il rapporto", _copia_rapporto)
 	_esito = _nota(sinistra, "")
 
@@ -214,6 +218,8 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_mappa.draw.connect(_disegna_mappa)
 	p.add_child(_mappa)
 	_nota(p, "Si disegna dove passi; il punto di domanda segna un muro che suona vuoto. Il cerchio dorato: un frammento di sigillo trovato.")
+	_sezione(p, "Diario del Non Narrato")
+	_info["diario"] = _nota(p, "")
 	_sezione(p, "Cosa i nemici sanno di te")
 	_info["abitudini"] = _nota(p, "")
 	_sezione(p, "Il tuo dispositivo")
@@ -925,6 +931,9 @@ func _testi_informativi() -> void:
 	_aggiorna_sbloccati()
 	if _mappa != null:
 		_mappa.queue_redraw()
+	var pagine: Array = Crescita.diario.slice(-8)
+	pagine.reverse()
+	(_info["diario"] as Label).text = "\n".join(pagine) if not pagine.is_empty() else "Ancora nessuna pagina: il diario si scrive da solo, sogno dopo sogno."
 	var lette := Memoria.abitudini_lette()
 	(_info["abitudini"] as Label).text = "\n".join(lette) if not lette.is_empty() else "Ancora niente: i tuoi movimenti non hanno un'abitudine che spicca."
 	var uscite := {"altoparlante": "altoparlante del telefono", "cuffie": "cuffie con il filo", "bluetooth": "dispositivo Bluetooth",

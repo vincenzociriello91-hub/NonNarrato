@@ -120,6 +120,7 @@ func interagisci(_g: Node) -> void:
 				Rapporto.conta("indizi_letti")
 		"frammento":
 			Crescita.prendi_sigillo(sigillo)
+			Crescita.scrivi_diario("Ho trovato un frammento di sigillo dietro una pietra che suonava vuota.")
 			Effetti.scoppio(get_parent(), global_position + Vector2(0, -10), Color(1.0, 0.85, 0.5, 0.9), 24, 90.0, 0.8, -40.0)
 			Suoni.suona("carica_piena", global_position, 0.0, 0.9)
 			get_tree().call_group("hud", "messaggio", "Un frammento di sigillo. Da qualche parte una porta si è accesa.", 3.5, true)

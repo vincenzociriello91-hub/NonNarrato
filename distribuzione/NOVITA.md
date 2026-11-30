@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Il sogno si racconta
+
+- **Quando cadi** leggi com'è andato il sogno: quanto è durato, quanti nemici, chi ti ha preso, cosa hanno capito.
+- **Il diario del Non Narrato** (menu, scheda Gioco) si scrive da solo.
+- **Il meteo dei sogni**: nebbia, pioggia, una pioggia di sangue o un silenzio innaturale.
+- **Il Dormiente si agita**: più resti nel sogno, più il mondo trema, e arrivano nemici strani.
+- **Guarda il bot**: una partita del bot a velocità doppia, con le sue scelte scritte in alto.
+
 ## 0.1 — Segreti e sfide
 
 - **Un frammento di sigillo** è nascosto nella cripta: un indizio inciso sul muro ti dice dove cercarlo. Trovato, da

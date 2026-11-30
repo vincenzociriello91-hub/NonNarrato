@@ -2247,6 +2247,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_stati(g)
 	await _prova_penitenza(g)
 	await _prova_segreti(g)
+	await _prova_sogno()
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -6329,3 +6330,34 @@ func _prova_segreti(g: Giocatore) -> void:
 			"porta %s->%s, mappa %s/%s/%s, attesa %s, persa %s, spada respinta %s, vinta %s" % [spenta, accesa, nuova, gia, vista, aspetta,
 			persa, spada_no, vinta])
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _prova_sogno() -> void:
+	# Riga 34 (fase 8.3): il meteo cambia coi sogni (nelle prove sereno), il Dormiente si agita col tempo, le statistiche di
+	# fine sogno dicono chi ti ha preso, il diario resta.
+	var meteo := {}
+	for n in 40:
+		meteo[Sogno.METEO[absi(hash(n * 7919 + 13)) % Sogno.METEO.size()]] = true
+	var vari := meteo.size() >= 4
+	var sereno_in_prova := Sogno.meteo == "sereno"
+	var ag := Sogno.agitazione(0.0) == 0 and Sogno.agitazione(Sogno.MINUTI_PER_AGITAZIONE * 60.0 + 1.0) == 1 \
+			and Sogno.agitazione(9999.0) == 3
+	var testo := Sogno.riassunto("il Sepolto")
+	# Foto: la pioggia di sangue (solo per guardarla; poi di nuovo sereno).
+	Sogno.meteo = "sangue"
+	_principale.stanza.call("_meteo")
+	await _fotogrammi(60)
+	await _scatta("meteo_sangue")
+	var pioggia: Node = _principale.stanza.giocatore.camera.get_node_or_null("Pioggia")
+	if pioggia != null:
+		pioggia.queue_free()
+	Sogno.meteo = "sereno"
+	await _principale.ricomincia_con_velo("")
+	var vera := Crescita.stato()
+	Crescita.ripristina_stato({})
+	Crescita.diario = ["Sogno 1. Prova."]
+	var resta: bool = Crescita.stato().get("diario", []) == ["Sogno 1. Prova."]
+	Crescita.ripristina_stato(vera)
+	Crescita.salva()
+	_verifica("sogno: meteo diversi fra i sogni (sereno nelle prove), il Dormiente si agita col tempo, le statistiche e il diario",
+			vari and sereno_in_prova and ag and testo.contains("Ti ha preso: il Sepolto") and resta, "meteo %s, testo %s" % [meteo.keys(), testo])

@@ -349,7 +349,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    punto di domanda i muri crepati vicino alle parti viste. Stanze sfida: arene su richiesta (si comincia leggendo la
    lapide) con una regola: a tempo, senza danni, solo con l'arco; vinta dà un forziere d'oro, persa riapre le porte.
    Stanza "sala_sfida" (a tempo) nel livello di prova.
-34. [ ] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
+34. [x] 8.3 Il sogno: statistiche, diario, meteo, il Dormiente che si agita, bot spettatore.
+   Fatta nella 0.1.96: `Sogno` (durata, nemici caduti, meteo, agitazione). Morendo, sul velo nero le statistiche del
+   sogno (quanto è durato, quanti nemici, chi ti ha preso, cosa hanno capito i nemici). Diario del Non Narrato nel menu
+   (Gioco), scritto da solo (morti, mid boss, sigilli). Meteo per sogno: sereno, nebbia più fitta, pioggia, sangue
+   (pioggia rossa e luce che si arrossa), silenzio (la musica tace); nelle prove e col bot sempre sereno. Il Dormiente
+   si agita ogni 4 minuti di sogno: il mondo trema, poi arrivano nemici strani (pallidi, più duri). Bot spettatore
+   (menu: "Guarda il bot"): la partita del bot a velocità doppia con le sue scelte scritte in alto.
 35. [ ] 9.0 Testi e dialoghi scritti, introduzione del Non Narrato e del Dormiente.
 36. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
     versione all'altra.

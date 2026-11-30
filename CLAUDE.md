@@ -1544,3 +1544,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Sfide: `Arena` con `"su_richiesta"`, `"regola"` ("tempo" + "tempo", "senza_danni", "arco": i nemici hanno meta
   "solo_arco" e in `Nemico.subisci` solo le frecce feriscono), `esito`, `tempo_restante()`; vinta = forziere d'oro
   (`Stanza._forziere`), persa = `_fallisci`. Nei livelli `"lapide"` nell'arena della stanza. Prova `_prova_segreti`.
+
+## Il sogno: statistiche, diario, meteo, Dormiente (0.1.96, riga 34, fase 8.3)
+
+- `Sogno` (`script/sogno.gd`, statica): `comincia(n)` (in `Principale._nuova_stanza`), `secondi()`, `uccisi()`, `meteo`
+  (da `METEO` col numero del sogno; sereno nelle prove e col bot), `agitazione()` 0-3 (ogni `MINUTI_PER_AGITAZIONE`),
+  `riassunto(chi)` (sul velo nero in `Principale._su_morte`). `Nemico.nome_da_mostrare()`.
+- `Crescita.diario`, `scrivi_diario(testo)` (non col bot né nelle prove): morti, mid boss, sigilli. Menu: "Diario".
+- `Stanza._meteo()` (nebbia ×1,8, pioggia o sangue con particelle sulla telecamera, silenzio = musica a -40 dB) e
+  `_dormiente(delta)` (tremiti; dal livello 2 `_nemico_strano()`, meta "strano"; non nelle prove).
+- `Bot.spettatore` (menu "Guarda il bot (veloce)"): `Effetti.velocita_base()` = 2 col bot spettatore; `_concludi` lo
+  spegne. Prova `_prova_sogno`.

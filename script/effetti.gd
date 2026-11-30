@@ -173,6 +173,8 @@ static func cenere(genitore: Node, dove: Vector2, quanta: int = 24) -> void:
 
 static func velocita_base() -> float:
 	# Velocità del gioco scelta in Accessibilità (1 = normale). Nelle prove resta sempre 1.
+	if Dispositivo.bot_attivo and Bot.spettatore and not Dispositivo.in_prova:
+		return 2.0   # riga 34: bot spettatore, a velocità doppia
 	if Dispositivo.in_prova or Dispositivo.bot_attivo:
 		return 1.0
 	return clampf(Impostazioni.leggi("acc/velocita"), 0.5, 1.0)
