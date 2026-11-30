@@ -802,6 +802,8 @@ func _physics_process(delta: float) -> void:
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 				if tipo in ACQUATICI:   # morto, sale piano a galla e resta lì
 					velocity.y = move_toward(velocity.y, -42.0, 80.0 * delta)
+				if tipo == "arpia" and _t_stato < 0.9:
+					sprite.self_modulate = Color.WHITE.lerp(Color(0.35, 0.32, 0.36), _t_stato / 0.9)   # si scurisce, poi cenere
 				if tipo == "arpia" and _t_stato >= 0.9 and _t_stato - delta < 0.9:
 					# L'arpia caduta si sfalda in cenere e piume (guida di stile: i nemici si dissolvono).
 					Effetti.cenere(get_parent(), global_position + Vector2(0, -6), 28)
@@ -3845,7 +3847,7 @@ func _bagliore_testa(k: float) -> void:
 const ARPIA_SOPRA := 92.0        # quanto sta sopra il centro di chi gioca mentre gira
 const ARPIA_LATO := 84.0         # quanto sta di lato
 const ARPIA_RISALITA := 70.0     # velocità della risalita dopo la picchiata: lenta, scoperta
-const ARPIA_ARTIGLI_LATO := 30.0   # da che distanza di lato graffia (non entra nel corpo di chi gioca)
+const ARPIA_ARTIGLI_LATO := 38.0   # da che distanza di lato graffia (non entra nel corpo di chi gioca)
 const ARPIA_OCCHI := Vector2(18, -6)   # dove stanno gli occhi nel foglio (che guarda a destra), dal centro del corpo
 var _picchiate_di_fila := 0
 var _t_piume := 0.0
