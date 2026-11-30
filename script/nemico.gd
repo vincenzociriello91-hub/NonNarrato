@@ -1321,8 +1321,11 @@ func _attacca(g: Giocatore) -> void:
 	if tipo in ["granchio", "tentacolo", "testa_idra"]:
 		# Chele alzate (o tentacolo e collo che si tirano indietro): si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
 		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
-		var rosso := Color(2.3, 0.7, 0.72) if tipo == "testa_idra" else Color(1.75, 0.82, 0.82)   # il collo grigio-verde ne chiede di più
+		var rosso := Color(1.3, 0.86, 0.86) if tipo == "testa_idra" else Color(1.75, 0.82, 0.82)
 		sprite.self_modulate = Color.WHITE.lerp(rosso, carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
+		if tipo == "testa_idra":
+			# L'idra non diventa un palo rosso: si accende la testa (bagliore cremisi dove sta la testa nel foglio).
+			_bagliore_testa(carica_k if _t_stato < float(tempi[1]) else 0.0)
 		if _t_stato >= float(tempi[1]) and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
 			# Le chele calano: polvere e schegge di pietra dove battono (l'impatto si vede anche se va a vuoto).
 			Effetti.scoppio(get_parent(), global_position + Vector2(verso * 30.0, -2.0), Color(0.72, 0.68, 0.62, 0.85), 10, 70.0, 0.4,
@@ -3511,7 +3514,7 @@ func _prepara_figura() -> void:
 			var punti := PackedVector2Array()
 			for i in 14:
 				var a := TAU * float(i) / 14.0
-				punti.append(Vector2(cos(a) * 15.0 * (0.85 + 0.15 * sin(a * 3.0)), sin(a) * 4.0 + 1.0))
+				punti.append(Vector2(cos(a) * 21.0 * (0.85 + 0.15 * sin(a * 3.0)), sin(a) * 5.0 + 1.0))
 			buco.polygon = punti
 			buco.color = Color(0.06, 0.05, 0.07)
 			buco.z_index = -1
@@ -3529,14 +3532,29 @@ func _prepara_figura() -> void:
 			var schegge := Node2D.new()
 			schegge.z_index = 1   # davanti alla base del tentacolo
 			for k in 7:
-				var x := -16.0 + k * 5.3 + caso.randf_range(-1.5, 1.5)
+				var x := -22.0 + k * 7.0 + caso.randf_range(-1.5, 1.5)
 				var h := caso.randf_range(2.0, 5.0)
 				var w := caso.randf_range(3.5, 6.0)
 				var pietra := Polygon2D.new()
 				pietra.polygon = PackedVector2Array([Vector2(x, 3), Vector2(x + w * 0.2, 3 - h), Vector2(x + w * 0.8, 3 - h - caso.randf_range(-1.0, 1.0)), Vector2(x + w, 3)])
-				pietra.color = Color(0.36, 0.34, 0.38).darkened(caso.randf_range(0.0, 0.3))
+				pietra.color = Color(0.46, 0.44, 0.5).darkened(caso.randf_range(0.0, 0.25))
 				schegge.add_child(pietra)
 			add_child(schegge)
+			# Crepe nella lastra attorno al buco: si vede che sotto c'è qualcosa anche quando il tentacolo è dentro.
+			var crepe := Node2D.new()
+			crepe.z_index = -1
+			crepe.show_behind_parent = true
+			for k in 5:
+				var linea := Line2D.new()
+				linea.width = 1.2
+				linea.default_color = Color(0.08, 0.07, 0.09)
+				var dir := -1.0 if k % 2 == 0 else 1.0
+				var x0 := dir * caso.randf_range(18.0, 22.0)
+				linea.add_point(Vector2(x0, caso.randf_range(-1.0, 2.0)))
+				linea.add_point(Vector2(x0 + dir * caso.randf_range(6.0, 10.0), caso.randf_range(-2.0, 3.0)))
+				linea.add_point(Vector2(x0 + dir * caso.randf_range(12.0, 18.0), caso.randf_range(-1.0, 3.0)))
+				crepe.add_child(linea)
+			add_child(crepe)
 
 
 func _crea_pezzi() -> void:
@@ -3609,9 +3627,16 @@ func _capo(delta: float) -> void:
 			_moncone(i, true)
 			var manca: float = RICRESCITA_IDRA - (_t_figura - float(_morte_pezzo[i]))
 			var ferita := (_monconi[i] as Node).get_node("Ferita") as Polygon2D
-			if _ricresciuti[i] == 0 and manca < 1.6:
-				# Sta per ricrescere: la ferita pulsa di cremisi (il segnale: tagliala un'altra volta o allontanati).
-				ferita.color = Color(0.62, 0.12, 0.16).lerp(Color(1.0, 0.3, 0.32), absf(sin(_t_figura * 9.0)))
+			var luce_m := (_monconi[i] as Node).get_node("Luce") as PointLight2D
+			if _ricresciuti[i] == 0 and manca < 2.0:
+				# Sta per ricrescere: la ferita pulsa forte di cremisi e gocciola (il segnale: è ora di allontanarsi).
+				var battito := absf(sin(_t_figura * 6.0))
+				ferita.color = Color(0.5, 0.08, 0.12).lerp(Color(1.0, 0.32, 0.34), battito)
+				luce_m.energy = 1.2 * battito
+				(_monconi[i] as Node2D).scale = Vector2.ONE * (1.0 + 0.12 * battito)
+				if Engine.get_physics_frames() % 20 == 0:
+					Effetti.scoppio(get_parent(), (_monconi[i] as Node2D).global_position + Vector2(0, -18), Color(0.7, 0.12, 0.16, 0.9),
+							3, 30.0, 0.5, 260.0, false, 1.2, Vector2.UP, 40.0)
 			if _ricresciuti[i] == 0 and manca <= 0.0:
 				_ricresciuti[i] = 1
 				_moncone(i, false)
@@ -3686,7 +3711,8 @@ func _muori_pezzo() -> void:
 
 
 func _moncone(i: int, mostra: bool) -> void:
-	# Idra: al posto della testa tagliata un moncone con la ferita cremisi, che pulsa prima della ricrescita.
+	# Idra: al posto della testa tagliata il moncone del collo (stesso tono, contorno scuro) con la carne aperta cremisi,
+	# che pulsa forte e gocciola prima della ricrescita.
 	if not mostra:
 		if _monconi.has(i):
 			(_monconi[i] as Node).queue_free()
@@ -3695,16 +3721,47 @@ func _moncone(i: int, mostra: bool) -> void:
 	if _monconi.has(i):
 		return
 	var m := Node2D.new()
+	var forma := PackedVector2Array([Vector2(-8, 2), Vector2(-6, -8), Vector2(-5, -14), Vector2(-2, -12), Vector2(0, -16),
+			Vector2(3, -12), Vector2(5, -15), Vector2(6, -8), Vector2(8, 2)])
+	var contorno := Polygon2D.new()
+	var piu_grande := PackedVector2Array()
+	for p: Vector2 in forma:
+		piu_grande.append(p * 1.18 + Vector2(0, 0.5))
+	contorno.polygon = piu_grande
+	contorno.color = Color(0.05, 0.05, 0.05)
 	var base := Polygon2D.new()
-	base.polygon = PackedVector2Array([Vector2(-7, 0), Vector2(-6, -10), Vector2(-3, -14), Vector2(3, -13), Vector2(6, -9), Vector2(7, 0)])
-	base.color = Color(0.36, 0.4, 0.32)
+	base.polygon = forma
+	base.color = Color(0.11, 0.12, 0.11)   # colori dello schermo (senza luci): sotto la sua luce rossa diventava un blocco chiaro
+	m.material = Catena.materiale()
+	for n: CanvasItem in [contorno, base]:
+		n.use_parent_material = true
 	var ferita := Polygon2D.new()
-	ferita.polygon = PackedVector2Array([Vector2(-5, -11), Vector2(-2, -15), Vector2(3, -14), Vector2(5, -10), Vector2(0, -9)])
+	ferita.polygon = PackedVector2Array([Vector2(-5, -11), Vector2(-4, -14), Vector2(-2, -12), Vector2(0, -16), Vector2(3, -12),
+			Vector2(5, -15), Vector2(5, -10), Vector2(0, -8)])
 	ferita.color = Color(0.62, 0.12, 0.16)
 	ferita.name = "Ferita"
+	ferita.use_parent_material = true
+	var luce := Effetti.luce(Color(0.95, 0.18, 0.22), 22.0, 0.0, 10.0)
+	luce.name = "Luce"
+	luce.position = Vector2(0, -12)
+	m.add_child(contorno)
 	m.add_child(base)
 	m.add_child(ferita)
+	m.add_child(luce)
 	m.position = (PEZZI_FIGURA[tipo][i][1] as Vector2)
 	m.z_index = 1
 	add_child(m)
 	_monconi[i] = m
+
+
+const TESTA_IDRA := Vector2(-13, -58)   # dove sta la testa nella posa da fermo (foglio collo_idra, che guarda a sinistra)
+var _luce_testa: PointLight2D
+
+
+func _bagliore_testa(k: float) -> void:
+	if _luce_testa == null:
+		_luce_testa = Effetti.luce(Color(0.95, 0.18, 0.22), 26.0, 0.0, 12.0)
+		add_child(_luce_testa)
+	# Il foglio guarda a sinistra quando sprite.flip_h è falso: la testa sta dalla parte del verso.
+	_luce_testa.position = Vector2(-TESTA_IDRA.x * float(verso), TESTA_IDRA.y)
+	_luce_testa.energy = 2.2 * k
