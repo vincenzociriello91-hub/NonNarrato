@@ -122,6 +122,10 @@ func _ready() -> void:
 	add_child(titolo)
 	dialogo = Dialogo.new()
 	add_child(dialogo)
+	Lingua.applica()   # riga 45b
+	Impostazioni.cambiata.connect(func(chiave: String) -> void:
+		if chiave == "gioco/lingua":
+			Lingua.applica())
 	hud.add_child(Consigli.new())   # riga 44
 	if Partita.esiste():
 		sogno = int(Partita.dati.get("sogno", 1))

@@ -270,6 +270,12 @@ const PULSANTI := [
 ]
 
 var _centri := {}
+# Riga 45b: tasti a schermo spostati e ingranditi uno per uno da chi gioca (user://tasti.cfg).
+const FILE_TASTI := "user://tasti.cfg"
+var disposizione := {}           # azione -> {"sposta": Vector2 (in unità della grandezza dei tasti), "scala": float}
+var modifica := false
+var _scelto := ""
+var _pannello_modifica: Control
 var _coperti := 0
 var _stanza: Stanza
 var _sogno := 1
@@ -299,6 +305,7 @@ var _avviso_messaggio: Tween
 func _ready() -> void:
 	layer = 10
 	add_to_group("hud")  # i nemici ci scrivono le loro frasi
+	_carica_disposizione()   # riga 45b
 	_radice = Control.new()
 	_radice.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_radice.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -548,6 +555,11 @@ func _disponi() -> void:
 			if azione != "pausa":
 				var p: Vector2 = posti[azione]
 				posti[azione] = Vector2(m[0] + (bx - p.x), p.y)
+	for azione: String in disposizione:   # riga 45b: come li ha messi chi gioca, sempre dentro lo schermo
+		if posti.has(azione):
+			var d: Dictionary = disposizione[azione]
+			var p2: Vector2 = posti[azione] + (d.get("sposta", Vector2.ZERO) as Vector2) * k
+			posti[azione] = Vector2(clampf(p2.x, m[0] + 40.0, area.x - m[2] - 40.0), clampf(p2.y, m[1] + 40.0, area.y - m[3] - 40.0))
 	# In alto a destra, sotto il tasto di pausa e sopra i tasti a schermo: non coprono mai il personaggio né il messaggio.
 	# Anche per chi è mancino: lì a destra c'è solo la leva, più in basso.
 	var larghe := maxf(260.0, area.x * 0.22)   # basta per le didascalie più lunghe; il resto va al messaggio
@@ -570,14 +582,112 @@ func _disponi() -> void:
 	for azione: String in _pulsanti:
 		var voce: Dictionary = _pulsanti[azione]
 		var nodo: TouchScreenButton = voce["nodo"]
-		var raggio: float = float(voce["raggio"]) * (1.0 if azione == "pausa" else k)
+		var raggio: float = float(voce["raggio"]) * (1.0 if azione == "pausa" else k) \
+				* float((disposizione.get(azione, {}) as Dictionary).get("scala", 1.0))
 		nodo.scale = Vector2.ONE * (raggio / 64.0)
 		nodo.position = (posti[azione] as Vector2) - Vector2(64, 64) * nodo.scale
 	_aggiorna_touch()
 
 
 func _aggiorna_touch() -> void:
-	_touch.visible = Controlli.touch and not _pausa
+	_touch.visible = (Controlli.touch and not _pausa) or modifica
+
+
+func _carica_disposizione() -> void:
+	var cfg := ConfigFile.new()
+	if Salvataggio.leggi_cfg(cfg, FILE_TASTI) == OK:
+		disposizione = cfg.get_value("tasti", "disposizione", {})
+
+
+func _salva_disposizione() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("tasti", "disposizione", disposizione)
+	Salvataggio.scrivi_cfg(cfg, FILE_TASTI)
+
+
+func sposta_tasto(azione: String, di: Vector2) -> void:
+	var d: Dictionary = disposizione.get(azione, {"sposta": Vector2.ZERO, "scala": 1.0})
+	d["sposta"] = (d.get("sposta", Vector2.ZERO) as Vector2) + di / Dispositivo.scala_touch()
+	disposizione[azione] = d
+	_disponi()
+
+
+func scala_tasto(azione: String, fattore: float) -> void:
+	var d: Dictionary = disposizione.get(azione, {"sposta": Vector2.ZERO, "scala": 1.0})
+	d["scala"] = clampf(float(d.get("scala", 1.0)) * fattore, 0.6, 1.8)
+	disposizione[azione] = d
+	_disponi()
+
+
+func ripristina_tasti() -> void:
+	disposizione = {}
+	_salva_disposizione()
+	_disponi()
+
+
+func raggio_tasto(azione: String) -> float:
+	return 64.0 * ((_pulsanti[azione]["nodo"] as TouchScreenButton).scale.x) if _pulsanti.has(azione) else 0.0
+
+
+func modifica_tasti(si: bool) -> void:
+	# Riga 45b: modo per spostare (trascinando) e ingrandire (+ e −) i tasti a schermo, uno per uno.
+	modifica = si
+	_scelto = ""
+	if _pannello_modifica == null:
+		_pannello_modifica = VBoxContainer.new()
+		_pannello_modifica.process_mode = Node.PROCESS_MODE_ALWAYS
+		_pannello_modifica.position = Vector2(40, 120)
+		var spiega := Label.new()
+		spiega.text = "Trascina un tasto per spostarlo; + e − ingrandiscono quello scelto."
+		spiega.add_theme_font_size_override("font_size", 20)
+		_pannello_modifica.add_child(spiega)
+		for voce: Array in [["+", func() -> void: _scala_scelto(1.1)], ["−", func() -> void: _scala_scelto(1.0 / 1.1)],
+				["Ripristina", ripristina_tasti], ["Fatto", func() -> void:
+					modifica_tasti(false)
+					var p := get_tree().current_scene
+					if p != null and "menu" in p:
+						(p.get("menu") as Node).call("apri")]]:
+			var b := Button.new()
+			b.text = String(voce[0])
+			b.custom_minimum_size = Vector2(160, 48)
+			b.pressed.connect(voce[1])
+			_pannello_modifica.add_child(b)
+		add_child(_pannello_modifica)
+	_pannello_modifica.visible = si
+	process_mode = Node.PROCESS_MODE_ALWAYS if si else Node.PROCESS_MODE_INHERIT
+	if not si:
+		_salva_disposizione()
+	_aggiorna_touch()
+
+
+func _scala_scelto(fattore: float) -> void:
+	if _scelto != "":
+		scala_tasto(_scelto, fattore)
+
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if not modifica:
+		return
+	var punto := Vector2.INF
+	if evento is InputEventScreenTouch and (evento as InputEventScreenTouch).pressed:
+		punto = (evento as InputEventScreenTouch).position
+	elif evento is InputEventMouseButton and (evento as InputEventMouseButton).pressed:
+		punto = (evento as InputEventMouseButton).position
+	if punto != Vector2.INF:
+		_scelto = ""
+		var migliore := 90.0
+		for azione: String in _centri:
+			var dd := (_centri[azione] as Vector2).distance_to(punto)
+			if dd < migliore:
+				migliore = dd
+				_scelto = azione
+		return
+	if _scelto == "":
+		return
+	if evento is InputEventScreenDrag:
+		sposta_tasto(_scelto, (evento as InputEventScreenDrag).relative)
+	elif evento is InputEventMouseMotion and ((evento as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+		sposta_tasto(_scelto, (evento as InputEventMouseMotion).relative)
 
 
 func misure(tela: Vector2i, scala: float) -> void:

@@ -90,6 +90,7 @@ func _costruisci() -> void:
 	_descrizione.add_theme_color_override("font_color", Color(0.7, 0.66, 0.8))
 	_colonna.add_child(_descrizione)
 	tasti["nuovo"] = _tasto("Nuovo sogno", _chiedi_nuovo)
+	tasti["posto"] = _tasto("", _cambia_posto)   # riga 45b: tre posti di salvataggio
 	tasti["impostazioni"] = _tasto("Impostazioni", impostazioni)
 	tasti["bot"] = _tasto("Fai giocare il bot", bot)
 	tasti["esci"] = _tasto("Esci", esci)
@@ -188,7 +189,17 @@ func _costruisci_conferma() -> void:
 	tasti["conferma_no"] = no
 
 
+func _cambia_posto() -> void:
+	Salvataggio.cambia_posto(Salvataggio.posto() % Salvataggio.POSTI + 1)
+	mostra()
+
+
+func _testo_posto() -> String:
+	return "%s %d di %d" % [tr("Posto di salvataggio"), Salvataggio.posto(), Salvataggio.POSTI]
+
+
 func mostra() -> void:
+	tasti["posto"].text = _testo_posto()
 	var c_e := Partita.esiste()
 	tasti["continua"].visible = c_e
 	_descrizione.visible = c_e

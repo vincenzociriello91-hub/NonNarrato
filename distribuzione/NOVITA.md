@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Tasti dove vuoi, tre posti, inglese
+
+- **Sposta e ingrandisci i tasti a schermo** uno per uno (menu, scheda Gioco).
+- **Tre posti di salvataggio** dalla schermata iniziale.
+- **English**: menu, titolo, tasti e introduzione si possono avere in inglese (menu, scheda Gioco, "Lingua").
+
 ## 0.1 — Tasti tuoi, traguardi, licenze
 
 - **Riassegna i comandi** (menu, scheda Gioco, "Tasti e pulsanti"), per tastiera e controller; "Tasti predefiniti"

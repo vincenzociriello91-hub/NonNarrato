@@ -220,6 +220,12 @@ func _costruisci_licenze(p: VBoxContainer) -> void:
 	_nota(p, ", ".join(nomi) + ".\nI testi completi delle loro licenze sono nel motore (Engine.get_license_info).")
 
 
+func _sposta_tasti() -> void:
+	# Riga 45b: si chiude il menu e i tasti a schermo si trascinano e si ingrandiscono; "Fatto" riapre il menu.
+	chiudi()
+	get_tree().call_group("hud", "modifica_tasti", true)
+
+
 var _ascolto := ""
 var _tasti_comandi := {}
 
@@ -312,6 +318,8 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 			"Quanto bisogna spingere la leva prima che il personaggio si muova.")
 	_interruttore(p, "Vibrazione", "controlli/vibrazione")
 	_cursore(p, "Forza della vibrazione", "controlli/forza_vibrazione", 0.2, 1.0, 0.1, "%d%%", false, 100.0)
+	_scelta(p, "Lingua", "gioco/lingua", Lingua.LINGUE)   # riga 45b
+	_pulsante(p, "Sposta i tasti a schermo", _sposta_tasti)
 	_sezione_tasti(p)   # riga 45
 	_sezione(p, "Interfaccia")
 	_cursore(p, "Grandezza di vita e munizioni", "gioco/dimensione_hud", 0.7, 1.4, 0.05, "×%.2f", true)

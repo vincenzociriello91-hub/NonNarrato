@@ -17,6 +17,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	percorso = Salvataggio.nel_posto("partita.cfg")   # riga 45b: il posto scelto
 	carica()
 
 

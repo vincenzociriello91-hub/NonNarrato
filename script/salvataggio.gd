@@ -95,3 +95,41 @@ static func da_pacchetto(p: Dictionary, cartella: String = "user://") -> bool:
 
 static func invia_al_cloud(_p: Dictionary) -> bool:
 	return false   # punto d'aggancio: nessun server (tutto offline)
+
+
+# ------------------------------------------------------------------ posti di salvataggio (riga 45b)
+# Tre posti: in ognuno il sogno in corso (partita) e la crescita (livelli, abilità, oggetti trovati, sigilli). La memoria
+# dei nemici resta una sola per tutti (regola di Vincenzo: una sola memoria, mai cancellata); aspetto e impostazioni
+# sono del telefono. Il posto 1 usa i file di sempre (i salvataggi di prima restano lì).
+
+const POSTI := 3
+const FILE_POSTO := "user://posto.cfg"
+static var _posto := 0
+
+
+static func posto() -> int:
+	if _posto == 0:
+		var cfg := ConfigFile.new()
+		_posto = clampi(int(cfg.get_value("posto", "attuale", 1)) if cfg.load(FILE_POSTO) == OK else 1, 1, POSTI)
+	return _posto
+
+
+static func nel_posto(nome: String, numero: int = 0) -> String:
+	var n := numero if numero > 0 else posto()
+	if n == 1:
+		return "user://" + nome
+	DirAccess.make_dir_recursive_absolute("user://posto_%d" % n)
+	return "user://posto_%d/%s" % [n, nome]
+
+
+static func cambia_posto(numero: int) -> void:
+	_posto = clampi(numero, 1, POSTI)
+	var cfg := ConfigFile.new()
+	cfg.set_value("posto", "attuale", _posto)
+	cfg.save(FILE_POSTO)
+	Partita.percorso = nel_posto("partita.cfg")
+	Partita.carica()
+	Crescita.percorso = nel_posto("crescita.cfg")
+	Crescita.ripristina_stato({})
+	Crescita._caricata = false
+	Crescita.carica()

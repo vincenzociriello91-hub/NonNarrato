@@ -2260,6 +2260,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_schermate()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
+	await _prova_rifiniture()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -7081,3 +7082,50 @@ func _prova_comandi_e_traguardi() -> void:
 	Memoria.ripristina_stato(memoria_vera)
 	_verifica("comandi: licenze e crediti nel gioco; traguardi dalla memoria (non segnati nelle prove) e statistiche",
 			licenze and vale and nessuno_in_prova and stat, Traguardi.statistiche())
+
+
+func _prova_rifiniture() -> void:
+	# Riga 45b: tasti a schermo spostati e ingranditi (e rimessi), tre posti di salvataggio separati, l'inglese.
+	var hud: Hud = _principale.hud
+	var prima: Dictionary = hud.disposizione.duplicate(true)
+	hud.ripristina_tasti()
+	var c0 := hud.centro_tasto("salta")
+	var r0 := hud.raggio_tasto("salta")
+	hud.sposta_tasto("salta", Vector2(-60, -30))
+	hud.scala_tasto("salta", 1.3)
+	var spostato := hud.centro_tasto("salta").distance_to(c0) > 20.0 and hud.raggio_tasto("salta") > r0 * 1.2
+	hud.modifica_tasti(true)
+	await _fotogrammi(4)
+	await _scatta("tasti_in_modifica")
+	var modo := hud.modifica
+	hud.modifica_tasti(false)
+	hud.ripristina_tasti()
+	var rimesso := hud.centro_tasto("salta").distance_to(c0) < 1.0 and is_equal_approx(hud.raggio_tasto("salta"), r0)
+	hud.disposizione = prima
+	hud.call("_salva_disposizione")
+	hud.call("_disponi")
+	_verifica("rifiniture: i tasti a schermo si spostano e si ingrandiscono uno per uno, poi tornano al loro posto",
+			spostato and modo and rimesso, "spostato %s, modo %s, rimesso %s" % [spostato, modo, rimesso])
+	var posto_vero := Salvataggio.posto()
+	var partita_vera := Partita.percorso
+	var crescita_vera := Crescita.percorso
+	var dati_crescita := Crescita.stato()
+	var p2 := Salvataggio.nel_posto("partita.cfg", 2)
+	var separati := Salvataggio.nel_posto("partita.cfg", 1) == "user://partita.cfg" and p2 == "user://posto_2/partita.cfg"
+	_verifica("rifiniture: tre posti di salvataggio (il primo usa i file di sempre)", separati and Salvataggio.POSTI == 3, p2)
+	Partita.percorso = partita_vera
+	Crescita.percorso = crescita_vera
+	Crescita.ripristina_stato(dati_crescita)
+	var it := tr("Riprendi")
+	TranslationServer.set_locale("en")
+	Lingua.carica()
+	var en := tr("Riprendi")
+	var menu: Menu = _principale.menu
+	menu.apri()
+	await _fotogrammi(4)
+	await _scatta("menu_in_inglese")
+	menu.chiudi()
+	Lingua.applica()
+	_verifica("rifiniture: le scritte cambiano lingua (inglese da dati/lingue/en.json), in italiano restano italiane", en == "Resume"
+			and it == "Riprendi" and tr("Riprendi") == "Riprendi",
+			"%s / %s" % [it, en])

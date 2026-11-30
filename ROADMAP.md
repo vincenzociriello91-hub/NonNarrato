@@ -424,15 +424,18 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    colpire, rotolare, afferrare quando c'è qualcosa, la fiasca quando serve, tirare), scritto per tastiera, controller o
    tocco, che sparisce quando la mossa è stata usata e non torna. Interruttore nel menu (Gioco): riacceso, ricominciano.
    L'introduzione della storia è della riga 35.
-45. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
+45. [x] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
     rete, lingua inglese, licenze e riconoscimenti dentro il gioco.
    A tappe (scelta di Claude). 45a fatta nella 0.1.107: comandi riassegnabili per tastiera e controller (menu, Gioco,
    "Tasti e pulsanti": si tocca l'azione e si preme il tasto nuovo; un tasto già usato si scambia; "Tasti
    predefiniti"), salvati in `user://comandi.cfg`; la fiasca sul controller passa a Back (sulla croce su beveva anche
    arrampicandosi). Licenze e crediti nel gioco (tasto "Licenze e crediti": licenza MIT di Godot, componenti di terze
    parti, crediti dei pacchetti CC0). Statistiche e dieci traguardi senza rete (`Traguardi`, nella pagina "Mappa e
-   diario"; un messaggio quando se ne raggiunge uno). 45b: tasti a schermo spostabili, più posti di salvataggio,
-   lingua inglese.
+   diario"; un messaggio quando se ne raggiunge uno). 45b fatta nella 0.1.108: tasti a schermo che si trascinano e
+   si ingrandiscono uno per uno (menu, "Sposta i tasti a schermo"; "Ripristina"), tre posti di salvataggio (tasto
+   nella schermata iniziale: sogno e crescita per posto; la memoria dei nemici resta una sola), lingua inglese
+   (`dati/lingue/en.json`: menu, titolo, tasti, introduzione; il motore traduce da solo le scritte uguali; i testi
+   composti restano in italiano finché non si aggiungono al file).
 46. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.

@@ -1669,3 +1669,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Traguardi` (`script/traguardi.gd`, statica, `user://traguardi.cfg`): `ELENCO`, `vale(id)` (da Memoria e Crescita),
   `controlla()` (Principale ogni 180 fotogrammi; col bot e nelle prove niente), `statistiche()`, `elenco_testo()`.
   Prova `_prova_comandi_e_traguardi`.
+
+## Tasti spostabili, posti di salvataggio, lingue (0.1.108, riga 45b, fase 14.7)
+
+- `Hud.disposizione` (`user://tasti.cfg`: azione -> sposta, scala), `sposta_tasto`, `scala_tasto`, `ripristina_tasti`,
+  `raggio_tasto`, `modifica_tasti(si)` (trascina e +/−; "Fatto" riapre il menu); `_disponi` le applica.
+- `Salvataggio.posto()`, `nel_posto(nome, numero)` (posto 1 = file di sempre, altri in `user://posto_N/`),
+  `cambia_posto(n)` (Partita e Crescita); tasto nella schermata iniziale. La memoria dei nemici è una sola.
+- `Lingua` (`script/lingua.gd`): `dati/lingue/<codice>.json` (chiave = scritta italiana esatta) in un `Translation`;
+  `gioco/lingua`. Una scritta nuova da tradurre = una riga nel file. Prova `_prova_rifiniture`.

@@ -81,6 +81,8 @@ static func carica() -> void:
 	if _caricata:
 		return
 	_caricata = true
+	if percorso == PERCORSO:
+		percorso = Salvataggio.nel_posto("crescita.cfg")   # riga 45b: il posto scelto (posto 1 = il file di sempre)
 	var cfg := ConfigFile.new()
 	if Salvataggio.leggi_cfg(cfg, percorso) != OK:
 		return
