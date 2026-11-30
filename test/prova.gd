@@ -2251,6 +2251,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_dialoghi(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
+	await _prova_boss(g)
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -6541,3 +6542,62 @@ func _prova_percorso() -> void:
 	_principale.call("_al_primo_livello")
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
+
+
+func _prova_boss(g: Giocatore) -> void:
+	# Riga 37: boss come dati, sottotitolo (virtù fatta vizio), fasi, preparazione alle abitudini, alleati, ricompensa
+	# e sigillo.
+	var st: Stanza = _principale.stanza
+	var dati_ok := Boss.e_boss("penitenza") and Boss.sottotitolo("penitenza") == "la Fede fatta Fanatismo" \
+			and Boss.fase_per(1.0, [0.5]) == 1 and Boss.fase_per(0.5, [0.5]) == 2 and Boss.fase_per(0.2, [0.66, 0.33]) == 3
+	_verifica("boss: voci nei dati, virtù fatta vizio, fasi per soglie di vita", dati_ok, Boss.sottotitolo("penitenza"))
+	var abitudini_vere: Dictionary = Memoria.abitudini.duplicate()
+	var crescita_vera := Crescita.stato()
+	Memoria.abitudini["tiri"] = 100.0
+	await _sposta(Vector2(500, Stanza.PAVIMENTO), 1)
+	var p := st.chiama_penitenza()
+	await _fotogrammi(10)
+	await _scatta("boss_preparato")
+	var preparato := p.contromisura == "para_tiri"
+	p.set_physics_process(false)
+	var parate0 := Rapporto.contatore("parate_del_boss")
+	for i in 30:
+		p.vita = p._vita_massima
+		p.subisci(1, g.global_position, 0.0, "tiro")
+	p.vita = p._vita_massima
+	await _fotogrammi(2)
+	var parate := Rapporto.contatore("parate_del_boss") - parate0
+	var evocati0 := 0
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).evocato:
+			evocati0 += 1
+	p.subisci(p.vita - p._vita_massima / 2, g.global_position, 0.0, "mischia", {"rompe": true})
+	await _fotogrammi(6)
+	var evocati := -evocati0
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).evocato:
+			evocati += 1
+	await _scatta("boss_alleati")
+	_verifica("boss: si prepara alle tue abitudini (para parte dei tiri) e nella seconda fase chiama gli alleati",
+			preparato and parate > 5 and parate < 25 and evocati == 2 and p.fase_boss == 2,
+			"contromisura %s, parate %d su 30, alleati %d, fase %d" % [p.contromisura, parate, evocati, p.fase_boss])
+	var pozioni0 := get_tree().get_nodes_in_group("raccoglibili").size()
+	p.subisci(99, g.global_position, 0.0, "mischia", {"rompe": true})
+	await _fotogrammi(10)
+	var grandi := p.bottino_lasciato.filter(func(v: Dictionary) -> bool: return v.get("taglia", "") == "grande").size()
+	var sigillo := Crescita.sigilli.has("penitenza")
+	var lasciato := get_tree().get_nodes_in_group("raccoglibili").size() > pozioni0
+	_verifica("boss: battuto lascia pozioni grandi ed essenza e spezza il suo sigillo", grandi >= 1 and sigillo and lasciato,
+			"grandi %d, sigillo %s" % [grandi, sigillo])
+	# Pulizia: alleati, pozioni ed essenza lasciati qui non devono toccare le prove dopo.
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).evocato and is_instance_valid(n):
+			n.remove_from_group("nemici")
+			n.queue_free()
+	for r: Node in get_tree().get_nodes_in_group("raccoglibili"):
+		if (r as Node2D).global_position.distance_to(p.global_position) < 300.0:
+			r.queue_free()
+	Memoria.abitudini = abitudini_vere
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	await _fotogrammi(4)

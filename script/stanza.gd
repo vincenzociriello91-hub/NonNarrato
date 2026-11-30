@@ -565,7 +565,10 @@ func chiama_penitenza() -> Nemico:
 	n.call_deferred("_cambia", Nemico.Stato.INSEGUE)
 	Effetti.scoppio(self, POSTO_PENITENZA + Vector2(0, -30), Color(1.0, 0.85, 0.55, 0.8), 30, 80.0, 1.0, -30.0)
 	Suoni.suona("tamburo", POSTO_PENITENZA, 0.0, 0.6)
-	get_tree().call_group("hud", "messaggio", "La Penitenza: una leggenda che non è mai finita.", 3.0)
+	var preparata := ""
+	if n.contromisura != "":
+		preparata = "\nConosce le tue abitudini: %s." % String(Boss.SPIEGA.get(n.contromisura, ""))
+	get_tree().call_group("hud", "messaggio", "La Penitenza: una leggenda che non è mai finita.%s" % preparata, 3.5)
 	Rapporto.conta("mid_boss")
 	return n
 

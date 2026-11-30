@@ -1581,3 +1581,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `passa_livello()`, `_al_primo_livello()` (morte e nuovo sogno; non tocca il `livello_attivo` messo da bot e prove).
 - `Partita.VERSIONE` 2 (mondo, livello, seme), `converti(dati, versione)`: un formato nuovo = un passo lì, mai scartare.
   Prova `_prova_percorso`.
+
+## Sistema dei boss (0.1.99, riga 37, fase 9.2)
+
+- `Boss` (`script/boss.gd`, statica, `dati/boss.json`): `e_boss(tipo)`, `dati`, `nome`, `sottotitolo` (virtù fatta
+  vizio, sotto la barra), `fase_per(frazione, soglie)`, `contromisura(abitudine)` (`CONTROMISURE`, `SPIEGA`).
+- `Nemico`: `_prepara_boss()` (in `_ready`: barra e `contromisura` da `Memoria.abitudine_principale()`; "lunga_portata"
+  allunga la portata, "para_tiri" e "guardia" parano in `subisci`), `_boss_dopo_colpo()` (fasi dalle soglie; alla seconda
+  `_chiama_alleati()`; col giuramento si inginocchia, senza diventa più rapido), `_ricompensa_boss()` (pozioni della
+  voce, essenza, `Crescita.trova_oggetto`, `Crescita.prendi_sigillo`). `Hud.barra_boss(nome, frazione, sottotitolo)`.
+- Un boss nuovo = voce in `dati/boss.json` + tipo in `Nemico.TIPI` + foglio + scheda in `dati/mosse_nemici.json`.
+  Prova `_prova_boss`.

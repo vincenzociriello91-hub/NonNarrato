@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — I boss si preparano
+
+- **La Penitenza conosce le tue abitudini**: se tiri spesso para metà dei tuoi tiri, se rotoli colpisce più lontano,
+  se attacchi per primo para da vicino. Te lo dice quando arriva.
+- **Seconda fase**: chiama due fedeli. Sotto la barra si legge cosa era: la Fede fatta Fanatismo.
+- **Ricompensa**: pozioni grandi, essenza, un oggetto nuovo che resta, e un sigillo che si spezza per sempre.
+
 ## 0.1 — Livelli in fila
 
 - **Un varco di luce** si apre quando il sogno si quieta: attraversalo (Afferra) per scendere nelle gallerie sepolte.

@@ -720,10 +720,12 @@ func didascalie_visibili() -> int:
 
 var _barra_boss: Control
 var boss_nome := ""
+var boss_sottotitolo := ""   # riga 37: la virtù fatta vizio, accanto al nome
 var boss_vita := -1.0
 
 
-func barra_boss(nome_boss: String, frazione: float) -> void:
+func barra_boss(nome_boss: String, frazione: float, sottotitolo: String = "") -> void:
+	boss_sottotitolo = sottotitolo
 	# Riga 32: nome e vita del mid boss, in basso al centro (frazione < 0 = nascosta).
 	boss_nome = nome_boss if frazione >= 0.0 else ""
 	boss_vita = frazione
@@ -751,6 +753,11 @@ func _disegna_barra_boss() -> void:
 	var dim := roundi(18.0 * k)
 	var w := font.get_string_size(boss_nome, HORIZONTAL_ALIGNMENT_LEFT, -1, dim).x
 	_barra_boss.draw_string(font, Vector2((area.x - w) * 0.5, y - 8.0 * k), boss_nome, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, TESTO)
+	if boss_sottotitolo != "":
+		var dim2 := roundi(13.0 * k)
+		var w2 := font.get_string_size(boss_sottotitolo, HORIZONTAL_ALIGNMENT_LEFT, -1, dim2).x
+		_barra_boss.draw_string(font, Vector2((area.x - w2) * 0.5, y + alto + 16.0 * k), boss_sottotitolo, HORIZONTAL_ALIGNMENT_LEFT, -1, dim2,
+				Color(TESTO, 0.7))
 
 
 func messaggio(testo: String, durata: float, storia: bool = false) -> void:

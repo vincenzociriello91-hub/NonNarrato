@@ -371,7 +371,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    memoria dei nemici segue. Salvataggio a metà mondo (si riprende dal livello raggiunto, stesso seme). Salvataggi
    delle versioni vecchie convertiti (`Partita.converti`) invece che scartati. Morendo si ricomincia dal primo livello.
    Il mid boss alla fine di ogni livello e il boss del mondo come porte vengono con la riga 37.
-37. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
+37. [x] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
+   Fatta nella 0.1.99: `Boss` (`dati/boss.json`): ogni boss è una voce (nome, grado mid o boss, virtù e vizio, soglie
+   di vita delle fasi, giuramento, preparazione, alleati, ricompensa, sigillo). La Penitenza è la prima voce: barra col
+   nome e sotto "la Fede fatta Fanatismo"; si prepara alla tua abitudine principale (tiri: para metà dei tiri; rotoli,
+   scatti o salti: colpisce più lontano; attacchi o colpi caricati: para un colpo su tre da vicino) e lo dice quando
+   arriva; alla seconda fase chiama due fedeli; battuta lascia pozioni grandi, essenza, un oggetto nuovo che resta e
+   spezza il suo sigillo (resta per sempre: con i sigilli si aprirà la porta del Dormiente, riga 40). Un boss nuovo =
+   una voce in `dati/boss.json` più il suo foglio e la sua scheda di mosse; il boss del mondo (grado boss, tre fasi)
+   arriva col Mondo 1.
 38. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
 39. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
 40. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita

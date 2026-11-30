@@ -357,8 +357,8 @@ func _ready() -> void:
 		occhi.position = Vector2(0, -float(TESTA["gigante"]) + 4.0)
 		add_child(occhi)
 	Impostazioni.cambiata.connect(_su_impostazione)
-	if MID_BOSS.has(tipo):
-		_barra_boss()
+	if Boss.e_boss(tipo):
+		_prepara_boss()   # riga 37
 
 	_bersaglio = Area2D.new()
 	_bersaglio.collision_layer = Effetti.S_BERSAGLI
@@ -476,24 +476,99 @@ func _lampo_maestria() -> void:
 # ------------------------------------------------------------------ mid boss (riga 32)
 
 var fase_boss := 1
+var contromisura := ""            # riga 37: come il boss si è preparato alle tue abitudini (Boss.CONTROMISURE)
+var _alleati_chiamati := false
+
+
+func _prepara_boss() -> void:
+	# Riga 37: il boss legge l'abitudine principale di chi gioca e si prepara (se la sua voce dice "preparato").
+	_barra_boss()
+	var d := Boss.dati(tipo)
+	if bool(d.get("preparato", false)):
+		contromisura = Boss.contromisura(Memoria.abitudine_principale())
+		if contromisura == "lunga_portata":
+			_dati["portata"] = float(_dati["portata"]) * Boss.PORTATA_LUNGA
+		if contromisura != "":
+			Rapporto.conta("boss_preparati")
+
+
+func _chiama_alleati() -> void:
+	# Riga 37: all'inizio della seconda fase chiama i suoi fedeli (vengono dal sogno: niente bottino né esperienza).
+	if _alleati_chiamati:
+		return
+	_alleati_chiamati = true
+	var elenco: Array = Boss.dati(tipo).get("alleati", [])
+	for i in elenco.size():
+		var a := Nemico.new()
+		a.tipo = String(elenco[i])
+		a.evocato = true
+		a.ondata = ondata
+		a.position = global_position + Vector2((70.0 + 30.0 * i) * (1.0 if i % 2 == 0 else -1.0), -4.0)
+		a.add_to_group("nemici")
+		get_parent().add_child.call_deferred(a)
+		Effetti.scoppio(get_parent(), a.position + Vector2(0, -20), Color(1.0, 0.85, 0.55, 0.7), 10, 40.0, 0.6, -30.0)
+	if not elenco.is_empty():
+		get_tree().call_group("hud", "messaggio", "%s chiama i suoi fedeli." % Boss.nome(tipo), 2.5)
+		Rapporto.conta("alleati_boss", elenco.size())
+
+
+func _ricompensa_boss() -> void:
+	# Riga 37: pozioni grandi, un oggetto nuovo che resta, essenza in più e il sigillo (per sempre).
+	var d := Boss.dati(tipo)
+	var r: Dictionary = d.get("ricompensa", {})
+	var elenco: Array = []
+	for p: Variant in r.get("pozioni", []):
+		elenco.append({"cosa": "pozione", "tipo": String(p[0]), "taglia": String(p[1])})
+	if not elenco.is_empty():
+		Bottino.lascia(get_parent(), global_position + Vector2(0, -20), elenco, false, _caso)
+		bottino_lasciato.append_array(elenco)
+	if int(r.get("essenza", 0)) > 0:
+		var e := Raccoglibile.new()
+		e.cosa = "essenza"
+		e.quante = int(r["essenza"])
+		e.position = global_position + Vector2(0, -10)
+		e.lancio = Vector2(_caso.randf_range(-30.0, 30.0), -200.0)
+		get_parent().add_child.call_deferred(e)
+	var testo := String(d.get("fine", ""))
+	if bool(r.get("oggetto", false)):
+		var id := Crescita.trova_oggetto(_caso)
+		if id != "":
+			testo += "\nTrovato: %s (resta per sempre)" % Equipaggiamento.nome(id)
+	if d.has("sigillo"):
+		Crescita.prendi_sigillo(String(d["sigillo"]))
+		testo += "\nUn sigillo si spezza."
+	if testo.strip_edges() != "":
+		get_tree().call_group("hud", "messaggio", testo.strip_edges(), 4.0)
+	Rapporto.conta("boss_battuti")
 var _giuramento := 0.0            # > 0: in ginocchio a curarsi (colpendola si interrompe)
 var _t_cura_giuramento := 0.0
 
 
 func _barra_boss() -> void:
-	get_tree().call_group("hud", "barra_boss", String(MID_BOSS[tipo]), float(vita) / float(maxi(1, _vita_massima)) if stato != Stato.MORTO else -1.0)
+	get_tree().call_group("hud", "barra_boss", Boss.nome(tipo), float(vita) / float(maxi(1, _vita_massima)) if stato != Stato.MORTO else -1.0,
+			Boss.sottotitolo(tipo))
 
 
 func _boss_dopo_colpo() -> void:
-	# A metà vita, una volta: il giuramento (si inginocchia e si cura), poi la seconda fase.
+	# Riga 37: a ogni soglia di vita della sua voce una fase nuova: alla seconda chiama gli alleati; con il giuramento
+	# (La Penitenza) si inginocchia e si cura, altrimenti diventa più rapido.
 	_barra_boss()
-	if fase_boss == 1 and vita <= _vita_massima / 2 and vita > 0:
-		fase_boss = 2
+	var d := Boss.dati(tipo)
+	var f := Boss.fase_per(float(vita) / float(maxi(1, _vita_massima)), d.get("fasi", []))
+	if f > fase_boss and vita > 0:
+		fase_boss = f
+		_chiama_alleati()
+		Rapporto.conta("fasi_boss")
+		if not (bool(d.get("giuramento", false)) and f == 2):
+			_dati["corsa"] = float(_dati["corsa"]) * 1.2
+			_dati["passo"] = float(_dati["passo"]) * 1.2
+			get_tree().call_group("hud", "messaggio", "%s cambia: più rapido, più feroce." % Boss.nome(tipo), 2.5)
+			return
 		_giuramento = 2.6
 		_t_cura_giuramento = 0.0
 		velocity = Vector2.ZERO
 		sprite.riproduci("inginocchio", true)
-		get_tree().call_group("hud", "messaggio", "La Penitenza si inginocchia e rinnova il giuramento: interrompila.", 2.5)
+		get_tree().call_group("hud", "messaggio", "%s si inginocchia e rinnova il giuramento: interrompila." % Boss.nome(tipo), 2.5)
 		Rapporto.conta("giuramenti_boss")
 
 
@@ -519,8 +594,8 @@ func nome_da_mostrare() -> String:
 	# Per le statistiche di fine sogno e il diario.
 	if not nemesi.is_empty():
 		return Memoria.nome_completo(nemesi)
-	if MID_BOSS.has(tipo):
-		return String(MID_BOSS[tipo])
+	if Boss.e_boss(tipo):
+		return Boss.nome(tipo)
 	return String(MosseNemici.di(tipo).get("nome", tipo)) if not MosseNemici.di(tipo).is_empty() else tipo.capitalize()
 
 
@@ -3075,6 +3150,14 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 	if has_meta("solo_arco") and String(dettagli.get("munizione", "")) != "frecce" and stato != Stato.MORTO:
 		Effetti.impatto(get_parent(), centro(), "metallo", signf(global_position.x - da.x), 0.6)   # riga 33: sfida con l'arco
 		return false
+	if contromisura != "" and stato != Stato.MORTO and not stordito() and _giuramento <= 0.0:
+		# Riga 37: il boss si è preparato alle tue abitudini.
+		if (contromisura == "para_tiri" and tipo_colpo in ["tiro", "magia"] and _caso.randf() < Boss.PARA_TIRI) \
+				or (contromisura == "guardia" and tipo_colpo == "mischia" and not dettagli.get("rompe", false) \
+				and not dettagli.get("devia", false) and _caso.randf() < Boss.GUARDIA):
+			Rapporto.conta("parate_del_boss")
+			Effetti.impatto(get_parent(), centro(), "metallo", signf(global_position.x - da.x), 1.0)
+			return false
 	if not nemesi.is_empty() and stato != Stato.MORTO:
 		var fer := ferite()
 		if (tipo_colpo == "tiro" and fer.has("occhio") and _caso.randf() < 0.3) or (tipo_colpo == "magia" and fer.has("ustione") and _caso.randf() < 0.3):
@@ -3135,7 +3218,7 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 		_dati["passo"] = float(_dati["passo"]) * 1.3
 		apri_guardia(1.2)
 		Rapporto.conta("giuramenti_interrotti")
-	if MID_BOSS.has(tipo):
+	if Boss.e_boss(tipo):
 		_boss_dopo_colpo.call_deferred()
 	if tipo_colpo in ["mischia", "tiro", "magia"]:
 		_t_spinto = SPINTO_PER   # riga 15: per un attimo, se finisce in una trappola, in acqua o giù di sotto, è colpa tua
@@ -3201,10 +3284,11 @@ func _muori(lato: float) -> void:
 	Suoni.suona("tamburo", global_position, -7.0 if tipo not in ["bestione", "gigante"] and nemesi.is_empty() else -3.0)   # riga 14
 	_cambia(Stato.MORTO)
 	_t_stordito = 0.0
-	if MID_BOSS.has(tipo):
+	if Boss.e_boss(tipo):
 		get_tree().call_group("hud", "barra_boss", "", -1.0)
 		Rapporto.conta("mid_boss_battuti")
-		Crescita.scrivi_diario("Ho battuto %s." % String(MID_BOSS[tipo]))
+		Crescita.scrivi_diario("Ho battuto %s." % Boss.nome(tipo))
+		_ricompensa_boss.call_deferred()
 	_aggiorna_stelle()
 	_controlla_ultimo()
 	velocity = Vector2(lato * 60.0, -80.0)
