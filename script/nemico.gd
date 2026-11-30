@@ -272,7 +272,7 @@ func _ready() -> void:
 		"medusa":
 			corpo = Vector2(14, 18)
 			bersaglio = Vector2(20, 26)
-			colpo = Vector2(20, 28)
+			colpo = Vector2(36, 44)   # i tentacoli tesi arrivano oltre la distanza a cui si scosta (24 px)
 	_corpo = corpo
 	var vola := tipo == "pipistrello" or tipo in ACQUATICI
 	if vola:
@@ -1276,7 +1276,7 @@ func _attacca(g: Giocatore) -> void:
 	if tipo == "granchio":
 		# Chele alzate: si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
 		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
-		sprite.self_modulate = Color.WHITE.lerp(Color(1.7, 0.75, 0.75), carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
+		sprite.self_modulate = Color.WHITE.lerp(Color(2.4, 0.8, 0.8), carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
 	if _affondo and _t_stato < float(tempi[1]) and not (is_on_wall() or _vuoto_davanti()):
 		velocity.x = verso * AFFONDO_VELOCITA  # passo in avanti mentre carica il colpo
 	var dati_m := MosseNemici.mossa(tipo, mossa)
@@ -3197,7 +3197,8 @@ func _prepara_acquatico() -> void:
 	z_index = Giocatore.Z_SOTT_ACQUA
 	sprite.self_modulate = TINTA_ACQUATICI if tipo == "medusa" else TINTA_PESCE   # non più chiari di chi nuota
 	if tipo == "pesce":
-		_lume = Effetti.luce(Color(0.95, 0.9, 0.62), 30.0, LUCE_LANTERNA, 14.0)   # piccola: rischiara la bocca, non il corpo
+		_lume = Effetti.luce(Color(0.95, 0.9, 0.62), 30.0, LUCE_LANTERNA, 14.0)   # piccola
+		_lume.range_item_cull_mask = Effetti.L_SFONDO   # rischiara l'acqua e il muro, non il suo corpo (che resta scuro)
 		_lume.position = Vector2(LANTERNA.x * verso, LANTERNA.y)
 		# La lampadina della lanterna si vede da sola, anche lontano dalle torce: un punto chiaro senza luci.
 		var punto := Node2D.new()
@@ -3350,6 +3351,10 @@ func _medusa(g: Giocatore, delta: float) -> void:
 		verso = 1 if vx > 0.0 else -1
 	# Chi le arriva vicino: i tentacoli si accendono di rosso (il suo segnale), poi punge chi la tocca e riposa.
 	var vicino := nuota_in(g) and g.global_position.distance_to(global_position) < 46.0
+	if nuota_in(g):
+		var via := global_position - (g.global_position + Vector2(0, -12))
+		if via.length() < 24.0:   # mai sopra chi nuota: si scosta (non è solida, ma una figura dentro l'altra non si legge)
+			velocity += via.normalized() * 70.0
 	if _t_riposo <= 0.0 and _t_assalto <= 0.0 and vicino:
 		_t_assalto = AVVISO_MEDUSA
 		_lume.color = COLORE_PUNTURA
@@ -3359,11 +3364,12 @@ func _medusa(g: Giocatore, delta: float) -> void:
 		sprite.self_modulate = TINTA_ACQUATICI.lerp(Color(1.4, 0.6, 0.65), 1.0 - _t_assalto / AVVISO_MEDUSA)
 		if _t_assalto <= 0.0:
 			sprite.riproduci("punge", true)   # tentacoli tesi verso il basso: la puntura
-			if g != null:   # uno scatto verso chi punge: i tentacoli arrivano a lui
-				velocity = (g.global_position + Vector2(0, -12) - global_position).normalized() * 150.0
-			Effetti.scoppio(get_parent(), global_position + Vector2(0, 16), Color(0.9, 0.2, 0.25, 0.95), 10, 60.0, 0.35, -20.0, false, 1.6, Vector2.DOWN, 60.0)
 			_colpo_dato = false
 			_colpisci_a_contatto(g, 1, 130.0)
+			if _colpo_dato:   # lo schizzo sul punto colpito, poi si stacca e risale
+				Effetti.scoppio(get_parent(), g.global_position + Vector2(0, -12), Color(0.9, 0.2, 0.25, 0.95), 10, 60.0, 0.35, -20.0, false,
+						1.4, Vector2.UP, 120.0)
+			velocity = Vector2(0, -70)
 			_t_riposo = RIPOSO_MEDUSA
 			_registra_assalto("mossa:puntura", _colpo_dato)
 			if _colpo_dato:
