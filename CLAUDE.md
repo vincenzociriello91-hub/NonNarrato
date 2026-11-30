@@ -1107,7 +1107,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Riga 11 a tappe (scelta di Claude): 11a acquatici e granchio, 11b tentacoli e figure a più pezzi, 11c giganti e arpia.
   Fonti verificate nella ROADMAP (riga 11). Medusa e arpia CC0 non esistono: medusa fatta a forme, arpia da comporre.
 - Modelli in `sorgenti3d/creature/` (`LICENZA.txt`): `pesce_abissale.glb` (Anglerfish, Quaternius Cute Fish Pack) e
-  `granchio.glb` (Vuena, campione CC0). `strumenti/converti_modelli.py` mette tutte le azioni dell'FBX nelle tracce NLA
+  `granchio.glb` (OpenGameArt, methodical pixel: zampe e chele vere; il granchio Vuena, tutto tondo con gli occhi da
+  cartone, alla revisione sembrava un giocattolo). Le clip dei fogli possono avere `"nodi"` sulle ossa sopra la clip
+  (`render_sprite.gd`, k lungo l'animazione o `andata_ritorno`): attacco, colpito e morte del granchio. Ossa del granchio:
+  `left/right arm 1.1` (X negativo = chela su), `arm 1.2`, `left/right leg N.1/N.2`. `strumenti/converti_modelli.py` mette tutte le azioni dell'FBX nelle tracce NLA
   prima di esportare: l'FBX ne lega una sola all'armatura e l'esportatore glTF teneva solo quella. I nomi delle clip nel
   glb sono quelli delle tracce (`Swimming_Normal`, `idle`...); se manca una clip `render_sprite.gd` stampa quelle che ci sono.
 - Colori dei modelli senza texture (Anglerfish): regole `colori` con `"materiale"` e `"senza_tex": true` (tinta = colore).
@@ -1120,7 +1123,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `_resta_in_acqua` prima di `move_and_slide`, niente gravità (da morti salgono a galla e spariscono dopo 6 s), non solidi.
   Pesce: `_assalto` "" (gira) → "mira" (`MIRA_PESCE`, la lanterna lampeggia: il suo segnale) → "scatto" → "torna",
   `RIPOSO_PESCE`; `nuota_in(g)`, `assalto_imminente()`; lampadina `Lampadina` senza luci figlia della luce (`LANTERNA`).
-  Medusa: pulsazione `CICLO_MEDUSA`, deriva attorno a casa o verso chi nuota, puntura a contatto e `RIPOSO_MEDUSA`.
+  Medusa: pulsazione `CICLO_MEDUSA`, deriva attorno a casa o verso chi nuota; chi arriva entro 46 px: avviso
+  (`AVVISO_MEDUSA`, tentacoli e luce rossi, `avviso_medusa()`), poi puntura a contatto e `RIPOSO_MEDUSA`.
+  Revisione della 0.1.66 (un Opus, 10 gravi): creature scure e spente (`TINTA_ACQUATICI`, luci piccole: prima erano le
+  cose più chiare sullo schermo), il pesce si ferma al contatto e rimbalza indietro (prima attraversava chi gioca),
+  lampeggio forte della lanterna con la lampadina che si gonfia, medusa a cupola alta con tentacoli irregolari,
+  `Giocatore.TINTA_SOTT_ACQUA` più chiara (sott'acqua il protagonista quasi spariva).
   Esiti in `Memoria.tattiche` (`mossa:morso`, `mossa:puntura`).
 - Nel sotterraneo (`Stanza._nemici_sotto`): granchio sveglio a x 1262 (riva est), pesce a (840, 1206), medusa a (1000, 1122).
 - Bot: `_nemici_vivi()` senza tipo non dà gli acquatici (sott'acqua non si combatte ancora, riga 18); `_nuota` chiama

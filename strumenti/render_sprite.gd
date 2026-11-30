@@ -284,7 +284,16 @@ func _render_voce(voce: Dictionary, uscita: String) -> bool:
 					var ruota := float(voce.get("rotazione_y", 90.0)) * float(i) / float(maxi(1, n - 1)) if a.get("gira", false) else 0.0
 					# "capovolto": a testa in giù attorno al centro (pipistrello appeso che dorme, 0.1.40).
 					var capo := PI if a.get("capovolto", false) else 0.0
-					scatti.append({"clip": clip, "t": t, "giro": capo, "giu": 0.0, "ruota_y": ruota, "centro": a.get("centro", 0.0)})
+					var scatto := {"clip": clip, "t": t, "giro": capo, "giu": 0.0, "ruota_y": ruota, "centro": a.get("centro", 0.0)}
+					if a.has("nodi"):
+						# Pose sulle ossa sopra la clip (0.1.66: le chele del granchio, che ha solo fermo e cammina):
+						# k da 0 a 1 lungo l'animazione, oppure 0 -> 1 -> 0 con "andata_ritorno".
+						var kp := 0.0 if n <= 1 else float(i) / float(n - 1)
+						if a.get("andata_ritorno", false) and n > 1:
+							kp = 1.0 - absf(1.0 - 2.0 * float(i) / float(n - 1))
+						scatto["nodi"] = a["nodi"]
+						scatto["k"] = kp
+					scatti.append(scatto)
 			animazioni[a["nome"]] = {"fps": fps_a, "ciclo": a.get("ciclo", false), "frame": indici}
 
 	var colonne := mini(COLONNE_MAX, scatti.size())

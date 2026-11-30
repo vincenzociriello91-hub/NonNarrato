@@ -3164,6 +3164,11 @@ const RIPOSO_PESCE := 2.4                # dopo un assalto torna a girare per ta
 const CICLO_MEDUSA := 1.7                # una pulsazione: spinta in su, poi lenta discesa
 const RIPOSO_MEDUSA := 1.2               # fra una puntura e l'altra
 const MARGINE_ACQUA := 10.0              # resta così lontana dalla superficie e dal fondo
+const TINTA_ACQUATICI := Color(0.82, 0.88, 1.0)
+const LUCE_LANTERNA := 0.45
+const LUCE_MEDUSA := 0.35
+const AVVISO_MEDUSA := 0.4               # i tentacoli si accendono di rosso tanto prima di pungere
+const COLORE_PUNTURA := Color(0.85, 0.16, 0.2)
 
 var _acqua := Rect2()                    # il rettangolo d'acqua dove vive (non ne esce mai)
 var _lume: PointLight2D                  # lanterna del pesce, bagliore della medusa
@@ -3184,9 +3189,9 @@ func _prepara_acquatico() -> void:
 		ombra.visible = false
 	# Sopra il velo dell'acqua come chi nuota (Giocatore.Z_SOTT_ACQUA), con la stessa tinta: altrimenti al buio spariscono.
 	z_index = Giocatore.Z_SOTT_ACQUA
-	sprite.self_modulate = Giocatore.TINTA_SOTT_ACQUA
+	sprite.self_modulate = TINTA_ACQUATICI   # non più chiari di chi nuota: restano creature del buio
 	if tipo == "pesce":
-		_lume = Effetti.luce(Color(0.95, 0.9, 0.62), 52.0, 0.85, 14.0)
+		_lume = Effetti.luce(Color(0.95, 0.9, 0.62), 30.0, LUCE_LANTERNA, 14.0)   # piccola: rischiara la bocca, non il corpo
 		_lume.position = Vector2(LANTERNA.x * verso, LANTERNA.y)
 		# La lampadina della lanterna si vede da sola, anche lontano dalle torce: un punto chiaro senza luci.
 		var punto := Node2D.new()
@@ -3206,7 +3211,7 @@ func _prepara_acquatico() -> void:
 		punto.add_child(nucleo)
 		_lume.add_child(punto)
 	else:
-		_lume = Effetti.luce(Color(0.72, 0.64, 1.0), 40.0, 0.6, 14.0)
+		_lume = Effetti.luce(Color(0.6, 0.68, 0.8), 26.0, LUCE_MEDUSA, 14.0)
 	add_child(_lume)
 
 
@@ -3248,7 +3253,8 @@ func _pesce(g: Giocatore, delta: float) -> void:
 			velocity = Vector2(verso * float(_dati["passo"]), clampf((quota - global_position.y) * 2.0, -30.0, 30.0))
 			if sprite.animazione != "nuota":
 				sprite.riproduci("nuota")
-			_lume.energy = 0.85
+			_lume.energy = LUCE_LANTERNA
+			_lampadina(1.0)
 			if dentro and _t_riposo <= 0.0 and global_position.distance_to(bersaglio) < float(_dati["vista"]) and _vede(g):
 				_assalto = "mira"
 				_t_assalto = MIRA_PESCE
@@ -3257,27 +3263,33 @@ func _pesce(g: Giocatore, delta: float) -> void:
 				Suoni.suona("risveglio", global_position, -10.0, 1.6)
 				Rapporto.conta("assalti_pesce")
 		"mira":
-			# Si ferma e arretra un poco, la lanterna lampeggia: poi scatta dove sei adesso.
+			# Si ferma e arretra caricandosi, la lanterna lampeggia forte e si gonfia: poi scatta dove sei adesso.
 			_t_assalto -= delta
-			velocity = velocity.move_toward(Vector2(-verso * 12.0, 0.0), 200.0 * delta)
+			velocity = velocity.move_toward(Vector2(-verso * 34.0, 0.0), 260.0 * delta)
 			verso = 1 if bersaglio.x > global_position.x else -1
-			_lume.energy = 0.85 + 1.4 * absf(sin(_t_assalto * 22.0))
+			var lampo := 1.0 if fmod(_t_assalto, 0.12) < 0.06 else 0.0
+			_lume.energy = LUCE_LANTERNA + 2.2 * lampo
+			_lampadina(1.0 + 1.3 * lampo)
 			if _t_assalto <= 0.0:
 				_assalto = "scatto"
 				_t_assalto = SCATTO_PESCE
 				_dir_scatto = (bersaglio - global_position).normalized() if dentro else Vector2(verso, 0)
 				_colpo_dato = false
 				_forma_colpo.position = Vector2(12.0 * verso, 0.0)
+				_lampadina(1.0)
 				sprite.riproduci("scatto")
 		"scatto":
+			# Dritto con la bocca avanti; si ferma al contatto (mai dentro chi gioca) e lì morde.
 			_t_assalto -= delta
-			velocity = _dir_scatto * float(_dati["corsa"])
-			verso = 1 if _dir_scatto.x >= 0.0 else -1
+			var davanti := (bersaglio - global_position).dot(_dir_scatto)
+			velocity = _dir_scatto * float(_dati["corsa"]) * clampf((davanti - 10.0) / 20.0, 0.0, 1.0)
 			_forma_colpo.position = Vector2(12.0 * verso, 0.0)
 			_colpisci_a_contatto(g, 1, 170.0)
-			if _colpo_dato and sprite.animazione != "morso":
-				sprite.riproduci("morso", true)
-			if _t_assalto <= 0.0 or is_on_wall() or is_on_ceiling() or is_on_floor() or _colpo_dato:
+			var passato := davanti < 6.0
+			if _colpo_dato or _t_assalto <= 0.0 or passato or is_on_wall() or is_on_ceiling() or is_on_floor():
+				if _colpo_dato:
+					sprite.riproduci("morso", true)
+				velocity = -_dir_scatto * 90.0   # rimbalza indietro: i due corpi si separano
 				_assalto = "torna"
 				_t_assalto = 1.0
 				_t_riposo = RIPOSO_PESCE
@@ -3309,20 +3321,40 @@ func _medusa(g: Giocatore, delta: float) -> void:
 	velocity = velocity.move_toward(Vector2(vx, vy), 90.0 * delta)
 	if absf(vx) > 2.0:
 		verso = 1 if vx > 0.0 else -1
-	# Punge chi la tocca, poi riposa un attimo.
-	if _t_riposo <= 0.0:
-		_colpo_dato = false
-		_colpisci_a_contatto(g, 1, 130.0)
-		if _colpo_dato:
+	# Chi le arriva vicino: i tentacoli si accendono di rosso (il suo segnale), poi punge chi la tocca e riposa.
+	var vicino := nuota_in(g) and g.global_position.distance_to(global_position) < 46.0
+	if _t_riposo <= 0.0 and _t_assalto <= 0.0 and vicino:
+		_t_assalto = AVVISO_MEDUSA
+		_lume.color = COLORE_PUNTURA
+		sprite.riproduci("punge", true)
+	if _t_assalto > 0.0:
+		_t_assalto -= delta
+		_lume.energy = LUCE_MEDUSA + 1.6 * (1.0 - _t_assalto / AVVISO_MEDUSA)
+		sprite.self_modulate = TINTA_ACQUATICI.lerp(Color(1.4, 0.6, 0.65), 1.0 - _t_assalto / AVVISO_MEDUSA)
+		if _t_assalto <= 0.0:
+			_colpo_dato = false
+			_colpisci_a_contatto(g, 1, 130.0)
 			_t_riposo = RIPOSO_MEDUSA
-			sprite.riproduci("punge", true)
-			_lume.energy = 1.6
-			_lume.create_tween().tween_property(_lume, "energy", 0.55, 0.6)
-			_registra_assalto("mossa:puntura", true)
-			Rapporto.conta("punture_medusa")
+			_registra_assalto("mossa:puntura", _colpo_dato)
+			if _colpo_dato:
+				Rapporto.conta("punture_medusa")
+			var tw := create_tween().set_parallel()
+			tw.tween_property(_lume, "energy", LUCE_MEDUSA, 0.6)
+			tw.tween_property(_lume, "color", Color(0.6, 0.68, 0.8), 0.6)
+			tw.tween_property(sprite, "self_modulate", TINTA_ACQUATICI, 0.6)
 	if not sprite.in_corso or sprite.animazione != "punge":
 		if sprite.animazione != "nuota":
 			sprite.riproduci("nuota")
+
+
+func avviso_medusa() -> bool:
+	return tipo == "medusa" and _t_assalto > 0.0
+
+
+func _lampadina(scala: float) -> void:
+	var punto := _lume.get_node_or_null("Lampadina") as Node2D if is_instance_valid(_lume) else null
+	if punto != null:
+		punto.scale = Vector2.ONE * scala
 
 
 func _registra_assalto(nome: String, riuscito: bool) -> void:
