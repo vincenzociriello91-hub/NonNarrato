@@ -764,6 +764,7 @@ func _esegui(nemico: Nemico) -> void:
 	Controlli.vibra_ritmo("esecuzione")
 	scuoti(5.0)
 	_conta("esecuzioni")
+	Memoria.esecuzione_fatta()   # riga 26: le esecuzioni fanno la leggenda
 	cura(1)
 	_t_giustizia = PROTEZIONE_ESECUZIONE
 

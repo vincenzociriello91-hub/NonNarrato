@@ -230,6 +230,15 @@ func _ready() -> void:
 	if not nemesi.is_empty():
 		potere = int(nemesi.get("potere", 1))
 		_dati["vita"] = int(_dati["vita"]) + potere
+		if String(nemesi.get("grado", "")) == "capobanda":
+			_dati["vita"] = int(_dati["vita"]) + 4   # riga 26: capobanda, un piccolo boss
+			_dati["danno_extra"] = 1
+		for ferita: String in nemesi.get("ferite", []):
+			match ferita:
+				"occhio":
+					_dati["vista"] = float(_dati["vista"]) * 0.75   # vede meno da quel lato, ma i tiri li para meglio
+				"braccio":
+					_dati["corsa"] = float(_dati["corsa"]) * 0.95
 		_dati["corsa"] = float(_dati["corsa"]) * (1.0 + 0.1 * potere)
 		_dati["vista"] = float(_dati["vista"]) + 30.0 * potere
 	# Veterano e ondata: un po' più di vita, velocità, vista e riflessi a ogni livello.
@@ -403,10 +412,40 @@ func _ready() -> void:
 func _aspetto_nemesi() -> void:
 	# Si riconosce subito: tinta di sangue se ti ha battuto, di cenere se torna per vendetta, occhi accesi.
 	sprite.modulate = Color(0.8, 0.82, 1.0) if nemesi.get("cicatrice", false) else Color(1.0, 0.7, 0.62)
+	if String(nemesi.get("grado", "")) == "capobanda":
+		sprite.scale = sprite.scale * 1.15   # riga 26: più grande e più scuro
+		sprite.modulate = sprite.modulate.darkened(0.15)
+	for ferita: String in nemesi.get("ferite", []):
+		_cicatrice(ferita)
 	if Dispositivo.profilo.get("luci_doppie", true):
 		var occhi := Effetti.luce(Color(1.0, 0.25, 0.2), 26.0, 0.9, 12.0)
 		occhi.position = Vector2(0, -2) if tipo in VOLANTI else Vector2(0, -34)
 		add_child(occhi)
+
+
+func ferite() -> Array:
+	return nemesi.get("ferite", []) as Array
+
+
+func _cicatrice(ferita: String) -> void:
+	# La ferita si vede: un segno chiaro (senza luci) sul volto, sul braccio o una bruciatura scura.
+	var segno := Line2D.new()
+	segno.width = 1.2
+	segno.material = Catena.materiale()
+	segno.z_index = 1
+	match ferita:
+		"occhio":
+			segno.points = PackedVector2Array([Vector2(-3, -40), Vector2(3, -33)])
+			segno.default_color = Color(0.85, 0.75, 0.72)
+		"braccio":
+			segno.points = PackedVector2Array([Vector2(4, -27), Vector2(9, -22)])
+			segno.default_color = Color(0.85, 0.75, 0.72)
+		_:
+			segno.points = PackedVector2Array([Vector2(-5, -24), Vector2(-1, -18), Vector2(3, -24)])
+			segno.default_color = Color(0.2, 0.12, 0.1)
+			segno.width = 2.0
+	segno.name = "Cicatrice_" + ferita
+	add_child(segno)
 
 
 func _compagni_vicini(raggio: float) -> Array:
@@ -1029,6 +1068,10 @@ func _physics_process(delta: float) -> void:
 		if visto and not annunciato and not nemesi.is_empty() and stato != Stato.DORME:
 			_annuncia()
 		if visto and not _allertato and stato not in [Stato.DORME, Stato.RISVEGLIO, Stato.MORTO]:
+			if tipo in DEBOLI and nemesi.is_empty() and not evocato and livello < 3 and _caso.randf() < 0.2 * Memoria.leggenda():
+				_t_fuga = FUGA_DURATA   # riga 26: ha sentito parlare di te
+				_fuggito = true
+				Rapporto.conta("fughe_per_leggenda")
 			_allertato = true
 			_chiama_compagni(g)
 		_controlla_furia()
@@ -1746,7 +1789,7 @@ func _attacca(g: Giocatore) -> void:
 		for area in _colpo.get_overlapping_areas():
 			if area.get_meta("bersaglio", null) == g and g != null:
 				_colpo_dato = true
-				var danno := int(dati_m.get("danno", 2 if tipo == "bestione" else 1))
+				var danno := int(dati_m.get("danno", 2 if tipo == "bestione" else 1)) + int(_dati.get("danno_extra", 0))   # capobanda
 				var spinta := float(dati_m.get("spinta", 240.0 if tipo == "bestione" else 190.0))
 				if g.subisci(danno, global_position, spinta, self):
 					_danno_inflitto += danno
@@ -2943,7 +2986,16 @@ func esposto() -> bool:
 	return stato == Stato.ATTACCO and _t_stato >= float(tempi_attacco()[2])
 
 
+var _ultimo_colpo := ""   # riga 26: con che colpo è stato battuto (la ferita che resta alla nemesi)
+
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
+	_ultimo_colpo = tipo_colpo
+	if not nemesi.is_empty() and stato != Stato.MORTO:
+		var fer := ferite()
+		if (tipo_colpo == "tiro" and fer.has("occhio") and _caso.randf() < 0.3) or (tipo_colpo == "magia" and fer.has("ustione") and _caso.randf() < 0.3):
+			Rapporto.conta("ferite_che_proteggono")   # la parte ferita la protegge: quel colpo lo para
+			Effetti.impatto(get_parent(), centro(), "metallo", signf(global_position.x - da.x), 0.8)
+			return false
 	if stato == Stato.MORTO or stato == Stato.RISVEGLIO:
 		return false
 	if _ombra_sparito or sotto_terra() or nascosto():

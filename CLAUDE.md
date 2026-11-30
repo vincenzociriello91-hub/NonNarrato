@@ -1453,3 +1453,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   non conta per il tetto; `CURA_TEMPI`, `CURA_ATTESA`, `CURA_RAGGIO`).
 - Contatori `fughe`, `compagni_abbandonati`, `rinforzi_portati`, `richiami_ignorati`, `dietro_al_compagno`,
   `cure_del_mago`. Prova `_prova_gruppo`.
+
+## Nemesi più profonde (0.1.88, riga 26, fase 6.3)
+
+- Grado: `rec["grado"] = "capobanda"` a `Memoria.VITTORIE_CAPOBANDA` vittorie (in `nemico_ha_ucciso`); in `Nemico._ready`
+  +4 vita e `_dati["danno_extra"]` 1 (colpo da mischia), in `_aspetto_nemesi` scala 1,15 e più scuro.
+- Ferite: `rec["ferite"]` da `Memoria.FERITE[_ultimo_colpo]` quando la nemesi è battuta (`Nemico._ultimo_colpo` = tipo
+  dell'ultimo colpo subito). Effetti in `_ready` (occhio: vista ×0,75; braccio: corsa ×0,95) e in `subisci` (occhio
+  para il 30% dei tiri, ustione il 30% della magia: contatore `ferite_che_proteggono`); `_cicatrice(ferita)` = segno
+  `Cicatrice_<ferita>` senza luci.
+- Leggenda: `Memoria.leggenda()` (0-3) da morti dei veterani (>= 300), nemesi a riposo (>= 2), `esecuzioni_totali` (>= 30,
+  `esecuzione_fatta()` in `Giocatore._esegui`); un debole che ti vede la prima volta scappa con probabilità 0,2 × leggenda
+  (`fughe_per_leggenda`). Prova `_prova_nemesi_profonde`.

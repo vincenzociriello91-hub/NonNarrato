@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Le nemesi crescono
+
+- **Chi ti uccide tre volte diventa un capobanda**: più grande, più forte, con il suo nome.
+- **Le ferite restano**: una nemesi che hai battuto torna con la cicatrice del tuo colpo e quella parte se la
+  protegge.
+- **La tua leggenda**: dopo tante imprese, alcuni nemici deboli scappano appena ti vedono.
+
 ## 0.1 — I nemici fanno gruppo
 
 - **Il mago cura i compagni feriti**: quando alza il bastone e si accende la luce viola, colpiscilo prima.

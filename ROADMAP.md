@@ -288,7 +288,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    torna chiamando chi trova più lontano del solito (rinforzi); rivalità: chi è stato lasciato solo da un compagno che
    scappa non risponde più ai suoi richiami. Le nemesi non scappano. Gli osservatori che vanno a riferire in un'altra
    stanza vengono con la riga 36 (più stanze collegate).
-26. [ ] 6.3 Nemesi più profonde.
+26. [x] 6.3 Nemesi più profonde.
+   Fatta nella 0.1.88: preda che diventa predatore (tre vittorie su chi gioca = capobanda: più grande, più scuro, +4 di
+   vita e +1 ai colpi da mischia); ferite che restano (la nemesi battuta torna con la ferita del colpo che l'ha battuta:
+   occhio per un tiro, braccio per la mischia, ustione per la magia; cicatrice visibile; la parte ferita la protegge,
+   per esempio para il 30% dei tiri, e si usa meno: meno vista, meno corsa); leggende di chi gioca (0-3: tanti nemici
+   battuti, due nemesi a riposo, trenta esecuzioni): i deboli, vedendoti, a volte scappano. La vendetta su misura
+   c'era già (para l'arma con cui l'hai battuta); "evita il fuoco se l'hai bruciato" viene coi tipi di danno (riga 31).
 27. [ ] 6.4 Il protagonista impara.
 28. [ ] 7.1 Essenza e livelli, fantasma del Non Narrato, fantasmi delle partite passate.
 29. [ ] 7.2 Albero delle abilità, armi che si evolvono.

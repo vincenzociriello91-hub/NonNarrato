@@ -2229,6 +2229,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_aiuto(g)
 	await _prova_quaderni()
 	await _prova_gruppo(g)
+	await _prova_nemesi_profonde(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5923,3 +5924,66 @@ func _prova_gruppo(g: Giocatore) -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _prova_nemesi_profonde(g: Giocatore) -> void:
+	# Riga 26 (fase 6.3): tre vittorie = capobanda (più vita, più grande, colpisce più forte); battuta con un tiro la nemesi
+	# torna con l'occhio ferito (cicatrice visibile, para a volte i tiri); la leggenda sale con le imprese.
+	var vera := Memoria.stato()
+	Memoria.ripristina_stato({})
+	var s := _bersaglio_colpi("scheletro", 80.0)
+	await _fotogrammi(2)
+	for i in 3:
+		Memoria.nemico_ha_ucciso(s)
+		s.nemesi = Memoria.nemesi_per("scheletro")[0]
+	var rec: Dictionary = Memoria.nemesi_per("scheletro")[0]
+	var capo := String(rec.get("grado", "")) == "capobanda"
+	s.queue_free()
+	# Battuta con un tiro: ferita all'occhio.
+	var s2 := _bersaglio_colpi("scheletro", 80.0)
+	s2.nemesi = rec.duplicate()
+	await _fotogrammi(2)
+	s2.subisci(99, g.global_position, 0.0, "tiro")
+	await _fotogrammi(2)
+	rec = Memoria.nemesi_per("scheletro")[0] if not Memoria.nemesi_per("scheletro").is_empty() else {}
+	var occhio := (rec.get("ferite", []) as Array).has("occhio")
+	# Torna: più vita di una nemesi uguale senza grado, cicatrice sul volto.
+	var senza := rec.duplicate()
+	senza.erase("grado")
+	senza["ferite"] = []
+	var s3 := _nemesi_di_prova(rec.duplicate(), 80.0)
+	var normale := _nemesi_di_prova(senza, 120.0)
+	await _fotogrammi(3)
+	await _scatta("capobanda")
+	var piu_vita := s3.vita >= normale.vita + 4
+	var segno := s3.get_node_or_null("Cicatrice_occhio") != null
+	var parati := 0
+	for i in 40:
+		if not s3.subisci(0, g.global_position, 0.0, "tiro"):
+			parati += 1
+		s3.set("_t_protetto", 0.0)
+		s3.call("_cambia", Nemico.Stato.INSEGUE)
+	var leggenda0 := Memoria.leggenda()
+	Memoria.esecuzioni_totali = 30
+	var leggenda1 := Memoria.leggenda()
+	for n: Node in [s3, normale]:
+		n.queue_free()
+	Memoria.ripristina_stato(vera)
+	_verifica("nemesi profonde: tre vittorie fanno un capobanda, la ferita resta (cicatrice, para a volte i tiri), la leggenda sale",
+			capo and occhio and piu_vita and segno and parati > 3 and parati < 30 and leggenda1 == leggenda0 + 1,
+			"capobanda %s, occhio %s, più vita %s, cicatrice %s, parati %d su 40, leggenda %d -> %d" % [capo, occhio, piu_vita, segno,
+			parati, leggenda0, leggenda1])
+
+
+func _nemesi_di_prova(rec: Dictionary, dx: float) -> Nemico:
+	# Come _bersaglio_colpi, ma con la nemesi già data prima che entri nella stanza (vita e aspetto si decidono in _ready).
+	var n := Nemico.new()
+	n.tipo = String(rec.get("tipo", "scheletro"))
+	n.nemesi = rec
+	n.evocato = true
+	n.position = _g().global_position + Vector2(dx, 0.0)
+	n.verso = -1 if dx > 0.0 else 1
+	n.add_to_group("nemici")
+	_principale.stanza.add_child(n)
+	n.set_physics_process(false)
+	return n

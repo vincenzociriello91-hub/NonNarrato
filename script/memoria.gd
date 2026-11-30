@@ -135,6 +135,10 @@ var cronaca: Array = []         # nemesi che riposano o hanno lasciato il posto,
 # ultimi STORIA_MASSIMA fatti con chi gioca; "incontri": quante volte si sono incrociati.
 var quaderni := {}
 const STORIA_MASSIMA := 40
+# Riga 26: gradi e ferite delle nemesi, leggende di chi gioca.
+const VITTORIE_CAPOBANDA := 3   # chi ti uccide tante volte sale di grado: capobanda (mini-boss con nome e cicatrice)
+const FERITE := {"mischia": "braccio", "tiro": "occhio", "magia": "ustione"}
+var esecuzioni_totali := 0
 const PROVE_PER_REGOLA := 3     # una regola vale quando è stata provata almeno tanto in quella situazione
 var _caso := RandomNumberGenerator.new()
 var _contatore_id := 0
@@ -158,6 +162,7 @@ func _ready() -> void:
 	armi_totali = cfg.get_value("memoria", "armi_totali", {})
 	cronaca = cfg.get_value("memoria", "cronaca", [])
 	quaderni = cfg.get_value("memoria", "quaderni", {})
+	esecuzioni_totali = int(cfg.get_value("memoria", "esecuzioni_totali", 0))
 
 
 # ------------------------------------------------------------------ abitudini
@@ -326,6 +331,9 @@ func nemico_ha_ucciso(n: Node) -> void:
 	racconta("protagonista", {"esito": "ucciso da", "chi": String(n.get("tipo"))})
 	racconta("nemesi:" + String(rec["id"]), {"esito": "vittoria"})
 	rec["vittorie"] = int(rec["vittorie"]) + 1
+	if int(rec["vittorie"]) >= VITTORIE_CAPOBANDA and String(rec.get("grado", "")) == "":
+		rec["grado"] = "capobanda"   # preda diventata predatore
+		Rapporto.evento("nemesi_capobanda", {"nome": nome_completo(rec)})
 	rec["potere"] = mini(POTERE_MAX, int(rec["potere"]) + (1 if int(rec["vittorie"]) > 1 else 0))
 	rec["titolo"] = TITOLI_VINCITORE[clampi(int(rec["vittorie"]) - 1, 0, TITOLI_VINCITORE.size() - 1)]
 	rec["esito"] = "vittoria"
@@ -363,6 +371,12 @@ func nemico_sconfitto(n: Node, famiglia_arma: String = "") -> String:
 			return "%s non tornerà più nel sogno." % nome_completo(rec)
 		rec["esito"] = "sconfitta"
 		rec["cicatrice"] = true
+		# Ferita che resta: dove l'hai colpito l'ultima volta (braccio, occhio, ustione); ognuna una volta sola.
+		var ferita := String(FERITE.get(String(n.get("_ultimo_colpo")) if "_ultimo_colpo" in n else "", ""))
+		if ferita != "" and not (rec.get("ferite", []) as Array).has(ferita):
+			if not rec.has("ferite"):
+				rec["ferite"] = []
+			(rec["ferite"] as Array).append(ferita)
 		rec["potere"] = mini(POTERE_MAX, int(rec["potere"]) + 1)
 		rec["titolo"] = TITOLI_VINTO[clampi(int(rec["sconfitte"]) - 1, 0, TITOLI_VINTO.size() - 1)]
 		rec["lezione"] = lezione_attuale()
@@ -410,6 +424,19 @@ func incontro(rec: Dictionary) -> String:
 	Rapporto.evento("nemesi_incontro", {"nome": nome_completo(rec)})
 	_salva()
 	return testo
+
+
+func leggenda() -> int:
+	# Riga 26: quanto è famoso chi gioca nel sogno (0-3): tanti nemici battuti, nemesi messe a riposo, esecuzioni.
+	var battuti := 0
+	for p: String in veterani:
+		battuti += int((veterani[p] as Dictionary).get("morti", 0))
+	var riposate := cronaca.filter(func(r: Dictionary) -> bool: return String(r.get("come", "")) == "riposa per sempre").size()
+	return int(battuti >= 300) + int(riposate >= 2) + int(esecuzioni_totali >= 30)
+
+
+func esecuzione_fatta() -> void:
+	esecuzioni_totali += 1
 
 
 func nome_completo(rec: Dictionary) -> String:
@@ -519,7 +546,8 @@ func stato() -> Dictionary:
 	return {"nemesi": nemesi.duplicate(true), "abitudini": abitudini.duplicate(), "tattiche": tattiche.duplicate(true),
 			"sogni": sogni, "contatore": _contatore_id, "armi": armi.duplicate(), "veterani": veterani.duplicate(true),
 			"sogni_completati": sogni_completati, "abitudini_totali": abitudini_totali.duplicate(), "morti_con_aiuto": morti_con_aiuto,
-			"armi_totali": armi_totali.duplicate(), "cronaca": cronaca.duplicate(true), "quaderni": quaderni.duplicate(true)}
+			"armi_totali": armi_totali.duplicate(), "cronaca": cronaca.duplicate(true), "quaderni": quaderni.duplicate(true),
+			"esecuzioni_totali": esecuzioni_totali}
 
 
 func ripristina_stato(s: Dictionary) -> void:
@@ -535,6 +563,7 @@ func ripristina_stato(s: Dictionary) -> void:
 	abitudini_totali = (s.get("abitudini_totali", {}) as Dictionary).duplicate()
 	armi_totali = (s.get("armi_totali", {}) as Dictionary).duplicate()
 	quaderni = (s.get("quaderni", {}) as Dictionary).duplicate(true)
+	esecuzioni_totali = int(s.get("esecuzioni_totali", 0))
 	cronaca = (s.get("cronaca", []) as Array).duplicate(true)
 	_salva()
 
@@ -622,5 +651,6 @@ func _salva() -> void:
 	cfg.set_value("memoria", "armi_totali", armi_totali)
 	cfg.set_value("memoria", "cronaca", cronaca)
 	cfg.set_value("memoria", "quaderni", quaderni)
+	cfg.set_value("memoria", "esecuzioni_totali", esecuzioni_totali)
 	Salvataggio.scrivi_cfg(cfg, PERCORSO)
 	cambiata.emit()
