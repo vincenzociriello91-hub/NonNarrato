@@ -127,6 +127,9 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 16. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
 17. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
 18. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
+   Con l'issue #16 (punto 1, trovato al controllo di fine riga 10): anche i nemici umani si arrampicano sulle pareti, si
+   aggrappano ai bordi e nuotano, con le mosse adatte (combattere da aggrappati, inseguire in acqua), come sistema generico
+   delle basi che il Mondo 1 userà; il bot impara ad affrontarli lì.
 19. [ ] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
 20. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
 21. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.
