@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — I comandi si imparano giocando
+
+- **Consigli brevi** in basso: muoversi, saltare, colpire, rotolare... Ognuno sparisce appena hai usato la mossa.
+- **Si riaccendono** dal menu (scheda Gioco) e ricominciano da capo.
+
 ## 0.1 — Mappa e diario
 
 - **Nel menu di pausa, "Mappa e diario"**: la mappa del sogno, l'inventario (reliquia, fiasche, monete, sigilli,

@@ -419,7 +419,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    esplorando (coi segreti della riga 33), l'inventario (reliquia, patti, fiasche, monete, essenza, sigilli, abilità e
    magie, armi e armature trovate), il bestiario (nemici battuti e quanto li conosci, le nemesi con le loro ferite) e
    il diario.
-44. [ ] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
+44. [x] 14.6 Primo avvio: introduzione ai comandi dentro il gioco, suggerimenti che spariscono quando la mossa è imparata.
+   Fatta nella 0.1.106: `Consigli` (in basso, sopra i tasti): un consiglio breve alla volta (muoversi, saltare,
+   colpire, rotolare, afferrare quando c'è qualcosa, la fiasca quando serve, tirare), scritto per tastiera, controller o
+   tocco, che sparisce quando la mossa è stata usata e non torna. Interruttore nel menu (Gioco): riacceso, ricominciano.
+   L'introduzione della storia è della riga 35.
 45. [ ] 14.7 Comandi riassegnabili, tasti a schermo spostabili, più posti di salvataggio, statistiche e traguardi senza
     rete, lingua inglese, licenze e riconoscimenti dentro il gioco.
 46. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di

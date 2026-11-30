@@ -2258,6 +2258,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_riposo()
 	await _prova_rifugio()
 	await _prova_schermate()
+	await _prova_consigli()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -6998,4 +6999,43 @@ func _prova_schermate() -> void:
 	Memoria.ripristina_stato(memoria_vera)
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
+	await _fotogrammi(4)
+
+
+func _prova_consigli() -> void:
+	# Riga 44: un consiglio alla volta, che sparisce quando la mossa è usata; spenti non compaiono; riaccesi ricominciano.
+	var c := get_tree().get_first_node_in_group("consigli") as Consigli
+	_verifica("consigli: ci sono", c != null)
+	if c == null:
+		return
+	var imparate_vere: Array = c.imparate.duplicate()
+	var contatori := {}
+	for l: Array in Consigli.LEZIONI:
+		if String(l[4]) != "":
+			contatori[String(l[4])] = Rapporto.contatore(String(l[4]))
+			Rapporto._contatori[String(l[4])] = 0
+	c.ricomincia()
+	c.attivo_in_prova = true
+	await _fotogrammi(10)
+	var primo := c.attuale() == "muovi"
+	await _scatta("consiglio")
+	c.impara("muovi")
+	await _fotogrammi(3)
+	var secondo := c.attuale() == "salta"
+	Rapporto.conta("salti")
+	await _fotogrammi(3)
+	var terzo := c.attuale() == "attacca"
+	Impostazioni.scrivi("gioco/consigli", false)
+	await _fotogrammi(3)
+	var spenti := c.attuale() == ""
+	Impostazioni.scrivi("gioco/consigli", true)
+	await _fotogrammi(3)
+	var da_capo := not c.imparate.has("muovi") and c.attuale() == "muovi"   # le mosse già fatte (contatori) tornano imparate da sole
+	_verifica("consigli: uno alla volta, spariscono quando la mossa è usata, spenti non compaiono, riaccesi ricominciano",
+			primo and secondo and terzo and spenti and da_capo, "primo %s, secondo %s, terzo %s, spenti %s, da capo %s" % [primo, secondo, terzo, spenti, da_capo])
+	c.attivo_in_prova = false
+	for k: String in contatori:
+		Rapporto._contatori[k] = contatori[k]
+	c.imparate = imparate_vere
+	c.call("_salva")
 	await _fotogrammi(4)

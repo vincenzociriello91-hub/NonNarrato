@@ -122,6 +122,7 @@ func _ready() -> void:
 	add_child(titolo)
 	dialogo = Dialogo.new()
 	add_child(dialogo)
+	hud.add_child(Consigli.new())   # riga 44
 	if Partita.esiste():
 		sogno = int(Partita.dati.get("sogno", 1))
 

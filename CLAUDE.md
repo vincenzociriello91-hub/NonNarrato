@@ -1651,3 +1651,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Menu`: pagina "sogno" (`_costruisci_sogno`, dal tasto a sinistra "Mappa e diario", come "aspetto"): mappa
   (`_disegna_mappa`, spostata qui dalla scheda Gioco), `testo_inventario()`, `testo_bestiario()`, diario. I testi si
   aggiornano in `_carica_valori`. Prova `_prova_schermate`.
+
+## Primo avvio, consigli sui comandi (0.1.106, riga 44, fase 14.6)
+
+- `Consigli` (`script/consigli.gd`, Label figlia dell'HUD, gruppo "consigli"): `LEZIONI` [id, tastiera, controller,
+  tocco, contatore del rapporto], `imparate` in `user://consigli.cfg`, `impara(id)`, `ricomincia()`, `attuale()`.
+  Impostazione `gioco/consigli` (riaccesa = da capo). Col bot e nelle prove spenti (`attivo_in_prova` per la prova).
+  Prova `_prova_consigli`.
