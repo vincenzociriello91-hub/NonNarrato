@@ -56,8 +56,8 @@ const CAPI := ["kraken", "idra"]                # il "capo" di una figura a più
 # Pezzi di ogni figura (riga 11b): [tipo, spostamento dal capo]. Il kraken è sotto il pavimento (non si vede), l'idra è
 # il corpo da cui escono i colli.
 const PEZZI_FIGURA := {
-	"kraken": [["tentacolo", Vector2(-170, 0)], ["tentacolo", Vector2(0, 0)], ["tentacolo", Vector2(170, 0)]],
-	"idra": [["testa_idra", Vector2(-17, -12)], ["testa_idra", Vector2(2, -18)], ["testa_idra", Vector2(18, -11)]],
+	"kraken": [["tentacolo", Vector2(-130, 0)], ["tentacolo", Vector2(0, 0)], ["tentacolo", Vector2(130, 0)]],
+	"idra": [["testa_idra", Vector2(-22, -12)], ["testa_idra", Vector2(2, -20)], ["testa_idra", Vector2(24, -10)]],
 }
 const RICRESCITA_IDRA := 7.0   # una testa tagliata ricresce una volta dopo tanti secondi, se ne resta un'altra viva
 const ACQUATICI := ["pesce", "medusa"]   # vivono solo nell'acqua dove nascono (Stanza.acqua_in): galleggiano, non cadono
@@ -1321,7 +1321,7 @@ func _attacca(g: Giocatore) -> void:
 	if tipo in ["granchio", "tentacolo", "testa_idra"]:
 		# Chele alzate (o tentacolo e collo che si tirano indietro): si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
 		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
-		var rosso := Color(1.3, 0.86, 0.86) if tipo == "testa_idra" else Color(1.75, 0.82, 0.82)
+		var rosso := Color(1.3, 0.86, 0.86) if tipo == "testa_idra" else Color(1.45, 0.86, 0.9)
 		sprite.self_modulate = Color.WHITE.lerp(rosso, carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
 		if tipo == "testa_idra":
 			# L'idra non diventa un palo rosso: si accende la testa (bagliore cremisi dove sta la testa nel foglio).
@@ -3631,11 +3631,11 @@ func _capo(delta: float) -> void:
 			if _ricresciuti[i] == 0 and manca < 2.0:
 				# Sta per ricrescere: la ferita pulsa forte di cremisi e gocciola (il segnale: è ora di allontanarsi).
 				var battito := absf(sin(_t_figura * 6.0))
-				ferita.color = Color(0.5, 0.08, 0.12).lerp(Color(1.0, 0.32, 0.34), battito)
+				ferita.color = Color(0.42, 0.08, 0.12).lerp(Color(0.85, 0.2, 0.24), battito)
 				luce_m.energy = 1.2 * battito
 				(_monconi[i] as Node2D).scale = Vector2.ONE * (1.0 + 0.12 * battito)
 				if Engine.get_physics_frames() % 20 == 0:
-					Effetti.scoppio(get_parent(), (_monconi[i] as Node2D).global_position + Vector2(0, -18), Color(0.7, 0.12, 0.16, 0.9),
+					Effetti.scoppio(get_parent(), (_monconi[i] as Node2D).global_position + Vector2(0, -26), Color(0.7, 0.12, 0.16, 0.9),
 							3, 30.0, 0.5, 260.0, false, 1.2, Vector2.UP, 40.0)
 			if _ricresciuti[i] == 0 and manca <= 0.0:
 				_ricresciuti[i] = 1
@@ -3721,8 +3721,8 @@ func _moncone(i: int, mostra: bool) -> void:
 	if _monconi.has(i):
 		return
 	var m := Node2D.new()
-	var forma := PackedVector2Array([Vector2(-8, 2), Vector2(-6, -8), Vector2(-5, -14), Vector2(-2, -12), Vector2(0, -16),
-			Vector2(3, -12), Vector2(5, -15), Vector2(6, -8), Vector2(8, 2)])
+	var forma := PackedVector2Array([Vector2(-7, 2), Vector2(-6, -14), Vector2(-5, -26), Vector2(-2, -23), Vector2(0, -28),
+			Vector2(3, -24), Vector2(5, -27), Vector2(6, -14), Vector2(7, 2)])
 	var contorno := Polygon2D.new()
 	var piu_grande := PackedVector2Array()
 	for p: Vector2 in forma:
@@ -3736,20 +3736,20 @@ func _moncone(i: int, mostra: bool) -> void:
 	for n: CanvasItem in [contorno, base]:
 		n.use_parent_material = true
 	var ferita := Polygon2D.new()
-	ferita.polygon = PackedVector2Array([Vector2(-5, -11), Vector2(-4, -14), Vector2(-2, -12), Vector2(0, -16), Vector2(3, -12),
-			Vector2(5, -15), Vector2(5, -10), Vector2(0, -8)])
-	ferita.color = Color(0.62, 0.12, 0.16)
+	ferita.polygon = PackedVector2Array([Vector2(-5, -23), Vector2(-4, -26), Vector2(-2, -24), Vector2(0, -27), Vector2(3, -24),
+			Vector2(5, -26), Vector2(5, -22), Vector2(0, -20)])
+	ferita.color = Color(0.42, 0.08, 0.12)
 	ferita.name = "Ferita"
 	ferita.use_parent_material = true
 	var luce := Effetti.luce(Color(0.95, 0.18, 0.22), 22.0, 0.0, 10.0)
 	luce.name = "Luce"
-	luce.position = Vector2(0, -12)
+	luce.position = Vector2(0, -24)
 	m.add_child(contorno)
 	m.add_child(base)
 	m.add_child(ferita)
 	m.add_child(luce)
 	m.position = (PEZZI_FIGURA[tipo][i][1] as Vector2)
-	m.z_index = 1
+	m.show_behind_parent = true   # esce dal dorso come i colli, non sta davanti al corpo
 	add_child(m)
 	_monconi[i] = m
 
