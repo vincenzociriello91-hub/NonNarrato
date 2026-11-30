@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Le arene
+
+- **Arene**: in certe stanze, appena entri, grate di ferro chiudono le uscite e arrivano i nemici a ondate. Le porte
+  si riaprono solo quando hai vinto. In alcune la parete avanza e lo spazio si stringe; in altre le porte le tiene
+  chiuse un custode: batti lui.
+
 ## 0.1 — Riflessi e inganni
 
 - **L'acqua riflette** ciò che le sta sopra (si può spegnere in Grafica, "Riflessi nell'acqua").

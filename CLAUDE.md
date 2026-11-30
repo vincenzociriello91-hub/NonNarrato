@@ -1410,3 +1410,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `RIVELA` 6 s, `RICARICA` 14 s) chiama `Stanza.rivela_finti(secondi)`. `Stanza.aggiungi_finto`, `aggiungi_veggente`;
   nei livelli chiavi "finti" e "veggenti" della stanza.
 - Prova `_prova_finti` (anche in `--solo-mosse`).
+
+## Arene e ondate (0.1.84, riga 22, fase 15.10)
+
+- `Arena` (`script/arena.gd`, gruppo "arene"): `{"rett", "porte": [[x, y, alto]], "ondate": [[[tipo, x, y], ...]],
+  "stringe": {"lato", "x", "fino", "velocita"}, "custode", "evocati"}`. Stati "attesa" (entra chi gioca: `comincia()`),
+  "chiusa" (ondate; la successiva 1,6 s dopo l'ultimo caduto), "finita" (porte aperte, segnale `finita`). Le porte sono
+  `Porta` di pietra (`apri_subito()`: partono dentro il pavimento). I nemici delle arene hanno meta "arena" (non contano
+  per le ondate della stanza). `porte_chiuse()`, `larghezza_libera()`. Le porte sono grate di ferro ("grata" o
+  "grata_bassa" secondo l'altezza): una lastra con la tela "fondamenta" si confondeva col muro e non si vedeva.
+- `-- --prova --solo-prova=_prova_nome` (anche con `--schermate=`): una sola prova, in pochi secondi.
+- `Stanza.aggiungi_arena(d)`; nei livelli chiave "arena" della stanza (tipo "arena", usata solo se la traccia la chiede).
+- Prova `_prova_arena` (anche in `--solo-mosse`).

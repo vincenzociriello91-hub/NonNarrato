@@ -261,7 +261,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    che non regge, muro che si attraversa, figura che svanisce avvicinandosi; si disegnano sopra l'acqua, quindi non hanno
    riflesso. `Veggente` (pietra su un piedistallo: Afferra = "Guarda") li rivela per 6 secondi e si ricarica in 14;
    `Stanza.rivela_finti(secondi)` servirà al Sasso di Morgana. Nel livello di prova la stanza "sala_inganni".
-22. [ ] 15.10 Arene che si chiudono e stanze a ondate.
+22. [x] 15.10 Arene che si chiudono e stanze a ondate.
+   Fatta nella 0.1.84: sistema generico `Arena` (dati: dove si entra, porte, ondate, parete che avanza, custode): entrando
+   le grate di ferro salgono dal pavimento e chiudono le uscite; le ondate arrivano una dopo l'altra (annunciate, la
+   successiva quando cade l'ultimo della precedente); la camera si stringe (una parete avanza mentre si combatte, non
+   schiaccia); con "custode" le porte le tiene chiuse il primo nemico; vinta l'ultima ondata le porte si riaprono.
+   Stanza "arena_cripta" (tipo "arena") pronta nel livello di prova: entra in una traccia con uno slot "arena"
+   (le tracce dei mondi, riga 36).
 23. [ ] 5.4 Rifiniture: accessibilità completa con modalità che aiuta, adattamento a calore e batteria.
 24. [ ] 6.1 Quaderno di regole per ogni personaggio.
 25. [ ] 6.2 Nemici che si comportano da gruppo.

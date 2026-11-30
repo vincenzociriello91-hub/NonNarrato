@@ -387,6 +387,8 @@ func _costruisci_livello() -> void:
 		aggiungi_finto(String(fi["tipo"]), fi["rett"], String(fi.get("foglio", "scheletro")))
 	for v: Vector2 in livello.get("veggenti", []):
 		aggiungi_veggente(v)
+	for ar: Dictionary in livello.get("arene", []):
+		aggiungi_arena(ar)
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
@@ -495,7 +497,8 @@ func nemici_vivi() -> int:
 	# Quelli del sotterraneo non contano per le ondate: si incontrano solo se lo si scopre.
 	var vivi := 0
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
-		if n.get_parent() == self and (n as Nemico).stato != Nemico.Stato.MORTO and not n.has_meta("sotterraneo"):
+		if n.get_parent() == self and (n as Nemico).stato != Nemico.Stato.MORTO and not n.has_meta("sotterraneo") \
+				and not n.has_meta("arena"):   # quelli delle arene hanno le loro ondate
 			vivi += 1
 	return vivi
 
@@ -2232,6 +2235,14 @@ func rivela_finti(secondi: float) -> int:
 			(f as Finto).rivela(secondi)
 			quanti += 1
 	return quanti
+
+
+func aggiungi_arena(d: Dictionary) -> Arena:
+	# Riga 22: un'arena che si chiude con le sue ondate (vedi Arena).
+	var a := Arena.new()
+	a.dati = d
+	add_child(a)
+	return a
 
 
 func aggiungi_evento(d: Dictionary) -> Evento:

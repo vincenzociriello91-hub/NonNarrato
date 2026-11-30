@@ -63,7 +63,7 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
 			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
-			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": []}
+			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -123,6 +123,26 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 			var r: Array = fi["rett"]
 			l["finti"].append({"tipo": fi["tipo"], "rett": Rect2(o + Vector2(r[0], r[1]), Vector2(r[2], r[3])),
 					"foglio": fi.get("foglio", "scheletro")})
+		if s.has("arena"):
+			# Riga 22: arena con porte, ondate ed eventuale parete che avanza (coordinate locali).
+			var ar: Dictionary = s["arena"]
+			var porte: Array = []
+			for p: Array in ar.get("porte", []):
+				porte.append([o.x + float(p[0]), o.y + float(p[1]), float(p[2])])
+			var ondate: Array = []
+			for gruppo: Array in ar.get("ondate", []):
+				var g2: Array = []
+				for v: Array in gruppo:
+					g2.append([v[0], o.x + float(v[1]), o.y + float(v[2])])
+				ondate.append(g2)
+			var r: Array = ar["rett"]
+			var voce := {"rett": Rect2(o + Vector2(r[0], r[1]), Vector2(r[2], r[3])), "porte": porte, "ondate": ondate,
+					"custode": ar.get("custode", false)}
+			if ar.has("stringe"):
+				var st: Dictionary = ar["stringe"]
+				voce["stringe"] = {"lato": int(st["lato"]), "x": o.x + float(st["x"]), "fino": o.x + float(st["fino"]),
+						"velocita": float(st.get("velocita", 8.0))}
+			l["arene"].append(voce)
 		for vg: Array in s.get("veggenti", []):
 			l["veggenti"].append(o + Vector2(vg[0], vg[1]))
 		for sc: Array in s.get("sacche", []):

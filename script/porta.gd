@@ -68,6 +68,14 @@ func _physics_process(delta: float) -> void:
 		Effetti.scoppio(get_parent(), global_position + Vector2(0, -2), Color(0.55, 0.52, 0.5, 0.6), 6, 40.0, 0.4, 60.0, false)
 
 
+func apri_subito() -> void:
+	# Già aperta, senza scorrere (le porte delle arene aspettano dentro il pavimento).
+	aperta = true
+	_meta = 1.0
+	_voluta = 1.0
+	position = _chiusa_in + spostamento
+
+
 func apri() -> void:
 	if aperta:
 		return

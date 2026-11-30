@@ -209,6 +209,26 @@ func _esegui() -> void:
 	if OS.get_cmdline_user_args().has("--solo-foto"):
 		await _solo_foto()
 		return
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--solo-prova="):
+			# Una sola prova per nome (es. --solo-prova=_prova_arena), con la memoria di base rimessa poi com'era: per
+			# guardare in fretta una cosa nuova, anche con --schermate.
+			await _fotogrammi(10)
+			var memoria_vera := Memoria.stato()
+			Memoria.ripristina_stato({})
+			_principale.ricomincia_stanza()
+			await _fotogrammi(30)
+			for n: Node in get_tree().get_nodes_in_group("nemici"):
+				(n as Nemico).tregua(true)
+			var nome := arg.trim_prefix("--solo-prova=")
+			if get_method_argument_count(nome) > 0:
+				await call(nome, _g())
+			else:
+				await call(nome)
+			Memoria.ripristina_stato(memoria_vera)
+			print("PROVA FINE falliti: %d" % _falliti)
+			get_tree().quit()
+			return
 	if OS.get_cmdline_user_args().has("--solo-mosse"):
 		# Solo la prova delle mosse scelte dal cervello (issue #19), con la memoria di base rimessa poi com'era.
 		await _fotogrammi(10)
@@ -228,6 +248,7 @@ func _esegui() -> void:
 		await _prova_proiettili(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
+		await _prova_arena(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
@@ -2204,6 +2225,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_proiettili(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
+	await _prova_arena(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5700,4 +5722,84 @@ func _prova_finti(g: Giocatore) -> void:
 	for n: Node in [finta, pietra, figura]:
 		if is_instance_valid(n):
 			n.queue_free()
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _prova_arena(g: Giocatore) -> void:
+	# Riga 22 (fase 15.10): entrando le porte si chiudono; due ondate (la seconda arriva quando cade l'ultimo della prima);
+	# la parete avanza mentre si combatte; vinta l'ultima le porte si riaprono. Poi: porte chiuse da un custode.
+	var st: Stanza = _principale.stanza
+	var def: Dictionary = Livello.carica("cripta_prova")
+	def["traccia"] = ["ingresso", "arena", "uscita"]
+	var liv := Livello.costruisci(def, 3)
+	var nel_livello: bool = (liv.get("arene", []) as Array).size() == 1 and ((liv["arene"][0] as Dictionary)["rett"] as Rect2).size.x > 0.0
+	_verifica("arena: la stanza arena del livello porta porte, ondate e parete nel mondo", nel_livello)
+	await _sposta(Vector2(300, Stanza.PAVIMENTO), 1)
+	var a := st.aggiungi_arena({"rett": Rect2(420, Stanza.PAVIMENTO - 200, 400, 200), "porte": [[400.0, float(Stanza.PAVIMENTO), 70.0],
+			[840.0, float(Stanza.PAVIMENTO), 70.0]], "ondate": [[["scheletro", 760.0, float(Stanza.PAVIMENTO)]],
+			[["scheletro", 700.0, float(Stanza.PAVIMENTO)]]], "evocati": true,
+			"stringe": {"lato": 1, "x": 830.0, "fino": 700.0, "velocita": 40.0}})
+	await _fotogrammi(10)
+	var aperte_prima := not a.porte_chiuse()
+	g.global_position = Vector2(600, Stanza.PAVIMENTO)
+	await _fotogrammi(10)
+	var chiuse := a.porte_chiuse() and a.stato == "chiusa" and a.ondata == 1
+	var largo0 := a.larghezza_libera()
+	await _fotogrammi(90)
+	var stretta := a.larghezza_libera() < largo0 - 20.0
+	await _scatta("arena_chiusa")
+	var gx := g.global_position.x
+	g.global_position.x = 440.0
+	await _fotogrammi(20)
+	await _scatta("arena_porta")
+	g.global_position.x = gx
+	# Prima ondata battuta: arriva la seconda.
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if n.has_meta("arena"):
+			(n as Nemico).subisci(99, (n as Nemico).global_position + Vector2(10, 0), 0.0, "tiro")
+	var seconda := false
+	for i in 200:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if a.ondata == 2:
+			seconda = true
+			break
+	await _fotogrammi(10)
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if n.has_meta("arena"):
+			(n as Nemico).subisci(99, (n as Nemico).global_position + Vector2(10, 0), 0.0, "tiro")
+	for i in 200:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if a.stato == "finita":
+			break
+	await _fotogrammi(60)
+	_verifica("arena: entrando le porte si chiudono, la parete avanza, due ondate, poi le porte si riaprono", aperte_prima and chiuse
+			and stretta and seconda and a.stato == "finita" and not a.porte_chiuse(),
+			"aperte prima %s, chiuse %s, stretta %s (%.0f -> %.0f), seconda %s, stato %s" % [aperte_prima, chiuse, stretta, largo0,
+			a.larghezza_libera(), seconda, a.stato])
+	# Porte chiuse dal custode: battuto lui si aprono, anche se l'altro è vivo.
+	g.global_position = Vector2(300, Stanza.PAVIMENTO)
+	await _fotogrammi(10)
+	var c := st.aggiungi_arena({"rett": Rect2(420, Stanza.PAVIMENTO - 200, 400, 200), "porte": [[400.0, float(Stanza.PAVIMENTO), 70.0]],
+			"ondate": [[["scheletro", 760.0, float(Stanza.PAVIMENTO)], ["scheletro", 700.0, float(Stanza.PAVIMENTO)]]], "evocati": true,
+			"custode": true})
+	await _fotogrammi(10)
+	g.global_position = Vector2(600, Stanza.PAVIMENTO)
+	await _fotogrammi(10)
+	var chiusa_c := c.porte_chiuse()
+	var custode: Nemico = c.get("_custode")
+	if custode != null:
+		custode.subisci(99, custode.global_position + Vector2(10, 0), 0.0, "tiro")
+	await _fotogrammi(90)
+	_verifica("arena: battuto il custode le porte si aprono", chiusa_c and not c.porte_chiuse(), "chiusa %s, poi chiusa %s" % [
+			chiusa_c, c.porte_chiuse()])
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if n.has_meta("arena"):
+			n.queue_free()
+	for nodo: Node in [a, c]:
+		nodo.queue_free()
+	for p: Node in get_tree().get_nodes_in_group("porte"):
+		if String(p.get("nome")).begins_with("arena_"):
+			p.queue_free()
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
