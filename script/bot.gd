@@ -3995,14 +3995,29 @@ func _decidi(ultimi: Array) -> Dictionary:
 	var stanza: Stanza = _principale.stanza
 	var mecc := stanza.meccanismi
 	var cura: float = 95.0 * float(_umore["prudenza"]) if vita <= 4 else 0.0
+	# Issue #19: prima di un enigma ci si guarda intorno. Con nemici svegli vicini o un tiratore che ti vede, prima si
+	# pensa a loro (o ci si ritira se sono più d'uno e la vita è poca); gli enigmi aspettano.
+	# Un tiratore su un altro piano non si va a inseguire (0.1.67: sotto le sue sfere andava peggio): rende solo più cauti.
+	var insidie := _insidie()
+	var affrontabili := insidie.filter(func(n: Nemico) -> bool:
+		return n.tipo not in Nemico.TIRATORI or absf(n.global_position.y - g.global_position.y) < 50.0)
+	var calma := 1.0
+	if not affrontabili.is_empty():
+		calma = 0.25
+	elif not insidie.is_empty():
+		calma = 0.6
+	if affrontabili.size() >= 2 and vita <= 5:
+		candidati.append({"nome": "ritirata", "punti": 115.0 * _umore["prudenza"], "nemico": affrontabili[0]})
+	elif not affrontabili.is_empty() and minaccia == null:
+		candidati.append({"nome": "combatti", "punti": 70.0 * _umore["coraggio"], "nemico": affrontabili[0]})
 	if not (mecc["forziere_alcova"] as Forziere).aperto or not (mecc["leva_alcova"] as Leva).accesa:
-		candidati.append({"nome": "alcova", "punti": 45.0 * _umore["curiosita"] + cura})
+		candidati.append({"nome": "alcova", "punti": (45.0 * _umore["curiosita"] + cura) * calma})
 	if not (mecc["forziere_torre"] as Forziere).aperto:
-		candidati.append({"nome": "torre", "punti": 42.0 * _umore["avidita"] + cura * 0.8})
+		candidati.append({"nome": "torre", "punti": (42.0 * _umore["avidita"] + cura * 0.8) * calma})
 	if not (mecc["forziere_tesoro"] as Forziere).aperto:
-		candidati.append({"nome": "cassa", "punti": 40.0 * _umore["curiosita"] + (cura * 0.5 if (mecc["piastra_tesoro"] as Piastra).da_cassa else 0.0)})
+		candidati.append({"nome": "cassa", "punti": (40.0 * _umore["curiosita"] + (cura * 0.5 if (mecc["piastra_tesoro"] as Piastra).da_cassa else 0.0)) * calma})
 	if not (mecc["forziere_oro"] as Forziere).aperto:
-		candidati.append({"nome": "bracieri", "punti": 40.0 * _umore["avidita"]})
+		candidati.append({"nome": "bracieri", "punti": 40.0 * _umore["avidita"] * calma})
 	var vivi := _nemici_vivi().filter(func(n: Nemico) -> bool: return not _ignorato(n) and _conosciuto(n))
 	var qui := g.global_position
 	vivi.sort_custom(func(a: Nemico, b: Nemico) -> bool:   # il più vicino (un'altra zona conta come più lontano)
@@ -4042,7 +4057,7 @@ func _decidi(ultimi: Array) -> Dictionary:
 		if not forziere.casuale and (int(_tentativi_scoperta.get("forziere:" + forziere.nome, 0)) >= 2
 				or sup_forziere == "" or not _raggiungibile(sup_forziere)):
 			continue   # (il forziere dello stanzino si raggiunge solo dopo aver rotto le assi della fossa)
-		candidati.append({"nome": "forziere", "punti": 36.0 * _umore["avidita"] + cura * 0.5, "forziere": forziere})
+		candidati.append({"nome": "forziere", "punti": (36.0 * _umore["avidita"] + cura * 0.5) * calma, "forziere": forziere})
 		break
 	if munizioni_basse:
 		var barili := get_tree().get_nodes_in_group("rompibili").filter(func(b: Node) -> bool:
@@ -4541,6 +4556,28 @@ func _sicurezza(raggio: float = 300.0) -> void:
 		if is_instance_valid(m) and m.stato != Nemico.Stato.MORTO:
 			_ignorati.erase(m.get_instance_id())   # qui non si lascia perdere: o lui o la prova
 		await _fotogrammi(10)
+
+
+func _insidie() -> Array:
+	# Issue #19: i nemici che renderebbero pericoloso cominciare un enigma adesso, il più vicino per primo: svegli entro
+	# 320 px sullo stesso piano o quasi, pipistrelli in volo entro 260, tiratori svegli che ti vedono entro 480 (anche da
+	# un altro piano: tirano lo stesso). Solo chi si può affrontare (non ignorato, colpibile).
+	var g := _g()
+	var elenco: Array = []
+	for n: Nemico in _nemici_vivi():
+		if n.stato in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO] or _ignorato(n) or not n.bersagliabile():
+			continue
+		var d := n.global_position - g.global_position
+		var vicino := absf(d.x) < 320.0 and absf(d.y) < 90.0
+		if n.tipo == "pipistrello":
+			vicino = d.length() < 260.0
+		elif n.tipo in Nemico.TIRATORI:
+			vicino = d.length() < 480.0 and _visibile(n)
+		if vicino:
+			elenco.append(n)
+	elenco.sort_custom(func(a: Nemico, b: Nemico) -> bool:
+		return a.global_position.distance_to(g.global_position) < b.global_position.distance_to(g.global_position))
+	return elenco
 
 
 func _minaccia_vicina(raggio: float) -> Nemico:

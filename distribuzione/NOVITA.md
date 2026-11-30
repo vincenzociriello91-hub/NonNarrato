@@ -1,5 +1,16 @@
 # Novità di NonNarrato
 
+## 0.1 — Difficile ma giusto
+
+- **I nemici tornano duri come prima**: la sfera che insegue del mago e la stoccata del Sepolto non sono più rallentate
+  né più rare. Il gioco vuole essere difficile come i Souls.
+- **Il mago e il Balestriere svegliati dal sonno ora tirano**: prima a volte ti inseguivano a piedi e non tiravano più.
+- **Ogni mossa dei nemici si vede in partita**: provano presto le mosse che non hanno mai usato; il Sepolto rotola e
+  schiva anche mentre si riprende da un colpo, il Ghoul scava la tana più spesso, la stoccata parte da più distanze.
+- Un dardo ancora in volo quando il Balestriere muore non dà più errore.
+- **Il bot si guarda intorno prima degli enigmi**: se ci sono nemici svegli vicini li affronta prima, e se sono più
+  d'uno con poca vita si ritira.
+
 ## 0.1 — Il kraken e l'idra
 
 - **Due creature grandi, fatte di più pezzi**, nel livello di prova (le stanze cambiano a ogni sogno):
