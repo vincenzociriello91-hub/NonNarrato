@@ -1399,7 +1399,7 @@ func _nemici_sotto() -> void:
 	# un granchio gigante sveglio sulla riva est, un pesce abissale nel fondo della vasca e una medusa vicino
 	# alla riva est (riga 11a). Non tornano con le ondate e non contano per finirle (vedi nemici_vivi).
 	for voce: Array in [["scheletro", Vector2(510, PAVIMENTO_SOTTO), -1, true], ["pipistrello", Vector2(1150, 636), 1, true],
-			["granchio", Vector2(1262, PAVIMENTO_SOTTO), -1, false], ["pesce", Vector2(840, 1206), 1, false],
+			["granchio", Vector2(1108, PAVIMENTO_SOTTO), -1, false], ["pesce", Vector2(840, 1206), 1, false],
 			["medusa", Vector2(1000, 1122), -1, false]]:
 		var n := _nemico(voce[0], voce[1], voce[3], voce[2], {}, "sotto:" + String(voce[0]))
 		n.set_meta("sotterraneo", true)

@@ -421,7 +421,7 @@ const ACCELERAZIONE_PASSO := 520.0   # camminando si parte e ci si ferma in circ
 const ACCELERAZIONE_PESANTE := 260.0 # ...il bestione ci mette il doppio: pesa
 const FORZIERE_MEZZO := 17.0   # metà della larghezza visibile di un forziere (36 px dalla 0.1.45)
 const CASSA_MEZZO := 17.0      # metà della cassa (Stanza._cassa: 34 px)
-const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 22.0}   # mimic largo 31 px dalla 0.1.45 (prima 51)
+const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 30.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
 
 
 func mezza_larghezza() -> float:
@@ -3170,6 +3170,7 @@ const CICLO_MEDUSA := 1.7                # una pulsazione: spinta in su, poi len
 const RIPOSO_MEDUSA := 1.2               # fra una puntura e l'altra
 const MARGINE_ACQUA := 10.0              # resta così lontana dalla superficie e dal fondo
 const TINTA_ACQUATICI := Color(0.82, 0.88, 1.0)
+const TINTA_PESCE := Color(1.05, 1.12, 1.25)   # il corpo scuro del pesce si deve leggere anche senza la lanterna
 const LUCE_LANTERNA := 0.45
 const LUCE_MEDUSA := 0.35
 const AVVISO_MEDUSA := 0.65              # i tentacoli si accendono di rosso tanto prima di pungere
@@ -3194,23 +3195,27 @@ func _prepara_acquatico() -> void:
 		ombra.visible = false
 	# Sopra il velo dell'acqua come chi nuota (Giocatore.Z_SOTT_ACQUA), con la stessa tinta: altrimenti al buio spariscono.
 	z_index = Giocatore.Z_SOTT_ACQUA
-	sprite.self_modulate = TINTA_ACQUATICI   # non più chiari di chi nuota: restano creature del buio
+	sprite.self_modulate = TINTA_ACQUATICI if tipo == "medusa" else TINTA_PESCE   # non più chiari di chi nuota
 	if tipo == "pesce":
 		_lume = Effetti.luce(Color(0.95, 0.9, 0.62), 30.0, LUCE_LANTERNA, 14.0)   # piccola: rischiara la bocca, non il corpo
 		_lume.position = Vector2(LANTERNA.x * verso, LANTERNA.y)
 		# La lampadina della lanterna si vede da sola, anche lontano dalle torce: un punto chiaro senza luci.
 		var punto := Node2D.new()
 		punto.name = "Lampadina"
-		var alone := Polygon2D.new()
-		alone.polygon = Proiettile.cerchio(4.5)
-		alone.color = Color(1.0, 0.92, 0.55, 0.35)
+		var alone := Sprite2D.new()   # alone morbido (la forma delle luci del gioco), non un disco pieno
+		alone.texture = Effetti.texture_luce()
+		alone.scale = Vector2.ONE * (10.0 / 64.0)
+		alone.modulate = Color(1.0, 0.9, 0.55, 0.5)
+		var somma := CanvasItemMaterial.new()   # additiva: la texture delle luci ha il fondo nero
+		somma.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		somma.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		alone.material = somma
 		var nucleo := Polygon2D.new()
 		nucleo.polygon = Proiettile.cerchio(1.8)
 		nucleo.color = Color(1.0, 0.98, 0.8)
 		var senza_luci := CanvasItemMaterial.new()
 		senza_luci.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		punto.material = senza_luci
-		alone.use_parent_material = true
 		nucleo.use_parent_material = true
 		punto.add_child(alone)
 		punto.add_child(nucleo)
@@ -3354,7 +3359,9 @@ func _medusa(g: Giocatore, delta: float) -> void:
 		sprite.self_modulate = TINTA_ACQUATICI.lerp(Color(1.4, 0.6, 0.65), 1.0 - _t_assalto / AVVISO_MEDUSA)
 		if _t_assalto <= 0.0:
 			sprite.riproduci("punge", true)   # tentacoli tesi verso il basso: la puntura
-			Effetti.scoppio(get_parent(), global_position + Vector2(0, 14), Color(1.0, 0.75, 0.75, 0.9), 6, 40.0, 0.3, -20.0, false, 1.2, Vector2.DOWN, 50.0)
+			if g != null:   # uno scatto verso chi punge: i tentacoli arrivano a lui
+				velocity = (g.global_position + Vector2(0, -12) - global_position).normalized() * 150.0
+			Effetti.scoppio(get_parent(), global_position + Vector2(0, 16), Color(0.9, 0.2, 0.25, 0.95), 10, 60.0, 0.35, -20.0, false, 1.6, Vector2.DOWN, 60.0)
 			_colpo_dato = false
 			_colpisci_a_contatto(g, 1, 130.0)
 			_t_riposo = RIPOSO_MEDUSA
