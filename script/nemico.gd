@@ -43,7 +43,7 @@ const TIPI := {
 	"bestione": {"foglio": "bestione", "vita": 8, "passo": 22.0, "corsa": 40.0, "vista": 190.0, "portata": 50.0},
 	"saltatore": {"foglio": "saltatore", "vita": 3, "passo": 44.0, "corsa": 88.0, "vista": 210.0, "portata": 30.0},
 	"mimic": {"foglio": "mimic", "vita": 6, "passo": 40.0, "corsa": 70.0, "vista": 240.0, "portata": 34.0},
-	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 40.0},
+	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 52.0},
 	"pesce": {"foglio": "pesce_abissale", "vita": 3, "passo": 30.0, "corsa": 165.0, "vista": 210.0, "portata": 0.0},
 	"medusa": {"foglio": "medusa", "vita": 2, "passo": 12.0, "corsa": 16.0, "vista": 120.0, "portata": 0.0},
 }
@@ -264,7 +264,7 @@ func _ready() -> void:
 		"granchio":
 			corpo = Vector2(30, 18)
 			bersaglio = Vector2(34, 22)
-			colpo = Vector2(38, 22)   # chele larghe: arrivano a chi gli sta a contatto (a 30 px dal centro)
+			colpo = Vector2(48, 22)   # chele larghe: arrivano a chi gli sta a contatto (SPAZIO 30 + 14 di chi gioca = 44 px dal centro)
 		"pesce":
 			corpo = Vector2(30, 16)
 			bersaglio = Vector2(36, 22)
