@@ -57,6 +57,7 @@ func _salva() -> void:
 
 func ricomincia() -> void:
 	imparate = []
+	_partenza_x = INF   # il movimento si misura da dove si è adesso
 	_salva()
 
 

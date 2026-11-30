@@ -1610,6 +1610,18 @@ func _colpisci_stordito(n: Nemico) -> void:
 		await _fotogrammi(10)
 
 
+func _fiasca_se_serve() -> void:
+	# Riga 41: la fiasca quando resta poca vita, e solo se nessun nemico sveglio è a meno di 110 px (bere è un impegno).
+	var g := _g()
+	if g.fiasche <= 0 or g.sta_bevendo() or g.stato != Giocatore.Stato.NORMALE or g.vita > maxi(2, g.vita_massima() / 3):
+		return
+	for n: Nemico in _nemici_vivi():
+		if n.stato not in [Nemico.Stato.DORME, Nemico.Stato.MORTO] and n.global_position.distance_to(g.global_position) < 110.0:
+			return
+	if g.bevi_fiasca():
+		Rapporto.conta("bot_fiasche")
+
+
 func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 	_lotte += 1
 	var bersaglio_prima := _bersaglio_ora
@@ -1630,6 +1642,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 	for i in massimo:
 		if is_instance_valid(n) and n.tipo == "pipistrello" and n.stato == Nemico.Stato.DORME and _ignorato(n):
 			break   # appeso dove non si arriva: lasciato stare (vedi _contro_pipistrello)
+		_fiasca_se_serve()
 		if is_instance_valid(n) and (n.vita < vita_nemico or _g().vita < vita_mia):
 			vita_nemico = n.vita
 			vita_mia = _g().vita
@@ -3569,6 +3582,7 @@ func _partita() -> void:
 			if secondi - completato_a > DOPO_IL_SOGNO or (_prossima_scoperta().is_empty() and _da_rompere() == null):
 				_fine_partita = "sogno completato"
 				break
+		_fiasca_se_serve()   # riga 41: come chi gioca, beve quando è ferito e nessuno gli è addosso
 		if _g().stato == Giocatore.Stato.MORTO or _principale._in_transizione:
 			# Chi l'ha ucciso? La prossima volta ci starà più attento (e ci ripenserà prima di affrontarlo).
 			var eventi: Array = Rapporto.get("_eventi")
@@ -5290,6 +5304,10 @@ func _esito(motivo: String) -> Dictionary:
 		"crescita": crescita(),
 		"ordine_prove": ordine_prove(_caso.seed),
 		"solo_fasi": solo_fasi,   # ["partita"] = giro "solo partita" (issue #13); vuoto = giro intero
+		# Issue #22: da dove è partito il bot, per non confondere il suo rapporto con una partita di chi gioca.
+		"origine": "prova" if Dispositivo.in_prova else String(_principale.get("_origine_bot")) if _principale != null else "",
+		"solo_partita": solo_fasi == ["partita"],
+		"spettatore": spettatore,
 		"prove_ripetute": _prove_ripetute,
 		"disturbate_dai_nemici": disturbate,
 		"colpi_nuovi": {

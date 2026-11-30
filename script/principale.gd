@@ -109,7 +109,7 @@ func _ready() -> void:
 	menu = Menu.new()
 	menu.chiuso.connect(_riprendi)
 	menu.bot_richiesto.connect(avvia_bot)
-	menu.bot_partita_richiesto.connect(func() -> void: avvia_bot(["partita"]))
+	menu.bot_partita_richiesto.connect(func() -> void: avvia_bot(["partita"], "menu"))
 	menu.titolo_richiesto.connect(torna_al_titolo)
 	add_child(menu)
 
@@ -150,7 +150,7 @@ func _ready() -> void:
 		var prova: Node = (load("res://test/prova.gd") as GDScript).new()
 		add_child(prova)
 	elif not argomenti_bot().is_empty():
-		get_tree().create_timer(1.5).timeout.connect(func() -> void: avvia_bot(fasi_da_argomenti(argomenti_bot())))
+		get_tree().create_timer(1.5).timeout.connect(func() -> void: avvia_bot(fasi_da_argomenti(argomenti_bot()), "avvio"))
 	else:
 		# Chi gioca parte dalla schermata iniziale (Continua / Nuovo sogno). Prima mezzo secondo a gioco acceso
 		# dietro il velo nero: gli effetti di _riscalda devono disegnarsi, altrimenti il telefono li prepara a metà partita.
@@ -330,7 +330,9 @@ static func fasi_da_argomenti(argomenti: PackedStringArray) -> Array:
 	return []
 
 
-func avvia_bot(fasi: Array = []) -> Bot:
+func avvia_bot(fasi: Array = [], origine: String = "menu") -> Bot:
+	# origine (issue #22): "menu" (tasto del menu o del titolo), "avvio" (riga di comando o extra Android).
+	_origine_bot = origine
 	if bot != null and bot.in_corso:
 		return bot
 	if bot != null:
@@ -705,6 +707,7 @@ var seme_livello := 0
 var livelli_passati := 0
 var in_area_segreta := false   # riga 38
 var in_rifugio := false   # riga 42
+var _origine_bot := ""
 var punto_riposo: Variant = null   # riga 41: l'ultimo altare del riposo (Continua riparte da lì); morendo si perde
 var _ritorno: Dictionary = {}
 var giri_interrotti := 0   # giri delle zone interrotti perché la stanza è cambiata (per le prove)
@@ -799,6 +802,31 @@ func _riscalda() -> void:
 		stanza.add_child(s)
 		get_tree().create_timer(0.5).timeout.connect(s.queue_free)
 	Effetti.cenere(stanza, dove, 6)
+	# Issue #22 (Pixel, 0.1.90: FPS a 36-46 nei primi 20 s di partita): anche i fogli e gli oggetti arrivati con le
+	# righe 11-45 (creature, boss, NPC, altari, monete, essenza, piume e ascia) si preparano qui, dietro il velo.
+	var fogli := ["penitenza", "granchio", "pesce_abissale", "medusa", "tentacolo", "collo_idra", "corpo_idra", "gigante",
+			"arpia", "corvo", "ascia_lancio", "monete", "braciere", "piedistallo", "candele", "libri", "libreria"]
+	for i in fogli.size():
+		var f := SpriteAnimato.new()
+		f.carica(String(fogli[i]))
+		f.position = dove + Vector2(-60.0 - 12.0 * i, -20.0)
+		f.modulate.a = 0.02
+		stanza.add_child(f)
+		get_tree().create_timer(0.5).timeout.connect(f.queue_free)
+	for cosa: String in ["essenza", "monete"]:
+		var r := Raccoglibile.new()
+		r.cosa = cosa
+		r.position = dove + Vector2(60.0, 0.0)
+		stanza.add_child(r)
+		r.set("_t", Raccoglibile.DURATA - 0.3)
+	for tipo_tiro: String in ["piuma", "ascia_eroe"]:
+		var t := Proiettile.new()
+		t.tipo = tipo_tiro
+		t.position = dove + Vector2(80.0, 0.0)
+		stanza.add_child(t)
+		t.set("_vita", 0.25)
+	for materiale: String in ["carne", "ossa", "metallo", "legno"]:
+		Effetti.impatto(stanza, dove, materiale, 1.0, 0.3)
 	_giro_delle_zone()
 	# L'anteprima del menu si prepara ora: aprire la pausa la prima volta non dà più uno scatto.
 	menu.prepara_vetrina()
