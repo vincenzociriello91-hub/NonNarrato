@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Livelli in fila
+
+- **Un varco di luce** si apre quando il sogno si quieta: attraversalo (Afferra) per scendere nelle gallerie sepolte.
+- **Il nome del livello** compare sul nero a ogni passaggio; vita, munizioni e arma vengono con te.
+- **Continua** riprende dal livello raggiunto. I salvataggi delle versioni vecchie restano validi.
+
 ## 0.1 — La storia comincia
 
 - **Introduzione**: al primo sogno, poche pagine sul nero raccontano chi sei e chi dorme sotto le leggende.

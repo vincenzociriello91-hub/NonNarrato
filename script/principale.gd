@@ -200,12 +200,21 @@ func _entra(riprendi: bool) -> void:
 	var prima_volta := false   # riga 35: il primissimo sogno comincia con l'introduzione
 	if riprendi and Partita.esiste() and not bool(Partita.dati.get("completato", false)):
 		sogno = int(Partita.dati.get("sogno", 1))
+		# Riga 36: si riprende dal livello raggiunto (salvataggio a metà mondo).
+		mondo_attuale = int(Partita.dati.get("mondo", 0))
+		livello_attuale = int(Partita.dati.get("livello", 0))
+		if not Percorso.esiste(mondo_attuale, livello_attuale):
+			mondo_attuale = 0
+			livello_attuale = 0
+		seme_livello = int(Partita.dati.get("seme", 0))
+		livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
 		_nuova_stanza(clampi(int(Partita.dati.get("ondata", 1)), 1, Stanza.ONDATE))
 		Partita.applica(stanza)
 		frase = "Il Dormiente ti sogna ancora."
 	else:
 		# Nuovo sogno (o quello salvato era già finito): come rinascere, i nemici ricordano.
 		prima_volta = not Partita.esiste() and Memoria.sogni == 0 and not Dispositivo.bot_attivo and not Dispositivo.in_prova
+		_al_primo_livello()
 		if Partita.esiste() or Memoria.sogni > 0:
 			sogno = int(Partita.dati.get("sogno", Memoria.sogni)) + 1
 			Memoria.nuovo_sogno()
@@ -330,6 +339,63 @@ func avvia_bot(fasi: Array = []) -> Bot:
 	if not Dispositivo.in_prova:
 		bot.avvia()
 	return bot
+
+
+func _al_primo_livello() -> void:
+	mondo_attuale = 0
+	livello_attuale = 0
+	seme_livello = 0
+	livello_attivo = {}
+
+
+func passa_livello() -> void:
+	# Riga 36: dal varco al livello dopo, dietro il velo col nome del livello. Chi gioca porta con sé vita, energia,
+	# munizioni e arma; la memoria dei nemici segue da sola (Memoria). Dopo l'ultimo livello il sogno è finito: si
+	# ricomincia dal primo, un sogno più avanti.
+	if _in_transizione or not is_instance_valid(stanza) or not is_instance_valid(stanza.giocatore):
+		return
+	_in_transizione = true
+	var g := stanza.giocatore
+	var porta := {"vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(), "arma": g.arma_distanza}
+	var dopo := Percorso.prossimo(mondo_attuale, livello_attuale)
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, 0.5)
+	await tw.finished
+	if dopo.x < 0:
+		dopo = Vector2i(0, 0)
+		sogno += 1
+		Memoria.sogno_completato()
+		Memoria.nuovo_sogno()
+		porta = {}
+	mondo_attuale = dopo.x
+	livello_attuale = dopo.y
+	seme_livello = sogno * 100 + livello_attuale
+	livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
+	_scritta_velo.text = Percorso.nome(mondo_attuale, livello_attuale)
+	_scritta_velo.modulate.a = 0.0
+	var tw1 := create_tween()
+	tw1.tween_property(_scritta_velo, "modulate:a", 1.0, 0.5)
+	_nuova_stanza()
+	if not porta.is_empty():
+		var nuovo := stanza.giocatore
+		nuovo.vita = clampi(int(porta["vita"]), 1, nuovo.vita_massima())
+		nuovo.energia = float(porta["energia"])
+		nuovo.munizioni = (porta["munizioni"] as Dictionary).duplicate()
+		nuovo.arma_distanza = String(porta["arma"])
+	hud.messaggio(String(Percorso.livello(mondo_attuale, livello_attuale).get("nome", "")), 2.5)   # copre quello del varco
+	livelli_passati += 1
+	Rapporto.conta("livelli_passati")
+	Rapporto.evento("livello", {"mondo": mondo_attuale, "livello": livello_attuale, "sogno": sogno})
+	if Partita.attiva:
+		_ultima_ondata = stanza.ondata
+		Partita.salva(self)
+	await tw1.finished
+	var tw2 := create_tween()
+	tw2.tween_interval(1.2)
+	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
+	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
+	await tw2.finished
+	_in_transizione = false
 
 
 func ricomincia_stanza() -> void:
@@ -492,6 +558,10 @@ func _nuova_stanza(ondata_iniziale: int = 1) -> void:
 
 var _riscaldo_finito := false
 var livello_attivo: Dictionary = {}   # livello costruito dai dati (fase 14.1); vuoto = la stanza di prova
+var mondo_attuale := 0     # riga 36: dove si è nella strada della partita (Percorso)
+var livello_attuale := 0
+var seme_livello := 0
+var livelli_passati := 0
 var giri_interrotti := 0   # giri delle zone interrotti perché la stanza è cambiata (per le prove)
 signal riscaldo_finito
 
@@ -632,6 +702,8 @@ func _su_morte() -> void:
 	await tw.finished
 	_scritta_velo.text = riassunto + "\n\nIl Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
+	if mondo_attuale != 0 or livello_attuale != 0:
+		_al_primo_livello()   # riga 36: morendo si ricomincia dal primo livello (le prove e il bot non passano di qui)
 	_nuova_stanza()
 	stanza.giocatore.inginocchia(3.2)   # riga 13b: ci si risveglia in ginocchio, appoggiati alla spada; al primo comando ci si alza
 	if Partita.attiva:

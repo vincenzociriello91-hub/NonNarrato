@@ -1568,3 +1568,16 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Introduzione e "primo_risveglio" in `Principale._entra` solo al primissimo sogno (niente salvataggio, `Memoria.sogni`
   0, non col bot né nelle prove). Le lapidi con un indizio (`Segreto`) si leggono nel riquadro.
 - Suoni `verso_voce`, `verso_incisione`, `pagina` (`genera_suoni.py`). Prova `_prova_dialoghi`.
+
+## Struttura della partita (0.1.98, riga 36, fase 9.1)
+
+- `Percorso` (`script/percorso.gd`, statica, `dati/percorso.json`): `mondi()`, `livello(m, l)`, `esiste`, `prossimo(m, l)`
+  ((-1, -1) = sogno finito), `nome(m, l)` (mondo e livello su due righe), `costruisci(m, l, seme)` (vuoto = stanza di
+  prova). Un mondo nuovo (il Mondo 1) = una voce in "mondi" con i suoi livelli.
+- `Uscita` (`script/uscita.gd`, interagibile "Prosegui", gruppo "uscite"): `Stanza.uscita`, creata da
+  `Stanza._controlla_uscita` (stanza di prova: a `USCITA_PROVA`, chiusa finché `sogno_completato`; livelli: su
+  `livello["uscita"]`). Chiama `Principale.passa_livello()`.
+- `Principale`: `mondo_attuale`, `livello_attuale`, `seme_livello` (sogno × 100 + livello), `livelli_passati`,
+  `passa_livello()`, `_al_primo_livello()` (morte e nuovo sogno; non tocca il `livello_attivo` messo da bot e prove).
+- `Partita.VERSIONE` 2 (mondo, livello, seme), `converti(dati, versione)`: un formato nuovo = un passo lì, mai scartare.
+  Prova `_prova_percorso`.

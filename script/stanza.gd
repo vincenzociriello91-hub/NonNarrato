@@ -222,6 +222,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_dormiente(delta)   # riga 34
+	_controlla_uscita()   # riga 36
 	if Engine.get_physics_frames() % 30 == 0:
 		esplora_mappa()   # riga 33
 	_tempo += delta
@@ -2469,3 +2470,28 @@ func torce_con_ombra() -> int:
 		if (t["muro"] as PointLight2D).enabled:
 			n += 1
 	return n
+
+
+# ------------------------------------------------------------------ uscita (riga 36)
+
+const USCITA_PROVA := Vector2(715, 480)   # nella stanza di prova: nella sala della cripta, fra il sarcofago e la cassa
+var uscita: Uscita
+
+
+func _controlla_uscita() -> void:
+	# Il varco per il livello dopo: nei livelli costruiti sull'uscita dell'ultima stanza e sempre aperto; nella stanza di
+	# prova si apre quando il sogno si quieta (ondate e mid boss superati).
+	if uscita == null:
+		if livello.is_empty():
+			uscita = Uscita.new()
+			uscita.position = USCITA_PROVA
+			uscita.aperta = false
+		elif livello.has("uscita"):
+			uscita = Uscita.new()
+			uscita.position = livello["uscita"]
+		else:
+			return
+		add_child(uscita)
+	if not uscita.aperta and sogno_completato:
+		uscita.apri(true)
+		get_tree().call_group("hud", "messaggio", "Un varco si apre nel sogno, nella sala della cripta.", 3.5)

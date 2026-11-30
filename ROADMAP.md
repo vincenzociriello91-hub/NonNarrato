@@ -362,8 +362,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    Niente voci: ogni battuta ha un verso (mormorio, pietra sfregata). Testi in `dati/testi.json`, scritti da zero:
    introduzione a pagine sul nero al primo sogno (le leggende come ninna nanna del Dormiente, il Non Narrato che
    rinasce) e prime parole della Voce sotto la pietra. Le lapidi con un indizio si leggono nel riquadro.
-36. [ ] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
+36. [x] 9.1 Struttura della partita: livelli in fila, uscite, passaggio fra livelli e mondi, salvataggi che passano da una
     versione all'altra.
+   Fatta nella 0.1.98: `Percorso` (`dati/percorso.json`): mondi fatti di livelli in fila, il primo è la stanza di prova,
+   il secondo il livello costruito "Le gallerie sepolte"; dopo l'ultimo il sogno ricomincia. `Uscita`: varco di luce
+   (Afferra, "Prosegui"), nella stanza di prova si apre a sogno quieto, nei livelli sta sull'uscita dell'ultima stanza.
+   Passaggio dietro il velo col nome del mondo e del livello; vita, energia, munizioni e arma passano con chi gioca, la
+   memoria dei nemici segue. Salvataggio a metà mondo (si riprende dal livello raggiunto, stesso seme). Salvataggi
+   delle versioni vecchie convertiti (`Partita.converti`) invece che scartati. Morendo si ricomincia dal primo livello.
+   Il mid boss alla fine di ogni livello e il boss del mondo come porte vengono con la riga 37.
 37. [ ] 9.2 Sistema dei boss: mid boss e boss a fasi, sigilli, boss preparati, alleanze, virtù → vizio, ricompense.
 38. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
 39. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).

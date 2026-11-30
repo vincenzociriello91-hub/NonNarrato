@@ -2251,6 +2251,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_dialoghi(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
+	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -6453,3 +6454,90 @@ func _prova_dialoghi(g: Giocatore) -> void:
 		await _fotogrammi(1)
 	lapide.queue_free()
 	_verifica("dialoghi: una lapide con un indizio si legge nel riquadro", letta)
+
+
+func _prova_percorso() -> void:
+	# Riga 36: livelli in fila, varco d'uscita, passaggio col nome del livello che porta con sé chi gioca, salvataggi
+	# vecchi convertiti, ritorno al primo livello.
+	var ultimo := Vector2i(Percorso.mondi().size() - 1, (Percorso.mondi()[-1]["livelli"] as Array).size() - 1)
+	var l1 := Percorso.costruisci(0, 1, 7)
+	_verifica("percorso: mondi fatti di livelli in fila, il primo è la stanza di prova, dopo l'ultimo il sogno finisce",
+			bool(Percorso.livello(0, 0).get("stanza_di_prova", false)) and Percorso.prossimo(0, 0) == Vector2i(0, 1)
+			and Percorso.prossimo(ultimo.x, ultimo.y) == Vector2i(-1, -1) and Percorso.costruisci(0, 0, 1).is_empty()
+			and l1.has("inizio") and Percorso.nome(0, 1).contains("\n"), Percorso.nome(0, 1))
+	# Un salvataggio della versione 1 (prima della riga 36) si converte invece di sparire.
+	var vero := Partita.percorso
+	var dati_veri := Partita.dati.duplicate(true)
+	Partita.percorso = "user://prova_partita_v1.cfg"
+	var cfg := ConfigFile.new()
+	cfg.set_value("partita", "versione", 1)
+	cfg.set_value("partita", "dati", {"sogno": 4, "ondata": 2, "completato": false, "vita": 3})
+	Salvataggio.scrivi_cfg(cfg, Partita.percorso)
+	Partita.carica()
+	var convertito := Partita.esiste() and int(Partita.dati.get("sogno", 0)) == 4 and int(Partita.dati.get("livello", -1)) == 0 \
+			and Partita.dati.has("mondo") and Partita.dati.has("seme")
+	Partita.cancella()
+	Partita.percorso = vero
+	Partita.dati = dati_veri
+	_verifica("percorso: un salvataggio della versione 1 si converte al formato nuovo", convertito)
+	# Varco della stanza di prova: chiuso finché il sogno non si quieta, poi porta al livello dopo.
+	var s: Stanza = _principale.stanza
+	await _fotogrammi(3)
+	var chiuso := s.uscita != null and not s.uscita.aperta
+	s.sogno_completato = true
+	await _fotogrammi(3)
+	var aperto := s.uscita != null and s.uscita.aperta and s.uscita.puo_interagire()
+	var g := _g()
+	g.position = s.uscita.position + Vector2(50, -4)   # a destra: a sinistra c'è il pozzo
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(30)
+	await _scatta("varco")
+	g.vita = 3
+	g.munizioni["dardi"] = 7
+	var passati: int = _principale.livelli_passati
+	s.uscita.interagisci(g)
+	var attesa := 0
+	var nome_visto := false
+	while _principale.livelli_passati == passati and attesa < 400:
+		await _fotogrammi(1)
+		attesa += 1
+	await _fotogrammi(10)
+	await _scatta("nome_del_livello")
+	nome_visto = _principale._scritta_velo.text == Percorso.nome(0, 1)
+	while _principale._in_transizione and attesa < 800:
+		await _fotogrammi(1)
+		attesa += 1
+	await _fotogrammi(20)
+	await _scatta("livello_dopo")
+	var g2 := _g()
+	var portato := g2 != g and g2.vita == 3 and int(g2.munizioni.get("dardi", 0)) == 7
+	var nel_livello: bool = _principale.livello_attuale == 1 and not _principale.stanza.livello.is_empty()
+	_verifica("percorso: il varco si apre a sogno quieto e porta al livello dopo col suo nome, chi gioca porta vita e munizioni",
+			chiuso and aperto and nome_visto and portato and nel_livello, "chiuso %s, aperto %s, nome %s, portato %s, livello %s" % [
+			chiuso, aperto, nome_visto, portato, nel_livello])
+	# Il salvataggio a metà mondo ricorda il livello raggiunto.
+	var salvato := Partita.dati.duplicate(true)
+	Partita.percorso = "user://prova_partita_livello.cfg"
+	var ok := Partita.salva(_principale)
+	var ricorda: bool = ok and int(Partita.dati.get("livello", 0)) == 1 and int(Partita.dati.get("seme", 0)) == _principale.seme_livello
+	Partita.cancella()
+	Partita.percorso = vero
+	Partita.dati = salvato
+	_verifica("percorso: il salvataggio ricorda il livello raggiunto e il suo seme", ricorda)
+	# Dopo l'ultimo livello si torna al primo, un sogno più avanti.
+	var sogno_prima: int = _principale.sogno
+	var uscita2: Uscita = _principale.stanza.uscita
+	var finito := false
+	if uscita2 != null:
+		passati = _principale.livelli_passati
+		uscita2.interagisci(_g())
+		attesa = 0
+		while (_principale.livelli_passati == passati or _principale._in_transizione) and attesa < 900:
+			await _fotogrammi(1)
+			attesa += 1
+		finito = _principale.livello_attuale == 0 and _principale.stanza.livello.is_empty() and _principale.sogno == sogno_prima + 1
+	_principale.sogno = sogno_prima
+	_verifica("percorso: dopo l'ultimo livello il sogno ricomincia dalla stanza di prova", finito, "uscita %s" % (uscita2 != null))
+	_principale.call("_al_primo_livello")
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)

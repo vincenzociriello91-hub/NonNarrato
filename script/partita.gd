@@ -5,7 +5,7 @@ extends Node
 # Cosa resta fra un sogno e l'altro (nemesi, veterani, aspetto, tesori) sta già in Memoria ed Equipaggiamento:
 # qui c'è solo il sogno di adesso. Riprendendo si riparte dall'inizio della stanza, all'ondata salvata.
 
-const VERSIONE := 1
+const VERSIONE := 2   # riga 36: 2 = mondo, livello e seme del livello
 const OGNI := 20.0
 
 var percorso := "user://partita.cfg"   # le prove usano un file a parte
@@ -29,7 +29,18 @@ func carica() -> void:
 	var letti: Variant = cfg.get_value("partita", "dati", {})
 	if versione < 1 or versione > VERSIONE or not letti is Dictionary or not (letti as Dictionary).has("sogno"):
 		return   # formato sconosciuto: meglio nessuna partita che una partita sbagliata
-	dati = letti
+	dati = converti(letti, versione)
+
+
+func converti(vecchi: Dictionary, versione: int) -> Dictionary:
+	# Riga 36: un salvataggio di una versione vecchia si porta al formato di adesso invece di scartarlo.
+	# Un formato nuovo = VERSIONE + 1 e un passo qui sotto (la prova parte dalla versione 1).
+	var d := vecchi.duplicate(true)
+	if versione < 2:
+		d["mondo"] = 0
+		d["livello"] = 0
+		d["seme"] = 0
+	return d
 
 
 func esiste() -> bool:
@@ -54,6 +65,9 @@ func salva(principale: Node) -> bool:
 		"energia": g.energia,
 		"munizioni": g.munizioni.duplicate(),
 		"arma": g.arma_distanza,
+		"mondo": int(principale.get("mondo_attuale")),
+		"livello": int(principale.get("livello_attuale")),
+		"seme": int(principale.get("seme_livello")),
 		"quando": Time.get_unix_time_from_system(),
 	}
 	var cfg := ConfigFile.new()
@@ -96,6 +110,9 @@ func descrizione() -> String:
 	var testo := "Sogno %d · %s ondata" % [int(dati.get("sogno", 1)), nomi[o] if o < nomi.size() else str(o) + "ª"]
 	if bool(dati.get("completato", false)):
 		testo = "Sogno %d · tutte le ondate superate" % int(dati.get("sogno", 1))
+	if int(dati.get("livello", 0)) > 0 or int(dati.get("mondo", 0)) > 0:
+		var d := Percorso.livello(int(dati.get("mondo", 0)), int(dati.get("livello", 0)))
+		testo = "Sogno %d · %s" % [int(dati.get("sogno", 1)), String(d.get("nome", ""))]
 	return testo
 
 

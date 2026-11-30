@@ -1,0 +1,9 @@
+{
+	"_nota": "Riga 36 (fase 9.1): la strada della partita. Ogni mondo è una fila di livelli; alla fine dell'ultimo il sogno ricomincia. 'stanza_di_prova' = la stanza costruita a mano (Stanza), 'livello' = un file di res://livelli/. Il Mondo 1 entrerà qui come un mondo nuovo.",
+	"mondi": [
+		{"nome": "Il sogno di prova", "livelli": [
+			{"nome": "La cripta", "stanza_di_prova": true},
+			{"nome": "Le gallerie sepolte", "livello": "cripta_prova"}
+		]}
+	]
+}
