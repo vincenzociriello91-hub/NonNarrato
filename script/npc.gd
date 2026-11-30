@@ -73,10 +73,8 @@ static func salvata() -> bool:
 
 static func prezzo(base: int) -> int:
 	# Chi torna spesso paga meno; chi l'ha tradita paga il doppio.
-	var p := float(base) * (1.0 - minf(SCONTO_MASSIMO, SCONTO_PER_VISITA * visite()))
-	if tradita():
-		p *= 2.0
-	return maxi(1, roundi(p))
+	var p := maxi(1, roundi(float(base) * (1.0 - minf(SCONTO_MASSIMO, SCONTO_PER_VISITA * visite()))))
+	return p * 2 if tradita() else p
 
 
 func puo_interagire() -> bool:

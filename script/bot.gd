@@ -4575,15 +4575,19 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 	# ampio: erano le più disturbate (prove ripetute nei rapporti e compilazione 48 fallita con 3 disturbate).
 	var raggio := 460.0 if nome in ["colpi", "armi_a_distanza", "sotterraneo", "ambiente"] else 300.0
 	_caduti_prova = {}
+	# La prova dei colpi ha bisogno dei nemici da mischia: lì si affronta solo chi viene addosso e i battuti tornano con la
+	# stanza (0.1.104: ripulendo tutta la zona non restava nessuno con cui provare parate e colpi caricati).
+	var con_nemici := nome == "colpi"
 	for tentativo in TENTATIVI_PROVA:
-		_togli_caduti()
+		if not con_nemici:
+			_togli_caduti()
 		# Ripulire la zona può rompere barili e spostare casse (0.1.93: la prova dei barili trovava i barili già rotti
 		# dallo scontro col mago): se è successo, la stanza riparte com'era, senza i nemici già battuti.
 		for pulizia in 3:
 			var prima := _posti_vivi()
 			var lotte_prima := _lotte
 			var oggetti_prima := get_tree().get_nodes_in_group("rompibili").size()
-			await _sicurezza(raggio, true)
+			await _sicurezza(raggio, not con_nemici)
 			for id: String in prima:
 				var n: Variant = prima[id]   # non tipizzato: chi è morto e già liberato non si può assegnare a un Nemico
 				if not is_instance_valid(n) or (n as Nemico).stato == Nemico.Stato.MORTO:
