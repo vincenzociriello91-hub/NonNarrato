@@ -1342,3 +1342,31 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   schermo visibile solo con `in_forza`): forza × `ANCORA_RESTA`, slancio azzerato, stamina −`STAMINA_ANCORA`/s e niente
   recupero. Ogni forza si vede (`_forze_visibili`: particelle; la rete con `_maglie_rete`, corda annodata fra due pali).
 - Prova `_prova_forze`.
+
+## Colpi nuotando e aggrappati (0.1.80, riga 18a, fase 15.4)
+
+- `Giocatore._inizia_colpo_in_stato()` / `_colpo_in_stato(delta)` (chiamati in testa a `_nuoto` e `_arrampicata`): colpo
+  senza lasciare lo stato, tempi `COLPO_IN_STATO` (0,42 s, fa male fra 0,13 e 0,25), danno del primo colpo dell'arma,
+  spinta × 0,6. Aggrappati colpisce verso fuori (`lato_colpo()` = −lato del muro) con la zona alta 26 px in più fin sotto
+  i piedi, e costa `STAMINA_COLPO_PARETE`; nuotando colpisce davanti e l'acqua frena. `colpo_in_stato()`; `colpo_attuale()`
+  lo restituisce anche lì. Uno stato diverso (colpito, fuori dall'acqua) lo interrompe.
+- Animazioni `colpo_nuoto` (clip `KK_Colpo_Nuoto`, posa dritta con "inclina" 75: l'alto del modello diventa l'avanti) e
+  `colpo_parete` (`KK_Colpo_Parete`) in `arte/figure/protagonista.json`; le composte di `crea_manichino.gd` si chiamano
+  con il prefisso `KK_` nelle voci (senza, "Animazioni mancanti").
+- Bot: `_colpo_se_vicino(g)` nei cicli di `_nuota` e `_arrampica` (un tocco di Attacca se un nemico è accanto dalla parte
+  giusta; aggrappati solo se resta stamina). Contatori `colpi_nuoto`, `colpi_parete`, `colpi_bot_nuoto`, `colpi_bot_parete`.
+- Prova `_prova_colpi_in_stato`.
+
+## Nemici che nuotano e scalano (0.1.80, riga 18b, issue #16)
+
+- `Nemico.NUOTANO` / `SCALANO` (scheletro, saltatore). `in_acqua` (da `_controlla_acqua_nemico`, sul centro del corpo:
+  z e tinta come chi gioca, tuffo), `aggrappato`. Tutti e due tolgono la gravità (`vola`).
+- In acqua: `_nuota_nemico` (INSEGUE e PATTUGLIA): verso chi nuota, attacco normale da vicino; se chi gioca è fuori o
+  sparito, a galla verso la riva dalla sua parte e fuori con un balzo quando tocca il muro. Spinto in acqua: niente
+  critico per chi nuota.
+- Pareti: `_verso_la_parete` (chi gioca più in alto di 60 px, parete di `Stanza.pareti_scalabili()` vicina a tutti e due e
+  che arriva fin lassù; se la parete comincia più in alto, salto verso la presa), `_aggrappa`, `_scala` (sale o scende
+  verso chi gioca; colpisce con "colpo_parete" chi è accanto verso fuori fino a 58 px o subito sopra fino a 78 px; in cima
+  balzo sul bordo), `_lascia_parete` (in `_cambia` per ogni stato che non sia INSEGUE o ATTACCO: colpito, cade). Con chi
+  gioca aggrappato la quota della vista sale a 320 px.
+- Prove `_prova_nemici_acqua_parete` (anche nel giro breve `--solo-mosse`, con `_prova_colpi_in_stato`).

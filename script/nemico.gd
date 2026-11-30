@@ -409,6 +409,146 @@ func _aspetto_nemesi() -> void:
 		add_child(occhi)
 
 
+func _controlla_acqua_nemico() -> void:
+	if tipo not in NUOTANO:
+		return
+	var st := get_parent() as Stanza
+	var acqua: Dictionary = st.acqua_in(centro()) if st != null else {}
+	var prima := in_acqua
+	in_acqua = not acqua.is_empty() and stato != Stato.MORTO
+	if in_acqua:
+		_superficie = acqua["superficie"]
+	if in_acqua == prima:
+		return
+	if _z_fuori < 0:
+		_z_fuori = z_index
+	# Come chi gioca: sopra il velo dell'acqua, tinto di blu (sotto il velo scuro non si vedrebbe).
+	z_index = Giocatore.Z_SOTT_ACQUA if in_acqua else _z_fuori
+	sprite.self_modulate = Giocatore.TINTA_SOTT_ACQUA if in_acqua else Color.WHITE
+	if in_acqua:
+		if aggrappato:
+			_lascia_parete()
+		velocity *= 0.35
+		Effetti.scoppio(get_parent(), Vector2(global_position.x, _superficie), Color(0.55, 0.7, 0.85, 0.8), 10, 70.0, 0.5, 300.0,
+				false, 1.0, Vector2.UP, 50.0)
+		Suoni.suona("tuffo", Vector2(global_position.x, _superficie), -6.0)
+		Rapporto.conta("nemici_in_acqua")
+
+
+func _nuota_nemico(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> void:
+	# In acqua insegue chi nuota (anche sotto) e lo colpisce da vicino; se chi gioca è fuori, o è sparito, torna a galla
+	# verso la riva dalla sua parte ed esce con un balzo.
+	var alto := -_centro_locale.y * 2.0
+	var testa := global_position.y - alto + 6.0
+	var dentro := g != null and visto and g.in_acqua and g.stato != Giocatore.Stato.MORTO
+	if g != null and (visto or _ha_ricordo):
+		var vx_meta := dx if visto else _ultimo_visto.x - global_position.x
+		if absf(vx_meta) > 6.0:
+			verso = 1 if vx_meta > 0.0 else -1
+	var vx := 0.0
+	var vy := 0.0
+	if dentro:
+		var portata := float(_dati["portata"])
+		if absf(dx) < portata + 4.0 and absf(dy) < 30.0 and _t_ricarica <= 0.0 and _posto_per_attaccare():
+			_inizia_attacco(false, false)
+			return
+		vx = verso * NUOTO_NEMICO if absf(dx) > portata - 6.0 else 0.0
+		vy = clampf(dy * 2.0, -NUOTO_NEMICO, NUOTO_NEMICO)
+	else:
+		vx = verso * NUOTO_NEMICO
+		vy = clampf(((_superficie - 2.0) - testa) * 4.0, -NUOTO_NEMICO, NUOTO_NEMICO)
+		if testa <= _superficie + 6.0 and is_on_wall():
+			velocity = Vector2(verso * 90.0, -330.0)   # fuori sulla riva
+			global_position.y -= 2.0
+			return
+	velocity.x = move_toward(velocity.x, vx, 260.0 * delta)
+	velocity.y = move_toward(velocity.y, vy, 260.0 * delta)
+	sprite.riproduci("nuota" if sprite.ha("nuota") else "cammina")
+
+
+func _verso_la_parete(g: Giocatore, dx: float, dy: float) -> bool:
+	# Chi gioca è in alto (sulla parete o in cima) e una parete scalabile porta da lui: ci si va e ci si aggrappa.
+	var st := get_parent() as Stanza
+	if st == null:
+		return false
+	if not is_on_floor():
+		# Nel salto verso la presa: appena il corpo arriva alla parete ci si aggrappa.
+		var presa: Dictionary = st.zona_scalabile(centro())
+		if not presa.is_empty() and dy < -40.0 and velocity.y < 0.0:
+			_aggrappa(presa)
+			return true
+		return false
+	if dy > -60.0 or absf(dx) > 200.0 or _t_pausa > 0.0:
+		return false
+	var migliore: Dictionary = {}
+	for z: Dictionary in st.pareti_scalabili():
+		var r: Rect2 = z["rett"]
+		var cx := r.get_center().x
+		if absf(cx - global_position.x) > 180.0 or absf(cx - g.global_position.x) > 120.0:
+			continue
+		if centro().y < r.position.y or centro().y > r.end.y + 60.0 or r.position.y > g.global_position.y + 12.0:
+			continue   # non si arriva alla parete da qui, o non porta fin dove sta chi gioca
+		if migliore.is_empty() or absf(cx - global_position.x) < absf((migliore["rett"] as Rect2).get_center().x - global_position.x):
+			migliore = z
+	if migliore.is_empty():
+		return false
+	var meta := (migliore["rett"] as Rect2).get_center().x
+	if absf(meta - global_position.x) < 4.0:
+		if (migliore["rett"] as Rect2).has_point(centro()):
+			_aggrappa(migliore)
+		else:
+			velocity = Vector2(0.0, -340.0)   # la parete comincia più in alto: un salto verso la presa
+		return true
+	verso = 1 if meta > global_position.x else -1
+	_cammina(float(_dati["passo"]) * 1.3)
+	return true
+
+
+func _aggrappa(z: Dictionary) -> void:
+	aggrappato = true
+	_lato_muro = int(z["lato"])
+	verso = _lato_muro
+	velocity = Vector2.ZERO
+	_t_stato = 0.0
+	sprite.riproduci("arrampica" if sprite.ha("arrampica") else "fermo")
+	Suoni.suona("presa", global_position, -6.0)
+	Rapporto.conta("nemici_arrampicati")
+
+
+func _lascia_parete() -> void:
+	aggrappato = false
+	_lato_muro = 0
+
+
+func _scala(g: Giocatore, delta: float, dx: float, dy: float) -> void:
+	# Sulla parete: sale (o scende) verso chi gioca; da vicino colpisce; in cima si issa sul bordo con un balzo.
+	var st := get_parent() as Stanza
+	verso = _lato_muro
+	velocity.x = _lato_muro * 20.0
+	# Da vicino colpisce: chi è accanto sulla parete o chi sta subito sopra (fino a un corpo e mezzo).
+	if g != null and g.stato != Giocatore.Stato.MORTO and _t_ricarica <= 0.0 and dy > -78.0 and dy < 30.0 \
+			and absf(dx) < (58.0 if signf(dx) == -_lato_muro else 30.0):   # verso fuori arriva fino alla parete di fronte
+		_inizia_attacco(false, false)
+		return
+	var vy := 0.0
+	if g != null and dy < -8.0:
+		vy = -SCALATA_NEMICO
+	elif g != null and dy > 40.0:
+		vy = SCALATA_NEMICO
+	velocity.y = vy
+	var zona: Dictionary = st.zona_scalabile(centro() + Vector2(0.0, velocity.y * delta)) if st != null else {}
+	if zona.is_empty() or _t_stato > 14.0:
+		_lascia_parete()
+		if vy < 0.0 and zona.is_empty():
+			velocity = Vector2(_lato_muro * 110.0, -330.0)   # in cima: balzo sul bordo
+		return
+	if is_on_floor() and vy > 0.0:
+		_lascia_parete()
+		return
+	sprite.riproduci("arrampica" if sprite.ha("arrampica") else "fermo")
+	sprite.velocita = 1.0 if vy != 0.0 else 0.0
+
+
 func centro() -> Vector2:
 	# Il centro del corpo (dove mirano i tiri di chi gioca).
 	return global_position + _centro_locale
@@ -468,6 +608,17 @@ const SALTA_CASSE := ["scheletro", "saltatore", "mimic"]   # il bestione è trop
 const PAUSA_OSTACOLO := 0.35   # quanto resta fermo dopo aver trovato la strada chiusa (contro il tremolio)
 const ISTERESI_PASSO := 6.0        # avvicinandosi ci si ferma tanto dentro la distanza voluta (vedi _lontano)
 const GIRO_NEMICO := 0.14           # mezzo giro (il bestione ci mette il doppio)
+# Riga 18b (fase 15.4, issue #16): i nemici agili inseguono in acqua e su per le pareti, come chi gioca. Gli altri
+# (bestione, gigante, tiratori) non nuotano e non si arrampicano.
+const NUOTANO := ["scheletro", "saltatore"]
+const SCALANO := ["scheletro", "saltatore"]
+const NUOTO_NEMICO := 62.0
+const SCALATA_NEMICO := 50.0
+var in_acqua := false
+var aggrappato := false
+var _superficie := 0.0
+var _lato_muro := 0
+var _z_fuori := -1
 const SOTTO_DI_TE := 16.0          # chi gioca è sopra o sotto entro tanto in orizzontale: si aspetta fermi
 const ACCELERAZIONE_PASSO := 520.0   # camminando si parte e ci si ferma in circa un decimo di secondo...
 const ACCELERAZIONE_PESANTE := 260.0 # ...il bestione ci mette il doppio: pesa
@@ -710,7 +861,9 @@ func _physics_process(delta: float) -> void:
 	_t_spinto = maxf(0.0, _t_spinto - delta)
 	if stato != Stato.MORTO:
 		_t_vivo += delta
-	var vola := (tipo in VOLANTI and stato != Stato.MORTO) or tipo in ACQUATICI or tipo in RADICATI or tipo in CAPI   # morto, il pesce sale a galla
+	_controlla_acqua_nemico()
+	var vola := (tipo in VOLANTI and stato != Stato.MORTO) or tipo in ACQUATICI or tipo in RADICATI or tipo in CAPI \
+			or (in_acqua and stato != Stato.MORTO) or aggrappato   # morto, il pesce sale a galla
 	if not vola:
 		velocity.y = minf(velocity.y + GRAVITA * delta, 500.0)
 
@@ -733,6 +886,8 @@ func _physics_process(delta: float) -> void:
 		dx = g.global_position.x - global_position.x
 		dy = g.global_position.y - global_position.y
 		var quota := 200.0 if tipo in TIRATORI or vola else (120.0 if tipo in SALTANO else 80.0)
+		if tipo in SCALANO and (g.aggrappato() or aggrappato):
+			quota = 320.0   # riga 18b: chi gioca sulla parete sopra di lui si vede (e lo si segue su)
 		visto = absf(dx) < _vista_efficace(g) and absf(dy) < quota and _vede(g)
 		sentito = _sente(g, dx, dy)
 		_osserva_giocatore(g)
@@ -777,11 +932,20 @@ func _physics_process(delta: float) -> void:
 					_ombra.visible = true
 					_cambia(Stato.FERMO if tipo in TIRATORI else Stato.INSEGUE)   # issue #19: il tiratore svegliato tira
 			Stato.PATTUGLIA:
-				_pattuglia(visto or sentito)
+				if in_acqua:
+					_nuota_nemico(g, delta, dx, dy, false)   # ha perso chi gioca in acqua: a galla e fuori
+				else:
+					_pattuglia(visto or sentito)
 			Stato.FERMO:
 				_tiratore(g, dx, dy, visto, delta)
 			Stato.INSEGUE:
-				if tipo in SALTANO:
+				if aggrappato:
+					_scala(g, delta, dx, dy)
+				elif in_acqua:
+					_nuota_nemico(g, delta, dx, dy, visto)
+				elif tipo in SCALANO and g != null and visto and _verso_la_parete(g, dx, dy):
+					pass
+				elif tipo in SALTANO:
 					_saltatore(g, delta, dx, dy, visto)
 				else:
 					_insegui(g, delta, dx, dy, visto)
@@ -824,6 +988,8 @@ func _physics_process(delta: float) -> void:
 
 	if tipo in ACQUATICI:
 		_resta_in_acqua(delta)
+	if (in_acqua or aggrappato) and stato in [Stato.ATTACCO, Stato.COLPITO, Stato.FERMO]:
+		velocity.y = move_toward(velocity.y, 0.0, 300.0 * delta)   # senza peso: in acqua e sulla parete non si cade
 	if tipo in RADICATI or tipo in CAPI:
 		velocity = Vector2.ZERO   # radicati: colpi e spinte non li spostano
 	_ammorbidisci_passo(delta)
@@ -841,7 +1007,8 @@ func _physics_process(delta: float) -> void:
 		if is_on_floor() and stato != Stato.MORTO and tipo not in VOLANTI and global_position.y - _y_terra > CADUTA_CRITICA \
 				and _t_spinto > 0.0:
 			critico_ambiente(2, global_position + Vector2(0, -10), "caduta")   # spinto giù da una piattaforma
-	if _t_spinto > 0.0 and stato != Stato.MORTO and tipo not in ACQUATICI and tipo not in VOLANTI and not _in_acqua_spinto:
+	if _t_spinto > 0.0 and stato != Stato.MORTO and tipo not in ACQUATICI and tipo not in VOLANTI and tipo not in NUOTANO \
+			and not _in_acqua_spinto:
 		var st := get_parent() as Stanza
 		if st != null and not st.acqua_in(global_position + Vector2(0, -6)).is_empty():
 			_in_acqua_spinto = true
@@ -1371,6 +1538,15 @@ func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false, nuov
 	var anim := String(dati_m.get("animazione", "attacco"))
 	if not sprite.ha(anim):
 		anim = "attacco"
+	if aggrappato or in_acqua:
+		velocity = Vector2.ZERO
+	if aggrappato and sprite.ha("colpo_parete"):
+		anim = "colpo_parete"
+		var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+		var sopra := g != null and g.global_position.y < global_position.y - 20.0
+		# Sulla parete colpisce chi è accanto verso fuori, o chi sale sopra di lui.
+		_forma_colpo.position = Vector2(-_lato_muro * 10.0, _centro_locale.y * 2.0 - 8.0) if sopra \
+				else Vector2(-_lato_muro * 36.0, _centro_locale.y)
 	if float(dati_m.get("carica", 0.0)) > 0.0:
 		sprite.posa(anim, 0.0)   # la lama tirata indietro: resta ferma finché il colpo non parte (vedi _attacca)
 	else:
@@ -2425,6 +2601,8 @@ func _vuoto_davanti() -> bool:
 
 
 func _cambia(nuovo: Stato) -> void:
+	if aggrappato and nuovo not in [Stato.INSEGUE, Stato.ATTACCO]:
+		_lascia_parete()   # colpito o morto sulla parete: cade
 	if tipo == "arpia" and not (nuovo == Stato.INSEGUE and _fase_volo == "scende"):
 		sprite.rotation = 0.0   # inclinata solo lungo la picchiata
 	if _luce_strido != null and (nuovo != Stato.INSEGUE or _fase_volo != "strido"):

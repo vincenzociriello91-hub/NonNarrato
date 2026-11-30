@@ -1,5 +1,14 @@
 # Novità di NonNarrato
 
+## 0.1 — Colpi in acqua e sulla parete
+
+- **Si combatte anche nuotando**: premi Colpo in acqua e il Non Narrato affonda la lama davanti a sé (l'acqua lo frena
+  un poco). Pesci e meduse ora si possono colpire.
+- **E aggrappati alla parete**: con Colpo cali la lama di lato e sotto i piedi, verso chi sale o chi vola accanto.
+  Costa un po' di stamina, quindi attento a non restare senza fiato.
+- **I Sepolti e i ghoul ti seguono**: in acqua nuotano verso di te e ti colpiscono, e se ti arrampichi salgono sulla
+  parete dietro di te. Colpiti mentre scalano, cadono.
+
 ## 0.1 — Correnti e reti
 
 - **Correnti, gorghi e reti** ti spingono o ti trattengono: si riconoscono dalla polvere o dalle bolle che corrono,

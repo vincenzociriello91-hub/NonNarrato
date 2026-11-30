@@ -600,6 +600,10 @@ func _solidi() -> void:
 		_piattaforma(p[0], p[1], p[2])
 
 
+func pareti_scalabili() -> Array:
+	return SCALABILI if livello.is_empty() else livello.get("scalabili", [])
+
+
 func zona_scalabile(punto: Vector2) -> Dictionary:
 	# La parete ruvida a cui ci si può aggrappare con il centro del corpo in "punto" ({} se nessuna).
 	for z: Dictionary in (SCALABILI if livello.is_empty() else livello.get("scalabili", [])):

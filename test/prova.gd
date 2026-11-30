@@ -223,6 +223,8 @@ func _esegui() -> void:
 		await _prova_gigante(_g())
 		await _prova_arpia(_g())
 		await _prova_modo_colpo(_g())
+		await _prova_colpi_in_stato(_g())
+		await _prova_nemici_acqua_parete(_g())
 		Memoria.ripristina_stato(memoria_vera)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
@@ -2194,6 +2196,8 @@ func _prova_mosse_nemici() -> void:
 	await _prova_suoni_14()
 	await _prova_ambiente_arma(g)
 	await _prova_marea(g)
+	await _prova_colpi_in_stato(g)
+	await _prova_nemici_acqua_parete(g)
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
@@ -5290,3 +5294,166 @@ func _prova_figure_composte(g: Giocatore) -> void:
 			non_esce_sotto and uscito, "non esce da sotto %s, uscito %s" % [non_esce_sotto, uscito])
 	await _fotogrammi(200)
 	g.vita = Giocatore.VITA_MASSIMA
+
+
+func _prova_colpi_in_stato(g: Giocatore) -> void:
+	# Riga 18a (fase 15.4): si colpisce nuotando e aggrappati alla parete, senza lasciare lo stato.
+	var mancano: Array = []
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://arte/figure/protagonista.json"))
+	var nomi: Array = []
+	for a: Dictionary in (d as Dictionary).get("animazioni", []):
+		nomi.append(a["nome"])
+	for n in ["colpo_nuoto", "colpo_parete"]:
+		if not nomi.has(n):
+			mancano.append(n)
+	var lettore: AnimationPlayer = g.sprite.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	for c in ["KK_Colpo_Nuoto", "KK_Colpo_Parete"]:
+		if lettore != null and not lettore.has_animation(c):
+			mancano.append(c)
+	_verifica("colpi in stato: animazioni del colpo nuotando e aggrappati nel manichino", mancano.is_empty(), str(mancano))
+	# Nuotando: un nemico davanti nell'acqua prende il colpo e chi gioca resta a nuotare.
+	await _sposta(Vector2(625, 1170), 1)
+	for i in 30:
+		await _fotogrammi(1)
+		if g.stato == Giocatore.Stato.NUOTO:
+			break
+	g.set("respiro", Giocatore.RESPIRO_MASSIMO)
+	var bersaglio := _bersaglio_colpi("pesce", 34.0)
+	bersaglio.global_position = g.global_position + Vector2(34.0, -14.0)
+	await _fotogrammi(2)
+	var vita0 := bersaglio.vita
+	await _tieni("attacca", 2)
+	var restato := true
+	for i in 40:
+		await _fotogrammi(1)
+		if i == 6:
+			await _scatta("colpo_nuoto")
+		if g.stato != Giocatore.Stato.NUOTO:
+			restato = false
+	_verifica("colpi in stato: nuotando si colpisce chi è davanti e si resta a nuotare", bersaglio.vita < vita0 and restato
+			and not g.colpo_in_stato(), "vita %d -> %d, stato %s" % [vita0, bersaglio.vita, Giocatore.Stato.keys()[g.stato]])
+	if is_instance_valid(bersaglio):
+		bersaglio.queue_free()
+	# Aggrappati: sulla parete del pozzo un nemico accanto, verso fuori, prende il colpo; si resta sulla parete e
+	# la stamina cala di più del solo restare appesi.
+	var muro: Dictionary = Stanza.SCALABILI[1]
+	var r: Rect2 = muro["rett"]
+	var lato := int(muro["lato"])
+	await _sposta(Vector2(r.position.x + (r.size.x * 0.5) - lato * 9.0, r.position.y + 260.0), lato)
+	g.set("stamina", Giocatore.STAMINA_MASSIMA)
+	g.call("_inizia_arrampicata")
+	await _fotogrammi(20)
+	var su_parete := g.aggrappato()
+	var bat := _bersaglio_colpi("scheletro", -lato * 40.0)
+	bat.global_position = g.global_position + Vector2(-lato * 40.0, 10.0)
+	await _fotogrammi(2)
+	var vita_b := bat.vita
+	var stamina0 := g.stamina
+	await _tieni("attacca", 2)
+	var aggrappato := true
+	for i in 40:
+		await _fotogrammi(1)
+		if i == 8:
+			await _scatta("colpo_parete")
+		if not g.aggrappato():
+			aggrappato = false
+	_verifica("colpi in stato: aggrappati si colpisce verso fuori, si resta sulla parete e costa stamina", su_parete and aggrappato
+			and bat.vita < vita_b and stamina0 - g.stamina >= Giocatore.STAMINA_COLPO_PARETE,
+			"sulla parete %s/%s, vita %d -> %d, stamina %.0f -> %.0f" % [su_parete, aggrappato, vita_b, bat.vita, stamina0, g.stamina])
+	if is_instance_valid(bat):
+		bat.queue_free()
+	g.call("_stacca", false)
+	await _fotogrammi(30)
+
+
+func _prova_nemici_acqua_parete(g: Giocatore) -> void:
+	# Riga 18b (fase 15.4, issue #16): il Sepolto insegue chi nuota e chi si arrampica, e lo colpisce da lì.
+	var mancano: Array = []
+	for foglio in ["scheletro", "saltatore"]:
+		for nome in [foglio, foglio + "_x2"]:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % nome))
+			for anim in ["nuota", "arrampica", "colpo_parete"]:
+				if d == null or not ((d as Dictionary).get("animazioni", {}) as Dictionary).has(anim):
+					mancano.append("%s:%s" % [nome, anim])
+	_verifica("nemici in acqua e sulla parete: fogli del Sepolto e del ghoul con nuoto, scalata e colpo dalla parete",
+			mancano.is_empty(), str(mancano))
+	# In acqua: chi gioca nuota fermo, il Sepolto entra, nuota verso di lui e lo colpisce.
+	await _sposta(Vector2(625, 1170), 1)
+	for i in 30:
+		await _fotogrammi(1)
+		if g.stato == Giocatore.Stato.NUOTO:
+			break
+	g.vita = Giocatore.VITA_MASSIMA
+	var s := _bersaglio_colpi("scheletro", 110.0)
+	s.global_position = g.global_position + Vector2(110.0, -10.0)
+	await _fotogrammi(2)
+	s.set_physics_process(true)
+	s.call("_cambia", Nemico.Stato.INSEGUE)
+	var vita0 := g.vita
+	var nuoto_visto := false
+	var in_acqua_sempre := true
+	var d0 := absf(s.global_position.x - g.global_position.x)
+	var d_min := d0
+	for i in 360:
+		await _fotogrammi(1)
+		g.set("respiro", Giocatore.RESPIRO_MASSIMO)
+		if not is_instance_valid(s):
+			break
+		if i > 10 and not s.in_acqua:
+			in_acqua_sempre = false
+		if s.sprite.animazione == "nuota":
+			if not nuoto_visto:
+				await _fotogrammi(20)
+				await _scatta("sepolto_nuota")
+			nuoto_visto = true
+		d_min = minf(d_min, absf(s.global_position.x - g.global_position.x))
+		if g.vita < vita0:
+			break
+	_verifica("nemici in acqua: il Sepolto nuota verso chi nuota e lo colpisce in acqua", nuoto_visto and in_acqua_sempre
+			and d_min < d0 - 30.0 and g.vita < vita0, "nuota %s, sempre in acqua %s, distanza %.0f -> %.0f, vita %d -> %d" % [
+			nuoto_visto, in_acqua_sempre, d0, d_min, vita0, g.vita])
+	if is_instance_valid(s):
+		s.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	# Sulla parete: chi gioca è aggrappato in alto sul pozzo; il Sepolto va alla parete, ci salta, sale e colpisce.
+	var muro: Dictionary = Stanza.SCALABILI[1]
+	var r: Rect2 = muro["rett"]
+	var lato := int(muro["lato"])
+	await _sposta(Vector2(r.get_center().x - lato * 9.0, r.position.y + 300.0), lato)
+	g.set("stamina", Giocatore.STAMINA_MASSIMA)
+	g.call("_inizia_arrampicata")
+	await _fotogrammi(10)
+	var s2 := _bersaglio_colpi("scheletro", 0.0)
+	s2.global_position = Vector2(r.get_center().x - lato * 30.0, Stanza.PAVIMENTO_SOTTO)
+	await _fotogrammi(2)
+	s2.set_physics_process(true)
+	s2.call("_cambia", Nemico.Stato.INSEGUE)
+	var y0 := s2.global_position.y
+	var salito := false
+	var colpo_parete := false
+	vita0 = g.vita
+	for i in 600:
+		await _fotogrammi(1)
+		g.set("stamina", Giocatore.STAMINA_MASSIMA)
+		if not g.aggrappato():
+			g.call("_inizia_arrampicata")
+		if not is_instance_valid(s2):
+			break
+		if s2.aggrappato and s2.global_position.y < y0 - 60.0:
+			if not salito:
+				await _scatta("sepolto_scala")
+			salito = true
+		if s2.sprite.animazione == "colpo_parete":
+			if not colpo_parete:
+				await _fotogrammi(5)
+				await _scatta("sepolto_colpo_parete")
+			colpo_parete = true
+		if salito and g.vita < vita0:
+			break
+	_verifica("nemici sulla parete: il Sepolto si arrampica dietro a chi gioca e lo colpisce dalla parete", salito and colpo_parete
+			and g.vita < vita0, "salito %s, colpo dalla parete %s, vita %d -> %d" % [salito, colpo_parete, vita0, g.vita])
+	if is_instance_valid(s2):
+		s2.queue_free()
+	g.call("_stacca", false)
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(30)

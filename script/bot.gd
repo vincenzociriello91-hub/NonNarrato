@@ -651,6 +651,7 @@ func _arrampica(arco: Dictionary) -> bool:
 			await _fotogrammi(1)
 			continue
 		if g.aggrappato():
+			_colpo_se_vicino(g)
 			if scendo and g.global_position.y > (mensola as Rect2).position.y + 12.0:
 				scendo = false   # mancata (non doveva succedere): si riprende a salire
 				mensola = null
@@ -747,6 +748,7 @@ func _nuota(arco: Dictionary) -> bool:
 			await _fotogrammi(1)
 			continue
 		entrato = true
+		_colpo_se_vicino(g)
 		_respiro_minimo = minf(_respiro_minimo, g.respiro)
 		var x := g.global_position.x
 		var piedi := g.global_position.y
@@ -793,7 +795,8 @@ func _nuota(arco: Dictionary) -> bool:
 
 func _aspetta_le_creature(vasca: Rect2, v: int) -> void:
 	# Come chi gioca: non si tuffa mentre il pesce sta per scattare né con la medusa vicino alla riva
-	# d'entrata o d'uscita (al massimo 9 s). Sott'acqua non si combatte ancora (ROADMAP riga 18).
+	# d'entrata o d'uscita (al massimo 9 s). Dalla riga 18 in acqua si colpisce chi arriva accanto (_colpo_se_vicino),
+	# ma tuffarsi davanti a un pesce che scatta resta un errore.
 	var entrata := vasca.position.x if v > 0 else vasca.end.x
 	var uscita := vasca.end.x if v > 0 else vasca.position.x
 	for i in 540:
@@ -977,6 +980,33 @@ func _usa(nodo: Node2D) -> bool:
 	await _tocca("afferra")
 	await _fotogrammi(30)
 	return a_portata
+
+
+var _attacca_premuto := false
+
+func _colpo_se_vicino(g: Giocatore) -> void:
+	# Riga 18: nuotando o aggrappati si colpisce chi arriva accanto (pesce, medusa, pipistrello, arpia, chi è sotto).
+	# Un tocco solo: premuto in un fotogramma, lasciato nel successivo.
+	if _attacca_premuto:
+		Input.action_release("attacca")
+		_attacca_premuto = false
+		return
+	if g.colpo_in_stato() or not (g.aggrappato() or g.stato == Giocatore.Stato.NUOTO):
+		return
+	var lato := g.lato_colpo()
+	var corpo := g.global_position + Vector2(0.0, -Giocatore.ALTO.y * 0.5)
+	for n: Nemico in get_tree().get_nodes_in_group("nemici"):
+		if n.stato == Nemico.Stato.MORTO or n.tipo in Nemico.CAPI or not n.bersagliabile():
+			continue
+		var d := n.centro() - corpo
+		var davanti := d.x * lato
+		if davanti > -4.0 and davanti < 58.0 and absf(d.y) < (52.0 if g.aggrappato() else 30.0):
+			if g.aggrappato() and g.stamina <= Giocatore.STAMINA_COLPO_PARETE + 12.0:
+				return   # meglio tenersi: senza fiato si cade
+			Input.action_press("attacca")
+			_attacca_premuto = true
+			Rapporto.conta("colpi_bot_parete" if g.aggrappato() else "colpi_bot_nuoto")
+			return
 
 
 func _nemici_vivi(tipo: String = "") -> Array:

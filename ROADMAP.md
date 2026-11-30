@@ -224,10 +224,22 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    di corda tesa fra due pali). Tasto "àncora" (F, levetta sinistra premuta, tasto a schermo che compare solo dentro una
    forza): tenuto premuto la forza quasi non sposta e la stamina cala e non torna. Nella cisterna una corrente sopra il
    pozzo e una rete sulla riva est. Resta: il bot che usa l'àncora (con la riga 27, quando impara dalle stanze nuove).
-18. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
+18. [x] 15.4 Combattere sott'acqua e aggrappati alle pareti.
    Con l'issue #16 (punto 1, trovato al controllo di fine riga 10): anche i nemici umani si arrampicano sulle pareti, si
    aggrappano ai bordi e nuotano, con le mosse adatte (combattere da aggrappati, inseguire in acqua), come sistema generico
    delle basi che il Mondo 1 userà; il bot impara ad affrontarli lì.
+   A tappe (scelta di Claude, che Vincenzo può cambiare): 18a chi gioca, 18b i nemici.
+   18a fatta nella 0.1.80: colpo nuotando (affondo disteso, l'acqua frena) e colpo aggrappati alla parete (la lama scende
+   di lato e sotto i piedi, verso fuori; costa stamina), senza lasciare lo stato; pose fatte a mano (Colpo_Nuoto,
+   Colpo_Parete: fra le clip pronte libere non c'è nessun colpo nuotando o appesi); il bot li usa contro chi arriva
+   accanto in acqua o sulla parete. I tiri nuotando e aggrappati vengono con la riga 19 (proiettili).
+   18b fatta nella 0.1.80: sistema generico `Nemico.NUOTANO`/`SCALANO` (oggi Sepolto e ghoul; bestione, gigante e
+   tiratori no): in acqua inseguono chi nuota anche sotto, colpiscono da vicino e, se chi gioca esce, tornano a galla ed
+   escono sulla riva; se chi gioca è in alto vanno alla parete scalabile più vicina, ci saltano, salgono e colpiscono
+   dalla parete (verso fuori fino alla parete di fronte, o chi sta subito sopra); in cima si issano con un balzo;
+   colpiti cadono. Fogli con "nuota" (Swim_Fwd), "arrampica" (Climb Wall di Mesh2Motion) e "colpo_parete".
+   Il bot li colpisce con `_colpo_se_vicino` mentre nuota o scala. Resta: aggrapparsi ai bordi in salto (oggi solo pareti
+   scalabili) con il navigatore dei nemici, riga 25 (nemici in gruppo).
 19. [ ] 15.7 Proiettili con comportamenti diversi e armi da lancio che tornano in mano.
 20. [ ] 15.8 Eventi di livello: terremoti e crolli, luce a tempo, piattaforme che beccheggiano.
 21. [ ] 15.9 Riflessi nell'acqua; piattaforme, muri e figure finte, e l'oggetto che li rivela.

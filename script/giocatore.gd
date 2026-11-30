@@ -161,6 +161,10 @@ var _velocita_caduta := 0.0
 var in_forza := false              # riga 17: dentro una corrente, un gorgo, una trazione o una rete
 var ancorato := false              # tiene premuto "àncora": la forza quasi non lo sposta (consuma stamina)
 var _v_forza := Vector2.ZERO
+# Riga 18 (fase 15.4): colpo nuotando o aggrappati alla parete, senza lasciare lo stato. I tempi stanno qui.
+const COLPO_IN_STATO := {"t": 0.42, "da": 0.13, "a": 0.25}
+const STAMINA_COLPO_PARETE := 8.0
+var _t_colpo_stato := -1.0   # >= 0: colpo in corso nuotando o aggrappati
 var in_ginocchio := 0.0            # riga 13b: in ginocchio (rinascita, riposo); ci si alza da soli o al primo comando
 var _scossa := 0.0                 # "trauma" della telecamera (0..1): ogni colpo ne aggiunge, cala da solo
 var _t_scossa := 0.0
@@ -321,6 +325,8 @@ func _physics_process(delta: float) -> void:
 		_t_memoria_salto = TEMPO_MEMORIA
 
 	_controlla_acqua()
+	if _t_colpo_stato >= 0.0 and stato not in [Stato.NUOTO, Stato.ARRAMPICATA]:
+		_t_colpo_stato = -1.0   # colpito, fuori dall'acqua o staccato dalla parete: il colpo si interrompe
 	match stato:
 		Stato.NORMALE:
 			_normale(delta, a_terra)
@@ -504,7 +510,7 @@ func colpo_attuale() -> Dictionary:
 	# Per i nemici e il bot: il colpo in corso (vuoto se non sta attaccando); in CARICA quello pesante che partirebbe.
 	if stato == Stato.CARICA:
 		return Armi.colpo_caricato(_arma, carica_colpo())
-	return _colpo_ora if stato == Stato.ATTACCO else {}
+	return _colpo_ora if stato == Stato.ATTACCO or _t_colpo_stato >= 0.0 else {}
 
 
 func attacco_in_carica() -> bool:
@@ -1553,6 +1559,16 @@ func _inizia_arrampicata() -> void:
 
 func _arrampicata(delta: float) -> void:
 	_t_stato += delta
+	if _colpo_in_stato(delta):
+		velocity = Vector2(_lato_muro * 30.0, 0.0)   # ferma sulla parete mentre colpisce
+		if not Impostazioni.leggi("acc/stamina_infinita"):
+			stamina = maxf(0.0, stamina - STAMINA_APPESO * delta)
+		return
+	if Input.is_action_just_pressed("attacca") and _t_stato > 0.15 and stamina > STAMINA_COLPO_PARETE:
+		if not Impostazioni.leggi("acc/stamina_infinita"):
+			stamina -= STAMINA_COLPO_PARETE
+		_inizia_colpo_in_stato()
+		return
 	var su_giu := Input.get_axis("su", "giu")
 	var direzione := Input.get_axis("sinistra", "destra")
 	velocity.x = _lato_muro * 30.0   # spinge appena contro la parete
@@ -1627,6 +1643,63 @@ func aggrappato() -> bool:
 	return stato == Stato.ARRAMPICATA
 
 
+func colpo_in_stato() -> bool:
+	return _t_colpo_stato >= 0.0
+
+
+func lato_colpo() -> int:
+	# Da che parte colpisce: aggrappati verso fuori (le spalle alla parete), altrimenti dove guarda.
+	return -_lato_muro if stato == Stato.ARRAMPICATA else verso
+
+
+func _inizia_colpo_in_stato() -> void:
+	# Colpo con l'arma in mano (danno del primo colpo della famiglia, spinta ridotta: niente appoggio).
+	_arma = Armi.attuali()
+	var base: Dictionary = (_arma["colpi"] as Array)[0]
+	_colpo_ora = base.duplicate()
+	_colpo_ora.merge(COLPO_IN_STATO, true)
+	_colpo_ora["passo"] = 0.0
+	_colpo_ora["spinta"] = float(base.get("spinta", 80.0)) * 0.6
+	_colpo_numero = 1
+	_gia_colpiti.clear()
+	_t_colpo_stato = 0.0
+	var parete := stato == Stato.ARRAMPICATA
+	var lato := lato_colpo()
+	var p := float(base["p"])
+	# Aggrappati la lama scende di lato fin sotto i piedi; nuotando va dritta avanti all'altezza del corpo disteso.
+	var h := float(base["h"]) + (26.0 if parete else 0.0)
+	(_forma_colpo.shape as RectangleShape2D).size = Vector2(p, h)
+	_forma_colpo.position = Vector2((p * 0.5 + 4.0) * lato, (-ALTO.y * 0.5 + 12.0) if parete else -14.0)
+	sprite.riponi_armi(false)
+	var anim := "colpo_parete" if parete else "colpo_nuoto"
+	var lunga := sprite.durata(anim)
+	sprite.riproduci(anim, true, lunga / float(COLPO_IN_STATO["t"]) if lunga > 0.0 else 1.0)
+	_conta("colpi_parete" if parete else "colpi_nuoto")
+	Memoria.registra_arma(String(_arma["famiglia"]))
+
+
+func _colpo_in_stato(delta: float) -> bool:
+	# Vero finché il colpo dura (lo stato non fa altro); alla fine l'arma torna via e la posa di prima riprende.
+	if _t_colpo_stato < 0.0:
+		return false
+	var prima := _t_colpo_stato
+	_t_colpo_stato += delta
+	var da := float(_colpo_ora["da"])
+	if prima < da and _t_colpo_stato >= da:
+		var v := verso
+		verso = lato_colpo()
+		_fendente()
+		verso = v
+	if _t_colpo_stato >= da and _t_colpo_stato <= float(_colpo_ora["a"]):
+		_colpisci()
+	if _t_colpo_stato >= float(_colpo_ora["t"]):
+		_t_colpo_stato = -1.0
+		sprite.riponi_armi(true)
+		if stato == Stato.ARRAMPICATA:
+			sprite.posa("arrampica", _fase_scalata)
+	return true
+
+
 # ------------------------------------------------------------------ nuoto e respiro
 
 func _controlla_acqua() -> void:
@@ -1666,6 +1739,15 @@ func _controlla_acqua() -> void:
 
 func _nuoto(delta: float) -> void:
 	_t_stato += delta
+	if _colpo_in_stato(delta):
+		velocity = velocity.move_toward(Vector2.ZERO, NUOTO_SPINTA * 0.6 * delta)   # l'acqua frena il colpo
+		return
+	if Input.is_action_just_pressed("attacca") and _t_stato > 0.1:
+		var leva := Input.get_axis("sinistra", "destra")
+		if absf(leva) > 0.01:
+			verso = 1 if leva > 0.0 else -1
+		_inizia_colpo_in_stato()
+		return
 	var direzione := Input.get_axis("sinistra", "destra")
 	var su_giu := Input.get_axis("su", "giu")
 	if absf(direzione) > 0.01:

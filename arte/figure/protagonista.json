@@ -199,6 +199,21 @@
 			"fps": 10
 		},
 		{
+			"nome": "colpo_parete",
+			"clip": "KK_Colpo_Parete",
+			"frame": 11,
+			"fps": 26
+		},
+		{
+			"nome": "colpo_nuoto",
+			"clip": "KK_Colpo_Nuoto",
+			"frame": 11,
+			"fps": 26,
+			"inclina": 75,
+			"centro": 0.55,
+			"giu": 0.25
+		},
+		{
 			"nome": "galleggia",
 			"clip": "Swim_Idle",
 			"ciclo": true,
