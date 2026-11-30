@@ -983,7 +983,8 @@ func _nemici_vivi(tipo: String = "") -> Array:
 	var elenco: Array = []
 	for n: Nemico in get_tree().get_nodes_in_group("nemici"):
 		# Pesce e medusa vivono nell'acqua, dove non si combatte ancora (ROADMAP riga 18): non sono bersagli del bot.
-		if n.stato != Nemico.Stato.MORTO and (tipo == n.tipo or (tipo == "" and n.tipo not in Nemico.ACQUATICI)):
+		# I capi delle figure a più pezzi (kraken, idra) sono invulnerabili: si battono i pezzi (tentacoli, teste).
+		if n.stato != Nemico.Stato.MORTO and (tipo == n.tipo or (tipo == "" and n.tipo not in Nemico.ACQUATICI and n.tipo not in Nemico.CAPI)):
 			elenco.append(n)
 	var g := _g()
 	elenco.sort_custom(func(a: Nemico, b: Nemico) -> bool:

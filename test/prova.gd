@@ -2147,6 +2147,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mosse_arciere(g)
 	await _prova_mosse_saltatore(g)
 	await _prova_creature(g)
+	await _prova_figure_composte(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -2973,7 +2974,7 @@ func _prova_colpi() -> void:
 const POGGIANO := ["forziere", "forziere_oro", "barile", "barile_grande", "cassa", "braciere", "ossa", "sarcofago", "piedistallo",
 		"libri", "catena", "monete", "monete_mucchio", "rocce", "ossa_mucchio", "libreria", "libri_fila", "candele"]
 const NON_OGGETTI := ["muro", "fondamenta", "lastra", "grata", "protagonista", "scheletro", "mago", "arciere", "bestione",
-		"saltatore", "pipistrello", "mimic", "granchio", "pesce_abissale", "medusa", "dardo", "freccia", "sega", "spuntoni", "montacarichi", "piastra"]
+		"saltatore", "pipistrello", "mimic", "granchio", "pesce_abissale", "medusa", "tentacolo", "collo_idra", "corpo_idra", "dardo", "freccia", "sega", "spuntoni", "montacarichi", "piastra"]
 
 
 func _oggetti_della_stanza(stanza: Stanza) -> Array:
@@ -4558,3 +4559,87 @@ func _prova_creature(g: Giocatore) -> void:
 	granchio.queue_free()
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
+
+
+
+func _prova_figure_composte(g: Giocatore) -> void:
+	# Figure a più pezzi (0.1.68, ROADMAP riga 11b): il kraken (tentacoli da sotto il pavimento) e l'idra (tre teste).
+	var mancano: Array = []
+	var attese := {"tentacolo": ["fermo", "sferza", "schianto", "punta", "colpito", "morte"],
+		"collo_idra": ["fermo", "morso", "affondo", "colpito", "morte"], "corpo_idra": ["base"]}
+	for foglio: String in attese:
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % foglio))
+		if d == null:
+			mancano.append(foglio)
+			continue
+		for anim: String in attese[foglio]:
+			if not ((d as Dictionary).get("animazioni", {}) as Dictionary).has(anim):
+				mancano.append("%s:%s" % [foglio, anim])
+	var licenza := FileAccess.get_file_as_string("res://sorgenti3d/creature/LICENZA.txt")
+	_verifica("figure a più pezzi: fogli del tentacolo, del collo e del corpo dell'idra, modello CC0 con la licenza",
+			mancano.is_empty() and FileAccess.file_exists("res://sorgenti3d/creature/tentacolo.glb") and licenza.contains("tentacolo"), str(mancano))
+	var livello: Dictionary = Livello.carica("cripta_prova")
+	var nomi_stanze: Array = (livello.get("stanze", []) as Array).map(func(st: Dictionary) -> String: return String(st["nome"]))
+	_verifica("figure a più pezzi: il livello di prova ha la voragine del kraken e la tana dell'idra",
+			nomi_stanze.has("voragine") and nomi_stanze.has("tana_idra"), str(nomi_stanze))
+	# Idra: tre teste, il corpo non si colpisce finché ne ha una; una testa tagliata ricresce una volta; tutte = morta.
+	await _sposta(Vector2(420, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var idra := _bersaglio_colpi("idra", 230.0)
+	idra.set_physics_process(true)
+	await _fotogrammi(10)
+	var teste_all_inizio: int = idra.pezzi_vivi()
+	var invulnerabile := not idra.bersagliabile()
+	# Chi si avvicina viene morso.
+	var vita0 := g.vita
+	g.global_position.x = idra.global_position.x - 70.0
+	for i in 240:
+		await _fotogrammi(1)
+		if g.vita < vita0:
+			break
+	var morso := g.vita < vita0
+	g.global_position.x = idra.global_position.x - 240.0
+	g.vita = Giocatore.VITA_MASSIMA
+	var testa: Nemico = idra.pezzi_figura[0]
+	testa.subisci(10, testa.global_position + Vector2(-20, 0), 0.0, "mischia", {"famiglia": "spada"})
+	await _fotogrammi(4)
+	var dopo_taglio: int = idra.pezzi_vivi()
+	var ricresciute := Rapporto.contatore("teste_ricresciute")
+	for i in int(Nemico.RICRESCITA_IDRA * 60.0) + 60:
+		await _fotogrammi(1)
+	var ricresciuta: bool = idra.pezzi_vivi() == 3 and Rapporto.contatore("teste_ricresciute") == ricresciute + 1
+	_verifica("idra: tre teste, corpo invulnerabile, morde chi si avvicina, una testa tagliata ricresce",
+			teste_all_inizio == 3 and invulnerabile and morso and dopo_taglio == 2 and ricresciuta,
+			"teste %d, invulnerabile %s, morso %s, dopo il taglio %d, ricresciuta %s" % [teste_all_inizio, invulnerabile, morso, dopo_taglio, ricresciuta])
+	for n: Variant in idra.pezzi_figura:
+		if is_instance_valid(n):
+			(n as Nemico).subisci(10, (n as Nemico).global_position + Vector2(-20, 0), 0.0, "mischia", {"famiglia": "spada"})
+	for i in 30:
+		await _fotogrammi(1)
+	_verifica("idra: tagliate tutte le teste insieme, muore", is_instance_valid(idra) and idra.stato == Nemico.Stato.MORTO,
+			"stato %s" % (idra.stato if is_instance_valid(idra) else -1))
+	await _fotogrammi(200)
+	# Kraken: tre tentacoli dal pavimento, invisibile e invulnerabile lui; sferzano chi passa; tagliati tutti, muore.
+	await _sposta(Vector2(420, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var kraken := _bersaglio_colpi("kraken", 240.0)
+	kraken.set_physics_process(true)
+	await _fotogrammi(10)
+	var tentacoli: int = kraken.pezzi_vivi()
+	vita0 = g.vita
+	g.global_position.x = kraken.global_position.x - 60.0
+	for i in 240:
+		await _fotogrammi(1)
+		if g.vita < vita0:
+			break
+	var sferzato := g.vita < vita0
+	for n: Variant in kraken.pezzi_figura:
+		if is_instance_valid(n):
+			(n as Nemico).subisci(10, (n as Nemico).global_position + Vector2(-20, 0), 0.0, "mischia", {"famiglia": "spada"})
+	for i in 30:
+		await _fotogrammi(1)
+	_verifica("kraken: tre tentacoli, nascosto e invulnerabile, sferza chi passa, muore coi tentacoli",
+			tentacoli == 3 and not kraken.sprite.visible and sferzato and kraken.stato == Nemico.Stato.MORTO,
+			"tentacoli %d, visibile %s, sferzato %s, stato %s" % [tentacoli, kraken.sprite.visible, sferzato, kraken.stato])
+	await _fotogrammi(200)
+	g.vita = Giocatore.VITA_MASSIMA

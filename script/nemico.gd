@@ -46,10 +46,23 @@ const TIPI := {
 	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 58.0},
 	"pesce": {"foglio": "pesce_abissale", "vita": 3, "passo": 30.0, "corsa": 165.0, "vista": 210.0, "portata": 0.0},
 	"medusa": {"foglio": "medusa", "vita": 2, "passo": 12.0, "corsa": 16.0, "vista": 120.0, "portata": 0.0},
+	"tentacolo": {"foglio": "tentacolo", "vita": 3, "passo": 0.0, "corsa": 0.0, "vista": 200.0, "portata": 78.0},
+	"testa_idra": {"foglio": "collo_idra", "vita": 3, "passo": 0.0, "corsa": 0.0, "vista": 220.0, "portata": 72.0},
+	"kraken": {"foglio": "tentacolo", "vita": 1, "passo": 0.0, "corsa": 0.0, "vista": 0.0, "portata": 0.0},
+	"idra": {"foglio": "corpo_idra", "vita": 1, "passo": 0.0, "corsa": 0.0, "vista": 0.0, "portata": 0.0},
 }
+const RADICATI := ["tentacolo", "testa_idra"]   # pezzi di una figura grande: fermi dove nascono, colpiscono chi arriva
+const CAPI := ["kraken", "idra"]                # il "capo" di una figura a più pezzi: crea i pezzi e muore quando muoiono
+# Pezzi di ogni figura (riga 11b): [tipo, spostamento dal capo]. Il kraken è sotto il pavimento (non si vede), l'idra è
+# il corpo da cui escono i colli.
+const PEZZI_FIGURA := {
+	"kraken": [["tentacolo", Vector2(-170, 0)], ["tentacolo", Vector2(0, 0)], ["tentacolo", Vector2(170, 0)]],
+	"idra": [["testa_idra", Vector2(-26, -26)], ["testa_idra", Vector2(2, -34)], ["testa_idra", Vector2(28, -24)]],
+}
+const RICRESCITA_IDRA := 7.0   # una testa tagliata ricresce una volta dopo tanti secondi, se ne resta un'altra viva
 const ACQUATICI := ["pesce", "medusa"]   # vivono solo nell'acqua dove nascono (Stanza.acqua_in): galleggiano, non cadono
 const SALTANO := ["saltatore", "mimic"]   # si muovono a balzi (stesso cervello)
-const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa"]   # non diventano nemesi (le creature: per ora niente frasi né titoli)
+const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra"]   # non diventano nemesi (le creature: per ora niente frasi né titoli)
 const TIRATORI := ["mago", "arciere"]
 const GRAVITA := 1200.0
 const ATTACCO_DURATA := 0.86
@@ -69,7 +82,7 @@ const RICERCA_MASSIMA := 3.5
 const BALZO_DURATA := 0.86
 const CARICA_BALZO := 0.2   # il ghoul resta accucciato tanto prima di lanciarsi (il segnale del balzo)
 const GIRO_BESTIONE := 0.8      # secondi che il bestione impiega a girarsi
-const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio"]
+const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio", "tentacolo", "testa_idra"]
 const RICHIAMO := 200.0          # chi ti vede chiama i compagni entro questa distanza
 const COMBO_VELOCE := 0.72       # i colpi concatenati partono prima
 const PARATA_NEMICO := 0.45
@@ -273,6 +286,18 @@ func _ready() -> void:
 			corpo = Vector2(30, 16)
 			bersaglio = Vector2(36, 22)
 			colpo = Vector2(30, 18)
+		"tentacolo":
+			corpo = Vector2(16, 56)
+			bersaglio = Vector2(22, 58)
+			colpo = Vector2(70, 56)
+		"testa_idra":
+			corpo = Vector2(14, 60)
+			bersaglio = Vector2(24, 60)
+			colpo = Vector2(64, 50)
+		"kraken", "idra":
+			corpo = Vector2(16, 16)
+			bersaglio = Vector2(60, 40)
+			colpo = Vector2(4, 4)
 		"medusa":
 			corpo = Vector2(14, 18)
 			bersaglio = Vector2(20, 26)
@@ -337,6 +362,8 @@ func _ready() -> void:
 
 	if tipo in ACQUATICI:
 		_prepara_acquatico()
+	if tipo in RADICATI or tipo in CAPI:
+		_prepara_figura()
 	if dorme and sprite.ha("dorme"):
 		stato = Stato.DORME
 		sprite.riproduci("dorme")
@@ -349,7 +376,8 @@ func _ready() -> void:
 		_ombra.visible = false
 	else:
 		stato = Stato.PATTUGLIA
-		sprite.riproduci("nuota" if tipo in ACQUATICI else ("vola" if vola else "cammina"))
+		sprite.riproduci("nuota" if tipo in ACQUATICI else ("base" if tipo == "idra" else ("fermo" if tipo in RADICATI or tipo in CAPI
+				else ("vola" if vola else "cammina"))))
 	_verso_mostrato = verso   # niente mezzo giro alla nascita
 
 
@@ -412,7 +440,8 @@ func materiale() -> String:
 
 func solido() -> bool:
 	# Ha un corpo che non si attraversa: non chi è morto, chi dorme a terra, chi vola, chi è in tregua.
-	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and tipo not in ACQUATICI and not in_tregua and is_inside_tree() \
+	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and tipo not in ACQUATICI \
+			and tipo not in RADICATI and tipo not in CAPI and not in_tregua and is_inside_tree() \
 			and _t_rotola <= 0.0 and not _ombra_sparito and not sotto_terra()   # rotolando (o sparito nell'ombra) passa attraverso chi gioca
 
 
@@ -661,7 +690,7 @@ func _physics_process(delta: float) -> void:
 	_t_fianco = maxf(0.0, _t_fianco - delta)
 	if stato != Stato.MORTO:
 		_t_vivo += delta
-	var vola := (tipo == "pipistrello" and stato != Stato.MORTO) or tipo in ACQUATICI   # morto, il pesce sale a galla
+	var vola := (tipo == "pipistrello" and stato != Stato.MORTO) or tipo in ACQUATICI or tipo in RADICATI or tipo in CAPI   # morto, il pesce sale a galla
 	if not vola:
 		velocity.y = minf(velocity.y + GRAVITA * delta, 500.0)
 
@@ -709,6 +738,10 @@ func _physics_process(delta: float) -> void:
 		_pipistrello(g, delta, dx, dy, visto or sentito)
 	elif tipo in ACQUATICI and stato not in [Stato.COLPITO, Stato.MORTO]:
 		_acquatico(g, delta)
+	elif tipo in CAPI and stato != Stato.MORTO:
+		_capo(delta)
+	elif tipo in RADICATI and stato not in [Stato.COLPITO, Stato.MORTO, Stato.ATTACCO]:
+		_radicato(g, dx, dy)
 	else:
 		match stato:
 			Stato.DORME:
@@ -757,6 +790,8 @@ func _physics_process(delta: float) -> void:
 
 	if tipo in ACQUATICI:
 		_resta_in_acqua(delta)
+	if tipo in RADICATI or tipo in CAPI:
+		velocity = Vector2.ZERO   # radicati: colpi e spinte non li spostano
 	_ammorbidisci_passo(delta)
 	_x_prima = global_position.x
 	var vy_prima := velocity.y
@@ -765,7 +800,7 @@ func _physics_process(delta: float) -> void:
 	_vx_passo = velocity.x
 	if not a_terra_prima and is_on_floor() and vy_prima > 200.0 and tipo != "pipistrello":
 		_deforma(Vector2(1.0, -1.0) * 0.14 * clampf((vy_prima - 200.0) / 300.0, 0.3, 1.0))   # atterrando si schiaccia
-	if stato != Stato.MORTO and tipo not in ACQUATICI:
+	if stato != Stato.MORTO and tipo not in ACQUATICI and tipo not in RADICATI and tipo not in CAPI:
 		_sfonda_barili()
 		_guarda_casse(delta)
 		_separa_dai_compagni()
@@ -1277,8 +1312,8 @@ func _attacca(g: Giocatore) -> void:
 		return
 	var tempi := tempi_attacco()
 	velocity.x = 0.0
-	if tipo == "granchio":
-		# Chele alzate: si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
+	if tipo in ["granchio", "tentacolo", "testa_idra"]:
+		# Chele alzate (o tentacolo e collo che si tirano indietro): si accendono di cremisi fino al colpo (il suo segnale), poi tornano scure.
 		var carica_k := clampf(_t_stato / maxf(0.01, float(tempi[1])), 0.0, 1.0)
 		sprite.self_modulate = Color.WHITE.lerp(Color(1.75, 0.82, 0.82), carica_k) if _t_stato < float(tempi[1]) else Color.WHITE
 		if _t_stato >= float(tempi[1]) and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
@@ -3436,3 +3471,128 @@ func _resta_in_acqua(delta: float) -> void:
 		velocity.y = 0.0
 	if (p.x < _acqua.position.x + 8.0 and velocity.x < 0.0) or (p.x > _acqua.end.x - 8.0 and velocity.x > 0.0):
 		velocity.x = 0.0
+
+
+# ------------------------------------------------------------------ figure a più pezzi (riga 11b, fase 15.6)
+
+var pezzi_figura: Array = []       # capo: i suoi pezzi (Nemico), uno per posto (null = morto, in attesa di ricrescere)
+var _morte_pezzo: Array = []       # capo: quando è morto il pezzo di ogni posto (-1 = vivo)
+var _ricresciuti: Array = []       # idra: quante volte è ricresciuta la testa di ogni posto
+var capo_figura: Nemico = null     # pezzo: il suo capo
+var _t_figura := 0.0
+
+
+func _prepara_figura() -> void:
+	collision_mask = 0   # fermi e senza fisica: non cadono, non spingono
+	collision_layer = 0
+	_ombra.visible = false
+	if tipo == "kraken":
+		sprite.visible = false   # il kraken è sotto il pavimento: si vedono solo i tentacoli
+		if ombra != null:
+			ombra.visible = false
+	if tipo in CAPI:
+		_bersaglio.set_deferred("monitorable", false)   # invulnerabile finché ha pezzi vivi
+		_crea_pezzi.call_deferred()
+	else:
+		# Il buco nel pavimento da cui esce (tentacolo) o il punto del corpo da cui parte il collo.
+		if tipo == "tentacolo":
+			var buco := Polygon2D.new()
+			var punti := PackedVector2Array()
+			for i in 14:
+				var a := TAU * float(i) / 14.0
+				punti.append(Vector2(cos(a) * 15.0 * (0.85 + 0.15 * sin(a * 3.0)), sin(a) * 4.0 + 1.0))
+			buco.polygon = punti
+			buco.color = Color(0.06, 0.05, 0.07)
+			buco.z_index = -1
+			buco.show_behind_parent = true
+			add_child(buco)
+
+
+func _crea_pezzi() -> void:
+	var elenco: Array = PEZZI_FIGURA.get(tipo, [])
+	for i in elenco.size():
+		pezzi_figura.append(null)
+		_morte_pezzo.append(-1.0)
+		_ricresciuti.append(0)
+		_nasci_pezzo(i, false)
+
+
+func _nasci_pezzo(i: int, ricresce: bool) -> void:
+	var voce: Array = PEZZI_FIGURA[tipo][i]
+	var n: Nemico = load("res://script/nemico.gd").new()
+	n.tipo = voce[0]
+	n.evocato = true   # niente esperienza né bottino: li ha il capo
+	n.capo_figura = self
+	n.position = position + (voce[1] as Vector2)
+	n.verso = verso if tipo == "idra" else (1 if i % 2 == 0 else -1)
+	n.ondata = ondata
+	if has_meta("sotterraneo"):
+		n.set_meta("sotterraneo", true)
+	n.add_to_group("nemici")
+	get_parent().add_child(n)
+	if tipo == "idra":
+		n.z_index = z_index + (1 if i == 1 else -1)   # la testa di mezzo davanti, le altre dietro il corpo
+	pezzi_figura[i] = n
+	_morte_pezzo[i] = -1.0
+	if ricresce:
+		# Una testa nuova esce dal moncone: cresce dal basso, con un getto scuro.
+		var piena := n.sprite.scale
+		n.sprite.scale = Vector2(piena.x, 0.05)
+		n.sprite.create_tween().tween_property(n.sprite, "scale", piena, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		Effetti.scoppio(get_parent(), n.global_position + Vector2(0, -6), Color(0.3, 0.34, 0.28, 0.9), 12, 70.0, 0.5, 200.0, false, 1.6)
+		Rapporto.conta("teste_ricresciute")
+
+
+func pezzi_vivi() -> int:
+	var vivi := 0
+	for n: Variant in pezzi_figura:
+		if is_instance_valid(n) and (n as Nemico).stato != Stato.MORTO:
+			vivi += 1
+	return vivi
+
+
+func _capo(delta: float) -> void:
+	velocity = Vector2.ZERO
+	_t_figura += delta
+	if pezzi_figura.is_empty():
+		return
+	for i in pezzi_figura.size():
+		var n: Variant = pezzi_figura[i]
+		var morto := not is_instance_valid(n) or (n as Nemico).stato == Stato.MORTO
+		if morto and _morte_pezzo[i] < 0.0:
+			_morte_pezzo[i] = _t_figura
+	var vivi := pezzi_vivi()
+	if vivi == 0:
+		# Tutti i pezzi tagliati: la figura muore (bottino, esperienza e memoria come un nemico qualsiasi).
+		vita = 0
+		_ultima_arma = "mischia"
+		_muori(0.0)
+		if tipo == "idra":
+			Effetti.cenere(get_parent(), global_position + Vector2(0, -20), 48)
+		return
+	if tipo == "idra":
+		# Ogni testa tagliata ricresce una volta, se nel frattempo non sono state tagliate tutte.
+		for i in pezzi_figura.size():
+			if _morte_pezzo[i] >= 0.0 and _ricresciuti[i] == 0 and _t_figura - _morte_pezzo[i] >= RICRESCITA_IDRA:
+				_ricresciuti[i] = 1
+				_nasci_pezzo(i, true)
+
+
+func _radicato(g: Giocatore, dx: float, dy: float) -> void:
+	# Fermo dove è nato: guarda chi gioca e, quando è a portata, lo sferza (tentacolo) o lo morde (testa).
+	velocity = Vector2.ZERO
+	if g == null:
+		return
+	if absf(dx) > 2.0:
+		verso = 1 if dx > 0.0 else -1
+	sprite.flip_h = verso < 0
+	if sprite.animazione != "fermo":
+		sprite.riproduci("fermo")
+	if stato != Stato.INSEGUE:
+		_cambia(Stato.INSEGUE)
+	var portata := float(_dati["portata"])
+	if _t_ricarica <= 0.0 and absf(dx) < portata and dy > -70.0 and dy < 30.0 and _posto_per_attaccare():
+		var scelte: Array = MosseNemici.attive(tipo, 0, 1, [], _caso)
+		var m: String = MosseNemici.preferita(scelte, Memoria.tattiche.get(tipo, {}), _caso)
+		_inizia_attacco(false, false, false, m)
+		_t_ricarica = 1.1 + _caso.randf() * 0.6

@@ -13,4 +13,9 @@ Le animazioni dell'FBX sono messe nelle tracce NLA prima di esportare (se no l'e
   Dal .blend con Blender 4.2. Animazioni: idle, walk (attacco, colpito e morte sono pose sulle ossa in
   strumenti/render_sprite.json).
 
+- tentacolo: "Characters_Tentacle" dal pacchetto Quaternius "Pirate Kit", https://quaternius.com/packs/piratekit.html
+  (CC0: riga "License CC0" della pagina; nel Drive del pacchetto non c'è License.txt). Animazioni: Tentacle_Idle,
+  Tentacle_Attack, Tentacle_Attack2, Tentacle_Poke. Lo usano il tentacolo del kraken e il collo dell'idra (la testa
+  dell'idra è fatta di forme semplici attaccate all'ultimo osso, voce "collo_idra" di strumenti/render_sprite.json).
+
 La medusa non viene da un modello: è fatta di forme semplici in strumenti/render_sprite.json (voce "medusa").

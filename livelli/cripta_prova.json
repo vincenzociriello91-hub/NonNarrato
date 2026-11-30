@@ -39,6 +39,14 @@
 		{"nome": "uscita_scale", "tipo": "uscita", "largo": 864, "alto": 528, "uscite": {"sx": 480},
 			"blocchi": [[0, 480, 864, 96], [480, 416, 384, 160], [672, 352, 192, 224]], "piattaforme": [],
 			"torce": [[160, 400], [600, 300]], "arredi": [["rocce", 100, 480]],
-			"nemici": [["bestione", 560, 416, false]], "forzieri": [], "uscita": [790, 352]}
+			"nemici": [["bestione", 560, 416, false]], "forzieri": [], "uscita": [790, 352]},
+		{"nome": "voragine", "tipo": "normale", "largo": 1056, "alto": 480, "uscite": {"sx": 432, "dx": 432},
+			"blocchi": [[0, 432, 1056, 96]], "piattaforme": [],
+			"torce": [[200, 360], [880, 360]], "arredi": [["ossa_mucchio", 444, 432]],
+			"nemici": [["kraken", 528, 432, false]], "forzieri": []},
+		{"nome": "tana_idra", "tipo": "normale", "largo": 960, "alto": 480, "uscite": {"sx": 432, "dx": 432},
+			"blocchi": [[0, 432, 960, 96]], "piattaforme": [],
+			"torce": [[180, 360], [780, 360]], "arredi": [["ossa_mucchio", 300, 432]],
+			"nemici": [["idra", 600, 432, false]], "forzieri": []}
 	]
 }
