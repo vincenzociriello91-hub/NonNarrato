@@ -330,6 +330,7 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 	_info["crescita"] = _nota(p, "")
 	for chiave: String in Crescita.STATISTICHE:
 		_crescita_pulsanti[chiave] = _pulsante(p, "", _assegna.bind(chiave))
+	_migliora_pulsante = _pulsante(p, "", _migliora_arma)   # riga 30b
 	_sezione(p, "Abilità")
 	_nota(p, "Quattro rami da mescolare: ogni abilità costa un punto, come le statistiche.")
 	for ramo: String in Crescita.ALBERO:
@@ -1134,6 +1135,18 @@ func _assegna(chiave: String) -> void:
 	_testi_crescita()
 
 
+var _migliora_pulsante: Button
+
+
+func _arma_in_mano() -> String:
+	return String(Armi.attuali().get("famiglia", "spada")) if not Armi.attuali().is_empty() else "spada"
+
+
+func _migliora_arma() -> void:
+	Crescita.migliora(_arma_in_mano())
+	_testi_crescita()
+
+
 func _testi_crescita() -> void:
 	# Riga 28: livello, essenza verso il prossimo, punti da assegnare e cosa fa ogni statistica.
 	if not _info.has("crescita"):
@@ -1146,7 +1159,14 @@ func _testi_crescita() -> void:
 		testo += "\nPatti: %d (un cuore in meno e +%d da vicino, fino al prossimo sogno)" % [Crescita.patti_sogno, Crescita.patti_sogno]
 	if Crescita.fantasma > 0:
 		testo += "\nIl fantasma del Non Narrato ti aspetta: chiamalo col tasto Fantasma (G)."
+	var fam := _arma_in_mano()
+	testo += "\nMateriali: %d · %s migliorata %d di 3 · magia: %s" % [Crescita.materiali, fam.capitalize(), Crescita.livello_miglioria(fam),
+			["come all'inizio", "costa meno", "costa meno ed esplode più larga"][Crescita.evoluzione("magia")]]
 	(_info["crescita"] as Label).text = testo
+	if _migliora_pulsante != null:
+		var c := Crescita.costo_miglioria(fam)
+		_migliora_pulsante.text = "Migliora l'arma in mano (%d materiali)" % c if c > 0 else "Arma in mano migliorata al massimo"
+		_migliora_pulsante.disabled = c < 0 or Crescita.materiali < c
 	for chiave: String in _crescita_pulsanti:
 		var b: Button = _crescita_pulsanti[chiave]
 		b.text = "%s %d — %s%s" % [Crescita.NOMI[chiave], int(Crescita.stat[chiave]), Crescita.SPIEGA[chiave], "  (+)" if Crescita.punti > 0 else ""]

@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Materiali e magie che crescono
+
+- **I nemici forti lasciano materiali** (ossa e cenere): nel menu, scheda Gioco, migliorano l'arma in mano (tre
+  livelli). I boss ne lasciano di più.
+- **Le magie crescono con l'uso**: dopo un po' costano meno, poi esplodono più larghe.
+
 ## 0.1 — Tasti dove vuoi, tre posti, inglese
 
 - **Sposta e ingrandisci i tasti a schermo** uno per uno (menu, scheda Gioco).

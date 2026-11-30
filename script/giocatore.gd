@@ -756,7 +756,8 @@ func _colpisci() -> void:
 				dettagli["devia"] = true
 				deviato = true
 				Rapporto.conta("deviazioni")
-			_resto_maestria += MAESTRIA_DANNO * Memoria.maestria(nemico.tipo) + float(danno) * (Crescita.moltiplicatore_danno() - 1.0)   # e la forza (riga 28)
+			_resto_maestria += MAESTRIA_DANNO * Memoria.maestria(nemico.tipo) + float(danno) * (Crescita.moltiplicatore_danno() - 1.0) \
+					+ float(danno) * (Crescita.moltiplicatore_arma(String(_arma.get("famiglia", ""))) - 1.0)   # forza (riga 28), migliorie (30b)
 			if _resto_maestria >= 1.0:
 				_resto_maestria -= 1.0
 				danno += 1   # riga 27: lo conosci, sai dove colpirlo
@@ -1145,7 +1146,8 @@ func _dote_magia(chiave: String) -> float:
 
 
 func costo_magia(caricata: bool = false) -> float:
-	return (COSTO_MAGIA_CARICA if caricata else COSTO_MAGIA) * _dote_magia("magia_costo") * Crescita.risparmio_magia() * (1.0 - Equipaggiamento.effetto("magia"))
+	return (COSTO_MAGIA_CARICA if caricata else COSTO_MAGIA) * _dote_magia("magia_costo") * Crescita.risparmio_magia() * (1.0 - Equipaggiamento.effetto("magia")) \
+			* (0.85 if Crescita.evoluzione("magia") >= 1 else 1.0)   # riga 30b
 
 
 func puo_tirare(arma: String = "") -> bool:
@@ -1299,9 +1301,11 @@ func _spara() -> void:
 		"magia":
 			var caricata := _carica_piena and energia >= costo_magia(true)
 			energia -= costo_magia(caricata)
+			Crescita.registra_uso("magia")   # riga 30b: le magie crescono con l'uso
 			if caricata:
 				colpo.danno = int(dati["danno_carica"])
-				colpo.raggio_esplosione = float(dati["raggio"]) * (1.4 if Crescita.ha("esplosione") else 1.0)
+				colpo.raggio_esplosione = float(dati["raggio"]) * (1.4 if Crescita.ha("esplosione") else 1.0) \
+						* (1.25 if Crescita.evoluzione("magia") >= 2 else 1.0)
 				Rapporto.conta("tiri_carichi")
 		"ascia":
 			ascia_in_volo = true

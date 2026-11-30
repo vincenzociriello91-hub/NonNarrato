@@ -1678,3 +1678,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `cambia_posto(n)` (Partita e Crescita); tasto nella schermata iniziale. La memoria dei nemici è una sola.
 - `Lingua` (`script/lingua.gd`): `dati/lingue/<codice>.json` (chiave = scritta italiana esatta) in un `Translation`;
   `gioco/lingua`. Una scritta nuova da tradurre = una riga nel file. Prova `_prova_rifiniture`.
+
+## Materiali, migliorie, magie che crescono (riga 30b, fase 7.3)
+
+- `Crescita.materiali`, `migliorie` (famiglia -> 0-3), `costo_miglioria`, `migliora`, `moltiplicatore_arma` (in
+  `Giocatore._colpisci` col resto della maestria), `EVOLUZIONE_MAGIA` (`registra_uso("magia")` in `_spara`: costo × 0,85
+  al primo livello, raggio × 1,25 al secondo), `MATERIALI_BOSS` (in `Nemico._ricompensa_boss`). `Raccoglibile` "materiale"
+  (le lasciano i forti; col bot non contano). Menu, Crescita: "Migliora l'arma in mano". Prova `_prova_materiali`.

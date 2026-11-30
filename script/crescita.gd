@@ -22,6 +22,9 @@ const ALBERO := {
 		["contrattacco", "Contrattacco", "dopo aver evitato un colpo, il seguente fa +1"]],
 }
 const EVOLUZIONE := [120, 400]       # attacchi con una famiglia d'arma: colpo finale, poi carica più rapida
+const EVOLUZIONE_MAGIA := [60, 200]  # riga 30b: magie lanciate: costano meno, poi esplodono più larghe
+const COSTO_MIGLIORIA := [5, 10, 20] # riga 30b: materiali per migliorare un'arma (tre livelli, +10% di danno ciascuno)
+const MATERIALI_BOSS := {"mid": 5, "boss": 10, "segreto": 15}
 const NOMI_EVOLUZIONE := ["colpo finale nella combinazione", "colpo caricato più rapido"]
 # Riga 30: ciò che si ha all'inizio (il resto si trova nel sogno e poi resta sbloccato, come i progetti di Dead Cells).
 const BASE_SBLOCCATI := ["cappuccio_viandante", "volto_ladro", "volto_cavaliere", "volto_barbaro", "volto_mago", "nessun_copricapo",
@@ -46,6 +49,8 @@ static var resto := {}                # l'essenza persa: {"x", "y", "quante", "s
 static var fantasma := 0              # forza del fantasma del Non Narrato tenuto da parte (0 = nessuno)
 static var morti_passate: Array = []  # dove si è morti nelle partite passate (per i fantasmi pallidi)
 static var abilita: Array = []        # riga 29: abilità sbloccate
+static var materiali := 0            # riga 30b: ossa e ceneri dei nemici forti (restano)
+static var migliorie := {}           # riga 30b: famiglia d'arma -> livello di miglioria (0-3)
 static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (le armi si evolvono con l'uso)
 static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati (restano per sempre)
 static var reliquia := ""             # riga 30: la reliquia di questo sogno
@@ -101,7 +106,7 @@ static func stato() -> Dictionary:
 			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true), "abilita": abilita.duplicate(),
 			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno,
 			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
-			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate()}
+			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate()}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -127,6 +132,8 @@ static func ripristina_stato(s: Dictionary) -> void:
 	finali = (s.get("finali", []) as Array).duplicate()
 	ciclo = int(s.get("ciclo", 0))
 	scorciatoie = (s.get("scorciatoie", []) as Array).duplicate()
+	materiali = int(s.get("materiali", 0))
+	migliorie = (s.get("migliorie", {}) as Dictionary).duplicate()
 
 
 static func raccogli_essenza(n: int) -> int:
@@ -247,7 +254,7 @@ static func evoluzione(famiglia: String) -> int:
 	carica()
 	var n := int(usi_armi.get(famiglia, 0))
 	var l := 0
-	for s: int in EVOLUZIONE:
+	for s: int in (EVOLUZIONE_MAGIA if famiglia == "magia" else EVOLUZIONE):
 		if n >= s:
 			l += 1
 	return l
@@ -358,3 +365,29 @@ static func insegna(id: String) -> bool:
 	abilita.append(id)
 	salva()
 	return true
+
+
+# ------------------------------------------------------------------ materiali e migliorie (riga 30b)
+
+static func livello_miglioria(famiglia: String) -> int:
+	carica()
+	return int(migliorie.get(famiglia, 0))
+
+
+static func costo_miglioria(famiglia: String) -> int:
+	var l := livello_miglioria(famiglia)
+	return COSTO_MIGLIORIA[l] if l < COSTO_MIGLIORIA.size() else -1
+
+
+static func migliora(famiglia: String) -> bool:
+	var c := costo_miglioria(famiglia)
+	if c < 0 or materiali < c:
+		return false
+	materiali -= c
+	migliorie[famiglia] = livello_miglioria(famiglia) + 1
+	salva()
+	return true
+
+
+static func moltiplicatore_arma(famiglia: String) -> float:
+	return 1.0 + 0.1 * livello_miglioria(famiglia)

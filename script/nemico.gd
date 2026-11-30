@@ -543,6 +543,10 @@ func _ricompensa_boss() -> void:
 		var id := Crescita.trova_oggetto(_caso)
 		if id != "":
 			testo += "\nTrovato: %s (resta per sempre)" % Equipaggiamento.nome(id)
+	var mat := int(Crescita.MATERIALI_BOSS.get(String(d.get("grado", "mid")), 5))   # riga 30b: bottino per grado
+	Crescita.materiali += mat
+	Crescita.salva()
+	testo += "\n+%d materiali" % mat
 	if d.has("sigillo"):
 		Crescita.prendi_sigillo(String(d["sigillo"]))
 		testo += "\nUn sigillo si spezza."
@@ -3336,6 +3340,12 @@ func _muori(lato: float) -> void:
 			m.position = global_position + Vector2(0, -6)
 			m.lancio = Vector2(_caso.randf_range(-60.0, 60.0), -180.0)
 			get_parent().add_child.call_deferred(m)
+			var ma := Raccoglibile.new()   # riga 30b: e un materiale per migliorare le armi
+			ma.cosa = "materiale"
+			ma.quante = 1 + (1 if not nemesi.is_empty() else 0)
+			ma.position = global_position + Vector2(0, -6)
+			ma.lancio = Vector2(_caso.randf_range(-60.0, 60.0), -200.0)
+			get_parent().add_child.call_deferred(ma)
 	if not evocato:
 		var xp := 1.0 + _danno_inflitto * 2.0 + minf(4.0, _t_vivo / 20.0) + _schivate * 0.5 + (ondata - 1) * 0.5
 		Memoria.veterano_morto(id_posto, xp, ondata)

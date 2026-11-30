@@ -2261,6 +2261,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
 	await _prova_rifiniture()
+	await _prova_materiali()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -7129,3 +7130,45 @@ func _prova_rifiniture() -> void:
 	_verifica("rifiniture: le scritte cambiano lingua (inglese da dati/lingue/en.json), in italiano restano italiane", en == "Resume"
 			and it == "Riprendi" and tr("Riprendi") == "Riprendi",
 			"%s / %s" % [it, en])
+
+
+func _prova_materiali() -> void:
+	# Riga 30b: i materiali si raccolgono e migliorano l'arma (tre livelli), le magie crescono con l'uso, i boss lasciano
+	# materiali secondo il grado.
+	var crescita_vera := Crescita.stato()
+	Crescita.ripristina_stato({})
+	var g := _g()
+	var m := Raccoglibile.new()
+	m.cosa = "materiale"
+	m.quante = 3
+	m.position = g.global_position + Vector2(0, -2)
+	_principale.stanza.add_child(m)
+	await _fotogrammi(40)
+	var raccolti := Crescita.materiali == 3
+	Crescita.materiali = 40
+	var l1 := Crescita.migliora("spada") and Crescita.livello_miglioria("spada") == 1 and Crescita.materiali == 35
+	Crescita.migliora("spada")
+	Crescita.migliora("spada")
+	var massimo := Crescita.livello_miglioria("spada") == 3 and not Crescita.migliora("spada") and is_equal_approx(Crescita.moltiplicatore_arma("spada"), 1.3)
+	var costo0 := g.costo_magia()
+	for i in Crescita.EVOLUZIONE_MAGIA[0]:
+		Crescita.registra_uso("magia", true)
+	var magia := Crescita.evoluzione("magia") == 1 and g.costo_magia() < costo0
+	_verifica("materiali: si raccolgono, migliorano l'arma fino al terzo livello, le magie crescono con l'uso",
+			raccolti and l1 and massimo and magia, "raccolti %s, l1 %s, massimo %s, magia %s" % [raccolti, l1, massimo, magia])
+	Crescita.materiali = 0
+	await _sposta(Vector2(500, Stanza.PAVIMENTO), 1)
+	var p: Nemico = _principale.stanza.chiama_penitenza()
+	await _fotogrammi(5)
+	p.subisci(999, g.global_position, 0.0, "mischia", {"rompe": true})
+	await _fotogrammi(10)
+	var dal_boss := Crescita.materiali == int(Crescita.MATERIALI_BOSS["mid"])
+	_verifica("materiali: un mid boss ne lascia secondo il suo grado", dal_boss, "materiali %d" % Crescita.materiali)
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).evocato and is_instance_valid(n):
+			n.remove_from_group("nemici")
+			n.queue_free()
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)

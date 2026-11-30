@@ -316,7 +316,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    scatto rapido, contrattacco. Le armi si evolvono con l'uso (attacchi per famiglia, solo di chi gioca: col bot e nelle
    prove no): a 120 un colpo finale in fondo alla combinazione, a 400 il colpo caricato si carica prima. Altre mosse
    per arma (una per famiglia) vengono con le armi trovate nel sogno (riga 30).
-30. [ ] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
+30. [x] 7.3 Oggetti, come si ottengono armi e armature, armature con effetti, magie, reliquie, altari; bottino per grado;
     equilibrio della crescita.
    A tappe (scelta di Claude): 30a fatta nella 0.1.92: all'inizio si hanno solo i vestiti e la spada del viandante; i
    forzieri (sempre quello d'oro, gli altri il 30%) danno un'arma, un'armatura o un elmo nuovo che resta sbloccato per
@@ -324,8 +324,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    tutto), con gli effetti nel nome. Armature ed elmi con effetti (danni presi in meno, velocità, costo della magia,
    stamina, respiro: chi pesa rallenta). Reliquie (una per sogno, dal forziere d'oro): dente di lupo, piuma di corvo,
    cuore di cenere, occhio chiuso, moneta del sogno, sale del lume. Altari del patto (uno nella cappella del livello di
-   prova): un cuore in meno e +1 da vicino fino al sogno nuovo. 30b: magie che crescono con l'uso, materiali dei
-   nemici e miglioramenti, bottino per grado dei mid boss e dei boss (con le righe 32, 37 e 38), equilibrio.
+   prova): un cuore in meno e +1 da vicino fino al sogno nuovo. 30b fatta prima del Mondo 1: le magie crescono con
+   l'uso (dopo 60 costano meno, dopo 200 esplodono più larghe); i nemici forti lasciano materiali (ossa e cenere, restano)
+   che migliorano l'arma in mano (menu, Crescita: tre livelli, +10% di danno ciascuno, 5/10/20 materiali); i boss ne
+   lasciano secondo il grado (mid 5, boss 10, segreto 15) oltre alla loro ricompensa (riga 37). Equilibrio: i costi
+   stanno in `Crescita` (COSTO_MIGLIORIA, EVOLUZIONE, EVOLUZIONE_MAGIA, MATERIALI_BOSS) per regolarli col Mondo 1.
 31. [x] 15.3 Effetti di stato su chi gioca, tipi di danno e resistenze, rinascita una volta per partita.
    Fatta nella 0.1.93: `Giocatore.applica_stato(nome, secondi, dati)`: rallentato (×0,6), confuso (sinistra e destra
    scambiate), trascinato (una spinta come le correnti), fermo (non si muove né agisce); segno colorato sulla testa e

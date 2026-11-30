@@ -37,6 +37,10 @@ func _ready() -> void:
 		_sprite.carica("pozione_" + tipo_pozione)
 		_sprite.riproduci(taglia if taglia != "" else "piccola")
 		colore_luce = Bottino.COLORI_POZIONE.get(tipo_pozione, colore_luce)
+	elif cosa == "materiale":
+		_sprite.carica("ossa")   # riga 30b: ossa e cenere di un nemico forte, per migliorare le armi
+		_sprite.scale = Vector2.ONE * _sprite.scala_base * 0.55
+		colore_luce = Color(0.85, 0.82, 0.75)
 	elif cosa == "monete":
 		_sprite.carica("monete")   # riga 42: un mucchietto di monete
 		_sprite.scale = Vector2.ONE * _sprite.scala_base * 0.6
@@ -121,6 +125,15 @@ func _su_corpo(corpo: Node2D) -> void:
 		(corpo as Giocatore).bevi(tipo_pozione, taglia)
 		Effetti.scoppio(get_parent(), global_position + Vector2(0, -8), Bottino.COLORI_POZIONE.get(tipo_pozione, Color.WHITE),
 				10, 60.0, 0.45, -50.0)
+		queue_free()
+		return
+	if cosa == "materiale":
+		_preso = true
+		if not Dispositivo.bot_attivo:   # la crescita è di chi gioca (il bot la rimette com'era)
+			Crescita.materiali += quante
+			Crescita.salva()
+		Rapporto.conta("materiali_raccolti", quante)
+		Suoni.suona("raccogli", global_position, -2.0, 0.8)
 		queue_free()
 		return
 	if cosa == "monete":
