@@ -211,7 +211,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    un tiro sulla fiamma spegne una torcia (fumo), che si riaccende da sola dopo 25 s; lontano dalle torce accese i nemici
    ti vedono a due terzi della distanza. Le lastre che crollano già ferivano i nemici; il bot non usa ancora apposta
    l'ambiente (da fare con la riga 27, il protagonista impara).
-16. [ ] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
+16. [x] 15.1 Acqua che sale e scende in tutto il livello, con avvisi, sacche d'aria e passaggi che si aprono e chiudono.
+   Fatta nella 0.1.78: sistema generico `Marea` (dati in una stanza del livello, chiave "marea"): fasi bassa, avviso
+   (risacca che si sente, superficie che trema, segno sulla parete che lampeggia), sale, alta, scende; sotto il pavimento
+   l'acqua resta nel pozzo, sopra allaga la stanza; con "danno" è un pericolo che sale e ferisce (fuoco rosso); grate aperte
+   solo con l'acqua bassa; sacche d'aria (chiave "sacche") dove si riprende fiato anche sott'acqua. Stanza "cisterna" nel
+   livello di prova. Resta: il navigatore del bot che aspetta l'acqua bassa per scendere nel pozzo (oggi passa sul ponte e
+   lascia stare il forziere dietro la grata), con la riga 27.
 17. [ ] 15.2 Forze esterne su chi gioca (trazione, corrente, gorgo, reti) e tasto "àncora".
 18. [ ] 15.4 Combattere sott'acqua e aggrappati alle pareti.
    Con l'issue #16 (punto 1, trovato al controllo di fine riga 10): anche i nemici umani si arrampicano sulle pareti, si

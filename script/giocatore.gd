@@ -1704,7 +1704,11 @@ func _aggiorna_fiato(delta: float) -> void:
 		stamina = minf(STAMINA_MASSIMA, stamina + STAMINA_RECUPERO * delta)
 	if _esausto and stamina >= STAMINA_RIPRESA:
 		_esausto = false
-	if sott_acqua and stato != Stato.MORTO:
+	var stanza_qui := get_parent() as Stanza
+	var in_sacca := stanza_qui != null and stanza_qui.sacca_in(global_position + Vector2(0, -36))   # riga 16: sacca d'aria
+	if in_sacca and respiro < RESPIRO_MASSIMO:
+		respiro = minf(RESPIRO_MASSIMO, respiro + RESPIRO_RECUPERO * delta)
+	if sott_acqua and stato != Stato.MORTO and not in_sacca:
 		if not Impostazioni.leggi("acc/respiro_infinito"):
 			respiro = maxf(0.0, respiro - RESPIRO_CONSUMO * delta)
 		if respiro <= 0.0:

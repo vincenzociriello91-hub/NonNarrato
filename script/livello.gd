@@ -62,7 +62,8 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
-			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": []}
+			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
+			"maree": [], "sacche": [], "acque": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -83,6 +84,18 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 			l["nemici"].append([n[0], o + Vector2(n[1], n[2]), bool(n[3]) if n.size() > 3 else false])
 		for f: Array in s.get("forzieri", []):
 			l["forzieri"].append(o + Vector2(f[0], f[1]))
+		if s.has("marea"):
+			# Riga 16: acqua che sale e scende (Marea). Quote e x locali alla stanza.
+			var m: Dictionary = s["marea"]
+			var grate: Array = []
+			for g: Array in m.get("grate", []):
+				grate.append({"dove": o + Vector2(g[0], g[1]), "alto": float(g[2])})
+			l["maree"].append({"nome": "%s_%d" % [s["nome"], i], "stanza": rett,
+					"pozzo": [o.x + float(m["pozzo"][0]), o.x + float(m["pozzo"][1])], "pavimento": o.y + float(m["pavimento"]),
+					"fondo": o.y + float(m["fondo"]), "basso": o.y + float(m["basso"]), "alto": o.y + float(m["alto"]),
+					"tempi": m.get("tempi", [12, 2.5, 4, 6, 4]), "danno": float(m.get("danno", 0.0)), "grate": grate})
+		for sc: Array in s.get("sacche", []):
+			l["sacche"].append(Rect2(o + Vector2(sc[0], sc[1]), Vector2(sc[2], sc[3])))
 		if s.has("inizio"):
 			l["inizio"] = o + Vector2(s["inizio"][0], s["inizio"][1])
 		if s.has("uscita"):

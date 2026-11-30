@@ -57,6 +57,13 @@
 			"blocchi": [[0, 528, 960, 96], [660, 300, 140, 28]], "piattaforme": [[190, 440, 112], [400, 372, 112]],
 			"torce": [[110, 448], [560, 400], [880, 448]],
 			"arredi": [["ossa_mucchio", 700, 300], ["ossa_mucchio", 300, 528], ["rocce", 820, 528]],
-			"nemici": [["arpia", 730, 287, true]], "forzieri": []}
+			"nemici": [["arpia", 730, 287, true]], "forzieri": []},
+		{"nome": "cisterna", "tipo": "normale", "largo": 960, "alto": 624, "uscite": {"sx": 528, "dx": 528},
+			"blocchi": [[0, 528, 352, 96], [608, 528, 352, 96], [352, 576, 256, 48]], "piattaforme": [[392, 448, 176]],
+			"torce": [[100, 448], [860, 448]], "arredi": [["ossa_mucchio", 200, 528]],
+			"nemici": [["scheletro", 760, 528, false]], "forzieri": [[584, 576]],
+			"marea": {"pozzo": [352, 608], "pavimento": 528, "fondo": 576, "basso": 560, "alto": 456, "tempi": [14, 2.5, 4, 7, 4],
+				"grate": [[548, 576, 44]]},
+			"sacche": [[356, 532, 40, 40]]}
 	]
 }

@@ -2193,6 +2193,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_figure_13(g)
 	await _prova_suoni_14()
 	await _prova_ambiente_arma(g)
+	await _prova_marea(g)
 	await _prova_modo_colpo(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -5124,6 +5125,43 @@ func _prova_ambiente_arma(g: Giocatore) -> void:
 			and float(torcia["spenta"]) <= 0.0 and vista_buio <= float(n2.get("_dati")["vista"]),
 			"luce %s, spente %d, buio %s, vista %.0f" % [luce_prima, spente, buio, vista_buio])
 	n2.queue_free()
+	await _fotogrammi(5)
+
+
+func _prova_marea(g: Giocatore) -> void:
+	# Riga 16: l'acqua sale e scende a fasi (con l'avviso prima), sotto il pavimento resta nel pozzo e sopra allaga la
+	# stanza; la grata è aperta solo con l'acqua bassa; la stanza "cisterna" del livello di prova ha marea e sacca d'aria.
+	var st: Stanza = _principale.stanza
+	var m := Marea.new()
+	m.dati = {"nome": "prova", "stanza": Rect2(2300, 300, 400, 300), "pozzo": [2450, 2550], "pavimento": 480.0, "fondo": 560.0,
+			"basso": 540.0, "alto": 420.0, "tempi": [0.3, 0.4, 0.6, 0.4, 0.6], "danno": 0.0,
+			"grate": [{"dove": Vector2(2500, 560), "alto": 60.0}]}
+	st.add_child(m)
+	var fasi: Array = []
+	m.cambiata.connect(func(f: String) -> void: fasi.append(f))
+	var largo_basso := (m.acqua["rett"] as Rect2).size.x
+	var piu_alto := 9999.0
+	var largo_alto := 0.0
+	var grata_chiusa := false
+	for i in 200:
+		await _fotogrammi(1)
+		piu_alto = minf(piu_alto, float(m.acqua["superficie"]))
+		largo_alto = maxf(largo_alto, (m.acqua["rett"] as Rect2).size.x)
+		if m.fase == "alta" and not (m.get("_grate")[0] as Porta).aperta:
+			grata_chiusa = true
+	_verifica("marea: bassa, avviso, sale, alta, scende; nel pozzo da bassa, tutta la stanza da alta; grata chiusa con l'acqua alta",
+			fasi.slice(0, 4) == ["avviso", "sale", "alta", "scende"] and piu_alto <= 421.0 and is_equal_approx(largo_basso, 100.0)
+			and is_equal_approx(largo_alto, 400.0) and grata_chiusa, "fasi %s, alto %.0f, largo %.0f -> %.0f, grata %s"
+			% [fasi, piu_alto, largo_basso, largo_alto, grata_chiusa])
+	m.queue_free()
+	var def := Livello.carica("cripta_prova")
+	var trovata := false
+	for seme in range(1, 60):
+		var l := Livello.costruisci(def, seme)
+		if not (l.get("maree", []) as Array).is_empty() and not (l.get("sacche", []) as Array).is_empty():
+			trovata = Livello.controlla(l).is_empty()
+			break
+	_verifica("marea: la cisterna del livello di prova ha marea e sacca d'aria, senza difetti", trovata)
 	await _fotogrammi(5)
 
 

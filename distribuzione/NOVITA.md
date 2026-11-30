@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — L'acqua che sale
+
+- **Una stanza nuova, la cisterna**: l'acqua del pozzo sale e scende. Prima di salire ti avvisa (si sente la risacca, la
+  superficie trema e il segno sulla parete lampeggia), poi allaga la stanza; dopo un po' torna giù.
+- **Il forziere in fondo al pozzo** sta dietro una grata che si apre solo quando l'acqua è bassa.
+- **Una sacca d'aria** nel pozzo: lì si riprende fiato anche sott'acqua (si riconosce dalle bolle).
+
 ## 0.1 — L'ambiente come arma
 
 - **Spingi i nemici nelle trappole**: un nemico che hai appena colpito e che finisce sugli spuntoni, sotto il pendolo, in

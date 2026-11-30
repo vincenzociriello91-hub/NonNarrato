@@ -37,6 +37,11 @@ void fragment() {
 """
 
 var rett := Rect2()                # da superficie (in alto) al fondo
+var pericolo := false              # riga 16: un "pericolo che sale" (fuoco rosso), non acqua
+var _velo: ColorRect
+var _materiale: ShaderMaterial
+var _luce: PointLight2D
+var _foschia: ColorRect
 
 
 func _ready() -> void:
@@ -51,10 +56,18 @@ func _ready() -> void:
 	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	velo.material = m
 	m.set_shader_parameter("misura", velo.size)
+	if pericolo:
+		m.set_shader_parameter("colore_alto", Color(0.9, 0.3, 0.12, 0.45))
+		m.set_shader_parameter("colore_basso", Color(0.35, 0.05, 0.02, 0.8))
 	add_child(velo)
+	_velo = velo
+	_materiale = m
 	var luce := Effetti.luce(Color(0.45, 0.7, 0.85), rett.size.x * 0.8, 1.0, 30.0)   # più forte: intorno alla vasca era tutto buio (revisione 0.1.49)
 	luce.add_to_group(Stanza.LUCI_ATMOSFERA)
 	luce.position = rett.get_center()
+	if pericolo:
+		luce.color = Color(1.0, 0.45, 0.2)
+	_luce = luce
 	luce.range_item_cull_mask = Effetti.L_SFONDO | Effetti.L_DAVANTI
 	add_child(luce)
 	# Nebbia bassa sul pelo dell'acqua (revisione 0.1.49: sopra la vasca non c'era niente, tutto piatto).
@@ -70,4 +83,19 @@ func _ready() -> void:
 	foschia.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foschia.z_index = 1   # relativo all'acqua: sopra il velo
 	add_child(foschia)
+	_foschia = foschia
 	add_to_group("acque")
+
+
+func imposta(r: Rect2) -> void:
+	# Riga 16: l'acqua che sale e scende (Marea) cambia forma: velo, luce e foschia la seguono.
+	rett = r
+	if _velo == null:
+		return
+	_velo.position = r.position - Vector2(0, 3)
+	_velo.size = r.size + Vector2(0, 3)
+	_materiale.set_shader_parameter("misura", _velo.size)
+	_luce.position = r.get_center()
+	_foschia.position = r.position - Vector2(0, 34)
+	_foschia.size = Vector2(r.size.x, 44)
+

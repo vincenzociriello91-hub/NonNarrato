@@ -1320,3 +1320,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `_accendi_torcia`, `TORCIA_SPENTA` 25 s, `illuminato(punto)` (torcia accesa entro `LUCE_TORCIA`). `Nemico._vista_efficace`:
   vista × `VISTA_AL_BUIO` se né chi gioca né il nemico sono alla luce. Prova `_prova_ambiente_arma`.
 
+## Acqua che sale e scende (0.1.78, riga 16)
+
+- `Marea` (`script/marea.gd`): dati dalla stanza del livello (`"marea": {"pozzo": [x0, x1], "pavimento", "fondo", "basso",
+  "alto", "tempi": [bassa, avviso, sale, alta, scende], "danno", "grate": [[x, y, alto]]}`, coordinate locali; `Livello`
+  le porta nel mondo in `l["maree"]`). `acqua` = il dizionario che `Stanza.acqua_in()` trova (rett e superficie cambiano a
+  ogni fotogramma): nuoto e respiro del giocatore la seguono da soli. `Acqua.imposta(rett)`, `Acqua.pericolo` (fuoco).
+- Sacche d'aria: `"sacche": [[x, y, w, h]]` → `l["sacche"]`, `Stanza.sacca_in(punto)`; il giocatore ci riprende fiato.
+- Una classe nuova (`class_name`) va registrata con `godot --headless --path . --import` prima di avviare il gioco, altrimenti
+  "Identifier not declared" e la prova resta ferma.
+- Prova `_prova_marea`.
+

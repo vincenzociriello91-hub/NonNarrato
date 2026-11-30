@@ -379,6 +379,7 @@ func _costruisci_livello() -> void:
 		for f: Vector2 in st["forzieri"]:
 			var forziere := _forziere("forziere_%d" % meccanismi.size(), f, false, true)
 			forziere.mimic = caso_forzieri.randf() < Bottino.MIMIC_PROBABILITA
+	_maree()
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()
@@ -604,6 +605,42 @@ func zona_scalabile(punto: Vector2) -> Dictionary:
 		if (z["rett"] as Rect2).has_point(punto):
 			return z
 	return {}
+
+
+func _maree() -> void:
+	# Riga 16: l'acqua che sale e scende del livello; la sua acqua entra fra quelle che acqua_in() conosce.
+	if not livello.has("acque"):
+		livello["acque"] = []
+	for d: Dictionary in livello.get("maree", []):
+		var m := Marea.new()
+		m.dati = d
+		add_child(m)
+		(livello["acque"] as Array).append(m.acqua)
+	for r: Rect2 in livello.get("sacche", []):
+		var bolle := CPUParticles2D.new()   # una sacca d'aria: bolle che salgono, qui si riprende fiato anche sott'acqua
+		bolle.position = r.get_center()
+		bolle.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		bolle.emission_rect_extents = r.size * 0.5
+		bolle.amount = Effetti.quantita(14)
+		bolle.lifetime = 1.6
+		bolle.direction = Vector2.UP
+		bolle.spread = 10.0
+		bolle.initial_velocity_min = 14.0
+		bolle.initial_velocity_max = 26.0
+		bolle.gravity = Vector2.ZERO
+		bolle.scale_amount_min = 1.0
+		bolle.scale_amount_max = 2.0
+		bolle.color = Color(0.75, 0.85, 0.9, 0.7)
+		bolle.material = Effetti.materiale_luminoso()
+		bolle.z_index = 16
+		add_child(bolle)
+
+
+func sacca_in(punto: Vector2) -> bool:
+	for r: Rect2 in livello.get("sacche", []):
+		if r.has_point(punto):
+			return true
+	return false
 
 
 func acqua_in(punto: Vector2) -> Dictionary:
