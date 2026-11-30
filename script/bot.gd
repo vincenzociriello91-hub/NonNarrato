@@ -733,6 +733,8 @@ func _nuota(arco: Dictionary) -> bool:
 	var riva := vasca.end.x if v > 0 else vasca.position.x
 	var entrato := _g().in_acqua
 	var uscito := false
+	if not entrato:
+		await _aspetta_le_creature(vasca, v)
 	for i in 1500:
 		var g := _g()
 		if g.stato == Giocatore.Stato.MORTO:
@@ -787,6 +789,27 @@ func _nuota(arco: Dictionary) -> bool:
 		await _atterra(60)
 		await _cammina_verso(meta, 6.0, 200)
 	return uscito
+
+
+func _aspetta_le_creature(vasca: Rect2, v: int) -> void:
+	# Come chi gioca: non si tuffa mentre il pesce sta per scattare né con la medusa vicino alla riva
+	# d'entrata o d'uscita (al massimo 9 s). Sott'acqua non si combatte ancora (ROADMAP riga 18).
+	var entrata := vasca.position.x if v > 0 else vasca.end.x
+	var uscita := vasca.end.x if v > 0 else vasca.position.x
+	for i in 540:
+		var pericolo := false
+		for n: Nemico in _nemici_vivi("pesce") + _nemici_vivi("medusa"):
+			if not vasca.has_point(n.global_position):
+				continue
+			if n.assalto_imminente():
+				pericolo = true
+			elif n.tipo == "medusa" and minf(absf(n.global_position.x - entrata), absf(n.global_position.x - uscita)) < 50.0:
+				pericolo = true
+		if not pericolo:
+			break
+		if i == 0:
+			Rapporto.conta("attese_creature")
+		await _fotogrammi(1)
 
 
 func _vasca_vicina(dove: Vector2) -> Rect2:
@@ -959,7 +982,8 @@ func _usa(nodo: Node2D) -> bool:
 func _nemici_vivi(tipo: String = "") -> Array:
 	var elenco: Array = []
 	for n: Nemico in get_tree().get_nodes_in_group("nemici"):
-		if n.stato != Nemico.Stato.MORTO and (tipo == "" or n.tipo == tipo):
+		# Pesce e medusa vivono nell'acqua, dove non si combatte ancora (ROADMAP riga 18): non sono bersagli del bot.
+		if n.stato != Nemico.Stato.MORTO and (tipo == n.tipo or (tipo == "" and n.tipo not in Nemico.ACQUATICI)):
 			elenco.append(n)
 	var g := _g()
 	elenco.sort_custom(func(a: Nemico, b: Nemico) -> bool:
@@ -2766,7 +2790,7 @@ func _sotterraneo() -> void:
 			"dardi %d -> %d" % [dardi, _g().munizioni["dardi"]])
 	# La vasca: sotto l'arco si passa solo sott'acqua, col respiro che cala.
 	_respiro_minimo = Giocatore.RESPIRO_MASSIMO
-	var vita := _g().vita
+	var annegamenti := Rapporto.contatore("danni_annegamento")   # i morsi del pesce e le punture della medusa non contano qui
 	var nuotate := int(_passaggi.get("nuota", 0))
 	await _vai_a(Vector2(1150, Stanza.PAVIMENTO_SOTTO), 8.0)
 	if _interrotta(stanza_fase):
@@ -2774,7 +2798,8 @@ func _sotterraneo() -> void:
 	_verifica("sotterraneo: a nuoto sotto l'arco fino alla camera est", int(_passaggi.get("nuota", 0)) > nuotate
 			and _nav.superficie_di(_g().global_position) == "camera_est", str(_g().global_position.round()))
 	_verifica("sotterraneo: sott'acqua il respiro cala, ma basta", _respiro_minimo < Giocatore.RESPIRO_MASSIMO - 10.0
-			and _g().vita >= vita, "respiro minimo %.0f, vita %d -> %d" % [_respiro_minimo, vita, _g().vita])
+			and Rapporto.contatore("danni_annegamento") == annegamenti, "respiro minimo %.0f, annegamenti %d -> %d" % [_respiro_minimo,
+			annegamenti, Rapporto.contatore("danni_annegamento")])
 	# Su per il pilastro fino all'alcova: la stamina non basta tutta d'un fiato, si sosta sulla mensola.
 	var riposi := _riposi_mensola
 	var prese_perse := Rapporto.contatore("prese_perse")

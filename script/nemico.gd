@@ -13,6 +13,10 @@ extends CharacterBody2D
 #    dopo un suo colpo (quando è scoperto), con la magia o con le trappole. Colpisce forte e carica.
 #  - "saltatore": piccolo e veloce, ti balza addosso (dritto, a zig-zag o dall'alto) e ti segue
 #    saltando da una piattaforma all'altra.
+#  - "granchio": granchio gigante delle grotte: cammina di lato e chiude le chele su chi gli sta davanti.
+#  - "pesce" (pesce abissale) e "medusa": vivono solo nell'acqua (ACQUATICI). Il pesce gira con la sua lanterna,
+#    vede chi nuota, si ferma un attimo (la lanterna lampeggia) e scatta a mordere; la medusa pulsa, va alla deriva
+#    e punge chi la tocca. Sott'acqua non si combatte ancora (ROADMAP riga 18): si colpiscono dalla riva coi tiri.
 #  - "mimic": un forziere vivo. Sembra un forziere qualsiasi finché non lo apri; allora si sveglia e ti
 #    salta addosso a morsi (si muove come il saltatore). Battuto, lascia pozioni migliori.
 # Bottino (vedi Bottino): i deboli niente; i forti lasciano quello dell'arma con cui li hai finiti
@@ -39,9 +43,13 @@ const TIPI := {
 	"bestione": {"foglio": "bestione", "vita": 8, "passo": 22.0, "corsa": 40.0, "vista": 190.0, "portata": 50.0},
 	"saltatore": {"foglio": "saltatore", "vita": 3, "passo": 44.0, "corsa": 88.0, "vista": 210.0, "portata": 30.0},
 	"mimic": {"foglio": "mimic", "vita": 6, "passo": 40.0, "corsa": 70.0, "vista": 240.0, "portata": 34.0},
+	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 30.0},
+	"pesce": {"foglio": "pesce_abissale", "vita": 3, "passo": 30.0, "corsa": 165.0, "vista": 210.0, "portata": 0.0},
+	"medusa": {"foglio": "medusa", "vita": 2, "passo": 12.0, "corsa": 16.0, "vista": 120.0, "portata": 0.0},
 }
+const ACQUATICI := ["pesce", "medusa"]   # vivono solo nell'acqua dove nascono (Stanza.acqua_in): galleggiano, non cadono
 const SALTANO := ["saltatore", "mimic"]   # si muovono a balzi (stesso cervello)
-const SENZA_NEMESI := ["mimic"]           # non diventano nemesi: non c'è un posto dove ritrovarli
+const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa"]   # non diventano nemesi (le creature: per ora niente frasi né titoli)
 const TIRATORI := ["mago", "arciere"]
 const GRAVITA := 1200.0
 const ATTACCO_DURATA := 0.86
@@ -61,7 +69,7 @@ const RICERCA_MASSIMA := 3.5
 const BALZO_DURATA := 0.86
 const CARICA_BALZO := 0.2   # il ghoul resta accucciato tanto prima di lanciarsi (il segnale del balzo)
 const GIRO_BESTIONE := 0.8      # secondi che il bestione impiega a girarsi
-const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic"]
+const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio"]
 const RICHIAMO := 200.0          # chi ti vede chiama i compagni entro questa distanza
 const COMBO_VELOCE := 0.72       # i colpi concatenati partono prima
 const PARATA_NEMICO := 0.45
@@ -253,8 +261,20 @@ func _ready() -> void:
 			corpo = Vector2(30, 24)
 			bersaglio = Vector2(34, 28)
 			colpo = Vector2(40, 30)
+		"granchio":
+			corpo = Vector2(30, 18)
+			bersaglio = Vector2(34, 22)
+			colpo = Vector2(30, 20)
+		"pesce":
+			corpo = Vector2(30, 16)
+			bersaglio = Vector2(36, 22)
+			colpo = Vector2(30, 18)
+		"medusa":
+			corpo = Vector2(14, 18)
+			bersaglio = Vector2(20, 26)
+			colpo = Vector2(20, 28)
 	_corpo = corpo
-	var vola := tipo == "pipistrello"
+	var vola := tipo == "pipistrello" or tipo in ACQUATICI
 	if vola:
 		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 		collision_mask = Effetti.S_MONDO   # vola attraverso le piattaforme
@@ -311,6 +331,8 @@ func _ready() -> void:
 		occhi.position = Vector2(0, -2) if tipo == "pipistrello" else Vector2(0, -34)
 		add_child(occhi)
 
+	if tipo in ACQUATICI:
+		_prepara_acquatico()
 	if dorme and sprite.ha("dorme"):
 		stato = Stato.DORME
 		sprite.riproduci("dorme")
@@ -323,7 +345,7 @@ func _ready() -> void:
 		_ombra.visible = false
 	else:
 		stato = Stato.PATTUGLIA
-		sprite.riproduci("vola" if vola else "cammina")
+		sprite.riproduci("nuota" if tipo in ACQUATICI else ("vola" if vola else "cammina"))
 	_verso_mostrato = verso   # niente mezzo giro alla nascita
 
 
@@ -367,13 +389,13 @@ func tregua(si: bool) -> void:
 	if si:
 		velocity = Vector2.ZERO
 		if stato not in [Stato.DORME, Stato.RISVEGLIO]:
-			sprite.riproduci("vola" if tipo == "pipistrello" else "fermo")
+			sprite.riproduci("vola" if tipo == "pipistrello" else ("nuota" if tipo in ACQUATICI else "fermo"))
 
 
 func materiale() -> String:
 	# Di cosa è fatto, per gli schizzi dei colpi (Effetti.impatto): ossa, stoffa, carne, metallo, legno.
 	match tipo:
-		"scheletro":
+		"scheletro", "granchio":
 			return "ossa"
 		"mago", "arciere":
 			return "stoffa"
@@ -386,7 +408,7 @@ func materiale() -> String:
 
 func solido() -> bool:
 	# Ha un corpo che non si attraversa: non chi è morto, chi dorme a terra, chi vola, chi è in tregua.
-	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and not in_tregua and is_inside_tree() \
+	return stato not in [Stato.MORTO, Stato.DORME] and tipo != "pipistrello" and tipo not in ACQUATICI and not in_tregua and is_inside_tree() \
 			and _t_rotola <= 0.0 and not _ombra_sparito and not sotto_terra()   # rotolando (o sparito nell'ombra) passa attraverso chi gioca
 
 
@@ -399,7 +421,7 @@ const ACCELERAZIONE_PASSO := 520.0   # camminando si parte e ci si ferma in circ
 const ACCELERAZIONE_PESANTE := 260.0 # ...il bestione ci mette il doppio: pesa
 const FORZIERE_MEZZO := 17.0   # metà della larghezza visibile di un forziere (36 px dalla 0.1.45)
 const CASSA_MEZZO := 17.0      # metà della cassa (Stanza._cassa: 34 px)
-const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0}   # mimic largo 31 px dalla 0.1.45 (prima 51)
+const SPAZIO := {"scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 17.0}   # mimic largo 31 px dalla 0.1.45 (prima 51)
 
 
 func mezza_larghezza() -> float:
@@ -508,7 +530,7 @@ func apri_guardia(durata: float) -> void:
 	# Il pipistrello vola via e basta; chi dorme o si sta svegliando non ha guardia da aprire.
 	if stato in [Stato.MORTO, Stato.DORME, Stato.RISVEGLIO]:
 		return
-	if tipo == "pipistrello":
+	if tipo == "pipistrello" or tipo in ACQUATICI:
 		barcolla(durata)
 		return
 	var d := maxf(durata, _t_stordito if stordito() else 0.0)
@@ -635,7 +657,7 @@ func _physics_process(delta: float) -> void:
 	_t_fianco = maxf(0.0, _t_fianco - delta)
 	if stato != Stato.MORTO:
 		_t_vivo += delta
-	var vola := tipo == "pipistrello" and stato != Stato.MORTO
+	var vola := (tipo == "pipistrello" and stato != Stato.MORTO) or tipo in ACQUATICI   # morto, il pesce sale a galla
 	if not vola:
 		velocity.y = minf(velocity.y + GRAVITA * delta, 500.0)
 
@@ -670,17 +692,19 @@ func _physics_process(delta: float) -> void:
 			_allertato = true
 			_chiama_compagni(g)
 		_controlla_furia()
-		if _reagisci_al_colpo(g, dx, dy):
+		if tipo not in ACQUATICI and _reagisci_al_colpo(g, dx, dy):
 			move_and_slide()
 			sprite.flip_h = verso < 0
 			return
-		if stato in [Stato.INSEGUE, Stato.FERMO, Stato.PATTUGLIA] and _schiva_tiri():
+		if stato in [Stato.INSEGUE, Stato.FERMO, Stato.PATTUGLIA] and tipo not in ACQUATICI and _schiva_tiri():
 			move_and_slide()
 			sprite.flip_h = verso < 0
 			return
 
 	if tipo == "pipistrello" and stato not in [Stato.COLPITO, Stato.MORTO]:
 		_pipistrello(g, delta, dx, dy, visto or sentito)
+	elif tipo in ACQUATICI and stato not in [Stato.COLPITO, Stato.MORTO]:
+		_acquatico(g, delta)
 	else:
 		match stato:
 			Stato.DORME:
@@ -710,7 +734,7 @@ func _physics_process(delta: float) -> void:
 			Stato.LANCIA:
 				_lancia(g)
 			Stato.COLPITO:
-				if tipo == "pipistrello":
+				if vola:
 					velocity = velocity.move_toward(Vector2.ZERO, 300.0 * delta)
 				else:
 					velocity.x = move_toward(velocity.x, 0.0, 420.0 * delta)
@@ -720,11 +744,15 @@ func _physics_process(delta: float) -> void:
 						_fase_volo = "risale"
 			Stato.MORTO:
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
+				if tipo in ACQUATICI:   # morto, sale piano a galla e resta lì
+					velocity.y = move_toward(velocity.y, -16.0, 60.0 * delta)
 				if _t_stato >= 2.6:
 					sprite.modulate.a = maxf(0.0, sprite.modulate.a - delta * 1.6)
 					if sprite.modulate.a <= 0.0:
 						queue_free()
 
+	if tipo in ACQUATICI:
+		_resta_in_acqua(delta)
 	_ammorbidisci_passo(delta)
 	_x_prima = global_position.x
 	var vy_prima := velocity.y
@@ -733,7 +761,7 @@ func _physics_process(delta: float) -> void:
 	_vx_passo = velocity.x
 	if not a_terra_prima and is_on_floor() and vy_prima > 200.0 and tipo != "pipistrello":
 		_deforma(Vector2(1.0, -1.0) * 0.14 * clampf((vy_prima - 200.0) / 300.0, 0.3, 1.0))   # atterrando si schiaccia
-	if stato != Stato.MORTO:
+	if stato != Stato.MORTO and tipo not in ACQUATICI:
 		_sfonda_barili()
 		_guarda_casse(delta)
 		_separa_dai_compagni()
@@ -765,7 +793,7 @@ func _aggiorna_giro(delta: float) -> void:
 
 func _vede(g: Giocatore) -> bool:
 	# Niente vista attraverso i muri.
-	var da := global_position + (Vector2.ZERO if tipo == "pipistrello" else Vector2(0, -30))
+	var da := global_position + (Vector2.ZERO if tipo == "pipistrello" or tipo in ACQUATICI else Vector2(0, -30))
 	var a := g.global_position + Vector2(0, -22)
 	var domanda := PhysicsRayQueryParameters2D.create(da, a, Effetti.S_MONDO)
 	return get_world_2d().direct_space_state.intersect_ray(domanda).is_empty()
@@ -2557,6 +2585,10 @@ func _muori(lato: float) -> void:
 	if tipo == "pipistrello":
 		motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
 		collision_mask = Effetti.S_MONDO | Effetti.S_PIATTAFORME
+	elif tipo in ACQUATICI:
+		velocity = Vector2(lato * 30.0, -10.0)   # nell'acqua non vola via: si gira e sale a galla
+		if is_instance_valid(_lume):
+			_lume.create_tween().tween_property(_lume, "energy", 0.0, 1.2)   # la lanterna si spegne
 	_bersaglio.set_deferred("monitorable", false)
 	_ombra.visible = false
 	z_index = 3
@@ -3119,3 +3151,172 @@ func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
 	_t_pausa = 0.5   # uscito da terra resta scoperto un attimo
 	_cambia(Stato.INSEGUE)
 
+
+
+# ------------------------------------------------------------------ creature dell'acqua (riga 11a, fase 15.6)
+
+const LANTERNA := Vector2(19, -11)       # punta della lanterna del pesce rispetto al centro (foglio pesce_abissale, a destra)
+const MIRA_PESCE := 0.45                 # il pesce si ferma e la lanterna lampeggia tanto prima di scattare (il suo segnale)
+const SCATTO_PESCE := 0.7                # quanto dura lo scatto
+const RIPOSO_PESCE := 2.4                # dopo un assalto torna a girare per tanto
+const CICLO_MEDUSA := 1.7                # una pulsazione: spinta in su, poi lenta discesa
+const RIPOSO_MEDUSA := 1.2               # fra una puntura e l'altra
+const MARGINE_ACQUA := 10.0              # resta così lontana dalla superficie e dal fondo
+
+var _acqua := Rect2()                    # il rettangolo d'acqua dove vive (non ne esce mai)
+var _lume: PointLight2D                  # lanterna del pesce, bagliore della medusa
+var _assalto := ""                       # pesce: "" (gira), "mira", "scatto", "torna"
+var _t_assalto := 0.0
+var _t_riposo := 0.0
+var _dir_scatto := Vector2.ZERO
+var _fase_medusa := 0.0
+
+
+func _prepara_acquatico() -> void:
+	var stanza := get_parent() as Stanza
+	if stanza != null:
+		_acqua = stanza.acqua_in(position).get("rett", Rect2())
+	_fase_medusa = _caso.randf() * CICLO_MEDUSA
+	_ombra.visible = false   # nell'acqua niente ombra sul muro
+	if ombra != null:
+		ombra.visible = false
+	if tipo == "pesce":
+		_lume = Effetti.luce(Color(0.95, 0.9, 0.62), 46.0, 0.85, 14.0)
+		_lume.position = Vector2(LANTERNA.x * verso, LANTERNA.y)
+	else:
+		_lume = Effetti.luce(Color(0.72, 0.64, 1.0), 34.0, 0.55, 14.0)
+	add_child(_lume)
+
+
+func nuota_in(g: Giocatore) -> bool:
+	# Chi gioca è nella sua stessa acqua (e nuota): solo allora il pesce lo assale.
+	return g != null and g.stato == Giocatore.Stato.NUOTO and _acqua.has_point(g.global_position + Vector2(0, -12))
+
+
+func assalto_imminente() -> bool:
+	# Il pesce ha visto chi nuota e sta per scattare (o scatta): il bot lo legge qui.
+	return tipo == "pesce" and _assalto in ["mira", "scatto"]
+
+
+func _acquatico(g: Giocatore, delta: float) -> void:
+	if _acqua.size == Vector2.ZERO:
+		velocity = Vector2.ZERO
+		return
+	_t_riposo = maxf(0.0, _t_riposo - delta)
+	if tipo == "pesce":
+		_pesce(g, delta)
+	else:
+		_medusa(g, delta)
+	sprite.flip_h = verso < 0
+	if tipo == "pesce" and is_instance_valid(_lume):
+		_lume.position = Vector2(LANTERNA.x * verso, LANTERNA.y)
+
+
+func _pesce(g: Giocatore, delta: float) -> void:
+	var dentro := nuota_in(g)
+	var bersaglio := g.global_position + Vector2(0, -12) if g != null else global_position
+	match _assalto:
+		"":
+			# Gira avanti e indietro nella parte bassa dell'acqua, ondeggiando.
+			var limite_s := _acqua.position.x + 24.0
+			var limite_d := _acqua.end.x - 24.0
+			if (verso < 0 and global_position.x < limite_s) or (verso > 0 and global_position.x > limite_d) or is_on_wall():
+				verso = -verso
+			var quota := _casa.y + sin(_t_vivo * 1.3) * 10.0
+			velocity = Vector2(verso * float(_dati["passo"]), clampf((quota - global_position.y) * 2.0, -30.0, 30.0))
+			if sprite.animazione != "nuota":
+				sprite.riproduci("nuota")
+			_lume.energy = 0.85
+			if dentro and _t_riposo <= 0.0 and global_position.distance_to(bersaglio) < float(_dati["vista"]) and _vede(g):
+				_assalto = "mira"
+				_t_assalto = MIRA_PESCE
+				verso = 1 if bersaglio.x > global_position.x else -1
+				sprite.riproduci("slancio", true)
+				Suoni.suona("risveglio", global_position, -10.0, 1.6)
+				Rapporto.conta("assalti_pesce")
+		"mira":
+			# Si ferma e arretra un poco, la lanterna lampeggia: poi scatta dove sei adesso.
+			_t_assalto -= delta
+			velocity = velocity.move_toward(Vector2(-verso * 12.0, 0.0), 200.0 * delta)
+			verso = 1 if bersaglio.x > global_position.x else -1
+			_lume.energy = 0.85 + 1.4 * absf(sin(_t_assalto * 22.0))
+			if _t_assalto <= 0.0:
+				_assalto = "scatto"
+				_t_assalto = SCATTO_PESCE
+				_dir_scatto = (bersaglio - global_position).normalized() if dentro else Vector2(verso, 0)
+				_colpo_dato = false
+				_forma_colpo.position = Vector2(12.0 * verso, 0.0)
+				sprite.riproduci("scatto")
+		"scatto":
+			_t_assalto -= delta
+			velocity = _dir_scatto * float(_dati["corsa"])
+			verso = 1 if _dir_scatto.x >= 0.0 else -1
+			_forma_colpo.position = Vector2(12.0 * verso, 0.0)
+			_colpisci_a_contatto(g, 1, 170.0)
+			if _colpo_dato and sprite.animazione != "morso":
+				sprite.riproduci("morso", true)
+			if _t_assalto <= 0.0 or is_on_wall() or is_on_ceiling() or is_on_floor() or _colpo_dato:
+				_assalto = "torna"
+				_t_assalto = 1.0
+				_t_riposo = RIPOSO_PESCE
+				_registra_assalto("mossa:morso", _colpo_dato)
+		"torna":
+			_t_assalto -= delta
+			var verso_casa := (_casa - global_position)
+			velocity = velocity.move_toward(verso_casa.normalized() * float(_dati["passo"]) * 1.5, 260.0 * delta)
+			if absf(verso_casa.x) > 4.0:
+				verso = 1 if verso_casa.x > 0.0 else -1
+			if _t_assalto <= 0.0 and (sprite.animazione != "morso" or not sprite.in_corso):
+				_assalto = ""
+				sprite.riproduci("nuota")
+
+
+func _medusa(g: Giocatore, delta: float) -> void:
+	# Pulsa: una spinta in su e una lenta discesa; va alla deriva attorno a casa, verso chi nuota vicino.
+	_fase_medusa = fmod(_fase_medusa + delta, CICLO_MEDUSA)
+	var su := _fase_medusa < CICLO_MEDUSA * 0.35
+	var vy := -34.0 if su else 13.0
+	if global_position.y < _casa.y - 26.0:
+		vy = maxf(vy, 6.0)
+	elif global_position.y > _casa.y + 26.0:
+		vy = minf(vy, -10.0)
+	var meta_x := _casa.x + sin(_t_vivo * 0.35) * 40.0
+	if nuota_in(g) and g.global_position.distance_to(global_position) < float(_dati["vista"]):
+		meta_x = g.global_position.x
+	var vx := clampf((meta_x - global_position.x) * 0.5, -float(_dati["corsa"]), float(_dati["corsa"]))
+	velocity = velocity.move_toward(Vector2(vx, vy), 90.0 * delta)
+	if absf(vx) > 2.0:
+		verso = 1 if vx > 0.0 else -1
+	# Punge chi la tocca, poi riposa un attimo.
+	if _t_riposo <= 0.0:
+		_colpo_dato = false
+		_colpisci_a_contatto(g, 1, 130.0)
+		if _colpo_dato:
+			_t_riposo = RIPOSO_MEDUSA
+			sprite.riproduci("punge", true)
+			_lume.energy = 1.6
+			_lume.create_tween().tween_property(_lume, "energy", 0.55, 0.6)
+			_registra_assalto("mossa:puntura", true)
+			Rapporto.conta("punture_medusa")
+	if not sprite.in_corso or sprite.animazione != "punge":
+		if sprite.animazione != "nuota":
+			sprite.riproduci("nuota")
+
+
+func _registra_assalto(nome: String, riuscito: bool) -> void:
+	# Come le altre mosse: i conti in Memoria.tattiche (il pesce sceglierà quando scattare, più avanti).
+	Memoria.esito_tattica(tipo, nome, riuscito)
+
+
+func _resta_in_acqua(delta: float) -> void:
+	# Non esce mai dall'acqua: né sopra la superficie (da morto ci arriva e galleggia) né oltre i bordi.
+	if _acqua.size == Vector2.ZERO:
+		return
+	var p := global_position + velocity * delta
+	var alto := _acqua.position.y + (2.0 if stato == Stato.MORTO else MARGINE_ACQUA)
+	if p.y < alto and velocity.y < 0.0:
+		velocity.y = 0.0 if stato == Stato.MORTO else absf(velocity.y) * 0.3
+	if p.y > _acqua.end.y - MARGINE_ACQUA and velocity.y > 0.0:
+		velocity.y = 0.0
+	if (p.x < _acqua.position.x + 8.0 and velocity.x < 0.0) or (p.x > _acqua.end.x - 8.0 and velocity.x > 0.0):
+		velocity.x = 0.0

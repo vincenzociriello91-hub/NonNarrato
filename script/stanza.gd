@@ -133,7 +133,7 @@ const ZONE_FOTO := [
 const PIXEL_PER_METRO := 25.0
 const MISURE_VERE := {
 	"mago": [1.6, 2.0], "arciere": [1.6, 2.0], "bestione": [2.1, 2.6], "scheletro": [1.3, 2.0], "saltatore": [0.8, 1.6],
-	"mimic": [0.7, 1.1], "pipistrello": [0.4, 1.0], "forziere": [0.7, 1.1], "forziere_oro": [0.7, 1.1],
+	"mimic": [0.7, 1.1], "pipistrello": [0.4, 1.0], "granchio": [0.6, 1.1], "pesce_abissale": [0.7, 1.3], "medusa": [0.8, 1.4], "forziere": [0.7, 1.1], "forziere_oro": [0.7, 1.1],
 	"cassa": [1.1, 1.6], "barile": [0.9, 1.3], "barile_grande": [1.3, 1.8], "braciere": [1.2, 1.7], "libreria": [1.9, 2.6],
 	"torcia": [0.4, 0.8], "candele": [0.5, 1.0], "statua": [2.0, 3.5], "piedistallo": [0.3, 0.8], "sarcofago": [0.8, 1.5], "leva": [0.8, 1.8],
 	"tavoletta": [0.8, 1.5], "libri": [0.2, 0.6], "pozione_salute": [0.25, 0.5], "pilastro": [3.5, 4.5],
@@ -1395,10 +1395,13 @@ func _nemici() -> void:
 
 
 func _nemici_sotto() -> void:
-	# Nel sotterraneo: uno scheletro che dorme nella camera ovest e un pipistrello appeso nella camera est.
-	# Non tornano con le ondate e non contano per finirle (vedi nemici_vivi).
-	for voce: Array in [["scheletro", Vector2(510, PAVIMENTO_SOTTO), -1], ["pipistrello", Vector2(1150, 636), 1]]:
-		var n := _nemico(voce[0], voce[1], true, voce[2], {}, "sotto:" + String(voce[0]))
+	# Nel sotterraneo: uno scheletro che dorme nella camera ovest e un pipistrello appeso nella camera est;
+	# un granchio gigante sveglio sulla riva est, un pesce abissale nel fondo della vasca e una medusa vicino
+	# alla riva est (riga 11a). Non tornano con le ondate e non contano per finirle (vedi nemici_vivi).
+	for voce: Array in [["scheletro", Vector2(510, PAVIMENTO_SOTTO), -1, true], ["pipistrello", Vector2(1150, 636), 1, true],
+			["granchio", Vector2(1262, PAVIMENTO_SOTTO), -1, false], ["pesce", Vector2(840, 1206), 1, false],
+			["medusa", Vector2(1000, 1122), -1, false]]:
+		var n := _nemico(voce[0], voce[1], voce[3], voce[2], {}, "sotto:" + String(voce[0]))
 		n.set_meta("sotterraneo", true)
 
 

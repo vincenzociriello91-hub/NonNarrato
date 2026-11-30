@@ -28,12 +28,50 @@ func _foto(strip: Array) -> void:
 	if is_instance_valid(nem):
 		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
 	var sp := dove * (vp / tela)
-	var largo := 440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore"] else 320   # il bestione è più alto: ritaglio più ampio
+	var largo := 440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature"] else 320   # il bestione è più alto: ritaglio più ampio
 	var alto := largo * 9 / 16
 	var c := Vector2i(clampi(int(sp.x), largo / 2, int(vp.x) - largo / 2), clampi(int(sp.y) + alto / 10, alto * 9 / 10, int(vp.y) - alto / 10))
 	var pezzo := im.get_region(Rect2i(c.x - largo / 2, c.y - alto * 9 / 10, largo, alto))   # spazio sopra per armi alzate
 	pezzo.resize(640, 360, Image.INTERPOLATE_NEAREST)   # ingrandita: si guarda a grandezza piena
 	strip.append(pezzo)
+func _creatura(stanza: Node, tipo: String, dove: Vector2) -> Node2D:
+	for x in stanza.find_children("*", "CharacterBody2D", true, false):
+		if x.get_script() == load("res://script/nemico.gd"):
+			x.remove_from_group("nemici")
+			x.queue_free()
+	var n: Node2D = load("res://script/nemico.gd").new()
+	n.set("tipo", tipo)
+	n.set("evocato", true)
+	n.position = dove
+	n.set("verso", -1)
+	stanza.add_child(n)
+	n.set("_casa", dove)
+	nem = n
+	return n
+
+
+func _righe_creature(stanza: Node, righe: Array) -> void:
+	# 1) granchio che si avvicina e chiude le chele; 2) pesce abissale che vede chi nuota, lampeggia e morde;
+	# 3) medusa che pulsa e punge; 4) pesce che muore e sale a galla.
+	var n := _creatura(stanza, "granchio", g.global_position + Vector2(90, 0))
+	await _riga(n, 16, righe)
+	g.position = Vector2(625, 1175)
+	(g.get("camera") as Camera2D).reset_smoothing()
+	Input.action_press("giu")
+	await _attendi(30)
+	n = _creatura(stanza, "pesce", Vector2(790, 1205))
+	await _riga(n, 18, righe)
+	g.position = Vector2(625, 1175)
+	n = _creatura(stanza, "medusa", Vector2(660, 1150))
+	await _riga(n, 14, righe)
+	g.position = Vector2(625, 1175)
+	n = _creatura(stanza, "pesce", Vector2(700, 1205))
+	await _attendi(2)
+	n.call("subisci", 10, n.global_position + Vector2(-20, 0), 0.0, "tiro")
+	await _riga(n, 14, righe)
+	Input.action_release("giu")
+
+
 func _nemico(stanza: Node, dx: float, mosse: Array) -> Node2D:
 	var script_nemico: Script = load("res://script/nemico.gd")
 	for x in stanza.find_children("*", "CharacterBody2D", true, false):
@@ -91,6 +129,8 @@ func _vai() -> void:
 		await _righe_arciere(stanza, righe)
 	elif _arg("tipo", "scheletro") == "saltatore":
 		await _righe_ghoul(stanza, righe)
+	elif _arg("tipo", "scheletro") == "creature":
+		await _righe_creature(stanza, righe)
 	else:
 		await _righe_sepolto(stanza, righe)
 	_salva(righe)

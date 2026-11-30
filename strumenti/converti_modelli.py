@@ -114,6 +114,15 @@ for nome, info in elenco.items():
     for o in bpy.data.objects:
         if o.type in ("ARMATURE", "EMPTY") and any(t.parent == o or t.find_armature() == o for t in tenere):
             o.select_set(True)
+    # L'FBX lega all'armatura una sola azione: le altre vanno nelle tracce NLA, se no l'esportatore le perde.
+    for o in bpy.data.objects:
+        if o.type == "ARMATURE" and o.animation_data and not o.animation_data.nla_tracks:
+            for az in bpy.data.actions:
+                if any(c.data_path.startswith("pose.bones") for c in az.fcurves):
+                    t = o.animation_data.nla_tracks.new()
+                    t.name = az.name.split("|")[-1]
+                    t.strips.new(t.name, int(az.frame_range[0]), az)
+            o.animation_data.action = None
     riduci_texture()
     bpy.ops.export_scene.gltf(filepath=os.path.join(uscita, nome + ".glb"), export_format="GLB",
             use_selection=True, export_animations=True)

@@ -2146,6 +2146,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mosse_mago(g)
 	await _prova_mosse_arciere(g)
 	await _prova_mosse_saltatore(g)
+	await _prova_creature(g)
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -2959,7 +2960,7 @@ func _prova_colpi() -> void:
 const POGGIANO := ["forziere", "forziere_oro", "barile", "barile_grande", "cassa", "braciere", "ossa", "sarcofago", "piedistallo",
 		"libri", "catena", "monete", "monete_mucchio", "rocce", "ossa_mucchio", "libreria", "libri_fila", "candele"]
 const NON_OGGETTI := ["muro", "fondamenta", "lastra", "grata", "protagonista", "scheletro", "mago", "arciere", "bestione",
-		"saltatore", "pipistrello", "mimic", "dardo", "freccia", "sega", "spuntoni", "montacarichi", "piastra"]
+		"saltatore", "pipistrello", "mimic", "granchio", "pesce_abissale", "medusa", "dardo", "freccia", "sega", "spuntoni", "montacarichi", "piastra"]
 
 
 func _oggetti_della_stanza(stanza: Stanza) -> Array:
@@ -4405,3 +4406,119 @@ func _prova_sotterraneo() -> void:
 	Impostazioni.ripristina()
 	_principale.ricomincia_stanza()
 	await _fotogrammi(30)
+
+
+
+func _prova_creature(g: Giocatore) -> void:
+	# Creature non umane dai modelli 3D (0.1.66, ROADMAP riga 11a, fase 15.6): granchio, pesce abissale, medusa.
+	var mancano: Array = []
+	var attese := {"granchio": ["fermo", "cammina", "attacco", "colpito", "morte"],
+		"pesce_abissale": ["nuota", "scatto", "slancio", "morso", "colpito", "morte"], "medusa": ["nuota", "punge", "colpito", "morte"]}
+	for foglio: String in attese:
+		for nome in [foglio, foglio + "_x2"]:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprite/%s.json" % nome))
+			if d == null:
+				mancano.append(nome)
+				continue
+			for anim: String in attese[foglio]:
+				var a: Dictionary = (d as Dictionary).get("animazioni", {}).get(anim, {})
+				if a.is_empty() or (a.get("frame", []) as Array).size() < 1:
+					mancano.append("%s:%s" % [nome, anim])
+	for f in ["granchio.glb", "pesce_abissale.glb", "LICENZA.txt"]:
+		if not FileAccess.file_exists("res://sorgenti3d/creature/" + f):
+			mancano.append(f)
+	var licenza := FileAccess.get_file_as_string("res://sorgenti3d/creature/LICENZA.txt")
+	_verifica("creature: fogli con le loro animazioni, modelli CC0 con la licenza", mancano.is_empty() and licenza.contains("CC0"), str(mancano))
+	var stanza := _principale.stanza
+	var vasca: Rect2 = Stanza.ACQUE[0]["rett"]
+	# Le creature vere della vasca si tolgono: si prova una alla volta.
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).tipo in Nemico.ACQUATICI:
+			n.remove_from_group("nemici")
+			n.queue_free()
+	await _fotogrammi(2)
+	# Pesce: vede chi nuota, si ferma (la lanterna lampeggia), poi scatta e morde; non esce mai dall'acqua.
+	await _sposta(Vector2(625, 1170), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var pesce := _bersaglio_colpi("pesce", 150.0)
+	pesce.global_position = Vector2(780, 1205)
+	pesce.set("_casa", pesce.global_position)
+	pesce.set_physics_process(true)
+	var vita0 := g.vita
+	var segnale := false
+	var segnale_prima := false
+	var fuori := 0
+	Input.action_press("giu")
+	for i in 300:
+		await _fotogrammi(1)
+		g.set("respiro", Giocatore.RESPIRO_MASSIMO)
+		if pesce.call("assalto_imminente") and String(pesce.get("_assalto")) == "mira":
+			segnale = true
+		if g.vita < vita0 and not segnale_prima:
+			segnale_prima = segnale
+		if not vasca.has_point(pesce.global_position):
+			fuori += 1
+		if g.vita < vita0 and i > 120:
+			break
+	Input.action_release("giu")
+	_verifica("creature: il pesce abissale vede chi nuota, si annuncia con la lanterna e poi morde", g.stato != Giocatore.Stato.MORTO
+			and vita0 - g.vita >= 1 and segnale_prima, "vita %d -> %d, segnale prima del morso %s, stato %s" % [vita0, g.vita, segnale_prima, g.stato])
+	# Fuori dall'acqua chi gioca non lo interessa; colpito a morte sale a galla e resta nell'acqua.
+	await _sposta(Vector2(500, Stanza.PAVIMENTO_SOTTO), 1)
+	await _fotogrammi(90)
+	var calmo := not pesce.call("assalto_imminente")
+	pesce.subisci(10, pesce.global_position + Vector2(-20, 0), 0.0, "tiro")
+	for i in 400:
+		await _fotogrammi(1)
+		if not vasca.has_point(pesce.global_position):
+			fuori += 1
+	_verifica("creature: il pesce lascia stare chi è a riva, non esce mai dall'acqua, morto sale a galla", calmo and fuori == 0
+			and pesce.global_position.y < vasca.position.y + 20.0, "calmo %s, fotogrammi fuori %d, y morto %.0f (superficie %.0f)" % [calmo, fuori,
+			pesce.global_position.y if is_instance_valid(pesce) else -1.0, vasca.position.y])
+	if is_instance_valid(pesce):
+		pesce.queue_free()
+	# Medusa: va alla deriva, punge chi la tocca e poi riposa; non è un corpo solido.
+	await _sposta(Vector2(625, 1170), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var medusa := _bersaglio_colpi("medusa", 0.0)
+	medusa.global_position = Vector2(628, 1160)
+	medusa.set("_casa", medusa.global_position)
+	medusa.set_physics_process(true)
+	vita0 = g.vita
+	var punture := Rapporto.contatore("punture_medusa")
+	fuori = 0
+	Input.action_press("giu")
+	for i in 120:
+		await _fotogrammi(1)
+		g.set("respiro", Giocatore.RESPIRO_MASSIMO)
+		if not vasca.has_point(medusa.global_position):
+			fuori += 1
+	Input.action_release("giu")
+	_verifica("creature: la medusa punge chi la tocca (una volta per volta), non è solida e resta nell'acqua",
+			vita0 - g.vita >= 1 and Rapporto.contatore("punture_medusa") > punture and not medusa.solido() and fuori == 0,
+			"vita %d -> %d, punture %d, solida %s, fuori %d" % [vita0, g.vita, Rapporto.contatore("punture_medusa") - punture, medusa.solido(), fuori])
+	medusa.queue_free()
+	# Granchio: cammina verso chi gioca, chiude le chele, si ferisce e muore.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	g.vita = Giocatore.VITA_MASSIMA
+	var granchio := _bersaglio_colpi("granchio", 110.0)
+	granchio.set_physics_process(true)
+	vita0 = g.vita
+	var attacco := false
+	var avvicinato := false
+	for i in 360:
+		await _fotogrammi(1)
+		if granchio.stato == Nemico.Stato.ATTACCO:
+			attacco = true
+		if absf(granchio.global_position.x - g.global_position.x) < 60.0:
+			avvicinato = true
+		if attacco and g.vita < vita0:
+			break
+	var morto := granchio.subisci(20, g.global_position, 100.0, "mischia", {"famiglia": "spada"})
+	await _fotogrammi(2)
+	_verifica("creature: il granchio si avvicina, chiude le chele e muore ai colpi", avvicinato and attacco and vita0 - g.vita >= 1
+			and granchio.stato == Nemico.Stato.MORTO, "avvicinato %s, attacco %s, vita %d -> %d, stato %s (%s)" % [avvicinato, attacco, vita0,
+			g.vita, granchio.stato, morto])
+	granchio.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(2)

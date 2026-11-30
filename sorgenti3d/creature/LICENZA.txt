@@ -1,0 +1,16 @@
+Creature non umane di NonNarrato (dalla 0.1.66, ROADMAP riga 11). Tutte CC0 1.0 (pubblico dominio):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Convertite in .glb con strumenti/converti_modelli.py (Blender 4.2), texture ridotte a 256 pixel.
+Le animazioni dell'FBX sono messe nelle tracce NLA prima di esportare (se no l'esportatore tiene solo la prima).
+
+- pesce_abissale: "Anglerfish" dal pacchetto Quaternius "Animated Cute Fish Pack",
+  https://quaternius.com/packs/cutefish.html (CC0: riga "License" della pagina e License.txt del pacchetto,
+  "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication"). Animazioni: Attack, Death, Out_Of_Water,
+  Swimming_Fast, Swimming_Impulse, Swimming_Normal.
+- granchio: "animal_crab" da Vuena, "Cute Pets & Wildlife: Ocean & Sea Life FREE Sample",
+  https://vuena.itch.io/ocean-sea-life-free-sample (CC0: LICENSE.txt del campione, "CC0 1.0 Universal
+  (Public Domain Dedication)", valida per clownfish, sea turtle e crab). Animazioni: idle, idle_alt, walk, run,
+  jump, eat, attack, call, hit, death, sleep, dance.
+
+La medusa non viene da un modello: è fatta di forme semplici in strumenti/render_sprite.json (voce "medusa").

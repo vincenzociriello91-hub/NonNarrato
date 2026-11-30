@@ -248,7 +248,7 @@ func _render_voce(voce: Dictionary, uscita: String) -> bool:
 		for a: Dictionary in lista:
 			var clip: String = a["clip"]
 			if not lettore.has_animation(clip):
-				printerr(nome, ": animazione mancante ", clip)
+				printerr(nome, ": animazione mancante ", clip, " (ci sono: ", lettore.get_animation_list(), ")")
 				return false
 			var durata := lettore.get_animation(clip).length
 			var da: float = a.get("da", 0.0)
