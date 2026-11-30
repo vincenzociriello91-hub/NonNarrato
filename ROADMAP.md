@@ -168,6 +168,9 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    a mano"), subito dopo la 11d: per ogni mossa di nemici e protagonista fatta a mano si confronta con l'animazione
    Mesh2Motion simile (foto affiancate) e si tiene la migliore; i tempi di gioco non cambiano (il colpo fa male nello
    stesso istante). Si tengono le pose che non hanno un equivalente (tana, passo d'ombra, chiodi...).
+   Issue #21 (Vincenzo, 30/11/2026): per ogni mossa si tiene la migliore fra quella fatta a mano e quella Mesh2Motion, oppure
+   si migliora quella che c'è; le pose senza equivalente restano fatte a mano e si possono migliorare. Vale da ora per ogni
+   animazione nuova di protagonista, nemici, creature e boss.
 12. [ ] 10.1 Atmosfera della stanza di prova; sfondi su più strati, nebbia e polvere (resto del punto 4).
    Dalla revisione della 0.1.61: nel buio della cripta i nemici diventano sagome quasi nere e le lame sottili si perdono
    sul muro (luce di taglio o filo chiaro sulle armi, luminosità dei nemici rispetto al protagonista).

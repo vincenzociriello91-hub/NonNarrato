@@ -180,6 +180,12 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
 - Prima di fare a mano una posa, un'animazione, un modello, un effetto o uno strumento si cerca se esiste già pronto e
   libero: nel repository, nelle fonti già verificate (Quaternius, Mesh2Motion, KayKit, Poly Haven, OpenGameArt, Kenney,
   ambientCG) e poi in rete. Si fa a mano solo ciò che non esiste, e lo si scrive nella nota della versione.
+- Aggiunta di Vincenzo (30/11/2026, issue #21): le movenze che non esistono già pronte le fa Claude a mano, come sempre
+  (composizioni in `crea_manichino.gd`, pose per nodo, forme): non si rinuncia a una mossa perché non c'è pronta. Fra
+  l'animazione pronta e quella fatta a mano si tiene quella che rende meglio in gioco (foto affiancate): "pronta" non vuol
+  dire migliore. Oppure si migliora quella che c'è (tempi, pose chiave, armi in mano, preparazione leggibile) invece di
+  rifarla da zero. Vincoli fissi: tempi di gioco nel codice, solo CC0 o ridistribuibili (mai Mixamo), colpi forti che si
+  vedono arrivare.
 - Se una fonte utile non si apre (formato nuovo, compressione, programma troppo vecchio), si cerca il modo di aprirla
   (versione nuova del programma, conversione) invece di lasciarla perdere; se non si può, lo si dice a Vincenzo.
 - Mesh2Motion: file in `https://app.mesh2motion.org/assets/<rig>/animations/<nome>.glb` (elenco nel bundle JS del sito),
