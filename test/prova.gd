@@ -331,6 +331,7 @@ func _esegui() -> void:
 	await _prova_livelli()
 	await _prova_riscaldo()
 	await _prova_trappole_bot()
+	await _prova_ritirata_bot()
 	_prova_navigatore_impara()
 	await _prova_riparo_bot()
 	await _prova_ombre()
@@ -994,6 +995,24 @@ func _prova_trappole_bot() -> void:
 	_verifica("bot: esce dagli spuntoni che stanno per scattare", uscito and not z.grow(4.0).has_point(_g().global_position),
 			"uscito %s, posto %s, zona %s" % [uscito, str(_g().global_position.round()), str(z)])
 	await _fotogrammi(60)
+
+
+func _prova_ritirata_bot() -> void:
+	# 0.1.72: chiuso contro il bordo con 1 di vita, la ritirata non spostava il bot ma risultava riuscita: scelta 87854 volte
+	# di fila (1481 s fermo). Ora, se non ci si allontana, la ritirata è fallita (e dopo due volte si cambia scelta).
+	var g := _g()
+	await _sposta(Vector2(60, Stanza.PAVIMENTO), -1)
+	var n := _bersaglio_colpi("scheletro", -40.0)   # il bordo è a sinistra: il nemico sta fra il bot e... il bordo stesso
+	n.global_position = g.global_position + Vector2(50.0, 0.0)
+	n.verso = -1
+	await _fotogrammi(3)
+	g.global_position = Vector2(60, Stanza.PAVIMENTO)
+	var bot: Bot = _principale.bot
+	var riuscita: bool = await bot.call("_ritirata", n)
+	_verifica("bot: la ritirata chiusa contro il bordo non conta come riuscita", not riuscita,
+			"riuscita %s, posto %s" % [riuscita, str(_g().global_position.round())])
+	n.queue_free()
+	await _fotogrammi(10)
 
 
 func _prova_riscaldo() -> void:

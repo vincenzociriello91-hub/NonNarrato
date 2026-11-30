@@ -3994,7 +3994,7 @@ func _decidi(ultimi: Array) -> Dictionary:
 	var munizioni_basse := int(g.munizioni["dardi"]) + int(g.munizioni["frecce"]) < 5
 	if minaccia != null:
 		var paura := 1.0 + 0.3 * float(_pericolosi.get(minaccia.tipo, 0))
-		if poca_vita:
+		if poca_vita and minaccia.stato not in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO]:   # da chi dorme non si scappa
 			candidati.append({"nome": "ritirata", "punti": 130.0 * _umore["prudenza"] * paura, "nemico": minaccia})
 		candidati.append({"nome": "combatti", "punti": 100.0 * _umore["coraggio"] / (paura if poca_vita else 1.0),
 				"nemico": minaccia})
@@ -4324,6 +4324,8 @@ func _ritirata(n: Nemico) -> bool:
 	# lontano (mago, arciere) ci si ripara dove non vede: il bot moriva contro il mago della cripta mentre si
 	# allontanava allo scoperto (rapporto del Pixel 0.1.49, due volte a x 654-670).
 	var vita := _g().vita
+	var x0 := _g().global_position.x
+	var d0 := n.global_position.distance_to(_g().global_position) if is_instance_valid(n) else 0.0
 	if is_instance_valid(n) and n.tipo in ["mago", "arciere"] and _visibile(n):
 		var riparo := _riparo_da(n)
 		if not is_nan(riparo):
@@ -4340,7 +4342,11 @@ func _ritirata(n: Nemico) -> bool:
 			await _tira_contro(n, arma)
 			continue
 		await _cammina_verso(clampf(_g().global_position.x + via * 140.0, 60.0, Stanza.LARGHEZZA - 60.0), 10.0, 70)
-	return _g().vita >= vita
+	# 0.1.72: chiuso contro il bordo, il passo indietro non lo spostava e la ritirata "riusciva" lo stesso: il bot l'ha
+	# scelta 87854 volte di fila (1481 s fermo con 1 di vita). Se non ci si è allontanati né si è tirato, è fallita.
+	var lontano := not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO \
+			or absf(_g().global_position.x - x0) > 20.0 or n.global_position.distance_to(_g().global_position) > d0 + 20.0
+	return _g().vita >= vita and lontano
 
 
 func _arma_adatta(n: Nemico) -> void:
@@ -4517,8 +4523,15 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 	# Le prove che si muovono in un'area larga (combattono, tirano, scendono sotto) si preparano su un raggio più
 	# ampio: erano le più disturbate (prove ripetute nei rapporti e compilazione 48 fallita con 3 disturbate).
 	var raggio := 460.0 if nome in ["colpi", "armi_a_distanza", "sotterraneo", "ambiente"] else 300.0
+	_caduti_prova = {}
 	for tentativo in TENTATIVI_PROVA:
-		await _sicurezza(raggio)
+		_togli_caduti()
+		var prima := _posti_vivi()
+		await _sicurezza(raggio, true)
+		for id: String in prima:
+			var n: Nemico = prima[id]
+			if not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO:
+				_caduti_prova[id] = true
 		var colpi := Rapporto.contatore("colpi_subiti")
 		var morti := Rapporto.contatore("morti")
 		var lotte := _lotte
@@ -4552,7 +4565,31 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 		await _fotogrammi(20)
 
 
-func _sicurezza(raggio: float = 300.0) -> void:
+var _caduti_prova := {}   # id_posto dei nemici battuti in questa prova tecnica: nei tentativi dopo non tornano
+
+
+func _posti_vivi() -> Dictionary:
+	var d := {}
+	for n: Nemico in _nemici_vivi():
+		if n.id_posto != "" and n.stato != Nemico.Stato.MORTO:
+			d[n.id_posto] = n
+	return d
+
+
+func _togli_caduti() -> void:
+	# Dopo che la stanza è ripartita (per rimettere casse, barili e meccanismi), chi era già stato battuto in questa
+	# prova non c'è più: non è una pausa né una tregua, è un nemico morto che resta morto.
+	if _caduti_prova.is_empty():
+		return
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var nem := n as Nemico
+		if nem != null and _caduti_prova.has(nem.id_posto):
+			nem.remove_from_group("nemici")
+			nem.queue_free()
+	Rapporto.conta("caduti_tolti_nelle_prove")
+
+
+func _sicurezza(raggio: float = 300.0, zona: bool = false) -> void:
 	# Prima di una prova (come farebbe chiunque): chi è sveglio e viene verso di te si affronta, e chi dorme
 	# proprio lì accanto si sistema prima, invece di farsi sorprendere a metà prova.
 	var fino := Engine.get_physics_frames() + 60 * 60
@@ -4561,7 +4598,7 @@ func _sicurezza(raggio: float = 300.0) -> void:
 		if _g().stato == Giocatore.Stato.MORTO:
 			await _rinasci()
 			continue
-		var m := _minaccia_vicina(raggio)
+		var m := _minaccia_vicina(raggio, zona)
 		if m == null:
 			return
 		await _combatti_contro(m, 3600)
@@ -4601,13 +4638,19 @@ func _insidie() -> Array:
 	return elenco
 
 
-func _minaccia_vicina(raggio: float) -> Nemico:
+func _minaccia_vicina(raggio: float, zona: bool = false) -> Nemico:
+	# zona: prima di una prova tecnica si ripulisce tutta la zona (chi è di ronda e chi dorme entro il raggio sullo stesso
+	# piano), non solo chi sta già venendo: chi arrivava a prova cominciata la disturbava (0.1.72, cinque prove disturbate).
 	var g := _g()
 	for n: Nemico in _nemici_vivi():
 		var d0 := n.global_position - g.global_position
-		if n.stato == Nemico.Stato.DORME and absf(d0.x) < 200.0 and absf(d0.y) < 60.0 and not _ignorato(n) \
+		var dorme_vicino := absf(d0.x) < (raggio if zona else 200.0) and absf(d0.y) < 60.0
+		if n.stato == Nemico.Stato.DORME and dorme_vicino and not _ignorato(n) \
 				and n.tipo != "pipistrello" and _visibile(n):
 			return n   # dorme qui accanto: si sveglierebbe a metà prova
+		if zona and n.stato in [Nemico.Stato.PATTUGLIA, Nemico.Stato.FERMO] and not _ignorato(n) and n.bersagliabile() \
+				and absf(d0.x) < raggio and absf(d0.y) < 90.0 and n.tipo not in Nemico.VOLANTI and _visibile(n):
+			return n   # di ronda lì vicino: arriverebbe a prova cominciata
 		if n.stato in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO] or _ignorato(n) or not n.bersagliabile():
 			continue
 		var d := n.global_position - g.global_position
