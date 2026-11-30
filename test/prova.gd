@@ -4429,7 +4429,6 @@ func _prova_creature(g: Giocatore) -> void:
 			mancano.append(f)
 	var licenza := FileAccess.get_file_as_string("res://sorgenti3d/creature/LICENZA.txt")
 	_verifica("creature: fogli con le loro animazioni, modelli CC0 con la licenza", mancano.is_empty() and licenza.contains("CC0"), str(mancano))
-	var stanza := _principale.stanza
 	var vasca: Rect2 = Stanza.ACQUE[0]["rett"]
 	# Le creature vere della vasca si tolgono: si prova una alla volta.
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
@@ -4466,7 +4465,7 @@ func _prova_creature(g: Giocatore) -> void:
 	# Fuori dall'acqua chi gioca non lo interessa; colpito a morte sale a galla e resta nell'acqua.
 	await _sposta(Vector2(500, Stanza.PAVIMENTO_SOTTO), 1)
 	await _fotogrammi(90)
-	var calmo := not pesce.call("assalto_imminente")
+	var calmo: bool = not pesce.call("assalto_imminente")
 	pesce.subisci(10, pesce.global_position + Vector2(-20, 0), 0.0, "tiro")
 	for i in 400:
 		await _fotogrammi(1)
