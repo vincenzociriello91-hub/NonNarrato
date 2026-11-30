@@ -146,6 +146,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    (corpi alati); medusa e arpia CC0 non esistono: medusa fatta a forme, arpia da comporre (corpo umano più ali).
    La 11c si fa in due versioni (scelta di Claude, che Vincenzo può cambiare): 11c gigante, 11d arpia. Il Giant Mutant
    di OpenGameArt è scartato (scheletro e animazioni di Mixamo): il gigante si fa col manichino Quaternius.
+   11c fatta nella 0.1.70: gigante fatto col manichino (alto il doppio, vita 14), pugno caricato dietro la spalla con
+   contorno cremisi pulsante come segnale, schianto a due mani con l'onda a terra (si salta o si sale sulle piattaforme),
+   passi pesanti; stanza `sala_gigante` nel livello di prova. Revisione: un Opus (7 gravi) e un Sonnet (9 gravi, metà
+   dovuti al ritaglio delle foto). Restano minori: le particelle a quadretti di tutti gli effetti e la leggibilità al buio
+   dei nemici (riga 12).
    11a fatta nella 0.1.66: granchio gigante (cammina di lato, chele), pesce abissale con la lanterna (vede chi nuota, la
    lanterna lampeggia, poi scatta e morde) e medusa fatta a forme (pulsa, va alla deriva, punge) nella vasca del
    sotterraneo; sopra il velo dell'acqua come chi nuota; il pesce morto sale a galla. Strada provata: FBX con più

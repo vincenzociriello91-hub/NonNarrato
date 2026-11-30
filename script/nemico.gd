@@ -329,7 +329,7 @@ func _ready() -> void:
 	sprite.densita_cambiata.connect(_applica_contorno)
 	if tipo == "gigante":
 		# Occhi sempre accesi: un filo di luce cremisi alla testa, così la sagoma si trova anche lontano dalle torce.
-		var occhi := Effetti.luce(Color(0.95, 0.18, 0.2), 18.0, 0.9, 8.0)
+		var occhi := Effetti.luce(Color(0.95, 0.18, 0.2), 12.0, 0.5, 8.0)
 		occhi.name = "Occhi"
 		occhi.position = Vector2(0, -float(TESTA["gigante"]) + 4.0)
 		add_child(occhi)
@@ -1202,6 +1202,16 @@ func _ammorbidisci_passo(delta: float) -> void:
 	velocity.x = move_toward(_vx_passo, voluta, (ACCELERAZIONE_PESANTE if tipo in ["bestione", "gigante"] else ACCELERAZIONE_PASSO) * delta)
 	if sprite.animazione == "cammina" and absf(voluta) > 1.0:
 		sprite.velocita *= clampf(absf(velocity.x) / absf(voluta), 0.35, 1.0)
+	if tipo == "gigante" and sprite.animazione == "cammina":
+		# Il peso del gigante (revisione 0.1.70): a ogni passo polvere ai piedi e la terra che trema per chi è vicino.
+		var fase := sprite.fotogramma * 2 / maxi(1, (sprite._anim.get("frame", []) as Array).size())   # due passi per giro
+		if fase != _passo_gigante:
+			_passo_gigante = fase
+			Effetti.scoppio(get_parent(), global_position + Vector2(verso * 8.0, -1.0), Color(0.42, 0.39, 0.36, 0.8), 5, 40.0, 0.4,
+					200.0, false, 1.2, Vector2.UP, 70.0)
+			var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+			if g != null and g.global_position.distance_to(global_position) < 220.0:
+				g.scuoti(0.6)
 	elif sprite.animazione == "fermo" and absf(velocity.x) > 8.0:
 		# Sta ancora frenando: gli ultimi passi, sempre più lenti, invece di scivolare in posa da fermo.
 		sprite.riproduci("cammina", false, clampf(absf(velocity.x) / float(_dati["passo"]), 0.35, 1.0))
@@ -1336,18 +1346,18 @@ func _attacca(g: Giocatore) -> void:
 		return
 	var tempi := tempi_attacco()
 	velocity.x = 0.0
-	if tipo == "gigante" and mossa == "colpo":
+	if tipo == "gigante" and mossa in ["colpo", "mazzata"]:
 		# Pugno caricato dietro la spalla: contorno cremisi senza luci che pulsa (revisione 0.1.70: la tinta su tutto il corpo
 		# si confondeva con la luce della torcia), poi torna com'era quando il colpo parte.
-		var acceso := _t_stato < float(tempi[1])
+		var acceso := _t_stato < float(tempi[1]) - (0.0 if mossa == "colpo" else 0.08)
 		if acceso != _contorno_rosso:
 			_contorno_rosso = acceso
 			if acceso:
-				sprite.material = Effetti.materiale_contorno(Color(0.95, 0.12, 0.16), 2 * sprite.densita_px)
+				sprite.material = Effetti.materiale_contorno(Color(0.86, 0.1, 0.14), sprite.densita_px)
 			else:
 				_applica_contorno()
 		sprite.self_modulate = Color.WHITE.lerp(Color(1.15, 0.9, 0.9), absf(sin(_t_stato * 14.0))) if acceso else Color.WHITE
-		if _t_stato >= float(tempi[1]) and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
+		if mossa == "colpo" and _t_stato >= float(tempi[1]) and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
 			Effetti.scoppio(get_parent(), global_position + Vector2(verso * 50.0, -44.0), Color(0.5, 0.46, 0.42, 0.85), 6, 60.0, 0.35,
 					120.0, false, 2.0, Vector2(verso, -0.3), 40.0)
 	elif tipo in ["granchio", "tentacolo", "testa_idra"]:
@@ -1592,7 +1602,7 @@ func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
 		velocity.x = 0.0
 		if not _segnale_dato:
 			_segnale_dato = true
-			_stella_stoccata(Vector2(-verso * 16.0, -float(TESTA.get(tipo, 50.0)) - 16.0) if tipo != "gigante" else Vector2(0.0, -118.0), carica)
+			_stella_stoccata(Vector2(-verso * 16.0, -float(TESTA.get(tipo, 50.0)) - 16.0) if tipo != "gigante" else Vector2(0.0, -104.0), carica)
 			Suoni.suona("carica", global_position, -4.0, 0.75)
 			Rapporto.conta("segnali_mazzata")
 		return
@@ -1611,8 +1621,8 @@ func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
 	if fronte <= raggio:
 		for lato in [-1.0, 1.0]:
 			# Polvere scura a filo del pavimento (revisione 0.1.70: quella color crema saliva al bacino e sembrava scintille).
-			Effetti.scoppio(get_parent(), global_position + Vector2(lato * maxf(fronte, 14.0), -2.0), Color(0.5, 0.46, 0.42, 0.9), 6,
-					60.0, 0.45, 260.0, false, 2.2, Vector2(lato * 0.5, -1.0), 30.0)
+			Effetti.scoppio(get_parent(), global_position + Vector2(lato * maxf(fronte, 14.0), -2.0), Color(0.5, 0.46, 0.42, 0.9), 9,
+					60.0, 0.45, 260.0, false, 1.2, Vector2(lato * 0.5, -1.0), 30.0)
 	if not _colpo_dato and g != null and g.is_on_floor() and fronte <= raggio + 16.0 \
 			and absf(g.global_position.x - global_position.x) <= fronte and absf(g.global_position.x - global_position.x) > fronte - 40.0 \
 			and absf(g.global_position.y - global_position.y) < 26.0:
@@ -3792,7 +3802,8 @@ func _moncone(i: int, mostra: bool) -> void:
 	_monconi[i] = m
 
 
-var _contorno_rosso := false   # gigante: contorno cremisi mentre carica il pugno
+var _contorno_rosso := false   # gigante: contorno cremisi mentre carica il pugno o lo schianto
+var _passo_gigante := -1
 const TESTA_IDRA := Vector2(-13, -58)   # dove sta la testa nella posa da fermo (foglio collo_idra, che guarda a sinistra)
 var _luce_testa: PointLight2D
 

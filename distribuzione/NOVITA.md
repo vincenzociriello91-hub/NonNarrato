@@ -1,5 +1,17 @@
 # Novità di NonNarrato
 
+## 0.1 — Il gigante
+
+- **Un nemico nuovo, il gigante**, alto il doppio di te, in una stanza nuova del livello di prova (le stanze cambiano a
+  ogni sogno). È lento ma resiste a molti colpi e picchia forte:
+  - **il pugno**: carica il braccio dietro la spalla e il suo **contorno si accende di cremisi**; quando si spegne, il
+    pugno parte. Spostati o schiva mentre è acceso;
+  - **lo schianto**: alza le due mani sopra la testa (contorno cremisi e una stella bianca), poi le abbatte a terra e
+    un'onda corre lungo il pavimento. **Salta** o sali sulle piattaforme per evitarla.
+- I suoi passi sollevano polvere e fanno tremare la terra quando è vicino.
+- La polvere dello schianto (anche quella del Boia) ora è scura e a filo del pavimento.
+- I tasti a schermo diventano trasparenti anche sopra la testa e i piedi dei nemici molto alti.
+
 ## 0.1 — Difficile ma giusto
 
 - **I nemici tornano duri come prima**: la sfera che insegue del mago e la stoccata del Sepolto non sono più rallentate

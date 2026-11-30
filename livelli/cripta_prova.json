@@ -49,8 +49,8 @@
 			"torce": [[180, 360], [780, 360]], "arredi": [["ossa_mucchio", 300, 432]],
 			"nemici": [["idra", 600, 432, false]], "forzieri": []},
 		{"nome": "sala_gigante", "tipo": "normale", "largo": 1008, "alto": 480, "uscite": {"sx": 432, "dx": 432},
-			"blocchi": [[0, 432, 1008, 96]], "piattaforme": [],
-			"torce": [[160, 352], [504, 320], [860, 352]],
+			"blocchi": [[0, 432, 1008, 96]], "piattaforme": [[150, 348, 112], [760, 348, 112]],
+			"torce": [[110, 352], [504, 320], [900, 352]],
 			"arredi": [["catena", 290, 432], ["rocce", 380, 432], ["ossa_mucchio", 660, 432], ["sarcofago", 860, 432]],
 			"nemici": [["gigante", 500, 432, false]], "forzieri": []}
 	]
