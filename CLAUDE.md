@@ -1253,3 +1253,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Stanza `nido_arpia` nel livello `cripta_prova` (semi 3, 5, 7, 12, 18, 19). Prova `_prova_arpia`; foto con
   `strumenti/controllo/mosse_nemici.gd -- --tipo=arpia`.
 
+## Ripasso delle animazioni (0.1.72, riga 11b, issue #21)
+
+- Confronto: `godot --headless --path . -s res://strumenti/crea_manichino.gd -- "--anche=M2M_a,M2M_b"` mette nel manichino anche
+  clip non usate (solo per il confronto: poi si rifà il manichino senza); una voce di prova in `prova_m2m/` (non nel repository)
+  con le animazioni fatte a mano e le candidate, stessi fotogrammi, foto affiancate.
+- Tempi: si cambia solo la clip con `da`/`a` (parte della clip) e si tengono `frame` e `fps` (durata) uguali; il momento
+  in cui il colpo si vede deve cadere dentro la finestra in cui fa male (`tempi` della scheda); con `carica` il primo
+  fotogramma (posa ferma) deve essere la posa di preparazione. Durate delle clip Mesh2Motion: Blender 5 sul `human.glb`.
+- Scelte: vedi ROADMAP riga 11b. Le clip pronte a due mani non vanno sul Boia (scudo davanti alla faccia); quelle con
+  spostamento del corpo dentro la clip (`_RM`, Ledge Climb Up) non vanno dove il codice muove già il personaggio.
+

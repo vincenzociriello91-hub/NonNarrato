@@ -172,14 +172,14 @@
 		},
 		{
 			"nome": "arrampica",
-			"clip": "KK_Arrampica",
+			"clip": "M2M_Climb Wall",
 			"ciclo": true,
 			"frame": 24,
 			"fps": 24
 		},
 		{
 			"nome": "appeso",
-			"clip": "KK_Appeso",
+			"clip": "M2M_Ledge Hang",
 			"ciclo": true,
 			"frame": 4,
 			"fps": 4

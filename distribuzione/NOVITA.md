@@ -1,5 +1,15 @@
 # Novità di NonNarrato
 
+## 0.1 — Movimenti più naturali
+
+- **Il Sepolto si muove meglio**: il colpo dal basso, il fendente, la rotolata (ora una vera capriola) e la schivata
+  vengono da una libreria di animazioni libere e hanno più peso. I tempi sono gli stessi: il colpo fa male nello stesso istante.
+- **Il pugno del gigante** è ora un gancio ampio e pesante, con il braccio tirato indietro prima (sempre col contorno cremisi).
+- **Gli artigli del ghoul** sono graffi più bestiali.
+- **Il Non Narrato si arrampica davvero**: ginocchia su e mani che si alternano, e quando è appeso tiene le braccia tese.
+- Le mosse fatte a mano che rendevano meglio restano (stoccata e parata del Sepolto, il Boia, lo schianto del gigante,
+  mago e Balestriere).
+
 ## 0.1 — L'arpia
 
 - **Un nemico nuovo, l'arpia**: corpo d'uccello e volto di donna, in una stanza alta del livello di prova (le stanze
