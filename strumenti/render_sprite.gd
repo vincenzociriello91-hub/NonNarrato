@@ -617,9 +617,19 @@ func _aggiungi_animazioni(modello: Node3D, percorso: String) -> void:
 	if not lettore.has_animation_library(""):
 		lettore.add_animation_library("", AnimationLibrary.new())
 	var libreria := lettore.get_animation_library("")
+	# Le tracce del file sorgente guardano il suo scheletro ("Armature/Skeleton3D"): si portano su quello del modello.
+	var scheletri := modello.find_children("*", "Skeleton3D", true, false)
+	var radice := lettore.get_node(lettore.root_node)
+	var verso := String(radice.get_path_to(scheletri[0])) if not scheletri.is_empty() else ""
 	for nome in da.get_animation_list():
 		if not libreria.has_animation(nome):
-			libreria.add_animation(nome, da.get_animation(nome).duplicate(true))
+			var copia := da.get_animation(nome).duplicate(true) as Animation
+			if verso != "":
+				for t in copia.get_track_count():
+					var osso := String(copia.track_get_path(t)).get_slice(":", 1)
+					if osso != "":
+						copia.track_set_path(t, NodePath(verso + ":" + osso))
+			libreria.add_animation(nome, copia)
 	sorgente.free()
 
 
