@@ -380,7 +380,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    spezza il suo sigillo (resta per sempre: con i sigilli si aprirà la porta del Dormiente, riga 40). Un boss nuovo =
    una voce in `dati/boss.json` più il suo foglio e la sua scheda di mosse; il boss del mondo (grado boss, tre fasi)
    arriva col Mondo 1.
-38. [ ] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
+38. [x] 9.3 Boss segreti completi: tre frammenti con indizi, porta sigillata con i simboli, area segreta.
+   Fatta nella 0.1.100: tre frammenti di sigillo nella stanza di prova (dietro il muro crepato, oltre l'arco sommerso,
+   in cima alla torre), ognuno con la sua lapide incisa che lo indica. La porta della galleria ha tre simboli che si
+   accendono uno per frammento (restano fra un sogno e l'altro); con tutti e tre "Entra" porta nell'area segreta
+   (`livelli/area_segreta.json`: anticamera e sala), dove aspetta il Custode del Nome (boss segreto: la Memoria fatta
+   Rancore, tre fasi, alleati, ricompensa e sigillo). Battuto, il varco si riapre e riporta davanti alla porta, col
+   sogno com'era. Gli altri cinque boss segreti useranno lo stesso sistema nei loro mondi.
 39. [ ] 9.4 NPC con memoria: un NPC di prova (mercante, missione, voci di corridoio, mercante della nemesi, magie).
 40. [ ] 9.5 Finali e scelta del finale (scheletro di Il Sogno e Il Dormiente), modalità più difficile per la partita
     dopo, predisposizione del salvataggio nel cloud.

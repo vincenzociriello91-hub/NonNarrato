@@ -10,6 +10,11 @@ var testo := ""                 # lapide: l'indizio
 var sigillo := "sigillo_cripta"
 var arena: Arena                 # lapide di una sfida: la fa cominciare
 var murale := false              # lapide incisa nel muro (senza piedistallo)
+# Riga 38: la porta si apre coi tre sigilli (un simbolo per sigillo), oltre c'è l'area segreta.
+const SIGILLI_PORTA := ["sigillo_cripta", "sigillo_sotto", "sigillo_torre"]
+var sigilli_richiesti: Array = SIGILLI_PORTA
+var area := "area_segreta"
+var _simboli: Array = []
 var _luce: PointLight2D
 var _segno: Polygon2D
 
@@ -73,6 +78,18 @@ func _ready() -> void:
 			for k in 16:
 				cerchio.append(Vector2(cos(TAU * k / 16.0), sin(TAU * k / 16.0)) * 9.0 + Vector2(0, -34))
 			_segno.polygon = cerchio
+			# Tre simboli incisi sopra il cerchio, uno per sigillo: cerchio pieno, triangolo, rombo.
+			var forme := [
+				[Vector2(-12, -50), Vector2(-9, -53), Vector2(-6, -50), Vector2(-9, -47)],
+				[Vector2(0, -57), Vector2(4, -50), Vector2(-4, -50)],
+				[Vector2(9, -54), Vector2(12, -50), Vector2(9, -46), Vector2(6, -50)]]
+			for f: Array in forme:
+				var sim := Polygon2D.new()
+				sim.polygon = PackedVector2Array(f)
+				sim.material = Effetti.materiale_luminoso()
+				sim.light_mask = 0
+				add_child(sim)
+				_simboli.append(sim)
 			_segno.material = Effetti.materiale_luminoso()
 			_segno.light_mask = 0
 			add_child(_segno)
@@ -86,9 +103,23 @@ func accesa() -> bool:
 	# La porta del sigillo si accende quando il suo frammento è stato preso.
 	var si := Crescita.sigilli.has(sigillo)
 	if tipo == "porta":
+		si = true
+		for i in sigilli_richiesti.size():
+			var preso := Crescita.sigilli.has(String(sigilli_richiesti[i]))
+			si = si and preso
+			if i < _simboli.size():
+				(_simboli[i] as Polygon2D).color = Color(1.0, 0.82, 0.45) if preso else Color(0.26, 0.24, 0.28)
 		_segno.color = Color(1.0, 0.82, 0.45) if si else Color(0.22, 0.2, 0.24)
 		_luce.energy = 1.0 if si else 0.0
 	return si
+
+
+func simboli_accesi() -> int:
+	var n := 0
+	for s: String in sigilli_richiesti:
+		if Crescita.sigilli.has(s):
+			n += 1
+	return n
 
 
 func puo_interagire() -> bool:
@@ -106,6 +137,8 @@ func etichetta() -> String:
 			return "Sfida" if arena != null else "Leggi"
 		"frammento":
 			return "Prendi"
+		"porta":
+			return "Entra" if accesa() else "Tocca"
 	return "Tocca"
 
 
@@ -123,15 +156,22 @@ func interagisci(_g: Node) -> void:
 			Crescita.scrivi_diario("Ho trovato un frammento di sigillo dietro una pietra che suonava vuota.")
 			Effetti.scoppio(get_parent(), global_position + Vector2(0, -10), Color(1.0, 0.85, 0.5, 0.9), 24, 90.0, 0.8, -40.0)
 			Suoni.suona("carica_piena", global_position, 0.0, 0.9)
-			get_tree().call_group("hud", "messaggio", "Un frammento di sigillo. Da qualche parte una porta si è accesa.", 3.5, true)
+			var porte := get_tree().get_nodes_in_group("segreti").filter(func(s: Node) -> bool: return String(s.get("tipo")) == "porta")
+			var accesi := (porte[0] as Segreto).simboli_accesi() if not porte.is_empty() else 0
+			get_tree().call_group("hud", "messaggio", "Un frammento di sigillo (%d di 3). Da qualche parte un simbolo si è acceso." % accesi, 3.5, true)
 			for s: Node in get_tree().get_nodes_in_group("segreti"):
 				if s != self and String(s.get("tipo")) == "porta":
 					s.call("accesa")
 			Rapporto.conta("sigilli_trovati")
 			queue_free()
 		"porta":
-			get_tree().call_group("hud", "messaggio", "Il sigillo è acceso. Oltre, qualcuno aspetta da molto tempo." if accesa()
-					else "Una porta murata con un cerchio spento al centro.", 3.0)
+			if accesa():
+				Rapporto.conta("aree_segrete")
+				var p := get_tree().current_scene
+				if p != null and p.has_method("entra_area_segreta"):
+					p.call_deferred("entra_area_segreta", area, global_position)
+				return
+			get_tree().call_group("hud", "messaggio", "Una porta murata. Tre simboli spenti, %d accesi: servono tutti e tre." % simboli_accesi(), 3.0)
 
 
 func _process(_delta: float) -> void:

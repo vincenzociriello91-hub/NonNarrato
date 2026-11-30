@@ -398,6 +398,75 @@ func passa_livello() -> void:
 	_in_transizione = false
 
 
+func entra_area_segreta(nome: String, porta: Vector2) -> void:
+	# Riga 38: oltre la porta dei sigilli, un livello a parte (area segreta). Si ricorda da dove si viene per tornarci.
+	if _in_transizione or in_area_segreta or not is_instance_valid(stanza) or not is_instance_valid(stanza.giocatore):
+		return
+	_in_transizione = true
+	var g := stanza.giocatore
+	_ritorno = {"mondo": mondo_attuale, "livello": livello_attuale, "seme": seme_livello, "porta": porta, "ondata": stanza.ondata,
+			"completato": stanza.sogno_completato, "vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(),
+			"arma": g.arma_distanza}
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, 0.5)
+	await tw.finished
+	_scritta_velo.text = "Oltre la porta dei sigilli"
+	_scritta_velo.modulate.a = 1.0
+	livello_attivo = Livello.costruisci(Livello.carica(nome), sogno * 100 + 77)
+	livello_attivo["ritorno"] = true
+	in_area_segreta = true
+	_nuova_stanza()
+	_porta_con_te(_ritorno)
+	Rapporto.evento("area_segreta", {"nome": nome, "sogno": sogno})
+	await _togli_velo()
+
+
+func torna_dall_area_segreta() -> void:
+	if _in_transizione or not in_area_segreta:
+		return
+	_in_transizione = true
+	var g := stanza.giocatore
+	var porta := {"vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(), "arma": g.arma_distanza}
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, 0.5)
+	await tw.finished
+	_scritta_velo.text = ""
+	in_area_segreta = false
+	mondo_attuale = int(_ritorno.get("mondo", 0))
+	livello_attuale = int(_ritorno.get("livello", 0))
+	seme_livello = int(_ritorno.get("seme", 0))
+	livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
+	_nuova_stanza(int(_ritorno.get("ondata", 1)))
+	if bool(_ritorno.get("completato", false)):
+		stanza.sogno_completato = true
+		stanza.set("_penitenza_chiamata", true)
+	if _ritorno.has("porta"):
+		stanza.giocatore.position = (_ritorno["porta"] as Vector2) + Vector2(40, 0)
+		stanza.giocatore.camera.reset_smoothing()
+	_porta_con_te(porta)
+	_ritorno = {}
+	await _togli_velo()
+
+
+func _porta_con_te(d: Dictionary) -> void:
+	if d.is_empty() or not d.has("vita"):
+		return
+	var nuovo := stanza.giocatore
+	nuovo.vita = clampi(int(d["vita"]), 1, nuovo.vita_massima())
+	nuovo.energia = float(d["energia"])
+	nuovo.munizioni = (d["munizioni"] as Dictionary).duplicate()
+	nuovo.arma_distanza = String(d["arma"])
+
+
+func _togli_velo() -> void:
+	var tw2 := create_tween()
+	tw2.tween_interval(0.8)
+	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
+	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
+	await tw2.finished
+	_in_transizione = false
+
+
 func ricomincia_stanza() -> void:
 	# Stessa stanza da capo (per il bot), senza contare un nuovo sogno.
 	_nuova_stanza()
@@ -562,6 +631,8 @@ var mondo_attuale := 0     # riga 36: dove si è nella strada della partita (Per
 var livello_attuale := 0
 var seme_livello := 0
 var livelli_passati := 0
+var in_area_segreta := false   # riga 38
+var _ritorno: Dictionary = {}
 var giri_interrotti := 0   # giri delle zone interrotti perché la stanza è cambiata (per le prove)
 signal riscaldo_finito
 
@@ -702,7 +773,9 @@ func _su_morte() -> void:
 	await tw.finished
 	_scritta_velo.text = riassunto + "\n\nIl Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
-	if mondo_attuale != 0 or livello_attuale != 0:
+	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:
+		in_area_segreta = false
+		_ritorno = {}
 		_al_primo_livello()   # riga 36: morendo si ricomincia dal primo livello (le prove e il bot non passano di qui)
 	_nuova_stanza()
 	stanza.giocatore.inginocchia(3.2)   # riga 13b: ci si risveglia in ginocchio, appoggiati alla spada; al primo comando ci si alza

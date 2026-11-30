@@ -1,0 +1,14 @@
+{
+	"nome": "area_segreta",
+	"tema": "cripta",
+	"nota": "Riga 38 (fase 9.3): l'area segreta oltre la porta dei tre sigilli. Un'anticamera e la sala del Custode del Nome; il varco della sala si apre quando il Custode cade e riporta da dove si è venuti.",
+	"traccia": ["ingresso", "uscita"],
+	"stanze": [
+		{"nome": "anticamera_segreta", "tipo": "ingresso", "largo": 768, "alto": 480, "uscite": {"dx": 432},
+		 "blocchi": [[0, 432, 768, 96]], "piattaforme": [], "torce": [[200, 360], [560, 360]],
+		 "arredi": [["candele", 120, 432], ["ossa", 400, 432], ["statua", 640, 420]], "nemici": [], "forzieri": [], "inizio": [200, 432]},
+		{"nome": "sala_del_custode", "tipo": "uscita", "largo": 1056, "alto": 528, "uscite": {"sx": 480},
+		 "blocchi": [[0, 480, 1056, 96]], "piattaforme": [[220, 380, 112], [724, 380, 112]], "torce": [[120, 400], [528, 300], [940, 400]],
+		 "arredi": [["rocce", 60, 480], ["ossa", 990, 480]], "nemici": [["custode", 640, 480, true]], "forzieri": [], "uscita": [960, 480]}
+	]
+}

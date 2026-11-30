@@ -44,6 +44,7 @@ const TIPI := {
 	"bestione": {"foglio": "bestione", "vita": 8, "passo": 22.0, "corsa": 40.0, "vista": 190.0, "portata": 50.0},
 	"gigante": {"foglio": "gigante", "vita": 14, "passo": 16.0, "corsa": 30.0, "vista": 210.0, "portata": 66.0},   # riga 11c
 	"penitenza": {"foglio": "penitenza", "vita": 24, "passo": 26.0, "corsa": 52.0, "vista": 420.0, "portata": 52.0},   # riga 32: mid boss
+	"custode": {"foglio": "penitenza", "vita": 34, "passo": 28.0, "corsa": 56.0, "vista": 460.0, "portata": 56.0},   # riga 38: boss segreto
 	"saltatore": {"foglio": "saltatore", "vita": 3, "passo": 44.0, "corsa": 88.0, "vista": 210.0, "portata": 30.0},
 	"mimic": {"foglio": "mimic", "vita": 6, "passo": 40.0, "corsa": 70.0, "vista": 240.0, "portata": 34.0},
 	"granchio": {"foglio": "granchio", "vita": 4, "passo": 26.0, "corsa": 62.0, "vista": 170.0, "portata": 58.0},
@@ -66,7 +67,7 @@ const RICRESCITA_IDRA := 7.0   # una testa tagliata ricresce una volta dopo tant
 const VOLANTI := ["pipistrello", "arpia"]   # volano: posizione al centro del corpo, niente gravità finché sono vivi
 const ACQUATICI := ["pesce", "medusa"]   # vivono solo nell'acqua dove nascono (Stanza.acqua_in): galleggiano, non cadono
 const SALTANO := ["saltatore", "mimic"]   # si muovono a balzi (stesso cervello)
-const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra", "gigante", "arpia", "penitenza"]
+const SENZA_NEMESI := ["mimic", "granchio", "pesce", "medusa", "tentacolo", "testa_idra", "kraken", "idra", "gigante", "arpia", "penitenza", "custode"]
 const MID_BOSS := {"penitenza": "La Penitenza"}   # riga 32: barra della vita in basso, giuramento a metà vita   # non diventano nemesi (le creature: per ora niente frasi né titoli)
 const TIRATORI := ["mago", "arciere"]
 const GRAVITA := 1200.0
@@ -87,7 +88,7 @@ const RICERCA_MASSIMA := 3.5
 const BALZO_DURATA := 0.86
 const CARICA_BALZO := 0.2   # il ghoul resta accucciato tanto prima di lanciarsi (il segnale del balzo)
 const GIRO_BESTIONE := 0.8      # secondi che il bestione impiega a girarsi
-const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio", "tentacolo", "testa_idra", "gigante", "penitenza"]
+const CORPO_A_CORPO := ["scheletro", "bestione", "saltatore", "mimic", "granchio", "tentacolo", "testa_idra", "gigante", "penitenza", "custode"]
 const RICHIAMO := 200.0          # chi ti vede chiama i compagni entro questa distanza
 const COMBO_VELOCE := 0.72       # i colpi concatenati partono prima
 const PARATA_NEMICO := 0.45
@@ -220,7 +221,7 @@ var _stelle_come := 0             # 0 nascoste, 1 gialle, 2 rosse (eseguibile)
 const FINESTRA_DEVIAZIONE := 0.12  # un colpo che arriva tanto prima del suo (o mentre fa male) lo devia
 const SOGLIA_ESECUZIONE := 0.4     # frazione della vita massima sotto cui uno stordito si giustizia
 # Dove sta la testa nella posa "colpito" (pixel sopra i piedi), se il foglio non è ritagliato: lì girano le stelle.
-const TESTA := {"scheletro": 43.0, "mago": 45.0, "arciere": 44.0, "bestione": 50.0, "saltatore": 40.0, "mimic": 50.0, "gigante": 78.0, "penitenza": 54.0}
+const TESTA := {"scheletro": 43.0, "mago": 45.0, "arciere": 44.0, "bestione": 50.0, "saltatore": 40.0, "mimic": 50.0, "gigante": 78.0, "penitenza": 54.0, "custode": 60.0}
 # Barcollare secondo il peso del colpo (Armi.peso): secondi in COLPITO e quanto sposta.
 const BARCOLLA_DURATA := {"leggero": 0.18, "medio": 0.3, "pesante": 0.5}
 const BARCOLLA_SPINTA := {"leggero": 0.5, "medio": 1.0, "pesante": 1.5}
@@ -296,7 +297,7 @@ func _ready() -> void:
 			corpo = Vector2(30, 24)
 			bersaglio = Vector2(34, 28)
 			colpo = Vector2(40, 30)
-		"penitenza":
+		"penitenza", "custode":
 			corpo = Vector2(18, 52)
 			bersaglio = Vector2(24, 54)
 			colpo = Vector2(48, 44)
@@ -484,6 +485,10 @@ func _prepara_boss() -> void:
 	# Riga 37: il boss legge l'abitudine principale di chi gioca e si prepara (se la sua voce dice "preparato").
 	_barra_boss()
 	var d := Boss.dati(tipo)
+	if d.has("tinta") and is_instance_valid(sprite):
+		sprite.modulate = Color(String(d["tinta"]))   # riga 38: il Custode è la Penitenza sbiadita, più grande
+	if d.has("scala") and is_instance_valid(sprite):
+		sprite.scale = Vector2.ONE * sprite.scala_base * float(d["scala"])
 	if bool(d.get("preparato", false)):
 		contromisura = Boss.contromisura(Memoria.abitudine_principale())
 		if contromisura == "lunga_portata":
@@ -945,7 +950,7 @@ const ACCELERAZIONE_PASSO := 520.0   # camminando si parte e ci si ferma in circ
 const ACCELERAZIONE_PESANTE := 260.0 # ...il bestione ci mette il doppio: pesa
 const FORZIERE_MEZZO := 17.0   # metà della larghezza visibile di un forziere (36 px dalla 0.1.45)
 const CASSA_MEZZO := 17.0      # metà della cassa (Stanza._cassa: 34 px)
-const SPAZIO := {"penitenza": 16.0, "scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 36.0, "gigante": 26.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
+const SPAZIO := {"penitenza": 16.0, "custode": 18.0, "scheletro": 14.0, "mago": 13.0, "arciere": 13.0, "bestione": 20.0, "saltatore": 12.0, "mimic": 15.0, "granchio": 36.0, "gigante": 26.0}   # granchio: le chele sporgono oltre il corpo   # mimic largo 31 px dalla 0.1.45 (prima 51)
 
 
 func mezza_larghezza() -> float:

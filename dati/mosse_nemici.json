@@ -1,5 +1,6 @@
 {
 	"nota": "Scheda delle mosse dei nemici (ROADMAP riga 10, issue #16). Per ogni tipo: le mosse di base (sempre) e quelle che si sbloccano crescendo (basta una condizione: livello da veterano, ondata, capacità della nemesi). Il tetto dice quante mosse sbloccate può avere insieme; se ne ha di più, tiene la mossa firma e quelle che hanno funzionato di più (Memoria). tempi = [durata, inizio e fine della parte che fa male] in secondi. Una mossa nuova = una voce qui, l'animazione nel foglio (strumenti/render_sprite.json) e il suo ramo in nemico.gd.",
+	"custode": {"nome": "Il Custode del Nome", "tetto": 9, "mosse": {"colpo": {"base": true, "animazione": "attacco", "tempi": [0.95, 0.5, 0.66], "danno": 2, "spinta": 260, "carica": 0.32}, "stoccata": {"base": true, "animazione": "stoccata", "tempi": [1.25, 0.58, 0.76], "danno": 2, "spinta": 240, "carica": 0.38, "affondo": 240, "portata": 12, "attesa": 3.0}, "mazzata": {"base": true, "animazione": "mazzata", "tempi": [1.4, 0.74, 0.92], "danno": 2, "spinta": 280, "carica": 0.5, "raggio": 170}}},
 	"penitenza": {
 		"nome": "La Penitenza",
 		"tetto": 9,

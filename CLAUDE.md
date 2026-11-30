@@ -1592,3 +1592,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   voce, essenza, `Crescita.trova_oggetto`, `Crescita.prendi_sigillo`). `Hud.barra_boss(nome, frazione, sottotitolo)`.
 - Un boss nuovo = voce in `dati/boss.json` + tipo in `Nemico.TIPI` + foglio + scheda in `dati/mosse_nemici.json`.
   Prova `_prova_boss`.
+
+## Boss segreto completo (0.1.100, riga 38, fase 9.3)
+
+- `Segreto` porta: `sigilli_richiesti` (`SIGILLI_PORTA`: sigillo_cripta, sigillo_sotto, sigillo_torre), tre simboli
+  (`_simboli`), `simboli_accesi()`, "Entra" con tutti e tre: `Principale.entra_area_segreta(area, porta)`.
+  `Stanza._segreti_della_cripta` mette i tre frammenti e i tre indizi.
+- `Principale.entra_area_segreta` / `torna_dall_area_segreta` (`in_area_segreta`, `_ritorno`: livello, ondata, sogno
+  completato, stato di chi gioca), `_porta_con_te`, `_togli_velo`. Il livello dell'area ha `"ritorno"`: la sua `Uscita`
+  (`ritorno`) resta chiusa finché un boss è vivo (`Stanza._boss_vivi`) e riporta davanti alla porta.
+- Il Custode del Nome: voce `custode` in `dati/boss.json` (con `tinta` e `scala`, che `_prepara_boss` applica: usa il
+  foglio della Penitenza) e nella scheda delle mosse. Prova `_prova_boss_segreto`.

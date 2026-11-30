@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — La porta dei tre sigilli
+
+- **Tre frammenti di sigillo** sono nascosti nella cripta, nel sotterraneo e in cima alla torre. Tre lapidi incise
+  dicono dove cercarli.
+- **La porta della galleria** accende un simbolo per ogni frammento. Con tutti e tre si entra.
+- **Il Custode del Nome** aspetta oltre la porta: tre fasi, e ti conosce. Battuto, si torna indietro.
+
 ## 0.1 — I boss si preparano
 
 - **La Penitenza conosce le tue abitudini**: se tiri spesso para metà dei tuoi tiri, se rotoli colpisce più lontano,

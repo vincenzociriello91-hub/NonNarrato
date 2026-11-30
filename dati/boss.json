@@ -1,10 +1,68 @@
 {
 	"_nota": "Riga 37 (fase 9.2): i boss come dati. grado mid = fine livello, boss = fine mondo. fasi = soglie di vita (frazione) dove comincia la fase dopo. preparato = legge la tua abitudine principale e si prepara (Boss.CONTROMISURE). alleati = chi chiama all'inizio della seconda fase. virtu e vizio = ciò che era e ciò che è diventato. ricompensa = pozioni, un oggetto nuovo, essenza; sigillo = frammento che resta per sempre.",
 	"penitenza": {
-		"nome": "La Penitenza", "grado": "mid", "virtu": "la Fede", "vizio": "il Fanatismo",
-		"fasi": [0.5], "giuramento": true, "preparato": true, "alleati": ["scheletro", "scheletro"],
-		"ricompensa": {"pozioni": [["salute", "grande"], ["stamina", "media"]], "oggetto": true, "essenza": 40},
+		"nome": "La Penitenza",
+		"grado": "mid",
+		"virtu": "la Fede",
+		"vizio": "il Fanatismo",
+		"fasi": [
+			0.5
+		],
+		"giuramento": true,
+		"preparato": true,
+		"alleati": [
+			"scheletro",
+			"scheletro"
+		],
+		"ricompensa": {
+			"pozioni": [
+				[
+					"salute",
+					"grande"
+				],
+				[
+					"stamina",
+					"media"
+				]
+			],
+			"oggetto": true,
+			"essenza": 40
+		},
 		"sigillo": "penitenza",
 		"fine": "La Fede torna Fede. Per ora."
+	},
+	"custode": {
+		"nome": "Il Custode del Nome",
+		"grado": "segreto",
+		"virtu": "la Memoria",
+		"vizio": "il Rancore",
+		"fasi": [
+			0.66,
+			0.33
+		],
+		"giuramento": false,
+		"preparato": true,
+		"alleati": [
+			"saltatore",
+			"saltatore"
+		],
+		"tinta": "#b8c6ff",
+		"scala": 1.15,
+		"ricompensa": {
+			"pozioni": [
+				[
+					"salute",
+					"grande"
+				],
+				[
+					"velocita",
+					"grande"
+				]
+			],
+			"oggetto": true,
+			"essenza": 90
+		},
+		"sigillo": "custode",
+		"fine": "Il Custode dimentica, finalmente. Il suo nome resta a te."
 	}
 }

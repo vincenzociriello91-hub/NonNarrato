@@ -10,6 +10,7 @@ const COLORE := Color(0.62, 0.66, 0.95)
 
 var aperta := true
 var usata := false
+var ritorno := false   # riga 38: riporta da dove si è venuti (area segreta)
 var _squarcio: Polygon2D
 var _luce: PointLight2D
 var _t := 0.0
@@ -67,5 +68,7 @@ func interagisci(_g: Node) -> void:
 	usata = true
 	Rapporto.conta("uscite_prese")
 	var p := get_tree().current_scene
-	if p != null and p.has_method("passa_livello"):
+	if ritorno and p != null and p.has_method("torna_dall_area_segreta"):
+		p.call_deferred("torna_dall_area_segreta")
+	elif p != null and p.has_method("passa_livello"):
 		p.call_deferred("passa_livello")

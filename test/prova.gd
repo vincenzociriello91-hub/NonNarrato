@@ -2252,6 +2252,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_forze(g)
 	await _prova_modo_colpo(g)
 	await _prova_boss(g)
+	await _prova_boss_segreto()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -6601,3 +6602,97 @@ func _prova_boss(g: Giocatore) -> void:
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
 	await _fotogrammi(4)
+
+
+func _prova_boss_segreto() -> void:
+	# Riga 38: tre frammenti coi loro indizi, la porta coi tre simboli, l'area segreta col Custode, il ritorno.
+	var st: Stanza = _principale.stanza
+	var crescita_vera := Crescita.stato()
+	Crescita.ripristina_stato({})
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	st = _principale.stanza
+	var frammenti := {}
+	var indizi := 0
+	var porta: Segreto = null
+	for s: Node in get_tree().get_nodes_in_group("segreti"):
+		var seg := s as Segreto
+		match seg.tipo:
+			"frammento":
+				frammenti[seg.sigillo] = true
+			"lapide":
+				if seg.arena == null and seg.testo != "":
+					indizi += 1
+			"porta":
+				porta = seg
+	var tre := frammenti.size() == 3 and indizi >= 3 and porta != null
+	var chiusa := porta != null and not porta.accesa() and porta.etichetta() == "Tocca"
+	Crescita.prendi_sigillo("sigillo_cripta")
+	Crescita.prendi_sigillo("sigillo_sotto")
+	var due := porta != null and not porta.accesa() and porta.simboli_accesi() == 2
+	Crescita.prendi_sigillo("sigillo_torre")
+	var aperta := porta != null and porta.accesa() and porta.etichetta() == "Entra"
+	_verifica("boss segreto: tre frammenti coi loro indizi, la porta si apre solo coi tre simboli",
+			tre and chiusa and due and aperta, "frammenti %s, indizi %d, chiusa %s, due %s, aperta %s" % [frammenti.keys(), indizi, chiusa, due, aperta])
+	if porta == null:
+		Crescita.ripristina_stato(crescita_vera)
+		return
+	var g := _g()
+	g.position = porta.global_position + Vector2(40, -4)
+	g.velocity = Vector2.ZERO
+	g.camera.reset_smoothing()
+	await _fotogrammi(20)
+	await _scatta("porta_dei_sigilli")
+	porta.interagisci(g)
+	var attesa := 0
+	while not _principale.in_area_segreta and attesa < 400:
+		await _fotogrammi(1)
+		attesa += 1
+	while _principale._in_transizione and attesa < 800:
+		await _fotogrammi(1)
+		attesa += 1
+	await _fotogrammi(10)
+	var custode: Nemico = null
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).tipo == "custode":
+			custode = n
+	var area_ok: bool = _principale.in_area_segreta and custode != null and _principale.stanza.uscita != null \
+			and not _principale.stanza.uscita.aperta
+	if custode != null:
+		_g().position = custode.global_position + Vector2(-120, -4)
+		_g().camera.reset_smoothing()
+		await _fotogrammi(30)
+		await _scatta("custode")
+		custode.set_physics_process(false)
+		for i in 12:
+			if custode.stato == Nemico.Stato.MORTO:
+				break
+			custode.subisci(6, _g().global_position, 0.0, "mischia", {"rompe": true, "devia": true})
+			await _fotogrammi(8)
+	await _fotogrammi(20)
+	var battuto := custode != null and custode.stato == Nemico.Stato.MORTO and Crescita.sigilli.has("custode")
+	var riaperta: bool = _principale.stanza.uscita != null and _principale.stanza.uscita.aperta
+	_verifica("boss segreto: oltre la porta l'area segreta col Custode; battuto, spezza il suo sigillo e il varco si riapre",
+			area_ok and battuto and riaperta, "area %s, battuto %s, riaperta %s" % [area_ok, battuto, riaperta])
+	var tornato := false
+	if riaperta:
+		_principale.stanza.uscita.interagisci(_g())
+		attesa = 0
+		while (_principale.in_area_segreta or _principale._in_transizione) and attesa < 800:
+			await _fotogrammi(1)
+			attesa += 1
+		await _fotogrammi(5)
+		tornato = _principale.stanza.livello.is_empty() and absf(_g().global_position.x - porta_x()) < 80.0
+	_verifica("boss segreto: il varco riporta davanti alla porta dei sigilli", tornato, str(_g().global_position))
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).evocato and is_instance_valid(n):
+			n.remove_from_group("nemici")
+			n.queue_free()
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func porta_x() -> float:
+	return 2030.0 + 40.0

@@ -1876,6 +1876,23 @@ func _segreti_della_cripta() -> void:
 	frammento.tipo = "frammento"
 	frammento.position = Vector2(110, PAVIMENTO)
 	add_child(frammento)
+	# Riga 38: gli altri due frammenti, ognuno col suo indizio (oltre l'arco sommerso; in cima alla torre).
+	for voce: Array in [
+			["sigillo_sotto", Vector2(1240, PAVIMENTO_SOTTO), Vector2(400, PAVIMENTO_SOTTO),
+			"«Sotto l'acqua c'è un arco. Oltre l'arco, dove il buio finisce, il secondo pezzo.»"],
+			["sigillo_torre", Vector2(2180, 136), Vector2(1450, PAVIMENTO),
+			"«Il terzo pezzo sta dove la torre tocca il cielo. Ci arriva solo chi sale.»"]]:
+		var f := Segreto.new()
+		f.tipo = "frammento"
+		f.sigillo = String(voce[0])
+		f.position = voce[1]
+		add_child(f)
+		var l := Segreto.new()
+		l.tipo = "lapide"
+		l.murale = true
+		l.testo = String(voce[3])
+		l.position = voce[2]
+		add_child(l)
 	var porta := Segreto.new()
 	porta.tipo = "porta"
 	porta.position = Vector2(2030, PAVIMENTO)
@@ -2492,9 +2509,23 @@ func _controlla_uscita() -> void:
 		elif livello.has("uscita"):
 			uscita = Uscita.new()
 			uscita.position = livello["uscita"]
+			if bool(livello.get("ritorno", false)):
+				uscita.ritorno = true   # riga 38: dall'area segreta si torna da dove si è venuti, a boss battuto
+				uscita.aperta = false
 		else:
 			return
 		add_child(uscita)
-	if not uscita.aperta and sogno_completato:
+	if not uscita.aperta and uscita.ritorno and not _boss_vivi():
+		uscita.apri(true)
+		get_tree().call_group("hud", "messaggio", "Il varco si riapre: si torna indietro.", 3.0)
+	if not uscita.aperta and sogno_completato and not uscita.ritorno:
 		uscita.apri(true)
 		get_tree().call_group("hud", "messaggio", "Un varco si apre nel sogno, nella sala della cripta.", 3.5)
+
+
+func _boss_vivi() -> bool:
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var nem := n as Nemico
+		if nem != null and nem.stato != Nemico.Stato.MORTO and Boss.e_boss(nem.tipo):
+			return true
+	return false
