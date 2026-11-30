@@ -3286,7 +3286,7 @@ func _pesce(g: Giocatore, delta: float) -> void:
 			_forma_colpo.position = Vector2(12.0 * verso, 0.0)
 			_colpisci_a_contatto(g, 1, 170.0)
 			var passato := davanti < 2.0   # arrivato alla sua altezza senza averlo preso: non lo attraversa
-			if _colpo_dato or _t_assalto <= 0.0 or passato or is_on_wall() or is_on_ceiling() or is_on_floor():
+			if _colpo_dato or _t_assalto <= 0.0 or passato or is_on_wall():   # sul fondo o sotto la volta scivola e continua
 				if _colpo_dato:
 					sprite.riproduci("morso", true)
 				velocity = -_dir_scatto * 90.0   # rimbalza indietro: i due corpi si separano
