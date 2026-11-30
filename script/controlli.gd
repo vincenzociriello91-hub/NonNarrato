@@ -36,6 +36,8 @@ const RITMI := {
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_definisci_azioni()
+	_ricorda_predefiniti()
+	_carica_comandi()   # riga 45: i comandi riassegnati da chi gioca
 	Input.joy_connection_changed.connect(_su_controller)
 	var collegati := Input.get_connected_joypads()
 	if not collegati.is_empty():
@@ -93,11 +95,11 @@ func _definisci_azioni() -> void:
 	_azione("afferra", [KEY_E], [JOY_BUTTON_LEFT_SHOULDER])
 	_azione("ancora", [KEY_F], [JOY_BUTTON_LEFT_STICK])   # riga 17: tenuto premuto resiste a correnti, gorghi e reti
 	_azione("fantasma", [KEY_G], [JOY_BUTTON_RIGHT_STICK])
-	_azione("fiasca", [KEY_R], [JOY_BUTTON_DPAD_UP])   # riga 41: la fiasca di cura   # riga 28: chiama il fantasma del Non Narrato tenuto da parte
+	_azione("fiasca", [KEY_R], [JOY_BUTTON_BACK])   # riga 41: la fiasca di cura (riga 45: Back; la croce su era anche "su")   # riga 28: chiama il fantasma del Non Narrato tenuto da parte
 	_azione("tira", [KEY_I], [JOY_BUTTON_RIGHT_SHOULDER], JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	_azione("cambia_arma", [KEY_Q], [], JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_azione("pausa", [KEY_ESCAPE], [JOY_BUTTON_START])
-	_azione("debug", [KEY_F3], [JOY_BUTTON_BACK])
+	_azione("debug", [KEY_F3], [])
 
 
 func _azione(nome: String, tasti: Array, pulsanti: Array, asse: int = -1, verso: float = 0.0) -> void:
@@ -205,3 +207,117 @@ func elenco_controller() -> Array:
 	for dispositivo in Input.get_connected_joypads():
 		elenco.append({"id": dispositivo, "nome": Input.get_joy_name(dispositivo), "guid": Input.get_joy_guid(dispositivo)})
 	return elenco
+
+
+# ------------------------------------------------------------------ comandi riassegnabili (riga 45)
+
+const RIASSEGNABILI := ["salta", "attacca", "rotola", "schiva", "afferra", "tira", "cambia_arma", "fiasca", "ancora", "fantasma"]
+const NOMI_AZIONI := {"salta": "Salto", "attacca": "Colpo", "rotola": "Rotola", "schiva": "Schiva", "afferra": "Afferra",
+	"tira": "Tira", "cambia_arma": "Cambia arma", "fiasca": "Fiasca", "ancora": "Àncora", "fantasma": "Fantasma"}
+const NOMI_PULSANTI := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 5: "Guida", 6: "Start", 7: "Levetta sinistra",
+	8: "Levetta destra", 9: "LB", 10: "RB", 11: "Croce su", 12: "Croce giù", 13: "Croce sinistra", 14: "Croce destra"}
+const PERCORSO_COMANDI := "user://comandi.cfg"
+var _predefiniti := {}
+
+
+func _ricorda_predefiniti() -> void:
+	for azione: String in RIASSEGNABILI:
+		_predefiniti[azione] = InputMap.action_get_events(azione).duplicate()
+
+
+func tasto_di(azione: String, del_controller: bool) -> String:
+	for e: InputEvent in InputMap.action_get_events(azione):
+		if del_controller and e is InputEventJoypadButton:
+			return String(NOMI_PULSANTI.get((e as InputEventJoypadButton).button_index, "Pulsante %d" % (e as InputEventJoypadButton).button_index))
+		if not del_controller and e is InputEventKey:
+			return OS.get_keycode_string((e as InputEventKey).physical_keycode)
+	return "—"
+
+
+func riassegna(azione: String, evento: InputEvent) -> bool:
+	# Un tasto (o pulsante) nuovo per l'azione; se era di un'altra azione riassegnabile, quella prende il vecchio.
+	if not RIASSEGNABILI.has(azione) or not (evento is InputEventKey or evento is InputEventJoypadButton):
+		return false
+	var nuovo: InputEvent
+	if evento is InputEventKey:
+		var k := InputEventKey.new()
+		k.physical_keycode = (evento as InputEventKey).physical_keycode if (evento as InputEventKey).physical_keycode != 0 else (evento as InputEventKey).keycode
+		k.device = -1
+		nuovo = k
+	else:
+		var b := InputEventJoypadButton.new()
+		b.button_index = (evento as InputEventJoypadButton).button_index
+		b.device = -1
+		nuovo = b
+	var vecchio: InputEvent = null
+	for e: InputEvent in InputMap.action_get_events(azione):
+		if e.get_class() == nuovo.get_class():
+			vecchio = e
+			InputMap.action_erase_event(azione, e)
+	for altra: String in RIASSEGNABILI:
+		if altra == azione:
+			continue
+		for e: InputEvent in InputMap.action_get_events(altra):
+			if _uguali(e, nuovo):
+				InputMap.action_erase_event(altra, e)
+				if vecchio != null:
+					InputMap.action_add_event(altra, vecchio)   # scambio
+	InputMap.action_add_event(azione, nuovo)
+	_salva_comandi()
+	return true
+
+
+func _uguali(a: InputEvent, b: InputEvent) -> bool:
+	if a is InputEventKey and b is InputEventKey:
+		return (a as InputEventKey).physical_keycode == (b as InputEventKey).physical_keycode
+	if a is InputEventJoypadButton and b is InputEventJoypadButton:
+		return (a as InputEventJoypadButton).button_index == (b as InputEventJoypadButton).button_index
+	return false
+
+
+func ripristina_comandi() -> void:
+	for azione: String in RIASSEGNABILI:
+		for e: InputEvent in InputMap.action_get_events(azione):
+			if e is InputEventKey or e is InputEventJoypadButton:
+				InputMap.action_erase_event(azione, e)
+		for e: InputEvent in _predefiniti.get(azione, []):
+			if e is InputEventKey or e is InputEventJoypadButton:
+				InputMap.action_add_event(azione, e)
+	Salvataggio.cancella(PERCORSO_COMANDI)
+
+
+func _salva_comandi() -> void:
+	var cfg := ConfigFile.new()
+	for azione: String in RIASSEGNABILI:
+		var tasti: Array = []
+		var pulsanti: Array = []
+		for e: InputEvent in InputMap.action_get_events(azione):
+			if e is InputEventKey:
+				tasti.append((e as InputEventKey).physical_keycode)
+			elif e is InputEventJoypadButton:
+				pulsanti.append((e as InputEventJoypadButton).button_index)
+		cfg.set_value("comandi", azione, {"tasti": tasti, "pulsanti": pulsanti})
+	Salvataggio.scrivi_cfg(cfg, PERCORSO_COMANDI)
+
+
+func _carica_comandi() -> void:
+	var cfg := ConfigFile.new()
+	if Salvataggio.leggi_cfg(cfg, PERCORSO_COMANDI) != OK:
+		return
+	for azione: String in RIASSEGNABILI:
+		var v: Variant = cfg.get_value("comandi", azione, null)
+		if not v is Dictionary:
+			continue
+		for e: InputEvent in InputMap.action_get_events(azione):
+			if e is InputEventKey or e is InputEventJoypadButton:
+				InputMap.action_erase_event(azione, e)
+		for k: Variant in (v as Dictionary).get("tasti", []):
+			var ek := InputEventKey.new()
+			ek.physical_keycode = int(k) as Key
+			ek.device = -1
+			InputMap.action_add_event(azione, ek)
+		for b: Variant in (v as Dictionary).get("pulsanti", []):
+			var eb := InputEventJoypadButton.new()
+			eb.button_index = int(b) as JoyButton
+			eb.device = -1
+			InputMap.action_add_event(azione, eb)

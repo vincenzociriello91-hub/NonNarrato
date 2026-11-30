@@ -161,6 +161,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# A ogni nuova ondata la partita si salva (Continua riparte da lì).
+	if Partita.attiva and Engine.get_process_frames() % 180 == 0:
+		for nome_traguardo: String in Traguardi.controlla():   # riga 45
+			hud.messaggio("Traguardo: %s" % nome_traguardo, 3.0)
 	if Partita.attiva and is_instance_valid(stanza) and stanza.ondata != _ultima_ondata:
 		_ultima_ondata = stanza.ondata
 		Partita.salva(self)

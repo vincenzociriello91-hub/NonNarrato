@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Tasti tuoi, traguardi, licenze
+
+- **Riassegna i comandi** (menu, scheda Gioco, "Tasti e pulsanti"), per tastiera e controller; "Tasti predefiniti"
+  rimette tutto com'era. La fiasca sul controller è passata a Back.
+- **Traguardi e statistiche** nella pagina "Mappa e diario", senza rete.
+- **Licenze e crediti** dentro il gioco.
+
 ## 0.1 — I comandi si imparano giocando
 
 - **Consigli brevi** in basso: muoversi, saltare, colpire, rotolare... Ognuno sparisce appena hai usato la mossa.

@@ -14,7 +14,7 @@ const LEZIONI := [
 	["rotola", "K per rotolare (si passa attraverso i colpi)", "B per rotolare (si passa attraverso i colpi)",
 			"Rotola per passare attraverso i colpi", "rotolate"],
 	["afferra", "E vicino a leve, forzieri e altari", "LB vicino a leve, forzieri e altari", "Afferra vicino a leve, forzieri e altari", ""],
-	["fiasca", "R per bere dalla fiasca", "Croce su per bere dalla fiasca", "Fiasca per bere", "fiasche_bevute"],
+	["fiasca", "R per bere dalla fiasca", "Back per bere dalla fiasca", "Fiasca per bere", "fiasche_bevute"],
 	["tira", "I per tirare", "RB per tirare", "Tira per tirare", "tiri"],
 ]
 

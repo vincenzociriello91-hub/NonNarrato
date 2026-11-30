@@ -152,7 +152,7 @@ func _costruisci() -> void:
 	var pagine := VBoxContainer.new()
 	pagine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scorri.add_child(pagine)
-	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto", "sogno"]:
+	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto", "sogno", "licenze"]:
 		var p := VBoxContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.add_theme_constant_override("separation", 8)
@@ -163,6 +163,7 @@ func _costruisci() -> void:
 	_costruisci_aspetto(sinistra, _pagine["aspetto"])
 	_tasto_aspetto = _pulsante(sinistra, "Aspetto e mosse", mostra_scheda.bind("aspetto"))
 	_pulsante(sinistra, "Mappa e diario", mostra_scheda.bind("sogno"))   # riga 43
+	_pulsante(sinistra, "Licenze e crediti", mostra_scheda.bind("licenze"))   # riga 45
 	_pulsante(sinistra, "Fai giocare il bot", func() -> void:
 		chiudi()
 		bot_richiesto.emit())
@@ -182,6 +183,7 @@ func _costruisci() -> void:
 	_costruisci_audio(_pagine["audio"])
 	_costruisci_accessibilita(_pagine["accessibilita"])
 	_costruisci_sogno(_pagine["sogno"])
+	_costruisci_licenze(_pagine["licenze"])
 	mostra_scheda("gioco")
 
 
@@ -199,6 +201,60 @@ func _costruisci_sogno(p: VBoxContainer) -> void:
 	_info["bestiario"] = _nota(p, "")
 	_sezione(p, "Diario del Non Narrato")
 	_info["diario"] = _nota(p, "")
+	_sezione(p, "Statistiche e traguardi")   # riga 45
+	_info["statistiche"] = _nota(p, "")
+	_info["traguardi"] = _nota(p, "")
+
+
+func _costruisci_licenze(p: VBoxContainer) -> void:
+	# Riga 45: le licenze dentro il gioco (quella di Godot va mostrata per forza) e i crediti dei pacchetti liberi.
+	_sezione(p, "Riconoscimenti")
+	var crediti: Array = Dialogo.testi().get("titoli_di_coda", [])
+	_nota(p, "\n".join(crediti))
+	_sezione(p, "Godot Engine (licenza MIT)")
+	_nota(p, Engine.get_license_text())
+	_sezione(p, "Componenti di terze parti di Godot")
+	var nomi: Array = []
+	for parte: Dictionary in Engine.get_copyright_info():
+		nomi.append(String(parte.get("name", "")))
+	_nota(p, ", ".join(nomi) + ".\nI testi completi delle loro licenze sono nel motore (Engine.get_license_info).")
+
+
+var _ascolto := ""
+var _tasti_comandi := {}
+
+
+func _sezione_tasti(p: VBoxContainer) -> void:
+	# Riga 45: ogni azione col suo tasto e il suo pulsante; toccandola si preme il tasto nuovo (o il pulsante).
+	_sezione(p, "Tasti e pulsanti")
+	for azione: String in Controlli.RIASSEGNABILI:
+		_tasti_comandi[azione] = _pulsante(p, "", _ascolta.bind(azione))
+	_pulsante(p, "Tasti predefiniti", func() -> void:
+		Controlli.ripristina_comandi()
+		_aggiorna_tasti())
+	_aggiorna_tasti()
+
+
+func _ascolta(azione: String) -> void:
+	_ascolto = azione
+	(_tasti_comandi[azione] as Button).text = "%s: premi il tasto o il pulsante nuovo…" % String(Controlli.NOMI_AZIONI[azione])
+
+
+func _aggiorna_tasti() -> void:
+	for azione: String in _tasti_comandi:
+		(_tasti_comandi[azione] as Button).text = "%s: %s · %s" % [String(Controlli.NOMI_AZIONI[azione]),
+				Controlli.tasto_di(azione, false), Controlli.tasto_di(azione, true)]
+
+
+func riassegna_in_ascolto(evento: InputEvent) -> bool:
+	if _ascolto == "" or not evento.is_pressed():
+		return false
+	if not (evento is InputEventKey or evento is InputEventJoypadButton):
+		return false
+	var fatto := Controlli.riassegna(_ascolto, evento)
+	_ascolto = ""
+	_aggiorna_tasti()
+	return fatto
 
 
 func testo_inventario() -> String:
@@ -256,6 +312,7 @@ func _costruisci_gioco(p: VBoxContainer) -> void:
 			"Quanto bisogna spingere la leva prima che il personaggio si muova.")
 	_interruttore(p, "Vibrazione", "controlli/vibrazione")
 	_cursore(p, "Forza della vibrazione", "controlli/forza_vibrazione", 0.2, 1.0, 0.1, "%d%%", false, 100.0)
+	_sezione_tasti(p)   # riga 45
 	_sezione(p, "Interfaccia")
 	_cursore(p, "Grandezza di vita e munizioni", "gioco/dimensione_hud", 0.7, 1.4, 0.05, "×%.2f", true)
 	_cursore(p, "Visibilità di vita e munizioni", "gioco/opacita_hud", 0.3, 1.0, 0.05, "%d%%", false, 100.0)
@@ -814,6 +871,9 @@ func chiudi() -> void:
 
 
 func _input(evento: InputEvent) -> void:
+	if aperto and riassegna_in_ascolto(evento):   # riga 45: il tasto nuovo di un'azione
+		get_viewport().set_input_as_handled()
+		return
 	# Con un controller o la tastiera: LB/RB (E/I) cambiano scheda.
 	if not aperto or evento.is_echo():
 		return
@@ -990,6 +1050,8 @@ func _testi_informativi() -> void:
 	pagine.reverse()
 	(_info["diario"] as Label).text = "\n".join(pagine) if not pagine.is_empty() else "Ancora nessuna pagina: il diario si scrive da solo, sogno dopo sogno."
 	(_info["inventario"] as Label).text = testo_inventario()   # riga 43
+	(_info["statistiche"] as Label).text = Traguardi.statistiche()   # riga 45
+	(_info["traguardi"] as Label).text = Traguardi.elenco_testo()
 	(_info["bestiario"] as Label).text = testo_bestiario()
 	var lette := Memoria.abitudini_lette()
 	(_info["abitudini"] as Label).text = "\n".join(lette) if not lette.is_empty() else "Ancora niente: i tuoi movimenti non hanno un'abitudine che spicca."

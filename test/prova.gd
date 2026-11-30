@@ -2259,6 +2259,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_rifugio()
 	await _prova_schermate()
 	await _prova_consigli()
+	await _prova_comandi_e_traguardi()
 	await _prova_percorso()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -7039,3 +7040,44 @@ func _prova_consigli() -> void:
 	c.imparate = imparate_vere
 	c.call("_salva")
 	await _fotogrammi(4)
+
+
+func _prova_comandi_e_traguardi() -> void:
+	# Riga 45a: un'azione si riassegna (tastiera e controller, scambio col tasto già usato), i predefiniti tornano; le
+	# licenze ci sono (Godot per forza); i traguardi si leggono da ciò che il gioco ricorda.
+	var salto_prima := Controlli.tasto_di("salta", false)
+	var k := InputEventKey.new()
+	k.physical_keycode = KEY_J   # J era di "attacca": si scambiano
+	k.pressed = true
+	var menu: Menu = _principale.menu
+	menu.call("_ascolta", "salta")
+	var preso := menu.riassegna_in_ascolto(k)
+	var scambio := Controlli.tasto_di("salta", false) == "J" and Controlli.tasto_di("attacca", false) == salto_prima
+	var b := InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_Y
+	b.pressed = true
+	Controlli.riassegna("fiasca", b)
+	var pulsante := Controlli.tasto_di("fiasca", true) == "Y" and Controlli.tasto_di("schiva", true) == "Back"
+	Controlli.ripristina_comandi()
+	var tornati := Controlli.tasto_di("salta", false) == salto_prima and Controlli.tasto_di("fiasca", true) == "Back"
+	var su_libero := true
+	for e: InputEvent in InputMap.action_get_events("fiasca"):
+		if e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == JOY_BUTTON_DPAD_UP:
+			su_libero = false
+	_verifica("comandi: si riassegnano (anche col controller, con lo scambio) e tornano ai predefiniti; la fiasca non è più sulla croce su",
+			preso and scambio and pulsante and tornati and su_libero, "scambio %s, pulsante %s, tornati %s" % [scambio, pulsante, tornati])
+	menu.apri()
+	menu.mostra_scheda("licenze")
+	await _fotogrammi(6)
+	await _scatta("licenze")
+	var licenze := menu.pagina_visibile("licenze") and Engine.get_license_text().contains("MIT") or Engine.get_license_text().contains("Permission is hereby granted")
+	menu.mostra_scheda("gioco")
+	menu.chiudi()
+	var memoria_vera := Memoria.stato()
+	Memoria.battuti_per_tipo = {"scheletro": 120}
+	var vale := Traguardi.vale("primo_sangue") and Traguardi.vale("cento_ossa") and not Traguardi.vale("il_nome")
+	var nessuno_in_prova := Traguardi.controlla().is_empty()   # nelle prove non si segnano
+	var stat := Traguardi.statistiche().contains("Nemici battuti: 120")
+	Memoria.ripristina_stato(memoria_vera)
+	_verifica("comandi: licenze e crediti nel gioco; traguardi dalla memoria (non segnati nelle prove) e statistiche",
+			licenze and vale and nessuno_in_prova and stat, Traguardi.statistiche())

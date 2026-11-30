@@ -1658,3 +1658,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   tocco, contatore del rapporto], `imparate` in `user://consigli.cfg`, `impara(id)`, `ricomincia()`, `attuale()`.
   Impostazione `gioco/consigli` (riaccesa = da capo). Col bot e nelle prove spenti (`attivo_in_prova` per la prova).
   Prova `_prova_consigli`.
+
+## Comandi riassegnabili, licenze, traguardi (0.1.107, riga 45a, fase 14.7)
+
+- `Controlli`: `RIASSEGNABILI`, `NOMI_AZIONI`, `NOMI_PULSANTI`, `tasto_di(azione, del_controller)`, `riassegna(azione,
+  evento)` (scambio col tasto già usato), `ripristina_comandi()`, `user://comandi.cfg`. Fiasca sul controller = Back
+  (debug solo F3). Menu: `_sezione_tasti` (Gioco), `riassegna_in_ascolto` in `_input`.
+- Menu, pagina "licenze" (tasto "Licenze e crediti"): crediti, `Engine.get_license_text()`, componenti di
+  `Engine.get_copyright_info()`.
+- `Traguardi` (`script/traguardi.gd`, statica, `user://traguardi.cfg`): `ELENCO`, `vale(id)` (da Memoria e Crescita),
+  `controlla()` (Principale ogni 180 fotogrammi; col bot e nelle prove niente), `statistiche()`, `elenco_testo()`.
+  Prova `_prova_comandi_e_traguardi`.
