@@ -745,8 +745,8 @@ func _physics_process(delta: float) -> void:
 			Stato.MORTO:
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 				if tipo in ACQUATICI:   # morto, sale piano a galla e resta lì
-					velocity.y = move_toward(velocity.y, -16.0, 60.0 * delta)
-				if _t_stato >= 2.6:
+					velocity.y = move_toward(velocity.y, -42.0, 80.0 * delta)
+				if _t_stato >= (6.0 if tipo in ACQUATICI else 2.6):   # il pesce morto fa in tempo a salire a galla
 					sprite.modulate.a = maxf(0.0, sprite.modulate.a - delta * 1.6)
 					if sprite.modulate.a <= 0.0:
 						queue_free()

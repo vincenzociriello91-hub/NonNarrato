@@ -4467,13 +4467,17 @@ func _prova_creature(g: Giocatore) -> void:
 	await _fotogrammi(90)
 	var calmo: bool = not pesce.call("assalto_imminente")
 	pesce.subisci(10, pesce.global_position + Vector2(-20, 0), 0.0, "tiro")
-	for i in 400:
+	var y_morto := pesce.global_position.y
+	for i in 320:
 		await _fotogrammi(1)
+		if not is_instance_valid(pesce):
+			break
+		y_morto = pesce.global_position.y
 		if not vasca.has_point(pesce.global_position):
 			fuori += 1
 	_verifica("creature: il pesce lascia stare chi è a riva, non esce mai dall'acqua, morto sale a galla", calmo and fuori == 0
-			and pesce.global_position.y < vasca.position.y + 20.0, "calmo %s, fotogrammi fuori %d, y morto %.0f (superficie %.0f)" % [calmo, fuori,
-			pesce.global_position.y if is_instance_valid(pesce) else -1.0, vasca.position.y])
+			and y_morto < vasca.position.y + 20.0, "calmo %s, fotogrammi fuori %d, y morto %.0f (superficie %.0f)" % [calmo, fuori,
+			y_morto, vasca.position.y])
 	if is_instance_valid(pesce):
 		pesce.queue_free()
 	# Medusa: va alla deriva, punge chi la tocca e poi riposa; non è un corpo solido.
