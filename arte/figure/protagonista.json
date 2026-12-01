@@ -74,7 +74,7 @@
 		},
 		{
 			"nome": "attacco2",
-			"clip": "Sword_Regular_B",
+			"clip": "Sword_Regular_C",
 			"frame": 9,
 			"fps": 24
 		},
@@ -280,6 +280,9 @@
 				},
 				"attacco2": {
 					"clip": "Shield_OneShot"
+				},
+				"tiro_dardo": {
+					"clip": "KK_Throw"
 				}
 			}
 		},

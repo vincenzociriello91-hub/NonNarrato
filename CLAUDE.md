@@ -1775,3 +1775,20 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (`Bot.MORTI_PER_INVINCIBILE` 4, `META_SENZA_ONDATE` 0,35): da lì in `_decidi` combatti, caccia e aspetta valgono ×4
   e il resto ×0,25 finché il sogno non è completato (con 8 morti e senza la spinta arrivava all'ultima ondata ma non
   batteva la Penitenza nei 1500 s).
+
+## Armi dalla parte giusta (0.1.109, riga 49, issue #25)
+
+- Causa: le clip pronte a mani vuote (UAL e Mesh2Motion: camminata, corsa, nuoto, salto, attese, colpi ricevuti) hanno il
+  polso girato come per una mano libera, quindi l'arma in mano finiva indietro, di lato o a terra.
+- `crea_manichino.gd`, `_impugna(a, sk, osso)`: per ogni clip con `_clip_a_mani_vuote` (non `KK_` e senza le parole di
+  `CLIP_ARMATE`) corregge `hand_r` e `hand_l` (la sinistra non nelle clip con "Shield") `PASSI_IMPUGNA` (120) volte al
+  secondo, perché la lama (`LAMA_RIPOSO` +Z, uguale nelle due mani) resti nel cono di `lama_ammessa`: avanti almeno
+  `LAMA_AVANTI_MIN`, giù al massimo `LAMA_GIU_MAX`, su al massimo `LAMA_SU_MAX`, di lato al massimo `LAMA_LATO_MAX`.
+  Correggere solo sulle chiavi della mano non bastava: fra due chiavi le braccia si muovono e la lama girava.
+- Prova `_prova_lama_avanti` (in `_prova_quaternius`): misura la spada vera (`Cavaliere__1H_Sword` e `_Offhand`, punta e
+  manico dal modello) sullo scheletro in posa, con la posa dell'osso calcolata a mano (`_posa_globale`: fuori dall'albero
+  lo scheletro non si aggiorna e `get_bone_global_pose` resta a riposo). Provata col manichino di prima: fallisce.
+- Clip cambiate: attacco2 a una mano `Sword_Regular_C` (B finiva con la lama dietro la schiena), tiro con lo scudo
+  `KK_Throw` (con OverhandThrow lo scudo andava dietro la schiena), Balestriere che cammina `M2M_Pistol Walk`, Boia colpito
+  `Hit_Chest` come gli altri (Hit_Knockback era una caduta intera). Tempi uguali.
+- `foglio_armi.gd`: `--voci=arma:spada_viandante,mano_sinistra:scudo_tondo` (posto:oggetto separati da virgole).

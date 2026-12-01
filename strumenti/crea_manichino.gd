@@ -745,7 +745,9 @@ func _avvia() -> void:
 	# fatti col manichino: in quelle clip la lama resta rivolta in avanti (mai indietro, mai a picco verso terra).
 	for clip: String in libreria.get_animation_list():
 		if _clip_a_mani_vuote(clip):
-			_impugna(libreria.get_animation(clip), scheletro)
+			_impugna(libreria.get_animation(clip), scheletro, "hand_r")
+			if not "Shield" in clip:   # la mano dello scudo ha le sue pose: si raddrizza solo l'arma della mano sinistra
+				_impugna(libreria.get_animation(clip), scheletro, "hand_l")
 	lettore.add_animation_library("", libreria)
 	if m2m != null:
 		m2m.free()
@@ -1106,6 +1108,8 @@ const CLIP_ARMATE := ["Sword", "Spell", "Pistol", "Shoot", "Throw", "Melee", "Pu
 		"Lay", "Kneel", "Interact", "Push", "Climb", "Ledge"]
 const LAMA_AVANTI_MIN := 0.6    # quanto la lama deve puntare in avanti (+Z del modello) nelle clip a mani vuote
 const LAMA_GIU_MAX := 0.3       # quanto al massimo può scendere verso terra
+const LAMA_SU_MAX := 0.5        # quanto al massimo può salire: correndo, più dritta passava sulla faccia (asce, spadone)
+const LAMA_LATO_MAX := 0.45     # quanto al massimo può andare di lato (+X/-X): di tre quarti sembrava girata indietro
 
 
 static func _clip_a_mani_vuote(clip: String) -> bool:
@@ -1118,9 +1122,9 @@ static func _clip_a_mani_vuote(clip: String) -> bool:
 	return true
 
 
-static func verso_lama(sk: Skeleton3D, g_mano: Transform3D) -> Vector3:
-	# Verso della lama impugnata nella mano destra, nello spazio del modello (a riposo è LAMA_RIPOSO).
-	var mano := sk.find_bone("hand_r")
+static func verso_lama(sk: Skeleton3D, g_mano: Transform3D, osso := "hand_r") -> Vector3:
+	# Verso della lama impugnata nella mano (destra o sinistra), nello spazio del modello (a riposo è LAMA_RIPOSO in tutte e due).
+	var mano := sk.find_bone(osso)
 	var locale := sk.get_bone_global_rest(mano).basis.orthonormalized().inverse() * LAMA_RIPOSO
 	return (g_mano.basis.orthonormalized() * locale).normalized()
 
@@ -1129,7 +1133,7 @@ static func lama_ammessa(b: Vector3) -> Vector3:
 	# La direzione più vicina a b che punta abbastanza in avanti (non di lato, non indietro) e non troppo in giù: si
 	# avvicina b al davanti (+Z, appena alzato) solo quanto basta.
 	var avanti := Vector3(0, 0.2, 1).normalized()
-	var ok := func(v: Vector3) -> bool: return v.z >= LAMA_AVANTI_MIN and v.y >= -LAMA_GIU_MAX
+	var ok := func(v: Vector3) -> bool: return v.z >= LAMA_AVANTI_MIN and v.y >= -LAMA_GIU_MAX and v.y <= LAMA_SU_MAX and absf(v.x) <= LAMA_LATO_MAX
 	if ok.call(b):
 		return b
 	var basso := 0.0
@@ -1144,12 +1148,12 @@ static func lama_ammessa(b: Vector3) -> Vector3:
 
 
 const PASSI_IMPUGNA := 120.0   # campioni al secondo del polso corretto (a 30 nei colpi ricevuti la lama girava fra due chiavi)
-func _impugna(a: Animation, sk: Skeleton3D) -> void:
+func _impugna(a: Animation, sk: Skeleton3D, osso: String) -> void:
 	# Il polso si corregge PASSI_IMPUGNA volte al secondo (più gli istanti delle chiavi), non solo sulle chiavi della mano: fra due chiavi
 	# della mano le braccia si muovono lo stesso e la lama girava (Hit_Knockback); le clip senza traccia della mano la ricevono.
 	var prefisso := "Rig/Skeleton3D:"
-	var tr := a.find_track(NodePath(prefisso + "hand_r"), Animation.TYPE_ROTATION_3D)
-	var mano := sk.find_bone("hand_r")
+	var tr := a.find_track(NodePath(prefisso + osso), Animation.TYPE_ROTATION_3D)
+	var mano := sk.find_bone(osso)
 	var padre := sk.get_bone_parent(mano)
 	var ordine := _ordine(sk)
 	var tempi := {}
@@ -1166,7 +1170,7 @@ func _impugna(a: Animation, sk: Skeleton3D) -> void:
 		var lp := _locali(a, sk, prefisso, t)
 		var g: Array = _globali(sk, lp[0], lp[1], ordine)
 		var g_mano: Transform3D = g[mano]
-		var b := verso_lama(sk, g_mano)
+		var b := verso_lama(sk, g_mano, osso)
 		var d := lama_ammessa(b)
 		var base := g_mano.basis.orthonormalized()
 		if b.dot(d) <= 0.9999:
@@ -1178,7 +1182,7 @@ func _impugna(a: Animation, sk: Skeleton3D) -> void:
 		return
 	if tr < 0:
 		tr = a.add_track(Animation.TYPE_ROTATION_3D)
-		a.track_set_path(tr, NodePath(prefisso + "hand_r"))
+		a.track_set_path(tr, NodePath(prefisso + osso))
 	while a.track_get_key_count(tr) > 0:
 		a.track_remove_key(tr, 0)
 	for c: Array in nuove:

@@ -4,7 +4,13 @@
 
 - **Armi impugnate bene**: camminando, correndo, nuotando, saltando, rotolando o da fermi la lama punta sempre in avanti.
   Prima, in alcune animazioni, il polso girava e spada, ascia o bastone finivano rivolti all'indietro o verso terra. Vale
-  per il personaggio e per tutti i nemici armati (Sepolto, Eremita, Balestriere, Boia, ghoul, gigante, Penitenza, Custode).
+  per il personaggio e per tutti i nemici armati (Sepolto, Eremita, Balestriere, Boia, ghoul, gigante, Penitenza, Custode),
+  e anche per l'arma nella mano sinistra.
+- **Secondo colpo nuovo**: con le armi a una mano il secondo colpo è un affondo in avanti (prima era un fendente in giro che
+  finiva con la lama dietro la schiena). Tempi del colpo uguali a prima.
+- **Tiro con lo scudo**: tirando, lo scudo resta davanti invece di finire dietro la schiena.
+- **Balestriere**: cammina con la balestra alzata, non più a penzoloni fra le gambe. **Boia**: quando lo colpisci barcolla,
+  non cade più all'indietro.
 
 ## 0.1 — Un occhio nel buio
 
