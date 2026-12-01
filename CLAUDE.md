@@ -1853,3 +1853,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Foto nel formato del Pixel: dalla riga 54 a 1496×672 la finestra ha 672 righe e il gioco sceglie densità 1 (come un
   720p). Per vedere il gioco come sul Pixel: schermo virtuale `Xvfb :77 -screen 0 3008x1440x24` e `--resolution 2992x1344`
   (Odin: `--resolution 1920x1080`).
+- Revisione della riga 54: telecamera più bassa con poche righe visibili (`Giocatore.CAMERA_ALTA` -40 con 336 righe,
+  `CAMERA_ALTA_POCHE_RIGHE` -12 con 270), scintille di torce e bracieri a metà grandezza, tasti a schermo trasparenti
+  anche sopra spalle e arma di chi gioca e ai lati di nemici e interagibili (`Hud._scopri_sotto_i_tasti`). Restano
+  (minori): pipistrello grande ad ali aperte, una riga del ×2 alta 1 px sul Pixel, giunture del pavimento nel pozzo.

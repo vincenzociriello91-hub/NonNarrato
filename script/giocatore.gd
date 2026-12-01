@@ -138,6 +138,8 @@ var munizioni := MUNIZIONI_INIZIALI.duplicate()
 var sprite: SpriteAnimato
 var ombra: Ombra                 # ombra corta sul pavimento (macchia e sagome)
 var camera: Camera2D
+const CAMERA_ALTA := -40.0              # centro della vista sopra i piedi, con 336 righe visibili o più
+const CAMERA_ALTA_POCHE_RIGHE := -12.0  # con 270 righe (Odin dalla riga 54)
 var regia: Regia                 # telecamera da regista: zoom sui colpi, rallentatore, campo largo
 
 var _t_stato := 0.0
@@ -347,6 +349,10 @@ func _process(delta: float) -> void:
 	else:
 		camera.offset = Vector2.ZERO
 	camera.offset += regia.spostamento   # la regia sposta la vista (primo piano): si somma alla scossa
+	# Riga 54 (scala ×2): con meno righe visibili (Odin 270 invece di 336) la vista scende verso i piedi, così il piano di
+	# sotto resta in vista (revisione: un Sepolto 4 m più giù era tagliato dal bordo).
+	var righe := get_viewport().get_visible_rect().size.y
+	camera.position.y = lerpf(CAMERA_ALTA_POCHE_RIGHE, CAMERA_ALTA, clampf((righe - 270.0) / (336.0 - 270.0), 0.0, 1.0))
 
 
 func _physics_process(delta: float) -> void:

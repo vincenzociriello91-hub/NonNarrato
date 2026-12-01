@@ -947,18 +947,22 @@ func _scopri_sotto_i_tasti() -> void:
 		# Solo nemici in piedi: quelli stesi a terra (morti o non ancora risvegliati) non fanno sbiadire i tasti.
 		if e != null and e.stato not in [Nemico.Stato.MORTO, Nemico.Stato.DORME] and e.is_visible_in_tree():
 			sotto.append(principale.schermo_da_mondo(e.centro()))
+			for lato: float in [-12.0, 12.0]:   # riga 54
+				sotto.append(principale.schermo_da_mondo(e.centro() + Vector2(lato, 0)))
 			if float(Nemico.TESTA.get(e.tipo, 0.0)) > 60.0:
 				# I nemici alti (il gigante): anche testa e piedi, non solo il centro (revisione 0.1.70).
 				sotto.append(principale.schermo_da_mondo(e.global_position + Vector2(0, -float(Nemico.TESTA[e.tipo]))))
 				sotto.append(principale.schermo_da_mondo(e.global_position + Vector2(0, -6)))
 	if is_instance_valid(_stanza.giocatore):
 		for alto: float in [-4.0, -24.0, -44.0]:   # piedi, centro e testa (revisione 0.1.73: "Schiva" e "Salto" restavano pieni)
-			sotto.append(principale.schermo_da_mondo(_stanza.giocatore.global_position + Vector2(0, alto)))
+			for lato: float in [-12.0, 0.0, 12.0]:   # riga 54: anche spalle e arma (con la scala ×2 il corpo è più largo sullo schermo)
+				sotto.append(principale.schermo_da_mondo(_stanza.giocatore.global_position + Vector2(lato, alto)))
 	# Anche forzieri, bracieri e leve ancora da usare (revisione 0.1.56: «Colpo» copriva il forziere del salone).
 	for n: Node in get_tree().get_nodes_in_group("interagibili"):
 		var o := n as Node2D
 		if o != null and o.is_visible_in_tree() and o.has_method("puo_interagire") and o.call("puo_interagire"):
-			sotto.append(principale.schermo_da_mondo(o.global_position + Vector2(0, -12)))
+			for lato: float in [-12.0, 0.0, 12.0]:
+				sotto.append(principale.schermo_da_mondo(o.global_position + Vector2(lato, -12)))
 	for gruppo: String in ["casse", "rompibili", "porte"]:   # revisioni 0.1.56 e 0.1.58: cassa, barile e grate sotto i tasti
 		for n: Node in get_tree().get_nodes_in_group(gruppo):
 			var o := n as Node2D

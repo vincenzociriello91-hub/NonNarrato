@@ -63,8 +63,8 @@ class Braciere extends Area2D:
 		_fuoco.gravity = Vector2(0, -40)
 		_fuoco.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 		_fuoco.emission_sphere_radius = 6.0
-		_fuoco.scale_amount_min = 2.0
-		_fuoco.scale_amount_max = 4.6
+		_fuoco.scale_amount_min = 1.0   # riga 54: metà grandezza (quadrettoni con la scala ×2)
+		_fuoco.scale_amount_max = 2.3
 		var sfuma := Gradient.new()
 		sfuma.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
 		sfuma.colors = PackedColorArray([Color(1, 1, 1, 1), colore, Color(colore.r * 0.4, colore.g * 0.4, colore.b * 0.4, 0.0)])
