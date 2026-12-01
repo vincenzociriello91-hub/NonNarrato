@@ -1252,6 +1252,8 @@ func _arredo(foglio: String, dove: Vector2, maschera: int = Effetti.L_DAVANTI, z
 	if z == 1000:
 		z = Z_ARREDI.get(foglio, -22)
 	var s := _sprite(foglio, dove, maschera, z)
+	if str(foglio).begins_with("ossa"):
+		s.add_to_group("ossa")   # riga 58: il ghoul che non ti ha visto ci si ferma a mangiare
 	if str(foglio).begins_with("rampicante"):
 		# Capovolta: folta sotto il bordo e sfrangiata in basso, come l'edera che pende (revisione 0.1.48: larga in
 		# basso e piatta sembrava un cespuglio). La cella è ritagliata sul disegno: l'aggancio non cambia.
