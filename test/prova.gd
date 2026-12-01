@@ -6605,7 +6605,7 @@ func _prova_sogno() -> void:
 	Crescita.ripristina_stato(vera)
 	Crescita.salva()
 	_verifica("sogno: meteo diversi fra i sogni (sereno nelle prove), il Dormiente si agita col tempo, le statistiche e il diario",
-			vari and sereno_in_prova and ag and testo.contains("Ti ha preso: il Sepolto") and resta, "meteo %s, testo %s" % [meteo.keys(), testo])
+			vari and sereno_in_prova and ag and testo.contains("Caduto per mano di: il Sepolto") and resta, "meteo %s, testo %s" % [meteo.keys(), testo])
 
 
 func _prova_dialoghi(g: Giocatore) -> void:
@@ -7799,7 +7799,7 @@ func _prova_schermate() -> void:
 	var inv := menu.testo_inventario()
 	var best := menu.testo_bestiario()
 	var ok := menu.pagina_visibile("sogno") and inv.contains("Dente di lupo") and inv.contains("Sigilli: 1") \
-			and best.contains("Sepolto") and best.contains("battuti 12") and best.contains("Osso Lento") and best.contains("occhio")
+			and best.contains("Sepolto") and best.contains("battuti: 12") and best.contains("Osso Lento") and best.contains("occhio")
 	menu.mostra_scheda("gioco")
 	menu.chiudi()
 	_verifica("schermate: la pagina Mappa e diario ha mappa, inventario, bestiario (nemesi e ferite) e diario", ok, inv + " | " + best)

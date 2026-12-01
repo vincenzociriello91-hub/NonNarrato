@@ -541,9 +541,9 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 52. [x] Scritte dei nemici corte (issue #25 punto 4): una riga breve (nome della nemesi, frase corta, cosa ha imparato in
     poche parole) quando vinci o perdi; i dettagli nel diario, nel bestiario e nel riepilogo del sogno; niente si toglie
     ai nemici; più testo per storia e narrativa (dialoghi, incisioni, introduzione, diario).
-    Fatta nella 0.1.111: `Memoria.incontro` = una riga (nome, frase di al massimo 50 lettere, `imparato_breve`), "cade.
+    Fatta nella 0.1.112: `Memoria.incontro` = una riga (nome, frase di al massimo 36 lettere, `imparato_breve`), "cade.
     Tornerà." e "Vendetta: tornerà come..." brevi, `dettagli_nemesi` nel bestiario, nel diario (`_al_diario`) e nel
-    riepilogo del sogno; bottino dei boss su una riga; 12 sussurri del Dormiente a ogni sogno nuovo (`dati/testi.json`).
+    riepilogo del sogno; bottino dei boss su una riga; 30 sussurri del Dormiente a ogni sogno nuovo (`dati/testi.json`).
 53. [ ] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
     materiale, effetto, shader, sfondo, menu e HUD ricontrollato e, se serve, rifatto per Forward+; foto di tutte le zone
     e partita completa del bot dopo il passaggio. I numeri del Pixel restano nei rapporti ma non frenano niente.

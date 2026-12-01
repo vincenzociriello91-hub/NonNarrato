@@ -1825,7 +1825,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `_torna_alla_mischia()` (nemico entro 80 px in `_combatti_contro`) riprende l'arma da mischia se in mano c'è una di
   `DEBOLI_DA_VICINO`. Prova `_prova_tiri_con_arma`.
 
-## Scritte dei nemici corte (0.1.111, riga 52, issue #25)
+## Scritte dei nemici corte (0.1.112, riga 52, issue #25)
 
 - `Memoria.incontro(rec)` = "Nome: «frase» — imparato" su una riga (senza titolo; `IMPARATO_BREVE`, `imparato_breve(rec)`:
   la capacità più nuova, altrimenti la lezione). `FRASI`: cinque per tipo e per esito, al massimo 36 lettere, in prima
