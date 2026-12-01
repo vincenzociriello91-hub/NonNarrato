@@ -17,11 +17,12 @@ const PROFILI := {
 	# I corpi hanno ombre corte e sfumate (Ombra): "ombre_corpi" = quante luci danno la sagoma (0 = solo la macchia).
 	# "figure" (0.1.37): personaggi e nemici in doppia definizione, con il mondo disegnato al doppio (vedi densita_figure).
 	# "campo_largo" (0.1.43): la telecamera da regista allarga l'inquadratura nei saloni alti (solo con le figure doppie).
-	"bassa": {"luci_con_ombra": 0, "ombre_corpi": 0, "ombre_morbide": false, "luci_doppie": false, "particelle": 0.4, "nebbia": false, "figura_normali": false, "bagliore": 0, "raggi": false, "toni": false, "figure": true, "campo_largo": false, "riflessi": false, "sfondo_3d": false, "stanze_vicine": 1},
-	"media": {"luci_con_ombra": 1, "ombre_corpi": 1, "ombre_morbide": false, "luci_doppie": true, "particelle": 0.7, "nebbia": true, "figura_normali": true, "bagliore": 1, "raggi": true, "toni": true, "figure": true, "campo_largo": false, "riflessi": true, "sfondo_3d": false, "stanze_vicine": 1},
-	"alta": {"luci_con_ombra": 1, "ombre_corpi": 2, "ombre_morbide": true, "luci_doppie": true, "particelle": 1.0, "nebbia": true, "figura_normali": true, "bagliore": 1, "raggi": true, "toni": true, "figure": true, "campo_largo": true, "riflessi": true, "sfondo_3d": true, "stanze_vicine": 1},
+	# "hdr" (riga 56c): con Forward+ il mondo si disegna in HDR (luci oltre il bianco) col bagliore del motore.
+	"bassa": {"luci_con_ombra": 0, "ombre_corpi": 0, "ombre_morbide": false, "luci_doppie": false, "particelle": 0.4, "nebbia": false, "figura_normali": false, "bagliore": 0, "raggi": false, "toni": false, "figure": true, "campo_largo": false, "riflessi": false, "sfondo_3d": false, "hdr": false, "stanze_vicine": 1},
+	"media": {"luci_con_ombra": 1, "ombre_corpi": 1, "ombre_morbide": false, "luci_doppie": true, "particelle": 0.7, "nebbia": true, "figura_normali": true, "bagliore": 1, "raggi": true, "toni": true, "figure": true, "campo_largo": false, "riflessi": true, "sfondo_3d": false, "hdr": false, "stanze_vicine": 1},
+	"alta": {"luci_con_ombra": 1, "ombre_corpi": 2, "ombre_morbide": true, "luci_doppie": true, "particelle": 1.0, "nebbia": true, "figura_normali": true, "bagliore": 1, "raggi": true, "toni": true, "figure": true, "campo_largo": true, "riflessi": true, "sfondo_3d": true, "hdr": true, "stanze_vicine": 1},
 	# Ultra (0.1.36): solo per i telefoni più potenti del Pixel 8 Pro (il più debole su cui tutto deve girare bene in "alta").
-	"ultra": {"luci_con_ombra": 1, "ombre_corpi": 2, "ombre_morbide": true, "luci_doppie": true, "particelle": 1.4, "nebbia": true, "figura_normali": true, "bagliore": 2, "raggi": true, "toni": true, "figure": true, "campo_largo": true, "riflessi": true, "sfondo_3d": true, "stanze_vicine": 2},
+	"ultra": {"luci_con_ombra": 1, "ombre_corpi": 2, "ombre_morbide": true, "luci_doppie": true, "particelle": 1.4, "nebbia": true, "figura_normali": true, "bagliore": 2, "raggi": true, "toni": true, "figure": true, "campo_largo": true, "riflessi": true, "sfondo_3d": true, "hdr": true, "stanze_vicine": 2},
 }
 # Grafica da "ultra": più potente di quella del Pixel 8 Pro (Mali-G715), con molta memoria.
 const GPU_ULTRA: Array[String] = ["adreno (tm) 75", "adreno 75", "adreno (tm) 8", "adreno 8", "immortalis-g72", "immortalis-g92", "immortalis-g93"]
@@ -357,6 +358,7 @@ func applica() -> void:
 		"raggi": int(Impostazioni.leggi("grafica/raggi")),
 		"riflessi": int(Impostazioni.leggi("grafica/riflessi")),
 		"sfondo_3d": int(Impostazioni.leggi("grafica/sfondo_3d")),
+		"hdr": int(Impostazioni.leggi("grafica/hdr")),
 		"toni": int(Impostazioni.leggi("grafica/toni")),
 		"figure": int(Impostazioni.leggi("grafica/figure")),
 	}
@@ -379,6 +381,7 @@ func applica() -> void:
 		profilo["raggi"] = bool(profilo["raggi"]) and riduzione_caldo < 2
 		profilo["riflessi"] = bool(profilo.get("riflessi", true)) and riduzione_caldo < 2
 		profilo["sfondo_3d"] = false   # riga 56b: la scena 3D lontana costa: col caldo tornano gli strati 2D
+		profilo["hdr"] = false   # riga 56c: la luce HDR e il bagliore del motore costano: col caldo torna il bagliore a mano
 		profilo["figure"] = false   # il mondo al doppio costa: col caldo si torna alla definizione normale
 		profilo["campo_largo"] = false   # e la telecamera larga con lui (vedi Regia)
 	profilo["palette"] = Impostazioni.leggi("grafica/palette")

@@ -4354,7 +4354,7 @@ func _medusa(g: Giocatore, delta: float) -> void:
 			velocity += via.normalized() * 70.0
 	if _t_riposo <= 0.0 and _t_assalto <= 0.0 and vicino:
 		_t_assalto = AVVISO_MEDUSA
-		_lume.color = COLORE_PUNTURA
+		Effetti.colora_luce(_lume, COLORE_PUNTURA)
 	if _t_assalto > 0.0:
 		_t_assalto -= delta
 		_lume.energy = LUCE_MEDUSA + 1.6 * (1.0 - _t_assalto / AVVISO_MEDUSA)
@@ -4374,7 +4374,7 @@ func _medusa(g: Giocatore, delta: float) -> void:
 				g.applica_stato("rallentato", 2.5)   # riga 31: il veleno della medusa
 			var tw := create_tween().set_parallel()
 			tw.tween_property(_lume, "energy", LUCE_MEDUSA, 0.6)
-			tw.tween_property(_lume, "color", Color(0.6, 0.68, 0.8), 0.6)
+			tw.tween_method(func(k: float) -> void: Effetti.colora_luce(_lume, COLORE_PUNTURA.lerp(Color(0.6, 0.68, 0.8), k)), 0.0, 1.0, 0.6)
 			tw.tween_property(sprite, "self_modulate", TINTA_ACQUATICI, 0.6)
 	if not sprite.in_corso or sprite.animazione != "punge":
 		if sprite.animazione != "nuota":

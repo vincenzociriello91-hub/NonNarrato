@@ -20,8 +20,11 @@ const L_DAVANTI := 2
 static var _contorni := {}
 static var _muro: ShaderMaterial
 static var _luce: GradientTexture2D
-static var _luminoso: CanvasItemMaterial
-static var _piatto: CanvasItemMaterial
+static var _luminoso: ShaderMaterial
+static var hdr := false   # riga 56c: il mondo è disegnato in HDR (Principale._applica_hdr): luci e somme in lineare
+static var _luci_hdr := {}   # energia (a passi di 0,1) -> texture della luce per l'HDR
+static var _piatto: ShaderMaterial
+static var _velo: ShaderMaterial
 static var _sfuma: Gradient
 static var fattore_regia := 1.0   # rallentatore della telecamera da regista (vedi Regia.rallenta): 1 = nessuno
 
@@ -118,20 +121,64 @@ static func su_scheda_video(cpu: CPUParticles2D) -> GPUParticles2D:
 	return g
 
 
-static func materiale_luminoso() -> CanvasItemMaterial:
-	# Per ciò che brilla al buio (fiamme, scintille, magie): non risente dell'oscurità.
+static func materiale_luminoso() -> ShaderMaterial:
+	# Per ciò che brilla al buio (fiamme, scintille, magie): non risente dell'oscurità, si somma a ciò che c'è sotto.
+	# Riga 56c: senza HDR fa esattamente quello che faceva il CanvasItemMaterial di prima (senza luci, additivo); col
+	# mondo in HDR imposta_hdr gli mette LUMINOSO_HDR (somma come prima, vedi shader/somma_hdr.gdshaderinc).
 	if _luminoso == null:
-		_luminoso = CanvasItemMaterial.new()
-		_luminoso.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		_luminoso.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_luminoso = ShaderMaterial.new()
+		_luminoso.shader = _shader_luminoso(hdr)
 	return _luminoso
 
 
-static func materiale_piatto() -> CanvasItemMaterial:
+static var _luminoso_ldr: Shader
+static var _luminoso_hdr: Shader
+
+
+static func _shader_luminoso(in_hdr: bool) -> Shader:
+	if _luminoso_ldr == null:
+		_luminoso_ldr = Shader.new()
+		_luminoso_ldr.code = "shader_type canvas_item;\nrender_mode unshaded, blend_add;\n"
+		_luminoso_hdr = Shader.new()
+		_luminoso_hdr.code = """shader_type canvas_item;
+render_mode unshaded, blend_add;
+#include "res://shader/somma_hdr.gdshaderinc"
+// Il cuore pieno (alfa quasi 1: scintille, fiammelle, magie) va un po' oltre: è lì che il motore accende il bagliore.
+void fragment() {
+	COLOR = vec4(somma_come_prima(COLOR.rgb, COLOR.a, SCREEN_UV) * (1.0 + 0.5 * pow(COLOR.a, 4.0)), 1.0);
+}
+"""
+	return _luminoso_hdr if in_hdr else _luminoso_ldr
+
+
+static func materiale_piatto() -> ShaderMaterial:
+	# Senza luci (colori già quelli dello schermo). Riga 56c: senza HDR come il CanvasItemMaterial di prima; in HDR
+	# l'alfa è corretta perché i veli mezzo trasparenti (sagome in primo piano) coprano come prima.
 	if _piatto == null:
-		_piatto = CanvasItemMaterial.new()
-		_piatto.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_piatto = ShaderMaterial.new()
+		_piatto.shader = Shader.new()
+		_piatto.shader.code = """shader_type canvas_item;
+render_mode unshaded;
+#include "res://shader/alfa_hdr.gdshaderinc"
+void fragment() {
+	COLOR.a = alfa_come_prima(COLOR.rgb, COLOR.a);
+}
+"""
 	return _piatto
+
+
+static func materiale_velo() -> ShaderMaterial:
+	# Riga 56c: come materiale_piatto ma sotto le luci (bordi e ombre disegnati dei blocchi: Rettangoli).
+	if _velo == null:
+		_velo = ShaderMaterial.new()
+		_velo.shader = Shader.new()
+		_velo.shader.code = """shader_type canvas_item;
+#include "res://shader/alfa_hdr.gdshaderinc"
+void fragment() {
+	COLOR.a = alfa_come_prima(COLOR.rgb, COLOR.a);
+}
+"""
+	return _velo
 
 
 static func sfumatura() -> Gradient:
@@ -267,8 +314,11 @@ uniform float lunghezza = 56.0;   // 0 = niente ombre
 uniform float morbidezza = 4.0;   // più basso = bordo più sfumato
 uniform float forza = 0.85;
 uniform int passi = 10;
+global uniform float hdr_2d;
+const vec3 PENOMBRA = vec3(0.27, 0.27, 0.4);   // come Effetti.PENOMBRA
 void light() {
 	float cNdotL = max(0.0, dot(NORMAL, LIGHT_DIRECTION));
+	float parte = cNdotL;   // quanto della luce arriva qui (rilievo e ombra), per l'HDR
 	vec4 luce = vec4(LIGHT_COLOR.rgb * COLOR.rgb * LIGHT_ENERGY * cNdotL, LIGHT_COLOR.a);   // la luce di serie
 	if (lunghezza > 0.0 && !LIGHT_IS_DIRECTIONAL) {
 		vec2 uv_px = SCREEN_UV / FRAGCOORD.xy;
@@ -292,6 +342,16 @@ void light() {
 			t += max(h, 2.0);
 		}
 		luce.rgb *= 1.0 - ombra * forza;
+		parte *= 1.0 - ombra * forza;
+	}
+	if (hdr_2d > 0.5) {
+		// Riga 56c: in HDR la luce arriva già convertita (aumento in lineare a luce piena). Rilievo e ombra tolgono
+		// una parte della luce: si toglie in valori di schermo, come prima, non in lineare (altrimenti le parti in
+		// ombra e di sbieco restavano troppo chiare).
+		vec3 piena = LIGHT_COLOR.rgb * LIGHT_ENERGY;
+		vec3 a = pow(PENOMBRA, vec3(2.2));
+		vec3 y = pow(piena + a, vec3(1.0 / 2.2)) - PENOMBRA;
+		luce.rgb = (pow(PENOMBRA + y * parte, vec3(2.2)) - a) * COLOR.rgb;
 	}
 	LIGHT = luce;
 }
@@ -390,10 +450,175 @@ static func lampo(sprite: CanvasItem, durata: float = 0.08) -> void:
 
 static func luce(colore: Color, raggio: float, energia: float, altezza: float = 40.0) -> PointLight2D:
 	var l := PointLight2D.new()
-	l.texture = texture_luce()
 	l.texture_scale = raggio / 64.0
-	l.color = colore
 	l.energy = energia
 	l.height = altezza
 	l.range_item_cull_mask = 3
+	# Riga 56c: colore ed energia "di progetto" restano come meta; texture e colore veri dipendono dall'HDR.
+	l.set_meta("colore_luce", colore)
+	l.set_meta("energia_luce", energia if energia > 0.0 else 1.0)
+	l.add_to_group(GRUPPO_LUCI)
+	_adatta_luce(l)
 	return l
+
+
+const GRUPPO_LUCI := "luci_2d"
+static var _shader_mondo := {}
+
+
+static func shader_mondo(nome: String) -> Shader:
+	# Riga 56c: nebbia e foschia del mondo ("nebbia", "foschia"). Una risorsa a parte da quella dei menu (Stile usa
+	# nebbia.gdshader sulla finestra, che non è in HDR): col mondo in HDR prende il codice di shader/<nome>_hdr.gdshader.
+	if not _shader_mondo.has(nome):
+		var sh := Shader.new()
+		_shader_mondo[nome] = sh
+		sh.code = _codice_mondo(nome)
+	return _shader_mondo[nome]
+
+
+static func _codice_mondo(nome: String) -> String:
+	return (load("res://shader/%s%s.gdshader" % [nome, "_hdr" if hdr else ""]) as Shader).code
+# Penombra della stanza (CanvasModulate in Stanza._ready): le luci si sommano a lei, quindi la conversione la conosce.
+const PENOMBRA := Color(0.27, 0.27, 0.4)
+const PUNTI_LUCE_HDR := 33   # punti della sfumatura della luce per l'HDR
+
+
+static func colora_luce(l: PointLight2D, colore: Color) -> void:
+	# Cambia il colore di una luce dopo averla creata (con l'HDR va convertito: vedi _adatta_luce).
+	l.set_meta("colore_luce", colore)
+	_adatta_luce(l)
+
+
+static func _adatta_luce(l: PointLight2D) -> void:
+	var colore: Color = l.get_meta("colore_luce", l.color)
+	var energia: float = l.get_meta("energia_luce", 1.0)
+	if hdr:
+		l.texture = texture_luce_hdr(energia)
+		l.color = colore_luce_hdr(colore, energia)
+	else:
+		l.texture = texture_luce()
+		l.color = colore
+
+
+static func lineare(x: float) -> float:
+	# Valore a schermo -> lineare con la curva 2,2 (la stessa con cui vista.gdshader torna allo schermo), esteso sopra 1
+	# (la luce delle torce va oltre il bianco). Con la curva sRGB a tratti, nei prodotti di due scuri (muro × penombra)
+	# il tratto dritto vicino al nero toglieva fino al 60%: con 2,2 il prodotto resta quello di prima.
+	return pow(maxf(x, 0.0), 2.2)
+
+
+static func _energia_hdr(energia: float) -> float:
+	return snappedf(clampf(energia, 0.1, 4.0), 0.1)
+
+
+static func texture_luce_hdr(energia: float) -> Texture2D:
+	# Riga 56c. Senza HDR il canvas somma in sRGB: a schermo = base × (penombra + energia × alone). Con l'HDR somma in
+	# lineare, e il motore NON converte colore e texture delle luci (provato): a schermo = sRGB(lin(base) × (lin(penombra)
+	# + colore × energia × texture)). Perché resti uguale serve texture × energia = lin(penombra + energia × alone) -
+	# lin(penombra): l'alone diventa più ripido al bordo e più forte al centro (oltre il bianco, dove prima si tagliava).
+	# Calcolata per l'energia di progetto della luce; il tremolio delle torce la scala in proporzione.
+	# Le texture delle luci finiscono in un atlante a 8 bit (provato: sopra 1 si tagliano): la texture va da 0 a 1 e il
+	# massimo (_picco_hdr) lo porta il colore, che può superare 1.
+	var e := _energia_hdr(energia)
+	if _luci_hdr.has(e):
+		return _luci_hdr[e]
+	var alone := (texture_luce() as GradientTexture2D).gradient
+	var a := PENOMBRA.r
+	var picco := _picco_hdr(e)
+	var g := Gradient.new()
+	var offsets := PackedFloat32Array()
+	var colori := PackedColorArray()
+	for i in PUNTI_LUCE_HDR:
+		var t := float(i) / float(PUNTI_LUCE_HDR - 1)
+		var v := (lineare(a + e * alone.sample(t).r) - lineare(a)) / e / picco
+		offsets.append(t)
+		colori.append(Color(v, v, v, 1.0))
+	g.offsets = offsets
+	g.colors = colori
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = 128
+	tex.height = 128
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	_luci_hdr[e] = tex
+	return tex
+
+
+static func _picco_hdr(e: float) -> float:
+	# Valore della texture HDR al centro (alone 1), prima di riportarla fra 0 e 1.
+	return (lineare(PENOMBRA.r + e) - lineare(PENOMBRA.r)) / e
+
+
+static func colore_luce_hdr(colore: Color, energia: float) -> Color:
+	# Colore della luce per l'HDR: per ogni canale l'aumento in lineare che la luce dava a metà strada (alone 0,4),
+	# diviso quello della texture. I canali deboli calano di più: una torcia arancione resta arancione e non sbianca.
+	var e := _energia_hdr(energia)
+	const MEZZO := 0.4
+	var rif := lineare(PENOMBRA.r + e * MEZZO) - lineare(PENOMBRA.r)
+	var c := Color(0, 0, 0, colore.a)
+	for k in 3:   # (la stessa PENOMBRA è nel light() di materiale_muro)
+		var p: float = PENOMBRA[k]
+		c[k] = (lineare(p + colore[k] * e * MEZZO) - lineare(p)) / rif * _picco_hdr(e)
+	return c
+
+
+const GRUPPO_COPIE := "copie_schermo_hdr"
+
+
+class CopiaSchermo extends BackBufferCopy:
+	# Il motore prende il riquadro di BackBufferCopy in pixel dello schermo, senza la telecamera (provato: con la vista
+	# spostata copiava il posto sbagliato). Qui lo si riporta ogni fotogramma dal riquadro nel mondo.
+	var giro := Rect2()
+
+	func _process(_delta: float) -> void:
+		var t := get_viewport().get_stretch_transform() * get_global_transform_with_canvas()
+		rect = t * giro
+
+	func _notification(cosa: int) -> void:
+		if cosa == NOTIFICATION_VISIBILITY_CHANGED:
+			set_process(visible)
+
+
+static func copia_schermo_intera(z: int) -> BackBufferCopy:
+	# Riga 56c: una copia di tutto lo schermo (dopo le fiamme): chi legge lo schermo più avanti (acqua, nebbia bassa,
+	# raggi) non trova pezzi copiati in momenti diversi (si vedevano riquadri nell'acqua).
+	var b := BackBufferCopy.new()
+	b.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	b.z_index = z
+	b.visible = hdr
+	b.add_to_group(GRUPPO_COPIE)
+	return b
+
+
+static func copia_schermo(rett: Rect2, z: int) -> BackBufferCopy:
+	# Riga 56c: rinfresca la copia dello schermo in quel riquadro (solo col mondo in HDR: senza, non serve e non costa).
+	var b := CopiaSchermo.new()
+	b.copy_mode = BackBufferCopy.COPY_MODE_RECT
+	b.giro = rett
+	b.rect = rett
+	b.z_index = z
+	b.visible = hdr
+	b.set_process(hdr)
+	b.add_to_group(GRUPPO_COPIE)
+	return b
+
+
+static func imposta_hdr(si: bool, albero: SceneTree) -> void:
+	# Riga 56c: lo chiama Principale quando il mondo passa all'HDR o torna indietro. Rifà le luci già accese.
+	if si == hdr:
+		return
+	hdr = si
+	RenderingServer.global_shader_parameter_set("hdr_2d", 1.0 if si else 0.0)
+	if _luminoso != null:
+		_luminoso.shader = _shader_luminoso(si)
+	# Nebbia e foschia del mondo: tutti i loro materiali usano la stessa risorsa (shader_mondo), quindi basta cambiarne
+	# il codice. Le versioni HDR leggono lo schermo: senza HDR non si paga la copia dello schermo.
+	for nome: String in _shader_mondo:
+		(_shader_mondo[nome] as Shader).code = _codice_mondo(nome)
+	if albero != null:
+		for l in albero.get_nodes_in_group(GRUPPO_LUCI):
+			_adatta_luce(l as PointLight2D)
+		for b in albero.get_nodes_in_group(GRUPPO_COPIE):
+			(b as CanvasItem).visible = si

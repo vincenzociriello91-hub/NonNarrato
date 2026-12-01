@@ -66,3 +66,10 @@ enabled=PackedStringArray("res://addons/nonnarrato_android/plugin.cfg")
 [gui]
 
 theme/custom_font="res://arte/font/testo.tres"
+
+[shader_globals]
+
+hdr_2d={
+"type": "float",
+"value": 0.0
+}

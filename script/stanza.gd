@@ -193,6 +193,11 @@ func _ready() -> void:
 	var buio := CanvasModulate.new()
 	buio.color = Color(0.27, 0.27, 0.4)
 	add_child(buio)
+	# Riga 56c (solo col mondo in HDR): copie di tutto lo schermo prima delle fiamme (z -29, prima di ogni fiamma
+	# nell'ordine dei nodi) e subito dopo. Senza la prima, se nessuno aveva ancora letto lo schermo in quel fotogramma,
+	# alone e scintille leggevano l'immagine del fotogramma prima, già accesa: le fiamme crescevano a dischi bianchi.
+	add_child(Effetti.copia_schermo_intera(-29))
+	add_child(Effetti.copia_schermo_intera(-28))
 	_mondo = StaticBody2D.new()
 	_mondo.collision_layer = Effetti.S_MONDO
 	_mondo.collision_mask = 0
@@ -1364,13 +1369,17 @@ func _fiamma(dove: Vector2, grandezza: float) -> Array:
 	add_child(scintille)
 	var pezzi: Array = [alone, scintille]
 	if int(Dispositivo.profilo.get("bagliore", 1)) > 0:
+		# Riga 56c: in HDR le cose che si sommano leggono lo schermo per sommare come prima; il motore lo copia una volta
+		# sola, quindi la foschia vedrebbe il muro senza l'alone e le scintille: una copia fresca del suo riquadro prima.
+		var giro := Rect2(dove - Vector2.ONE * 130.0 * maxf(grandezza, 0.45), Vector2.ONE * 260.0 * maxf(grandezza, 0.45))
+		add_child(Effetti.copia_schermo(giro, -29))
 		# Riga 56: la fiamma accende la foschia attorno (nebbia illuminata); spenta col bagliore (qualità bassa, caldo).
 		var foschia := ColorRect.new()
 		var lato := 260.0 * maxf(grandezza, 0.45)
 		foschia.size = Vector2(lato, lato)
 		foschia.position = dove - foschia.size * 0.5
 		var m := ShaderMaterial.new()
-		m.shader = load("res://shader/foschia.gdshader")
+		m.shader = Effetti.shader_mondo("foschia")
 		m.set_shader_parameter("rumore", load("res://arte/ambiente/rumore.png"))
 		m.set_shader_parameter("fase", fmod(dove.x * 0.013 + dove.y * 0.007, 1.0))
 		m.set_shader_parameter("forza", 0.26 * minf(grandezza, 1.0) + 0.05)
@@ -2289,7 +2298,7 @@ func _nemico_strano() -> void:
 
 func _atmosfera() -> void:
 	var nuvola: Texture2D = load("res://arte/ambiente/rumore.png")
-	var shader: Shader = load("res://shader/nebbia.gdshader")
+	var shader: Shader = Effetti.shader_mondo("nebbia")
 	# Nebbia alta, dietro ai personaggi, e una fascia bassa davanti a tutto.
 	var veli: Array = [[Rect2(0, CIELO + 60, LARGHEZZA, PAVIMENTO - CIELO - 50), -40, 0.2, Vector2(13, 4.6)],
 			[Rect2(0, 396, LARGHEZZA, 130), 30, 0.26, Vector2(11, 1)]]

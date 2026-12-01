@@ -7,6 +7,11 @@ extends Node2D
 var _voci: Array = []   # [Rect2, Color] oppure [PackedVector2Array, Color]
 
 
+func _ready() -> void:
+	if material == null:
+		material = Effetti.materiale_velo()   # riga 56c: ombre e bordi mezzo trasparenti coprono come prima anche in HDR
+
+
 func aggiungi(r: Rect2, colore: Color) -> void:
 	_voci.append([r, colore])
 	queue_redraw()

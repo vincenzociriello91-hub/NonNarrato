@@ -21,6 +21,12 @@ var _in_transizione := false
 var _materiale_vista: ShaderMaterial
 var bagliore: SubViewport               # tela piccola delle parti luminose (vedi shader/bagliore.gdshader)
 var _bagliore_quadro: TextureRect
+# Riga 56c: con Forward+ e il profilo "hdr" il mondo si disegna in HDR (use_hdr_2d) e il bagliore lo fa il motore (glow
+# dell'Environment). Il glow del 2D passa dal disegno 3D del motore: serve un mondo 3D suo (vuoto) con una Camera3D, e
+# lo sfondo "canvas" (il 2D fa da sfondo, poi tonemap e glow). Senza, tutto resta com'era (bagliore a mano).
+var hdr_attivo := false
+var _ambiente_hdr: Environment
+var _camera_hdr: Camera3D
 var _ultima_ondata := -1
 var _al_titolo := false
 
@@ -807,15 +813,18 @@ func _applica_vista() -> void:
 	var luce: float = Impostazioni.leggi("schermo/luminosita")
 	var contrasto: float = Impostazioni.leggi("schermo/contrasto")
 	var forza_bagliore: int = int(Dispositivo.profilo.get("bagliore", 0))
+	if hdr_attivo:
+		forza_bagliore = 0   # riga 56c: il bagliore lo fa il motore (glow), quello a mano resta il ripiego
 	var toni: bool = Dispositivo.profilo.get("toni", false)
 	var serve := filtro > 0 or daltonismo > 0 or not is_equal_approx(luce, 1.0) or not is_equal_approx(contrasto, 1.0) \
-			or forza_bagliore > 0 or toni or carboncino > 0.0
+			or forza_bagliore > 0 or toni or carboncino > 0.0 or hdr_attivo
 	_vista.material = _materiale_vista if serve else null
 	bagliore.render_target_update_mode = SubViewport.UPDATE_ALWAYS if forza_bagliore > 0 else SubViewport.UPDATE_DISABLED
 	(_bagliore_quadro.material as ShaderMaterial).set_shader_parameter("raggio", 1.6 if forza_bagliore >= 2 else 1.0)
 	_materiale_vista.set_shader_parameter("bagliore_tex", bagliore.get_texture())
 	_materiale_vista.set_shader_parameter("bagliore", [0.0, 0.9, 1.25][clampi(forza_bagliore, 0, 2)])
 	_materiale_vista.set_shader_parameter("toni", toni)
+	_materiale_vista.set_shader_parameter("hdr", hdr_attivo)
 	_materiale_vista.set_shader_parameter("sorgente", mondo.get_texture())
 	_materiale_vista.set_shader_parameter("filtro", maxi(0, filtro))
 	_materiale_vista.set_shader_parameter("nitidezza", lerpf(1.0, 3.0, Impostazioni.leggi("grafica/nitidezza")))
@@ -827,7 +836,50 @@ func _applica_vista() -> void:
 
 func _applica_profilo() -> void:
 	_filtro.visible = Dispositivo.profilo.get("palette", true)
+	_applica_hdr()
 	_ridimensiona()   # la doppia definizione delle figure cambia la resa; poi bagliore e colori del film (_applica_vista)
+
+
+static func hdr_possibile() -> bool:
+	# Riga 56c: solo con Forward+ (con Compatibility e Mobile il mondo resta come prima).
+	return RenderingServer.get_current_rendering_method() == "forward_plus"
+
+
+func _applica_hdr() -> void:
+	var si := hdr_possibile() and bool(Dispositivo.profilo.get("hdr", false))
+	if si and _ambiente_hdr == null:
+		_ambiente_hdr = Environment.new()
+		_ambiente_hdr.background_mode = Environment.BG_CANVAS
+		_ambiente_hdr.background_canvas_max_layer = 99   # tutto il mondo; la palette (strato 100) lavora dopo il bagliore
+		_ambiente_hdr.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		_ambiente_hdr.glow_enabled = true
+		_ambiente_hdr.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+		_ambiente_hdr.glow_hdr_threshold = SOGLIA_GLOW
+		_ambiente_hdr.glow_hdr_scale = 1.0
+		_ambiente_hdr.glow_bloom = 0.0
+		for i in 7:
+			_ambiente_hdr.set_glow_level(i, LIVELLI_GLOW[i])
+		mondo.world_3d = World3D.new()   # un mondo 3D vuoto solo per il glow: quello della finestra (HUD, menu) non si tocca
+		_camera_hdr = Camera3D.new()
+		_camera_hdr.name = "CameraHDR"
+		mondo.add_child(_camera_hdr)
+		_camera_hdr.current = true
+	if _ambiente_hdr != null:
+		_ambiente_hdr.glow_intensity = GLOW_FORZA[clampi(int(Dispositivo.profilo.get("bagliore", 1)), 0, 2)]
+		mondo.world_3d.environment = _ambiente_hdr if si else null
+	mondo.use_hdr_2d = si
+	mondo.disable_3d = not si
+	hdr_attivo = si
+	Effetti.imposta_hdr(si, get_tree())
+	Rapporto.grafica("hdr", si)
+
+
+# Il bagliore a mano (bagliore.gdshader) prendeva ciò che a schermo superava 0,5 di luminosità; qui la soglia è in
+# lineare (0,5 ≈ 0,73 a schermo) e gli aloni sono stretti (livelli piccoli): il cuore delle fiamme e delle magie, non i
+# muri accesi. Provati su foto prima/dopo: con soglia 0,2 e livelli larghi la stanza si velava di nebbia luminosa.
+const SOGLIA_GLOW := 0.5
+const LIVELLI_GLOW := [0.0, 1.0, 1.0, 0.55, 0.0, 0.0, 0.0]
+const GLOW_FORZA := [0.0, 2.0, 2.6]                 # bagliore: no, leggero, forte (come il bagliore a mano)
 
 
 func _nuova_stanza(ondata_iniziale: int = 1) -> void:

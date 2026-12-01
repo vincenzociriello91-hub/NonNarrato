@@ -419,6 +419,7 @@ func _costruisci_grafica(p: VBoxContainer) -> void:
 	_scelta(p, "Bagliore di fiamme e magie", "grafica/bagliore", [[-1, "Automatico"], [0, "No"], [1, "Leggero"], [2, "Forte"]])
 	_scelta(p, "Raggi di luce", "grafica/raggi", SI_NO_AUTO, "Dalle finestre, con la polvere che ci danza dentro.")
 	_scelta(p, "Sfondo lontano in 3D", "grafica/sfondo_3d", SI_NO_AUTO, "Sale di colonne in prospettiva, nebbia illuminata dalle torce (Forward+). No = strati disegnati.")
+	_scelta(p, "Luce HDR", "grafica/hdr", SI_NO_AUTO, "Fuochi e magie più luminosi del bianco, col bagliore del motore (Forward+). No = bagliore disegnato.")
 	_scelta(p, "Riflessi nell'acqua", "grafica/riflessi", SI_NO_AUTO, "Le cose vere si specchiano nell'acqua; i miraggi no.")
 	_scelta(p, "Colori del film", "grafica/toni", SI_NO_AUTO, "Ombre fredde, luci calde e bordi dello schermo più scuri.")
 	_scelta(p, "Sagome in primo piano", "grafica/primo_piano", SI_NO_AUTO)
@@ -1013,6 +1014,7 @@ func _etichette_automatiche() -> void:
 		"grafica/bagliore": "Automatico (%s)" % ["no", "leggero", "forte"][clampi(int(profilo.get("bagliore", 1)), 0, 2)],
 		"grafica/raggi": "Automatico (%s)" % _si_no(profilo.get("raggi", true)),
 		"grafica/sfondo_3d": "Automatico (%s)" % _si_no(profilo.get("sfondo_3d", false)),
+		"grafica/hdr": "Automatico (%s)" % _si_no(profilo.get("hdr", false)),
 		"grafica/riflessi": "Automatico (%s)" % _si_no(profilo.get("riflessi", true)),
 		"grafica/toni": "Automatico (%s)" % _si_no(profilo.get("toni", true)),
 		"grafica/figure": "Automatico (%s)" % _si_no(profilo.get("figure", false)),

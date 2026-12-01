@@ -22,6 +22,14 @@ uniform sampler2D bagliore_tex : filter_linear, repeat_disable;
 uniform float bagliore = 0.0;
 uniform bool toni = false;
 uniform float carboncino = 0.0;   // riga 46d: momenti gravi a carboncino (0 = niente, 1 = tutto disegnato a matita)
+uniform bool hdr = false;   // riga 56c: il mondo è disegnato in HDR (lineare, oltre il bianco): qui si torna a sRGB
+
+vec3 da_lineare(vec3 c) {
+	// Curva 2,2 (non la sRGB a tratti): le texture arrivano in lineare e si moltiplicano per la penombra; col tratto
+	// dritto della sRGB vicino al nero il prodotto di due scuri usciva molto più buio di prima. Vale anche sopra 1:
+	// ciò che supera il bianco (fuochi, magie) resta più chiaro del resto fino alla fine.
+	return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2));
+}
 
 float luma(ivec2 p, ivec2 massimo, sampler2D tex) {
 	// Come il modo "RGBA" di SGSR: il verde fa da luminosità.
@@ -147,6 +155,9 @@ void fragment() {
 		c = liscio(sorgente, UV);
 	} else {
 		c = nitido(sorgente, UV);
+	}
+	if (hdr) {
+		c = da_lineare(c);
 	}
 	if (bagliore > 0.0) {
 		c += texture(bagliore_tex, UV).rgb * bagliore;

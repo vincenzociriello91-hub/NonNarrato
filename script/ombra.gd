@@ -18,6 +18,7 @@ const OGNI_FERMO := 0.25          # corpi fermi (forzieri, barili): la terra si 
 const SHADER := "
 shader_type canvas_item;
 render_mode unshaded;
+global uniform float hdr_2d;
 uniform float densita = 1.0;   // pixel del foglio per pixel di gioco (doppia definizione: 2)
 varying float alto;
 varying float alfa;
@@ -34,7 +35,9 @@ void fragment() {
 	a += (texture(TEXTURE, UV + vec2(p.x * 1.5, p.y * 3.0)).a + texture(TEXTURE, UV - vec2(p.x * 1.5, p.y * 3.0)).a) * 0.05;
 	a += (texture(TEXTURE, UV + vec2(p.x * 1.5, -p.y * 3.0)).a + texture(TEXTURE, UV - vec2(p.x * 1.5, -p.y * 3.0)).a) * 0.05;
 	float punta = 1.0 - smoothstep(4.0, 60.0, alto);   // più chiara verso la testa (la punta dell'ombra)
-	COLOR = vec4(0.0, 0.0, 0.0, a * punta * alfa);
+	float coperta = a * punta * alfa;
+	// Riga 56c: col mondo in HDR la miscela è in lineare; così l'ombra nera copre quanto prima.
+	COLOR = vec4(0.0, 0.0, 0.0, hdr_2d > 0.5 ? 1.0 - pow(1.0 - coperta, 2.2) : coperta);
 }
 "
 
@@ -120,6 +123,7 @@ func _ready() -> void:
 	_macchia = Sprite2D.new()
 	_macchia.texture = texture_macchia()
 	_macchia.light_mask = 0
+	_macchia.material = Effetti.materiale_velo()   # riga 56c: copre come prima anche col mondo in HDR
 	add_child(_macchia)
 	_raggio.collision_mask = Effetti.S_MONDO | Effetti.S_PIATTAFORME
 	if _corpo is CollisionObject2D:
