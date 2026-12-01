@@ -568,12 +568,20 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     `muro_varco2` (sigle "v" e "w") con lo spessore della pietra. Con le sagome in primo piano e il muro: 7 piani.
     Riferimenti studiati (solo studio): Massé, "Dead Cells: what the F*n!?" (gamedeveloper.com: sfondi in scala di grigi
     ricolorati, colori che sfumano senza stacchi), 80.lv su Hollow Knight: Silksong (strati su una vera profondità),
-    Wikipedia "Aerial perspective". Revisione: due Opus e un Sonnet. Restano per il Mondo 1 (composizione della stanza di
+    Wikipedia "Aerial perspective". Revisione: due giri con due Opus e uno con Sonnet; brecce mai dietro pietra disegnata davanti (prova). Restano per il Mondo 1 (composizione della stanza di
     prova): muro di fondo ancora molto pieno, giunture della texture del muro; per la riga 56: riflesso dell'acqua che
     finisce a rettangolo; per la riga 58: porta del sigillo, lapidi e tavolette troppo piatte.
-56. [ ] Luce, acqua e riflessi (issue #25 punto 8): ombre morbide, luce di taglio sui bordi di armature, armi e corpi,
+56. [x] Luce, acqua e riflessi (issue #25 punto 8): ombre morbide, luce di taglio sui bordi di armature, armi e corpi,
     raggi e nebbia volumetrica, bagliore sulle fonti, colori calibrati per mondo; acqua vera con riflessi, rifrazione,
     onde e schiuma. Se Godot 4.8 stabile esce prima, il passaggio alla 4.8 si fa prima di questa riga.
+    Fatta nella 0.1.117 su Godot 4.7.2 (al 01/12/2026 la 4.8 è alla RC 1, non stabile): luce di taglio anche sul
+    protagonista (`Giocatore.LUCE_DI_TAGLIO`, il filo segue la figura viva a ogni fotogramma); foschia illuminata attorno
+    a ogni fiamma (`shader/foschia.gdshader`, gruppo "foschie", legata al bagliore del profilo); ombre dei muri più morbide
+    e meno nere (`Effetti.applica_ombre_muri`: morbidezza 1,4/2,6, forza 0,62: la revisione vedeva rettangoli di luce
+    tagliati di netto); acqua con rifrazione di quel che sta dietro (mossa dalle onde, tinta e scurita con la profondità),
+    caustiche a reticolo, creste sulle onde a tre scale, riflesso più tenue e scuro che sfuma senza scalini. Raggi,
+    bagliore, colori per zona (`COLORI_ZONA`, toni del film) e schiuma c'erano già. Restano (riga 58): porta del sigillo,
+    lapidi e tavolette troppo piatte, figura della Velata ancora un arco viola.
 57. [ ] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
     secondo, tempi di gioco invariati (`SpriteAnimato.densita`); memoria e peso dei fogli misurati (anche ×2).
 58. [ ] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10): niente di fermo (torce, stendardi al vento, gocce,

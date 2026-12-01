@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Luce e acqua
+
+- **Acqua vera**: sotto il pelo si vede quel che c'è dietro, mosso dalle onde; luci che danzano sul fondo, creste chiare
+  sulle onde e un riflesso che sfuma piano.
+- **Fiamme nella foschia**: ogni torcia, candela e braciere accende l'aria attorno, con un alone caldo che tremola.
+- **Il Non Narrato si legge al buio**: un filo di luce fredda sui bordi del corpo, dell'armatura e delle armi, come i nemici.
+- **Ombre dei muri più morbide**: niente più rettangoli di luce tagliati di netto.
+
 ## 0.1 — Il mondo ha profondità
 
 - **Dietro i muri c'è un mondo**: da archi, grate, cancelli e brecce nel muro si vedono gallerie lontane, una dietro
