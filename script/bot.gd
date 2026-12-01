@@ -1101,6 +1101,8 @@ func _visibile(n: Nemico) -> bool:
 
 func _pericolo(n: Nemico) -> String:
 	# Il pericolo può arrivare anche da chi non si sta guardando (chi ti gira alle spalle).
+	if Dispositivo.bot_invincibile and _in_partita:
+		return ""   # riga 48: invincibile non schiva più, attacca (schivando la Penitenza il tempo finiva prima di batterla)
 	var mio := _pericolo_da(n)
 	if mio != "":
 		return mio
