@@ -223,7 +223,11 @@
 	],
 	"mosse": {
 		"una_mano": {
-			"animazioni": {}
+			"animazioni": {
+				"corsa": {
+					"clip": "Sprint"
+				}
+			}
 		},
 		"affondi": {
 			"animazioni": {
@@ -282,7 +286,7 @@
 					"clip": "Shield_OneShot"
 				},
 				"tiro_dardo": {
-					"clip": "KK_Throw"
+					"clip": "KK_Spellcast_Shoot"
 				}
 			}
 		},

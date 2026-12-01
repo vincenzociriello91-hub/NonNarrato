@@ -1788,7 +1788,8 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Prova `_prova_lama_avanti` (in `_prova_quaternius`): misura la spada vera (`Cavaliere__1H_Sword` e `_Offhand`, punta e
   manico dal modello) sullo scheletro in posa, con la posa dell'osso calcolata a mano (`_posa_globale`: fuori dall'albero
   lo scheletro non si aggiorna e `get_bone_global_pose` resta a riposo). Provata col manichino di prima: fallisce.
-- Clip cambiate: attacco2 a una mano `Sword_Regular_C` (B finiva con la lama dietro la schiena), tiro con lo scudo
-  `KK_Throw` (con OverhandThrow lo scudo andava dietro la schiena), Balestriere che cammina `M2M_Pistol Walk`, Boia colpito
-  `Hit_Chest` come gli altri (Hit_Knockback era una caduta intera). Tempi uguali.
+- Clip cambiate: attacco2 a una mano `Sword_Regular_C` (B finiva con la lama dietro la schiena), corsa a una mano `Sprint`
+  come a due mani (con Jog_Fwd il braccio saliva e l'ascia copriva la faccia; KK_Running_A metteva l'ascia sulla testa),
+  tiro con lo scudo `KK_Spellcast_Shoot` (con OverhandThrow e KK_Throw lo scudo andava dietro la schiena), Balestriere che
+  cammina `M2M_Pistol Walk`, Boia colpito `Hit_Chest` come gli altri (Hit_Knockback era una caduta intera). Tempi uguali.
 - `foglio_armi.gd`: `--voci=arma:spada_viandante,mano_sinistra:scudo_tondo` (posto:oggetto separati da virgole).

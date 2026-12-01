@@ -1108,7 +1108,7 @@ const CLIP_ARMATE := ["Sword", "Spell", "Pistol", "Shoot", "Throw", "Melee", "Pu
 		"Lay", "Kneel", "Interact", "Push", "Climb", "Ledge"]
 const LAMA_AVANTI_MIN := 0.6    # quanto la lama deve puntare in avanti (+Z del modello) nelle clip a mani vuote
 const LAMA_GIU_MAX := 0.3       # quanto al massimo può scendere verso terra
-const LAMA_SU_MAX := 0.5        # quanto al massimo può salire: correndo, più dritta passava sulla faccia (asce, spadone)
+const LAMA_SU_MAX := 0.3        # quanto al massimo può salire: correndo, più dritta passava sulla faccia (asce, spadone)
 const LAMA_LATO_MAX := 0.45     # quanto al massimo può andare di lato (+X/-X): di tre quarti sembrava girata indietro
 
 
