@@ -19,9 +19,11 @@ const STRATO_NORMALI := 2
 # Pezzi Quaternius (0.1.38): oltre al colore hanno le normali (pieghe, cuciture, borchie) e l'occlusione
 # (scuro nelle pieghe). Le normali della texture servono anche alla foto delle normali, per le luci del gioco.
 # Capelli e mantelli stracciati hanno parti trasparenti: si scartano sotto metà.
+# Issue #27 (Forward+): luce ambiente bianca di forza 1 al posto di "senza luci" (stesso colore) più l'occlusione ambientale
+# del motore (SSAO, solo Forward+): ombre di contatto fra braccia e busto, nelle pieghe, dove l'arma tocca la mano.
 const SHADER_COLORE := "
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode cull_disabled, specular_disabled;
 uniform sampler2D tex : source_color, filter_nearest;
 uniform sampler2D ntex : hint_normal, filter_nearest;
 uniform sampler2D otex : filter_nearest;
@@ -47,6 +49,8 @@ void fragment() {
 	float l = clamp(dot(normalize(n), normalize(vec3(0.0, 0.8, 0.6))), 0.0, 1.0);
 	float ao = usa_o > 0.5 ? mix(1.0, texture(otex, UV).r, 0.85) : 1.0;
 	ALBEDO = c * mix(1.0 - forma, 1.0, l) * ao;
+	ROUGHNESS = 1.0;
+	METALLIC = 0.0;
 }
 "
 
@@ -622,6 +626,9 @@ func _applica_aspetto() -> void:
 func _applica_profilo() -> void:
 	# Sui dispositivi più deboli niente foto delle normali: lo sprite usa una normale piatta.
 	_con_normali = usa_normali and bool(Dispositivo.profilo.get("figura_normali", true))
+	for cam: Camera3D in find_children("*", "Camera3D", true, false):
+		if cam.environment != null:
+			cam.environment.ssao_enabled = bool(Dispositivo.profilo.get("figura_normali", true))   # issue #27: SSAO col profilo
 	var tex := texture as CanvasTexture
 	if tex != null:
 		var normali: Texture2D = _vp_normali.get_texture() if _con_normali else null
@@ -647,6 +654,26 @@ func _nuovo_viewport(cella: Vector2i, mondo: World3D, nome: String) -> SubViewpo
 	return vp
 
 
+static func ambiente_forward(occlusione: bool) -> Environment:
+	# Luce ambiente bianca di forza 1 (colori come prima), SSAO se il profilo lo permette (in "bassa" no), niente cielo e
+	# niente toni del motore. Stessi valori di `strumenti/render_sprite.gd` (nemici e protagonista uguali).
+	var e := Environment.new()
+	e.background_mode = Environment.BG_CLEAR_COLOR
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color.WHITE
+	e.ambient_light_energy = 1.0
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	e.ssao_enabled = occlusione
+	e.ssao_radius = 0.45
+	e.ssao_intensity = 3.2
+	e.ssao_power = 1.4
+	e.ssao_detail = 0.6
+	e.ssao_light_affect = 0.0
+	e.ssao_ao_channel_affect = 0.0
+	return e
+
+
 func _camera(vp: SubViewport, cella: Vector2i, ppu: float, piedi_da_sotto: int, strato: int) -> void:
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -655,6 +682,8 @@ func _camera(vp: SubViewport, cella: Vector2i, ppu: float, piedi_da_sotto: int, 
 	cam.size = float(cella.y) / ppu
 	cam.position = Vector3(0.0, (float(cella.y) * 0.5 - float(piedi_da_sotto)) / ppu, 20.0)
 	cam.cull_mask = strato
+	if strato == STRATO_COLORE:
+		cam.environment = ambiente_forward(bool(Dispositivo.profilo.get("figura_normali", true)))
 	vp.add_child(cam)
 	cam.current = true
 
@@ -673,7 +702,7 @@ static func _prepara_shader() -> void:
 	_shader_normali.code = SHADER_NORMALI
 	# Varianti "sopra" per l'arma: senza prova di profondità, facce dietro scartate (resta pulita).
 	_shader_colore_sopra = Shader.new()
-	_shader_colore_sopra.code = SHADER_COLORE.replace("render_mode unshaded, cull_disabled;", "render_mode unshaded, cull_back, depth_test_disabled;")
+	_shader_colore_sopra.code = SHADER_COLORE.replace("render_mode cull_disabled, specular_disabled;", "render_mode cull_back, depth_test_disabled, specular_disabled;")
 	_shader_normali_sopra = Shader.new()
 	_shader_normali_sopra.code = SHADER_NORMALI.replace("render_mode unshaded, cull_disabled;", "render_mode unshaded, cull_back, depth_test_disabled;")
 	var s := Shader.new()

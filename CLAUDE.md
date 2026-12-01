@@ -124,6 +124,14 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   l'elenco delle righe che restano da fare (numero e titolo breve, in ordine), per rinfrescare la memoria.
   Precisazione (Vincenzo, 29/11/2026): dopo ogni versione pubblicata l'elenco è sempre completo, riga per riga, fino al
   Mondo 1 compreso; mai riassunto con "il resto della coda".
+- Regola di Vincenzo (01/12/2026, issue #26): prima della riga 62 (Revisione Fable) e prima della riga 63 (Grande Pulizia)
+  Claude si ferma e chiede a Vincenzo di cambiare modello e impegno ("Prima di passare al punto della revisione e poi della
+  grande pulizia, Code mi deve chiedere di cambiare modello e impegno"): per la 62 Fable 5.2 impegno Alto (più alto sulle
+  parti delicate), per la 63 li propone Claude col motivo; in tutte e due dice se la Ricerca va accesa o spenta, poi aspetta
+  "via". Sono due fermate separate, oltre a quella del Mondo 1.
+- Regola di Vincenzo (01/12/2026, issue #27): "Il mio obbiettivo è rendere tutto il gioco Forward+": non basta che funzioni
+  con Forward+, ogni parte (2D, 3D del manichino e dei fogli, sfondi, menu, HUD) deve usare il massimo che Forward+ permette.
+  Elenco voce per voce in `docs/forward_plus.md`; una cosa nuova = una voce lì.
 - Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 64 della roadmap dal 01/12/2026 sera, prima 49, 48, 47, 46 e 45) Claude si
   ferma, lo avvisa e aspetta il suo ok. Il "via per tutta la coda" non vale per quella riga.
 
@@ -210,7 +218,9 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
 ## Grafica dai modelli 3D
 
 - Modelli in `sorgenti3d/` (CC0: KayKit, Quaternius in `sorgenti3d/quaternius` (protagonista e nemici umani dalla 0.1.39), materiali ambientCG in `sorgenti3d/ambientcg`, ognuno con LICENZA.txt). Mai modelli Mixamo o con licenze che vietano la ridistribuzione (né la QAL di Quaternius): il repository è pubblico.
-- `python3 strumenti/genera_arte.py` poi `DISPLAY=:77 godot --rendering-driver opengl3 --path . -s res://strumenti/render_sprite.gd -- strumenti/render_sprite.json [nome]`.
+- `python3 strumenti/genera_arte.py` poi (dalla issue #27, con l'SSAO di Forward+)
+  `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json DISPLAY=:77 godot --rendering-driver vulkan --rendering-method forward_plus --path . -s res://strumenti/render_sprite.gd -- strumenti/render_sprite.json [nome]`.
+  Con `--rendering-driver opengl3` funziona ancora ma senza occlusione ambientale (fogli più piatti): solo per prove veloci.
 - Ogni voce produce `arte/sprite/<nome>.png`, `<nome>_n.png` (normali) e `<nome>.json`. Il gioco li carica con `SpriteAnimato`.
 - Scala: 24 pixel per unità del modello. Tela del gioco: circa 640x360, ingrandita di un numero intero.
 
@@ -1878,4 +1888,14 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   cerchio, additivo) nel gruppo "foschie"; si spegne con la torcia (è fra i pezzi di "fuoco").
 - `Acqua.SHADER`: rifrazione (`piega`, solo con `riflessi`: legge `hint_screen_texture`), caustiche (`w1`, `w2`), creste,
   riflesso con `forza` al quadrato entro 110 px. Prova `_prova_luce_acqua`.
+
+## Animazioni a 30/60 fps e Forward+ nel 3D (0.1.118, righe 57 e 53, issue #25 e #27)
+
+- `fps_minimo` 30 nelle voci con figure animate di `strumenti/render_sprite.json`, 60 in `arte/figure/protagonista.json`.
+  `SpriteAnimato.densita` moltiplica fotogrammi e fps per lo stesso numero: la durata non cambia.
+- Manichino e fogli: luce ambiente bianca di forza 1 + SSAO (`FiguraViva.ambiente_forward`, `render_sprite.gd`
+  `ambiente_forward`). Gli shader del colore non sono più `unshaded` (`specular_disabled`, `ROUGHNESS` 1): le varianti
+  "sopra" delle armi sostituiscono `cull_disabled, specular_disabled;`. Se si cambia il render_mode, cambiare anche quella
+  sostituzione (altrimenti le armi tornano dietro al corpo). Prova `_prova_forward_plus`.
+- Elenco voce per voce di tutto ciò che si disegna: `docs/forward_plus.md`.
 

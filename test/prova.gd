@@ -252,6 +252,7 @@ func _esegui() -> void:
 		await _prova_forward_plus(_g())
 		await _prova_profondita(_g())
 		await _prova_luce_acqua(_g())
+		await _prova_fluidita(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
@@ -2249,6 +2250,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_forward_plus(g)
 	await _prova_profondita(g)
 	await _prova_luce_acqua(g)
+	await _prova_fluidita(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
@@ -5643,11 +5645,28 @@ func _misura_tiro(colpo: Proiettile) -> Vector2:
 	return r / Stanza.PIXEL_PER_METRO
 
 
-func _prova_forward_plus(_g_: Giocatore) -> void:
+func _prova_forward_plus(_g_: Giocatore) -> void:   # issue #27: anche la parte 3D
 	# Riga 53 (issue #25): Forward+ su tutti i dispositivi, telefoni compresi (prima Mobile).
 	var pc := String(ProjectSettings.get_setting("rendering/renderer/rendering_method"))
 	var telefono := String(ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile"))
 	_verifica("grafica: Forward+ su computer e telefoni", pc == "forward_plus" and telefono == "forward_plus", "%s / %s" % [pc, telefono])
+	# Issue #27: anche la parte 3D usa Forward+. Il manichino del protagonista si fotografa con luce ambiente e occlusione
+	# ambientale (SSAO, solo Forward+) al posto di "senza luci"; le armi restano disegnate sopra al corpo.
+	var camere := _g_.sprite.find_children("*", "Camera3D", true, false)
+	var con_ssao := 0
+	for c: Camera3D in camere:
+		# SSAO acceso secondo il profilo (in "bassa" no, come le normali della figura).
+		if c.environment != null and c.environment.ambient_light_energy > 0.9 \
+				and c.environment.ssao_enabled == bool(Dispositivo.profilo.get("figura_normali", true)):
+			con_ssao += 1
+	var sopra := FiguraViva._shader_colore_sopra.code if FiguraViva._shader_colore_sopra != null else ""
+	_verifica("grafica: il manichino del protagonista con luce ambiente e SSAO (Forward+), armi sempre sopra",
+			con_ssao >= 1 and not FiguraViva.SHADER_COLORE.contains("unshaded") and sopra.contains("depth_test_disabled"),
+			"%d camere con SSAO su %d" % [con_ssao, camere.size()])
+	var strumento := FileAccess.get_file_as_string("res://strumenti/render_sprite.gd")
+	_verifica("grafica: i fogli si fotografano con luce ambiente e SSAO (Forward+), armi sempre sopra",
+			strumento.contains("ssao_enabled = true") and strumento.contains("cull_back, depth_test_disabled, specular_disabled"),
+			"")
 
 
 func _prova_profondita(_g_: Giocatore) -> void:
@@ -5745,6 +5764,45 @@ func _prova_luce_acqua(g: Giocatore) -> void:
 	_verifica("acqua: rifrazione dello sfondo, caustiche, creste e riflesso che sfuma", not acque.is_empty()
 			and codice.contains("piega") and codice.contains("caustiche") and codice.contains("cresta")
 			and not codice.contains("smoothstep(0.0, 70.0, sotto)) * 0.42"), str(acque.size()))
+
+
+func _prova_fluidita(g: Giocatore) -> void:
+	# Riga 57 (issue #25): mosse di nemici e boss ad almeno 30 fotogrammi al secondo nei fogli, il protagonista a 60 (si
+	# fotografa dal manichino in tempo reale); la durata di ogni animazione resta quella dei tempi di gioco.
+	var lente: Array = []
+	var voci := 0
+	for nome: String in ["scheletro", "mago", "arciere", "bestione", "saltatore", "gigante", "penitenza", "arpia", "granchio"]:
+		var dati: Dictionary = SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["dati"]
+		var anim: Dictionary = dati.get("animazioni", {})
+		if not anim.is_empty():
+			voci += 1
+		for a: String in anim:
+			var v: Dictionary = anim[a]
+			if (v["frame"] as Array).size() > 1 and float(v["fps"]) < 29.5:
+				lente.append("%s/%s %d" % [nome, a, int(v["fps"])])
+	_verifica("animazioni: mosse di nemici e boss ad almeno 30 fotogrammi al secondo", voci == 9 and lente.is_empty(), str(lente))
+	var figura: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/figure/protagonista.json"))
+	_verifica("animazioni: il protagonista a 60 fotogrammi al secondo", float(figura.get("fps_minimo", 0)) >= 60.0
+			and g.sprite != null, str(figura.get("fps_minimo")))
+	# Le durate nei fogli (fotogrammi / fps) restano quelle scritte nelle voci: i tempi di gioco non cambiano.
+	var voci_json: Dictionary = {}
+	var testo := FileAccess.get_file_as_string("res://strumenti/render_sprite.json")
+	var tutto: Variant = JSON.parse_string(testo)
+	for v: Dictionary in (tutto as Dictionary).get("voci", []):
+		voci_json[String(v.get("nome", ""))] = v
+	var diverse: Array = []
+	for nome: String in ["scheletro", "bestione", "mago"]:
+		var anim: Dictionary = SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["dati"]["animazioni"]
+		for a: Dictionary in (voci_json.get(nome, {}) as Dictionary).get("animazioni", []):
+			if not (a.has("frame") and a.has("fps") and anim.has(a["nome"])) or int(a["frame"]) <= 1:
+				continue
+			var dentro: Dictionary = anim[a["nome"]]
+			var nel_foglio := float((dentro["frame"] as Array).size()) / float(dentro["fps"])
+			var scritta := float(a["frame"]) / float(a["fps"])
+			if absf(nel_foglio - scritta) > 0.02:
+				diverse.append("%s/%s %.2f invece di %.2f" % [nome, a["nome"], nel_foglio, scritta])
+	_verifica("animazioni: le durate nei fogli sono quelle delle voci (tempi di gioco invariati)", voci_json.size() > 10
+			and diverse.is_empty(), str(diverse))
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:

@@ -544,12 +544,17 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Fatta nella 0.1.113: `Memoria.incontro` = una riga (nome, frase di al massimo 36 lettere, `imparato_breve`), "cade.
     Tornerà." e "Vendetta: tornerà come..." brevi, `dettagli_nemesi` nel bestiario, nel diario (`_al_diario`) e nel
     riepilogo del sogno; bottino dei boss su una riga; 30 sussurri del Dormiente a ogni sogno nuovo (`dati/testi.json`).
-53. [x] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
+53. [ ] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
     materiale, effetto, shader, sfondo, menu e HUD ricontrollato e, se serve, rifatto per Forward+; foto di tutte le zone
     e partita completa del bot dopo il passaggio. I numeri del Pixel restano nei rapporti ma non frenano niente.
     Fatta nella 0.1.114: `rendering_method` e `rendering_method.mobile` = forward_plus; foto di tutte le zone con Forward+
     e con Mobile (Vulkan software): stessa resa, nessun errore del motore; prova `_prova_forward_plus`. Le luci, l'acqua e
     i riflessi rifatti per Forward+ vengono con la riga 56.
+    DA COMPLETARE (issue #27, Vincenzo 01/12/2026: "Il mio obbiettivo è rendere tutto il gioco Forward+"): partita completa
+    del bot con Forward+ confrontata con Mobile (FPS medi, fotogramma peggiore, sotto 30 e sotto 20, errori del motore);
+    elenco voce per voce in `docs/forward_plus.md` (ogni luce, ombra, materiale, effetto, shader, sfondo, menu, HUD, parte 3D,
+    con la funzione di Forward+ che usa o potrebbe usare); rifatto subito ciò che era pensato per Mobile e non tocca luci,
+    acqua e riflessi; il resto scritto nelle righe 55-58.
 54. [x] Più pixel, scala ×2 su tutti i dispositivi (issue #25 punto 6): mondo a metà esatta della risoluzione dello
     schermo (Pixel 1496×672, Odin 960×540, altri il ×2 intero più vicino); fogli rifotografati a `px_per_unita` 48;
     scritte, HUD e menu a risoluzione piena; memoria e APK misurati; proporzioni, telecamera, distanze e prove ricontrollate.
@@ -582,9 +587,21 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     caustiche a reticolo, creste sulle onde a tre scale, riflesso più tenue e scuro che sfuma senza scalini. Raggi,
     bagliore, colori per zona (`COLORI_ZONA`, toni del film) e schiuma c'erano già. Restano (riga 58): porta del sigillo,
     lapidi e tavolette troppo piatte, figura della Velata ancora un arco viola.
-57. [ ] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
+56b. [ ] Luce HDR e sfondi 3D con Forward+ (issue #27, scritto qui perché tocca le luci): mondo con `use_hdr_2d` e bagliore
+    del motore (glow dell'Environment, solo con HDR: provato), vista e palette che convertono da lineare a sRGB (provato),
+    ricalibrate tutte le cose additive e la penombra (nebbia, raggi, foschie, particelle, luci: in HDR si sommano in spazio
+    lineare e cambiano forza); il bagliore fatto a mano resta il ripiego con Compatibility. Sfondi lontani come scena 3D
+    vera in un SubViewport (colonnati e volte dai modelli già usati, nebbia volumetrica, SDFGI, SSAO), telecamera legata a
+    quella 2D per una parallasse vera, legata al profilo (`Dispositivo.profilo`). Elenco in `docs/forward_plus.md`.
+57. [x] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
     secondo, tempi di gioco invariati (`SpriteAnimato.densita`); memoria e peso dei fogli misurati (anche ×2).
-58. [ ] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10): niente di fermo (torce, stendardi al vento, gocce,
+    Fatta nella 0.1.118: `fps_minimo` 30 per tutti i nemici, i boss, le creature e il corvo in `strumenti/render_sprite.json`
+    (le animazioni lente prendono più fotogrammi, stessa durata), 60 per il protagonista (`arte/figure/protagonista.json`: si
+    fotografa dal manichino in tempo reale). Fogli rifatti con Vulkan Forward+ (vedi riga 53, issue #27). Memoria dei fogli
+    (colore e normali, senza compressione, `compress/mode=0`): da 306 a 377 MB in tutto; PNG del colore da 16,6 a 20,0 MB.
+    Prova `_prova_fluidita` (almeno 30 fps nei fogli di nemici e boss, protagonista a 60, durate uguali alle voci).
+58. [ ] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10; dalla issue #27: le particelle diventano
+    GPUParticles2D, mosse dalla scheda video, perché qui crescono di molto): niente di fermo (torce, stendardi al vento, gocce,
     polvere, catene, corvi e topi), vita negli strati lontani, routine dei nemici prima di vedere chi gioca (dormono,
     ronda, parlano, mangiano), menu e avvio vivi (vento, braci, nebbia, il Non Narrato che respira, l'occhio che si
     muove), HUD che respira (fiamme e luci sulle icone, barre che pulsano nel pericolo).
@@ -598,9 +615,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     il Dormiente), nemesi riflesse nella pupilla, più aperto se torni dopo tanto.
 61. [ ] Schermo veloce, upscaling e livello Ultra (issue #25 punto 13), per ultimi: opzione 90/120 Hz dove lo schermo li
     supporta, upscaling tipo FSR vero (dal filtro SGSR di oggi, compatibile col ×2), livello Ultra con tutto al massimo.
-62. [ ] Revisione Fable (issue #25): tutto il progetto col modello Fable 5.2, impegno Alto (più alto solo su salvataggi,
+62. [ ] FERMARSI PRIMA (issue #26, Vincenzo 01/12/2026: "Prima di passare al punto della revisione e poi della grande
+    pulizia, Code mi deve chiedere di cambiare modello e impegno"): finita la riga 61, chiedere a Vincenzo di passare a
+    Fable 5.2, impegno Alto (più alto solo sulle parti delicate), e dire se la Ricerca va accesa o spenta; poi aspettare
+    "via". Revisione Fable (issue #25): tutto il progetto col modello Fable 5.2, impegno Alto (più alto solo su salvataggi,
     memoria e nemesi, crescita), con gli aiutanti; risultato = elenco di cosa correggere e cosa pulire.
-63. [ ] Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
+63. [ ] FERMARSI PRIMA (issue #26): finita la revisione, fermarsi di nuovo anche se il modello è già cambiato; proporre a
+    Vincenzo modello e impegno per la pulizia (col motivo in poche parole) e la Ricerca accesa o spenta; poi aspettare "via".
+    Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
     dall'APK, file troppo lunghi divisi, calcoli inutili a ogni fotogramma, messaggi di prova spenti, `CLAUDE.md`
     riordinato; dopo ogni passo prove e partita del bot (se qualcosa cambia, il passo si annulla); alla fine verifica leggera.
     In mezzo, appena esce stabile: Godot 4.8 (issue #25), con prove complete del bot e foto di tutte le zone.

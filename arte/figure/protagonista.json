@@ -12,7 +12,7 @@
 		1.0
 	],
 	"fps": 12,
-	"fps_minimo": 24,
+	"fps_minimo": 60,
 	"animazioni": [
 		{
 			"nome": "fermo",
