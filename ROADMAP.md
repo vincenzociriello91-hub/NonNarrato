@@ -517,7 +517,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     (probabile: clip Mesh2Motion con l'osso della mano orientato diversamente, o pose nuove a mano), correggerla una volta
     sola; controllo di ogni arma (anche trovate, migliorate, ascia da lancio) in tutte le animazioni con `foglio_armi.gd`;
     prova automatica del verso della lama rispetto al braccio (punta lontana dal polso, filo verso il bersaglio).
-    Fatta nella 0.1.109: causa = polso delle clip pronte a mani vuote girato come per una mano libera; `crea_manichino.gd`
+    Fatta nella 0.1.108: causa = polso delle clip pronte a mani vuote girato come per una mano libera; `crea_manichino.gd`
     raddrizza le due mani 120 volte al secondo dentro un cono (avanti, poco su, poco giù, poco di lato); attacco2 a una
     mano, corsa a una mano, tiro con lo scudo, camminata del Balestriere e Boia colpito con clip pronte migliori; prova che
     misura la spada vera nelle due mani. Revisione: due Opus (17 difetti gravi distinti su armi e nemici) e due giri di controllo, tutti corretti. Restano
@@ -526,13 +526,18 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 50. [x] Dardi e frecce a misura vera (issue #25 punto 2: "sembrano missili lanciati da un carro armato"): dardo 35-40 cm,
     freccia 70-80 cm, sottili; stesso controllo per sfere magiche, ascia da lancio, colpi dei nemici e scie; prova delle
     misure dei proiettili rispetto all'altezza del personaggio.
-    Fatta nella 0.1.110: freccia 72 cm, dardo 44 cm (anche balestre murate e Balestriere, prima un foglio da 1,3 m), ascia
+    Fatta nella 0.1.109: freccia 72 cm, dardo 44 cm (anche balestre murate e Balestriere, prima un foglio da 1,3 m), ascia
     da lancio 46 cm, piuma dell'arpia 42 cm, faretra 80 cm, fascio di dardi 40 cm; sfere magiche già giuste (32-64 cm).
     Colpi larghi com'erano. Prova `_prova_misure_proiettili` (misura disegnata di ogni tiro rispetto a chi gioca).
-51. [ ] Tiri solo con l'arma giusta in mano (issue #25 punto 3): bastone e bacchetta = magie, balestra = dardi, arco =
+51. [x] Tiri solo con l'arma giusta in mano (issue #25 punto 3): bastone e bacchetta = magie, balestra = dardi, arco =
     frecce, ascia da lancio solo impugnando un'ascia; arco e balestra diventano armi da impugnare con le loro animazioni
     (e colpi da vicino se servono); "Tira" e "Arma" seguono l'arma in mano; HUD con le sole munizioni dell'arma impugnata;
     cambio d'arma dal menu e dal tasto; bottino delle munizioni secondo l'arma; bot e prove aggiornati.
+    Fatta nella 0.1.110: `Giocatore.arma_distanza` segue la famiglia dell'arma in mano (`Armi.TIRO_DI`; l'ascia da lancio
+    solo con l'ascia a una mano, con la bipenne servono le due mani: scelta di Claude), arco (modello CC0 del Medieval
+    Weapon Pack, nella sinistra) e balestra come armi con mosse loro (`M2M_Bow Pull Back`, `Pistol_Idle`, `Pistol_Shoot`),
+    tasto Arma = cambia l'arma in mano, HUD e bottino secondo l'arma, bot che impugna l'arma per tirare e poi riprende
+    quella da mischia. Bacchetta, balestra e arco sbloccati dall'inizio (scelta di Claude, che Vincenzo può cambiare).
 52. [ ] Scritte dei nemici corte (issue #25 punto 4): una riga breve (nome della nemesi, frase corta, cosa ha imparato in
     poche parole) quando vinci o perdi; i dettagli nel diario, nel bestiario e nel riepilogo del sogno; niente si toglie
     ai nemici; più testo per storia e narrativa (dialoghi, incisioni, introduzione, diario).

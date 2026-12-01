@@ -101,9 +101,7 @@ func applica(stanza: Stanza) -> void:
 	var r: Variant = dati.get("riposo", [])
 	if r is Array and (r as Array).size() == 2:
 		g.position = Vector2(float(r[0]), float(r[1]))   # riga 41: si riprende dall'ultimo altare del riposo
-	var arma := String(dati.get("arma", g.arma_distanza))
-	if Giocatore.ARMI_DISTANZA.has(arma):
-		g.arma_distanza = arma
+	# Riga 51: il tiro segue l'arma in mano (salvata con l'equipaggiamento): "arma" dei salvataggi vecchi non si usa più.
 
 
 func cancella() -> void:

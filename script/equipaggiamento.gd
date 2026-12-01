@@ -66,6 +66,8 @@ const OGGETTI := {
 	"lama_sepolti": ["arma", "Lama dei sepolti", ["Sepolto__Lama"]],
 	"ascia_sepolti": ["arma", "Ascia dei sepolti", ["Sepolto__Ascia"]],
 	"bastone_sepolti": ["arma", "Bastone dei sepolti", ["Sepolto__Bastone"]],
+	"arco": ["arma", "Arco", ["Viandante__Arco"]],
+	"balestra": ["arma", "Balestra", ["Viandante__1H_Crossbow"]],
 	"mani_nude": ["arma", "A mani nude", []],
 
 	"mano_vuota": ["mano_sinistra", "Nulla", []],
@@ -128,12 +130,12 @@ const FRAMMENTI: Array[String] = [
 # Gruppi di mosse: cambiano le animazioni. I numeri del combattimento (colpi, danno, tempi) li dà l'arma: vedi Armi.
 const MOSSE := {
 	"una_mano": "Una mano", "affondi": "Affondi", "due_mani": "Due mani", "doppia": "Doppia arma",
-	"scudo": "Scudo", "magia": "Magia", "mani_nude": "A mani nude",
+	"scudo": "Scudo", "magia": "Magia", "mani_nude": "A mani nude", "arco": "Arco", "balestra": "Balestra",
 }
 # Con "automatiche" decide l'arma; per armi normali conta anche la mano sinistra.
 const MOSSE_ARMA := {
 	"spadone": "due_mani", "bipenne": "due_mani", "bastone": "magia", "bacchetta": "magia",
-	"bastone_sepolti": "magia", "mani_nude": "mani_nude",
+	"bastone_sepolti": "magia", "mani_nude": "mani_nude", "arco": "arco", "balestra": "balestra",
 }
 const MOSSE_MANO := {
 	"scudo_tondo": "scudo", "scudo_stemma": "scudo", "scudo_torre": "scudo", "scudo_chiodato": "scudo",
@@ -239,6 +241,16 @@ func tutti_i_pezzi() -> Array:
 	for id: String in OGGETTI:
 		elenco.append_array(OGGETTI[id][2])
 	return elenco
+
+
+const OCCUPANO_LA_SINISTRA := ["arco"]   # riga 51: l'arco si tiene con la sinistra: scudo e seconda arma restano riposti
+
+
+func mano_sinistra() -> String:
+	# Quello che c'è davvero nella mano sinistra adesso.
+	if OCCUPANO_LA_SINISTRA.has(indossati.get("arma", "")):
+		return "mano_vuota"
+	return indossati.get("mano_sinistra", "mano_vuota")
 
 
 func indossa(posto: String, id: String) -> void:

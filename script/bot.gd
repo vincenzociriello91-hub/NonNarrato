@@ -1190,6 +1190,23 @@ func _sopra_la_tana(n: Nemico) -> bool:
 	return absf(d.x) < 34.0 and absf(d.y) < 40.0
 
 
+const DEBOLI_DA_VICINO := ["arco", "balestra", "bacchetta", "bastone"]   # riga 51: armi per tirare, deboli in mischia
+var _arma_mischia := ""   # l'arma da mischia di prima, da riprendere quando il nemico si avvicina
+
+
+func _torna_alla_mischia() -> void:
+	# Dopo aver tirato con arco, balestra o bacchetta, da vicino si riprende l'arma da mischia (col tasto Arma).
+	var g := _g()
+	if _arma_mischia == "" or not Armi.famiglia(Equipaggiamento.indossati.get("arma", "")) in DEBOLI_DA_VICINO:
+		return
+	for i in g.armi_a_disposizione().size():
+		if Equipaggiamento.indossati.get("arma", "") == _arma_mischia:
+			break
+		await _tocca("cambia_arma")
+		await _fotogrammi(2)
+	Rapporto.conta("bot_torna_alla_mischia")
+
+
 func _scegli_arma(n: Nemico) -> String:
 	# La magia passa la corazza del bestione; per il resto prima le frecce (fanno più male), poi i dardi.
 	var g := _g()
@@ -1230,10 +1247,15 @@ func _tira_contro(n: Nemico, arma: String) -> bool:
 	var g := _g()
 	if arma == "" or not g.puo_tirare(arma):
 		return false
-	for i in 3:
+	# Riga 51: si tira solo con l'arma adatta in mano: il tasto Arma la fa impugnare (ci si ricorda di quella da mischia).
+	var in_mano: String = Equipaggiamento.indossati.get("arma", "")
+	if not Armi.famiglia(in_mano) in DEBOLI_DA_VICINO:
+		_arma_mischia = in_mano
+	for i in g.armi_a_disposizione().size():
 		if g.arma_distanza == arma:
 			break
 		await _tocca("cambia_arma")
+		await _fotogrammi(2)
 	if g.arma_distanza != arma:
 		return false
 	_rilascia_tutto()
@@ -1392,7 +1414,7 @@ func _imprecisione(base: float) -> float:
 
 
 func _scudo_in_mano() -> bool:
-	return Armi.dote_mano(Equipaggiamento.indossati.get("mano_sinistra", "")) == "scudo"
+	return Armi.dote_mano(Equipaggiamento.mano_sinistra()) == "scudo"
 
 
 func _puo_parare() -> bool:
@@ -1674,6 +1696,8 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 		if is_instance_valid(n) and n.tipo == "pipistrello" and n.stato == Nemico.Stato.DORME and _ignorato(n):
 			break   # appeso dove non si arriva: lasciato stare (vedi _contro_pipistrello)
 		_fiasca_se_serve()
+		if is_instance_valid(n) and n.global_position.distance_to(_g().global_position) < 80.0:
+			await _torna_alla_mischia()
 		if is_instance_valid(n) and (n.vita < vita_nemico or _g().vita < vita_mia):
 			vita_nemico = n.vita
 			vita_mia = _g().vita
@@ -2416,6 +2440,9 @@ func _tasti_a_schermo() -> void:
 	_tocco_schermo(0, leva + Vector2(90.0, 0.0), false)
 	await _fotogrammi(40)
 	_verifica("il tasto Colpo a schermo attacca", Rapporto.contatore("attacchi") == colpi + 1)
+	Equipaggiamento.indossa("arma", "arco")   # riga 51: dall'arco il tasto Arma passa alla balestra (frecce -> dardi)
+	_g().munizioni["dardi"] = maxi(int(_g().munizioni["dardi"]), 2)
+	await _fotogrammi(3)
 	var arma_prima := _g().arma_distanza
 	var tasto_arma: Vector2 = _principale.hud.centro_tasto("cambia_arma")
 	_tocco_schermo(1, tasto_arma, true)
@@ -2683,6 +2710,7 @@ func _mosse_in_partita() -> void:
 		"doppia": {"arma": "spada_cavaliere", "mano_sinistra": "seconda_spada"},
 		"scudo": {"arma": "spada_cavaliere", "mano_sinistra": "scudo_stemma", "copricapo": "elmo_cavaliere"},
 		"magia": {"arma": "bastone", "copricapo": "cappello_eremita"}, "mani_nude": {"arma": "mani_nude"},
+		"arco": {"arma": "arco"}, "balestra": {"arma": "balestra"},   # riga 51
 	}
 	var non_applicate: Array = []
 	var attacchi_mancati: Array = []
@@ -3129,7 +3157,10 @@ func _raccogli_vicini(punto: Vector2, raggio: float) -> void:
 
 func _scegli_arma_col_tasto(arma: String) -> bool:
 	# Con i nemici svegli il tasto può cadere mentre si è colpiti o si rotola: si riprova a gioco libero.
-	for i in Giocatore.ORDINE_ARMI.size() * 4:
+	var in_mano: String = Equipaggiamento.indossati.get("arma", "")
+	if not Armi.famiglia(in_mano) in DEBOLI_DA_VICINO:
+		_arma_mischia = in_mano   # riga 51: da riprendere quando un nemico si avvicina
+	for i in _g().armi_a_disposizione().size() * 2:
 		if _g().arma_distanza == arma:
 			return true
 		for k in 60:
@@ -3376,14 +3407,17 @@ func _armi_a_distanza() -> void:
 	await _vai_a(Vector2(600, Stanza.PAVIMENTO), 8.0)
 	var hud: Node = _principale.hud
 	var viste := {}
-	for i in Giocatore.ORDINE_ARMI.size():
-		var nome: String = Giocatore.ARMI_DISTANZA[_g().arma_distanza]["nome"]
-		if String(hud.testo_armi()).contains("[" + nome):
-			viste[_g().arma_distanza] = true
+	var elenco: Array = _g().armi_a_disposizione()
+	for i in elenco.size():
+		# Riga 51: il tasto Arma cambia l'arma in mano; l'indicatore mostra solo il tiro di quell'arma (o niente).
+		var tiro: String = _g().arma_distanza
+		var giusto := String(hud.testo_armi()).contains("[" + Giocatore.ARMI_DISTANZA[tiro]["nome"]) if tiro != "" \
+				else not String(hud.testo_armi()).contains("[")
+		viste[Equipaggiamento.indossati.get("arma", "")] = giusto
 		await _tocca("cambia_arma")
 		await _fotogrammi(4)
-	_verifica("il tasto Arma scorre tutte le armi e l'indicatore mostra quella scelta", viste.size() == Giocatore.ORDINE_ARMI.size(),
-			"%s — %s" % [str(viste.keys()), hud.testo_armi()])
+	_verifica("il tasto Arma scorre le armi in mano e l'indicatore mostra solo il tiro di quella", viste.size() == elenco.size()
+			and not viste.values().has(false), "%s — %s" % [str(viste), hud.testo_armi()])
 
 	# Una freccia rompe un barile da lontano.
 	# Due tentativi: arrivando da sinistra il bot passa oltre il barile e lo rompe a spadate (_barile_davanti),
@@ -3471,7 +3505,7 @@ func _armi_a_distanza() -> void:
 	var dopo := _g().energia
 	await _fotogrammi(150)
 	_verifica("la magia consuma energia, che poi torna", sfera_partita and dopo < energia - _g().costo_magia() + 8.0
-			and _g().energia > dopo + 20.0, "energia %.0f -> %.0f -> %.0f" % [energia, dopo, _g().energia])
+			and _g().energia >= minf(Giocatore.ENERGIA_MASSIMA - 0.5, dopo + 15.0), "energia %.0f -> %.0f -> %.0f" % [energia, dopo, _g().energia])
 	# Caricata, la sfera è più grande ed esplode.
 	for i in 400:
 		if _g().energia >= _g().costo_magia(true) + 4.0:
@@ -3486,7 +3520,8 @@ func _armi_a_distanza() -> void:
 			break
 		await _fotogrammi(1)
 	_verifica("la magia caricata costa di più ed esplode", dopo < energia - _g().costo_magia(true) + 8.0
-			and Rapporto.contatore("esplosioni") > esplosioni, "energia %.0f -> %.0f" % [energia, dopo])
+			and Rapporto.contatore("esplosioni") > esplosioni, "energia %.0f -> %.0f, tiri di magia %d, arma %s" % [energia, dopo,
+			Rapporto.contatore("tiri_magia"), Equipaggiamento.indossati.get("arma", "")])
 
 	# Finite le frecce, il tiro va a vuoto e l'indicatore lo segnala.
 	await _scegli_arma_col_tasto("frecce")

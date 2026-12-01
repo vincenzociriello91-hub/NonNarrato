@@ -77,7 +77,7 @@ const RICARICA_ENERGIA := 14.0        # al secondo
 const MUNIZIONI_MASSIME := {"dardi": 12, "frecce": 10}
 const MUNIZIONI_INIZIALI := {"dardi": 8, "frecce": 5}
 # Cosa tiene in mano mentre tira (pezzi del manichino).
-const IN_MANO := {"magia": [], "dardi": ["Viandante__Knife"], "frecce": ["Viandante__1H_Crossbow"], "ascia": ["Barbaro__1H_Axe"]}
+const IN_MANO := {"magia": [], "dardi": [], "frecce": [], "ascia": []}   # riga 51: l'arma che tira è già in mano
 var ascia_in_volo := false
 var _ascia_nodo: Node = null       # l'ascia in volo: se sparisce senza tornare (stanza nuova) torna disponibile
 var _t_tiro_stato := 0.0          # riga 19: pausa fra un tiro e l'altro nuotando o aggrappati
@@ -123,7 +123,15 @@ const BASSO := Vector2(14, 20)
 var stato := Stato.NORMALE
 var verso := 1
 var vita := VITA_MASSIMA
-var arma_distanza := "magia"
+# Riga 51 (issue #25): l'arma a distanza segue l'arma in mano (bastone o bacchetta = magia, balestra = dardi, arco = frecce,
+# ascia = ascia da lancio; altrimenti "" e non si tira). Chi la imposta (bot, prove) impugna l'arma adatta.
+var arma_distanza: String:
+	get:
+		return String(Armi.TIRO_DI.get(famiglia_arma(), ""))
+	set(valore):
+		if Armi.ARMA_PER_TIRO.has(valore) and valore != String(Armi.TIRO_DI.get(famiglia_arma(), "")):
+			Equipaggiamento.indossa("arma", Armi.ARMA_PER_TIRO[valore])
+			armi_cambiate.emit()
 var energia := ENERGIA_MASSIMA
 var munizioni := MUNIZIONI_INIZIALI.duplicate()
 
@@ -831,7 +839,7 @@ func _esegui(nemico: Nemico) -> void:
 # ------------------------------------------------------------------ parata (con lo scudo)
 
 func _ha_scudo() -> bool:
-	return Armi.dote_mano(Equipaggiamento.indossati.get("mano_sinistra", "")) == "scudo"
+	return Armi.dote_mano(Equipaggiamento.mano_sinistra()) == "scudo"
 
 
 func _inizia_parata() -> void:
@@ -1136,8 +1144,22 @@ func direzione_tiro(in_alto: bool) -> Vector2:
 	return Vector2(verso, -0.85).normalized() if in_alto else Vector2(verso, 0.0)
 
 
+func armi_a_disposizione() -> Array:
+	# Le armi da impugnare che chi gioca ha trovato (il bot e le prove le hanno tutte), nell'ordine dell'elenco.
+	var elenco: Array = []
+	for id: String in Equipaggiamento.oggetti_del_posto("arma"):
+		if Crescita.sbloccato(id) or Dispositivo.bot_attivo or Dispositivo.in_prova:
+			elenco.append(id)
+	return elenco
+
+
 func cambia_arma() -> void:
-	arma_distanza = ORDINE_ARMI[(ORDINE_ARMI.find(arma_distanza) + 1) % ORDINE_ARMI.size()]
+	# Riga 51: il tasto Arma cambia l'arma in mano (e con lei il tiro).
+	var elenco := armi_a_disposizione()
+	if elenco.is_empty():
+		return
+	var ora: String = Equipaggiamento.indossati.get("arma", "")
+	Equipaggiamento.indossa("arma", elenco[(elenco.find(ora) + 1) % elenco.size()])
 	Rapporto.conta("cambi_arma")
 	armi_cambiate.emit()
 

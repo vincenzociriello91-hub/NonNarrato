@@ -1776,7 +1776,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   e il resto ×0,25 finché il sogno non è completato (con 8 morti e senza la spinta arrivava all'ultima ondata ma non
   batteva la Penitenza nei 1500 s).
 
-## Armi dalla parte giusta (0.1.109, riga 49, issue #25)
+## Armi dalla parte giusta (0.1.108, riga 49, issue #25)
 
 - Causa: le clip pronte a mani vuote (UAL e Mesh2Motion: camminata, corsa, nuoto, salto, attese, colpi ricevuti) hanno il
   polso girato come per una mano libera, quindi l'arma in mano finiva indietro, di lato o a terra.
@@ -1794,7 +1794,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   cammina `M2M_Pistol Walk`, Boia colpito `Hit_Chest` come gli altri (Hit_Knockback era una caduta intera). Tempi uguali.
 - `foglio_armi.gd`: `--voci=arma:spada_viandante,mano_sinistra:scudo_tondo` (posto:oggetto separati da virgole).
 
-## Tiri a misura vera (0.1.110, riga 50, issue #25)
+## Tiri a misura vera (0.1.109, riga 50, issue #25)
 
 - Fogli `freccia` (asta 0,62, punta 0,12: 72 cm) e `dardo` (asta 0,29, punta 0,08: 44 cm) fatti di forme in
   `strumenti/render_sprite.json`; `Proiettile._aspetto_freccia` (balestre murate e Balestriere) usa `dardo` senza
@@ -1802,3 +1802,25 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   faretra 0,48, `munizioni_dardi` = tre dardi legati. `MISURE_VERE` ha faretra e fascio.
 - Prova `_prova_misure_proiettili` con `_misura_tiro` (sprite e poligoni figli diretti, in metri): una cosa nuova che si
   tira = una riga nei casi, con lunghezza minima e massima e spessore massimo.
+
+## Tiri solo con l'arma giusta (0.1.110, riga 51, issue #25)
+
+- `Giocatore.arma_distanza` è una proprietà: legge `Armi.TIRO_DI[famiglia_arma()]` ("" = non si tira); impostarla (bot,
+  prove) impugna `Armi.ARMA_PER_TIRO[tiro]`. I salvataggi non rimettono più il tiro: conta l'arma di `Equipaggiamento`.
+- `Giocatore.cambia_arma()` (tasto Arma) passa alla prossima di `armi_a_disposizione()` (sbloccate; col bot e nelle prove
+  tutte). `Equipaggiamento.mano_sinistra()` = mano_vuota con l'arco (`OCCUPANO_LA_SINISTRA`): scudo e seconda arma non
+  contano e non si vedono. Usarla al posto di `indossati["mano_sinistra"]`.
+- Famiglie `arco` e `balestra` in `Armi.FAMIGLIE` (un colpo debole da vicino), gruppi di mosse `arco` e `balestra` in
+  `arte/figure/protagonista.json`. Pezzo `Viandante__Arco`: `ARMI_SFUSE` accetta un terzo elemento (handslot.l) e una chiave
+  con `#` per usare lo stesso segnaposto due volte; forma da `SOSTITUZIONI` (`arco.glb`, presa nel mezzo, `giro_asse` 180 =
+  corda verso chi tira, `giro_mano` 90 = di traverso alla lama di una spada, così da fermo e correndo l'arco sta in
+  verticale). Balestra `giro_asse` 40 (di tre quarti). Tiro con l'arco: posa mirata `Tendi_Arco` (le clip Mesh2Motion Bow
+  tenevano il braccio destro teso a T; mano sinistra con "lama" di traverso, [-1, 0, 0]: in avanti, parallela al braccio,
+  la presa è indeterminata); le clip con "Bow" restano in `CLIP_ARMATE` e `_ruota_mano` gira il polso di `GIRO_MANO_ARCO`.
+  Da vicino arco e balestra danno un calcio (`KK_Unarmed_Melee_Attack_Kick`).
+- HUD: solo il tiro dell'arma in mano (`testo_armi()` = "[Frecce 5]" oppure vuoto), tasto Arma col nome della famiglia,
+  Tira nascosto senza tiro. Bottino: `Bottino.per_forziere(oro, caso, tiro)`, barili e nemici battuti da vicino secondo
+  l'arma in mano.
+- Bot: `_tira_contro` e `_scegli_arma_col_tasto` premono Arma finché il tiro è quello giusto e ricordano `_arma_mischia`;
+  `_torna_alla_mischia()` (nemico entro 80 px in `_combatti_contro`) riprende l'arma da mischia se in mano c'è una di
+  `DEBOLI_DA_VICINO`. Prova `_prova_tiri_con_arma`.

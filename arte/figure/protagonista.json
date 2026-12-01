@@ -302,6 +302,49 @@
 				}
 			}
 		},
+		"arco": {
+			"animazioni": {
+				"fermo": {
+					"clip": "KK_Arco_Pronto"
+				},
+				"corsa": {
+					"clip": "KK_Corsa_Arco"
+				},
+				"attacco1": {
+					"clip": "KK_Unarmed_Melee_Attack_Kick",
+					"da": 0.1,
+					"a": 0.8
+				},
+				"attacco2": {
+					"clip": "KK_Unarmed_Melee_Attack_Kick",
+					"da": 0.1,
+					"a": 0.8
+				},
+				"tiro_freccia": {
+					"clip": "KK_Tendi_Arco"
+				}
+			}
+		},
+		"balestra": {
+			"animazioni": {
+				"fermo": {
+					"clip": "Pistol_Idle"
+				},
+				"attacco1": {
+					"clip": "KK_Unarmed_Melee_Attack_Kick",
+					"da": 0.1,
+					"a": 0.8
+				},
+				"attacco2": {
+					"clip": "KK_Unarmed_Melee_Attack_Kick",
+					"da": 0.1,
+					"a": 0.8
+				},
+				"tiro_dardo": {
+					"clip": "Pistol_Shoot"
+				}
+			}
+		},
 		"mani_nude": {
 			"animazioni": {
 				"fermo": {

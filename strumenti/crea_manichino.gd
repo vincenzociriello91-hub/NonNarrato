@@ -63,6 +63,8 @@ const ARMI_SFUSE := {
 	"res://sorgenti3d/oggetti/Skeleton_Blade.gltf": ["Sepolto", "Lama"],
 	"res://sorgenti3d/oggetti/Skeleton_Axe.gltf": ["Sepolto", "Ascia"],
 	"res://sorgenti3d/oggetti/Skeleton_Staff.gltf": ["Sepolto", "Bastone"],
+	# Riga 51: l'arco nella mano sinistra. Il file è solo un segnaposto per creare il pezzo: la forma la dà SOSTITUZIONI.
+	"res://sorgenti3d/oggetti/sword_1handed.gltf#arco": ["Viandante", "Arco", "handslot.l"],
 }
 # Osso KayKit -> [osso Quaternius, scala, punto d'attacco Quaternius nello spazio del modello a riposo]
 # Il punto KayKit è l'origine del suo osso. Testa e armi KayKit sono grandi: si rimpiccioliscono.
@@ -96,7 +98,8 @@ const SOSTITUZIONI := {
 	"Sepolto__Lama": ["spada_bronzo", "arma", {"punta": "+y", "presa": 0.09, "lungo": 0.9}],
 	"Sepolto__Ascia": ["ascia_bronzo", "arma", {"punta": "+y", "presa": 0.15, "lungo": 0.75}],
 	"Sepolto__Bastone": ["bastone_sepolti", "arma", {"punta": "+y", "presa": 0.35, "lungo": 1.6, "colore": "#a89c88"}],
-	"Viandante__1H_Crossbow": ["balestra", "centro", {"faccia": true, "grande": 1.0}],
+	"Viandante__1H_Crossbow": ["balestra", "centro", {"faccia": true, "grande": 1.0, "giro_asse": 40}],
+	"Viandante__Arco": ["arco", "arma", {"punta": "+z", "presa": 0.5, "lungo": 1.25, "giro_asse": 180, "giro_mano": 90}],
 	"Ladro__1H_Crossbow": ["balestra", "centro", {"faccia": true, "grande": 1.0}],
 	"Mago__Spellbook": ["grimorio", "centro", {"faccia": true, "grande": 0.9, "tinta": "#8a7262"}],
 	"Cavaliere__Round_Shield": ["scudo_tondo", "centro", {"faccia": true, "grande": 1.0, "colore": "#5a5560"}],
@@ -410,6 +413,41 @@ const COMPOSTE := {
 			"upperarm.l": [0.3, -0.9, 0.2], "lowerarm.l": [0.2, -0.6, 0.6],
 			"upperleg.r": [-0.05, -0.9, 0.4], "lowerleg.r": [0, -1, 0.05], "upperleg.l": [0.05, -0.95, -0.3], "lowerleg.l": [0, -1, -0.2]}},
 	]},
+	# Riga 51 (revisione): tendere l'arco. Le clip pronte di Mesh2Motion tengono il braccio destro teso all'indietro, a T:
+	# il tiro non si leggeva. Braccio sinistro teso verso il bersaglio (l'arco in verticale), gomito destro alto e mano alla
+	# guancia; al 50% la corda è tesa (lì la posa si ferma mentre si carica), poi la mano scatta indietro: la freccia parte.
+	"Tendi_Arco": {"durata": 0.5, "mirata": true, "ciclo": false, "chiavi": [
+		{"t": 0.0, "ossa": {
+			"spine": [0, 1, 0.05], "chest": [0, 1, 0.05], "head": [0, 1, 0.1],
+			"upperarm.l": [0.15, -0.55, 0.82], "lowerarm.l": [0.05, -0.3, 0.95], "hand.l": {"lama": [-1, 0, 0]},
+			"upperarm.r": [-0.2, -0.5, 0.84], "lowerarm.r": [0.25, -0.2, 0.95],
+			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
+		{"t": 0.12, "ossa": {
+			"spine": [0, 1, 0.02], "chest": [0, 1, 0.02], "head": [0, 1, 0.12],
+			"upperarm.l": [0.1, 0.05, 1], "lowerarm.l": [0.02, 0.05, 1], "hand.l": {"lama": [-1, 0, 0]},
+			"upperarm.r": [-0.35, 0.05, 0.94], "lowerarm.r": [0.5, 0.0, 0.86],
+			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
+		{"t": 0.25, "ossa": {
+			"spine": [0, 1, -0.03], "chest": [0, 1, -0.05], "head": [0, 1, 0.12],
+			"upperarm.l": [0.08, 0.1, 1], "lowerarm.l": [0.0, 0.1, 1], "hand.l": {"lama": [-1, 0, 0]},
+			"upperarm.r": [-0.85, 0.15, -0.5], "lowerarm.r": [0.83, 0.05, 0.55],
+			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
+		{"t": 0.36, "ossa": {
+			"spine": [0, 1, -0.03], "chest": [0, 1, -0.05], "head": [0, 1, 0.12],
+			"upperarm.l": [0.08, 0.1, 1], "lowerarm.l": [0.0, 0.1, 1], "hand.l": {"lama": [-1, 0, 0]},
+			"upperarm.r": [-0.85, 0.15, -0.5], "lowerarm.r": [0.83, 0.05, 0.55],
+			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
+		{"t": 0.42, "ossa": {
+			"spine": [0, 1, -0.05], "chest": [0, 1, -0.08], "head": [0, 1, 0.1],
+			"upperarm.l": [0.08, 0.12, 1], "lowerarm.l": [0.0, 0.15, 1], "hand.l": {"lama": [-1, 0, 0]},
+			"upperarm.r": [-0.85, 0.2, -0.5], "lowerarm.r": [-0.3, 0.2, -0.93],
+			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
+		{"t": 0.5, "ossa": {
+			"spine": [0, 1, 0.0], "chest": [0, 1, 0.0], "head": [0, 1, 0.1],
+			"upperarm.l": [0.12, -0.2, 0.97], "lowerarm.l": [0.03, -0.1, 1], "hand.l": {"lama": [-1, 0, 0]},
+			"upperarm.r": [-0.4, -0.6, -0.68], "lowerarm.r": [-0.2, -0.7, -0.68],
+			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
+	]},
 	"Scatto_Basso": {"durata": 0.4, "mirata": true, "ciclo": false, "chiavi": [
 		{"t": 0.0, "bacino": [0, -0.3, 0], "ossa": {
 			"spine": [0, 0.65, 0.75], "chest": [0, 0.55, 0.85], "head": [0, 0.8, 0.6],
@@ -495,6 +533,24 @@ const COMPOSTE := {
 		{"t": 0.3, "corpo": ["PickUp", 0.35], "anche": ["PickUp", 0.35], "braccio_l": ["PickUp", 0.35], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.35], "gamba_r": ["PickUp", 0.35]},
 		{"t": 0.45, "corpo": ["PickUp", 0.55], "anche": ["PickUp", 0.55], "braccio_l": ["PickUp", 0.55], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.55], "gamba_r": ["PickUp", 0.55]},
 		{"t": 0.8, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["2H_Ranged_Aiming", 0.3], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["2H_Ranged_Aiming", 0.3], "gamba_r": ["2H_Ranged_Aiming", 0.3]},
+	]},
+	# Riga 51 (revisione): con il braccio che pende l'arco in pugno resta per forza di traverso. Da fermo e correndo
+	# l'avambraccio sinistro sta in avanti (quello della parata di "Blocking") e l'arco in verticale davanti al corpo.
+	"Arco_Pronto": {"durata": 1.067, "ciclo": true, "chiavi": [
+		{"t": 0, "corpo": ["Idle", 0], "anche": ["Idle", 0], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Idle", 0], "gamba_l": ["Idle", 0], "gamba_r": ["Idle", 0]},
+		{"t": 0.53, "corpo": ["Idle", 0.53], "anche": ["Idle", 0.53], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Idle", 0.53], "gamba_l": ["Idle", 0.53], "gamba_r": ["Idle", 0.53]},
+		{"t": 1.067, "corpo": ["Idle", 1.067], "anche": ["Idle", 1.067], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Idle", 1.067], "gamba_l": ["Idle", 1.067], "gamba_r": ["Idle", 1.067]},
+	]},
+	"Corsa_Arco": {"durata": 0.8, "ciclo": true, "chiavi": [
+		{"t": 0, "corpo": ["Running_A", 0], "anche": ["Running_A", 0], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0], "gamba_l": ["Running_A", 0], "gamba_r": ["Running_A", 0]},
+		{"t": 0.1, "corpo": ["Running_A", 0.1], "anche": ["Running_A", 0.1], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.1], "gamba_l": ["Running_A", 0.1], "gamba_r": ["Running_A", 0.1]},
+		{"t": 0.2, "corpo": ["Running_A", 0.2], "anche": ["Running_A", 0.2], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.2], "gamba_l": ["Running_A", 0.2], "gamba_r": ["Running_A", 0.2]},
+		{"t": 0.3, "corpo": ["Running_A", 0.3], "anche": ["Running_A", 0.3], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.3], "gamba_l": ["Running_A", 0.3], "gamba_r": ["Running_A", 0.3]},
+		{"t": 0.4, "corpo": ["Running_A", 0.4], "anche": ["Running_A", 0.4], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.4], "gamba_l": ["Running_A", 0.4], "gamba_r": ["Running_A", 0.4]},
+		{"t": 0.5, "corpo": ["Running_A", 0.5], "anche": ["Running_A", 0.5], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.5], "gamba_l": ["Running_A", 0.5], "gamba_r": ["Running_A", 0.5]},
+		{"t": 0.6, "corpo": ["Running_A", 0.6], "anche": ["Running_A", 0.6], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.6], "gamba_l": ["Running_A", 0.6], "gamba_r": ["Running_A", 0.6]},
+		{"t": 0.7, "corpo": ["Running_A", 0.7], "anche": ["Running_A", 0.7], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.7], "gamba_l": ["Running_A", 0.7], "gamba_r": ["Running_A", 0.7]},
+		{"t": 0.8, "corpo": ["Running_A", 0.8], "anche": ["Running_A", 0.8], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.8], "gamba_l": ["Running_A", 0.8], "gamba_r": ["Running_A", 0.8]},
 	]},
 	"Mira_Bassa": {"durata": 1.3, "ciclo": false, "chiavi": [
 		{"t": 0.0, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["2H_Ranged_Aiming", 0.3], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["2H_Ranged_Aiming", 0.3], "gamba_r": ["2H_Ranged_Aiming", 0.3]},
@@ -635,13 +691,14 @@ func _avvia() -> void:
 		scena.free()
 	for percorso: String in ARMI_SFUSE:
 		var info: Array = ARMI_SFUSE[percorso]
-		var scena := _carica(percorso)
+		var slot: String = info[2] if info.size() > 2 else "handslot.r"
+		var scena := _carica(percorso.get_slice("#", 0))
 		var trovati := scena.find_children("*", "MeshInstance3D", true, false)
 		if not trovati.is_empty():
 			var mi := trovati[0] as MeshInstance3D
 			var nome := "%s__%s" % [info[0], info[1]]
-			var mondo_kk := sk_kk.get_bone_global_rest(sk_kk.find_bone("handslot.r")) * mi.transform
-			_attacca_rigido(scheletro, attacchi, nome, _ricolora(mi.mesh, cache_tex), "handslot.r", mondo_kk, sk_kk)
+			var mondo_kk := sk_kk.get_bone_global_rest(sk_kk.find_bone(slot)) * mi.transform
+			_attacca_rigido(scheletro, attacchi, nome, _ricolora(mi.mesh, cache_tex), slot, mondo_kk, sk_kk)
 			parti.append(nome)
 		scena.free()
 
@@ -748,6 +805,8 @@ func _avvia() -> void:
 			_impugna(libreria.get_animation(clip), scheletro, "hand_r")
 			if not "Shield" in clip:   # la mano dello scudo ha le sue pose: si raddrizza solo l'arma della mano sinistra
 				_impugna(libreria.get_animation(clip), scheletro, "hand_l")
+		if "Bow" in clip or clip in ["KK_Arco_Pronto", "KK_Corsa_Arco"]:
+			_ruota_mano(libreria.get_animation(clip), "hand_l", GIRO_MANO_ARCO)
 	lettore.add_animation_library("", libreria)
 	if m2m != null:
 		m2m.free()
@@ -954,6 +1013,10 @@ func _posa_sostituto(vecchia: Transform3D, aabb_v: AABB, nuovo: Mesh, modo: Stri
 		var base_n := Basis(punta_n, yn, punta_n.cross(yn))
 		var k: float = float(opz.get("lungo", lungo_n)) / lungo_n
 		var r := base_v * base_n.inverse() * Basis.from_scale(Vector3.ONE * k)
+		# Riga 51, l'arco: "giro_asse" gira il modello sul suo asse lungo (la corda verso chi tira), "giro_mano" attorno
+		# all'asse della mano (+Y dell'osso) passando per la presa (di traverso alla lama di una spada: in verticale).
+		r = r * Basis(punta_n, deg_to_rad(float(opz.get("giro_asse", 0.0))))
+		r = Basis(Vector3.UP, deg_to_rad(float(opz.get("giro_mano", 0.0)))) * r
 		return Transform3D(r, presa_v - r * presa_n)
 	# "centro": stessa posizione, stessa grandezza.
 	var base := Basis.IDENTITY
@@ -969,6 +1032,7 @@ func _posa_sostituto(vecchia: Transform3D, aabb_v: AABB, nuovo: Mesh, modo: Stri
 		base = Basis(su.cross(avanti).normalized(), su, avanti.normalized()).orthonormalized()
 		base = base * Basis(Vector3.UP, deg_to_rad(float(opz.get("giro", 0.0))))
 	var k := (aabb_v.size * vecchia.basis.get_scale()).length() / maxf(0.0001, aabb_n.size.length()) * float(opz.get("grande", 1.0))
+	base = base * Basis(u_n, deg_to_rad(float(opz.get("giro_asse", 0.0))))   # riga 51: la balestra di tre quarti
 	var r2 := base * Basis.from_scale(Vector3.ONE * k)
 	return Transform3D(r2, centro_v - r2 * aabb_n.get_center())
 
@@ -1105,7 +1169,7 @@ func _proprietario(nodo: Node, radice: Node) -> void:
 
 
 const CLIP_ARMATE := ["Sword", "Spell", "Pistol", "Shoot", "Throw", "Melee", "Punch", "Attack", "Hook", "Scratch", "Death",
-		"Lay", "Kneel", "Interact", "Push", "Climb", "Ledge"]
+		"Lay", "Kneel", "Interact", "Push", "Climb", "Ledge", "Bow"]
 const LAMA_AVANTI_MIN := 0.6    # quanto la lama deve puntare in avanti (+Z del modello) nelle clip a mani vuote
 const LAMA_GIU_MAX := 0.3       # quanto al massimo può scendere verso terra
 const LAMA_SU_MAX := 0.3        # quanto al massimo può salire: correndo, più dritta passava sulla faccia (asce, spadone)
@@ -1145,6 +1209,17 @@ static func lama_ammessa(b: Vector3) -> Vector3:
 		else:
 			basso = m
 	return b.slerp(avanti, alto).normalized()
+
+
+const GIRO_MANO_ARCO := -90.0   # riga 51: l'arco è girato di 90 gradi attorno alla mano (verticale da fermo e correndo):
+                                # nelle clip col tiro d'arco il polso sinistro si gira all'indietro, così tendendo resta verticale
+func _ruota_mano(a: Animation, osso: String, gradi: float) -> void:
+	var tr := a.find_track(NodePath("Rig/Skeleton3D:" + osso), Animation.TYPE_ROTATION_3D)
+	if tr < 0:
+		return
+	var giro := Quaternion(Vector3.UP, deg_to_rad(gradi))
+	for k in a.track_get_key_count(tr):
+		a.track_set_key_value(tr, k, (a.track_get_key_value(tr, k) as Quaternion) * giro)
 
 
 const PASSI_IMPUGNA := 120.0   # campioni al secondo del polso corretto (a 30 nei colpi ricevuti la lama girava fra due chiavi)

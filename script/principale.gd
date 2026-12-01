@@ -574,7 +574,6 @@ func passa_livello() -> void:
 		nuovo.vita = clampi(int(porta["vita"]), 1, nuovo.vita_massima())
 		nuovo.energia = float(porta["energia"])
 		nuovo.munizioni = (porta["munizioni"] as Dictionary).duplicate()
-		nuovo.arma_distanza = String(porta["arma"])
 	hud.messaggio(String(Percorso.livello(mondo_attuale, livello_attuale).get("nome", "")), 2.5)   # copre quello del varco
 	punto_riposo = null   # gli altari valgono per il loro livello
 	livelli_passati += 1
@@ -649,7 +648,6 @@ func _porta_con_te(d: Dictionary) -> void:
 	nuovo.vita = clampi(int(d["vita"]), 1, nuovo.vita_massima())
 	nuovo.energia = float(d["energia"])
 	nuovo.munizioni = (d["munizioni"] as Dictionary).duplicate()
-	nuovo.arma_distanza = String(d["arma"])
 
 
 func _togli_velo() -> void:

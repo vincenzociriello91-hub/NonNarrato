@@ -123,6 +123,9 @@ func _lascia_munizioni() -> void:
 		return
 	var r := Raccoglibile.new()
 	r.cosa = "dardi" if randf() < 0.55 else "frecce"
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	if g != null and g.arma_distanza in ["dardi", "frecce"]:
+		r.cosa = g.arma_distanza   # riga 51: le munizioni dell'arma in mano
 	r.quante = 3 if r.cosa == "dardi" else 2
 	r.position = global_position
 	get_parent().add_child.call_deferred(r)

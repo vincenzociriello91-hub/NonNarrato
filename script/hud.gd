@@ -220,7 +220,7 @@ class Risorse extends Control:
 			var colore := TESTO if scelta else Color(ARGENTO, 0.85)
 			if scelta:
 				draw_rect(r, ARGENTO, false, 1.5)   # riga 48a: solo la cornice, senza il riquadro scuro
-				draw_line(r.position + Vector2(3, r.size.y - 1), r.position + Vector2(r.size.x - 3, r.size.y - 1), ACCENTO, 2.0 * k)
+				# Riga 51: una sola voce (l'arma in mano): niente riga cremisi, che sembrava un avviso.
 			var ci := r.position + Vector2(14, 11) * k
 			_icona(String(v[0]), ci + Vector2(0, k), Color(0, 0, 0, 0.55))
 			_icona(String(v[0]), ci, colore)
@@ -762,8 +762,10 @@ func collega(stanza: Stanza, sogno: int) -> void:
 	_sogno = sogno
 	var g := stanza.giocatore
 	g.vita_cambiata.connect(_su_vita)
-	_su_vita(g.vita, Giocatore.VITA_MASSIMA)
+	_su_vita(g.vita, g.vita_massima())   # la vita massima vera (crescita, ospiti, patti)
 	g.armi_cambiate.connect(_su_armi)
+	if not Equipaggiamento.cambiato.is_connected(_su_armi):
+		Equipaggiamento.cambiato.connect(_su_armi)   # riga 51: cambiando l'arma dal menu cambia anche il tiro
 	_su_armi()
 	_risorse.sogno = sogno
 	_risorse.ricalcola()
@@ -776,17 +778,20 @@ func _su_armi() -> void:
 	var g := _stanza.giocatore
 	var parti := PackedStringArray()
 	var voci: Array = [["fiasca", g.fiasche, false, g.fiasche > 0], ["monete", g.monete, false, true]]   # righe 41 e 42
-	for arma: String in Giocatore.ORDINE_ARMI:
-		var testo := "%s %d" % [Giocatore.ARMI_DISTANZA[arma]["nome"], g.colpi_rimasti(arma)]
-		parti.append("[%s]" % testo if arma == g.arma_distanza else testo)
-		voci.append([arma, g.colpi_rimasti(arma), arma == g.arma_distanza, g.puo_tirare(arma)])
+	# Riga 51: solo le munizioni dell'arma in mano (con spada, ascia senza lancio o mani nude non si tira: niente).
+	var arma: String = g.arma_distanza
+	if arma != "":
+		parti.append("[%s %d]" % [Giocatore.ARMI_DISTANZA[arma]["nome"], g.colpi_rimasti(arma)])
+		voci.append([arma, g.colpi_rimasti(arma), true, g.puo_tirare(arma)])
 	_testo_armi = "   ".join(parti)
 	_risorse.voci = voci
 	_risorse.ricalcola()
 	if _pulsanti.has("cambia_arma"):
-		var nome: String = Giocatore.ARMI_DISTANZA[g.arma_distanza]["nome"]
-		_scrivi_tasto("cambia_arma", nome)   # nome intero (prima .left(5) tagliava "Frecce" in "Frecc")
-	if not g.puo_tirare():
+		# Il tasto Arma dice l'arma in mano; Tira c'è solo se quell'arma tira.
+		_scrivi_tasto("cambia_arma", String(Armi.NOMI_TASTO.get(g.famiglia_arma(), "Arma")))
+	if _pulsanti.has("tira"):
+		(_pulsanti["tira"]["nodo"] as TouchScreenButton).visible = arma != ""
+	if arma != "" and not g.puo_tirare():
 		# Un solo lampo alla volta (revisione di Gemini, issue #9): cambiando arma in fretta più tween insieme facevano
 		# tremare il colore o lo lasciavano rosso.
 		if _lampo_armi != null and _lampo_armi.is_valid():
