@@ -77,6 +77,7 @@ func _costruisci() -> void:
 	_fondo.color = Color(0.01, 0.008, 0.015, 0.78)   # riga 48: la stanza resta appena visibile dietro
 	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_fondo)
+	_fondo.add_child(Stile.atmosfera())   # riga 58: nebbia e braci mosse dal vento dietro il pannello
 
 	var tema := Stile.tema()   # riga 48: lo stesso aspetto di titolo, dialoghi e mappa
 	_icone_interruttori(tema)

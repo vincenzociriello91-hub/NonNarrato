@@ -24,6 +24,12 @@ var _nome: Label
 var _motto: Label
 var _invito: Label
 var _polvere: Array = []       # [posizione 0..1, velocità, grandezza, fase]
+var sguardo := Vector2.ZERO    # dove guarda la pupilla (pixel a grandezza 1), sempre in movimento: la riga 58 la vuole viva
+var palpebra := 1.0            # 1 = aperto, scende verso 0 quando l'occhio sbatte
+var _guarda_verso := Vector2.ZERO
+var _t_sguardo := 1.0          # secondi al prossimo sguardo altrove
+var _t_batti := APRE + 1.0     # secondi (di avvio) al prossimo battito di ciglia
+var _batte := -1.0             # tempo dentro il battito in corso, -1 = nessuno
 var _caso := RandomNumberGenerator.new()
 
 
@@ -95,6 +101,7 @@ func _process(delta: float) -> void:
 		_motto.modulate.a = clampf((tempo - NOME_DA - 0.8) / 1.2, 0.0, 1.0)
 		if pronto and tempo >= INVITO_DA:
 			_invito.modulate.a = 0.72 + 0.26 * sin((tempo - INVITO_DA) * 2.4)   # mai quasi invisibile
+	_muovi_occhio(delta)
 	for p: Array in _polvere:
 		var v: Vector2 = p[0]
 		v.y -= float(p[1]) * delta
@@ -103,6 +110,26 @@ func _process(delta: float) -> void:
 			v = Vector2(_caso.randf(), 1.02)
 		p[0] = v
 	_disegno.queue_redraw()
+
+
+func _muovi_occhio(delta: float) -> void:
+	# La pupilla scivola piano verso un punto, poi ne sceglie un altro; ogni tanto l'occhio sbatte (non mentre si apre).
+	_t_sguardo -= delta
+	if _t_sguardo <= 0.0:
+		_t_sguardo = _caso.randf_range(1.2, 3.2)
+		_guarda_verso = Vector2(_caso.randf_range(-26.0, 26.0), _caso.randf_range(-6.0, 6.0))
+	sguardo = sguardo.lerp(_guarda_verso, 1.0 - exp(-1.6 * delta))
+	if _batte >= 0.0:
+		_batte += delta
+		palpebra = 1.0 - 0.96 * sin(clampf(_batte / 0.24, 0.0, 1.0) * PI)
+		if _batte >= 0.24:
+			_batte = -1.0
+			palpebra = 1.0
+	elif apertura > 0.97 and _chiude < 0.0:
+		_t_batti -= delta
+		if _t_batti <= 0.0:
+			_batte = 0.0
+			_t_batti = _caso.randf_range(2.5, 5.5)
 
 
 func _input(evento: InputEvent) -> void:
@@ -151,12 +178,14 @@ func _disegna() -> void:
 		var q := Vector2((p[0] as Vector2).x * s.x, (p[0] as Vector2).y * s.y)
 		var luce := clampf(1.0 - q.distance_to(c) / (420.0 * k), 0.0, 1.0)
 		_disegno.draw_circle(q, float(p[2]) * k, Color(0.85, 0.78, 0.66, 0.08 + 0.35 * luce * apertura))
-	_occhio(c, k)
+	# Il Non Narrato respira: l'occhio si alza e si gonfia di qualche pixel, piano.
+	var fiato := sin(tempo * 1.3)
+	_occhio(c + Vector2(0, fiato * 3.0 * k), k, 1.0 + 0.025 * fiato)
 
 
-func _occhio(c: Vector2, k: float) -> void:
-	var largo := 160.0 * k
-	var alto := 64.0 * k * apertura
+func _occhio(c: Vector2, k: float, gonfio: float = 1.0) -> void:
+	var largo := 160.0 * k * (1.0 + (gonfio - 1.0) * 0.4)
+	var alto := 64.0 * k * apertura * palpebra * gonfio
 	var forma := func(f: float, alza: float) -> PackedVector2Array:
 		var punti := PackedVector2Array()
 		for i in 41:
@@ -190,7 +219,7 @@ func _occhio(c: Vector2, k: float) -> void:
 	for st: Array in strati:
 		_disegno.draw_colored_polygon(forma.call(float(st[0]), 0.0), st[1])
 	# Vene storte dal bordo verso l'iride.
-	var guarda := Vector2(sin(tempo * 0.37) * 22.0, sin(tempo * 0.23) * 4.0) * k
+	var guarda := sguardo * k
 	var ri := minf(56.0 * k, alto * 1.02)
 	var caso := RandomNumberGenerator.new()
 	caso.seed = 7
