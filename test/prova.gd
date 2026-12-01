@@ -5680,6 +5680,10 @@ func _prova_npc_vivi(g: Giocatore) -> void:
 	g.position = lontano
 	g.velocity = Vector2.ZERO
 	g.vita = g.vita_massima()
+	# Sveglia e tranquilla (nel giro breve il sogno è lungo e la routine può averla messa a dormire: una sola posa).
+	v.stato = "attesa"
+	v._t_stato = 10.0
+	v._t_paura = 0.0
 	await _fotogrammi(20)
 	# 1. Da sola cambia nel tempo: fotogrammi e respiro.
 	var fotogrammi := {}
