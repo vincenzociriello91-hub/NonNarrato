@@ -544,12 +544,17 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Fatta nella 0.1.113: `Memoria.incontro` = una riga (nome, frase di al massimo 36 lettere, `imparato_breve`), "cade.
     Tornerà." e "Vendetta: tornerà come..." brevi, `dettagli_nemesi` nel bestiario, nel diario (`_al_diario`) e nel
     riepilogo del sogno; bottino dei boss su una riga; 30 sussurri del Dormiente a ogni sogno nuovo (`dati/testi.json`).
-53. [x] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
+53. [ ] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
     materiale, effetto, shader, sfondo, menu e HUD ricontrollato e, se serve, rifatto per Forward+; foto di tutte le zone
     e partita completa del bot dopo il passaggio. I numeri del Pixel restano nei rapporti ma non frenano niente.
     Fatta nella 0.1.114: `rendering_method` e `rendering_method.mobile` = forward_plus; foto di tutte le zone con Forward+
     e con Mobile (Vulkan software): stessa resa, nessun errore del motore; prova `_prova_forward_plus`. Le luci, l'acqua e
     i riflessi rifatti per Forward+ vengono con la riga 56.
+    DA COMPLETARE (issue #27, Vincenzo 01/12/2026: "Il mio obbiettivo è rendere tutto il gioco Forward+"): partita completa
+    del bot con Forward+ confrontata con Mobile (FPS medi, fotogramma peggiore, sotto 30 e sotto 20, errori del motore);
+    elenco voce per voce in `docs/forward_plus.md` (ogni luce, ombra, materiale, effetto, shader, sfondo, menu, HUD, parte 3D,
+    con la funzione di Forward+ che usa o potrebbe usare); rifatto subito ciò che era pensato per Mobile e non tocca luci,
+    acqua e riflessi; il resto scritto nelle righe 55-58.
 54. [x] Più pixel, scala ×2 su tutti i dispositivi (issue #25 punto 6): mondo a metà esatta della risoluzione dello
     schermo (Pixel 1496×672, Odin 960×540, altri il ×2 intero più vicino); fogli rifotografati a `px_per_unita` 48;
     scritte, HUD e menu a risoluzione piena; memoria e APK misurati; proporzioni, telecamera, distanze e prove ricontrollate.
@@ -598,9 +603,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     il Dormiente), nemesi riflesse nella pupilla, più aperto se torni dopo tanto.
 61. [ ] Schermo veloce, upscaling e livello Ultra (issue #25 punto 13), per ultimi: opzione 90/120 Hz dove lo schermo li
     supporta, upscaling tipo FSR vero (dal filtro SGSR di oggi, compatibile col ×2), livello Ultra con tutto al massimo.
-62. [ ] Revisione Fable (issue #25): tutto il progetto col modello Fable 5.2, impegno Alto (più alto solo su salvataggi,
+62. [ ] FERMARSI PRIMA (issue #26, Vincenzo 01/12/2026: "Prima di passare al punto della revisione e poi della grande
+    pulizia, Code mi deve chiedere di cambiare modello e impegno"): finita la riga 61, chiedere a Vincenzo di passare a
+    Fable 5.2, impegno Alto (più alto solo sulle parti delicate), e dire se la Ricerca va accesa o spenta; poi aspettare
+    "via". Revisione Fable (issue #25): tutto il progetto col modello Fable 5.2, impegno Alto (più alto solo su salvataggi,
     memoria e nemesi, crescita), con gli aiutanti; risultato = elenco di cosa correggere e cosa pulire.
-63. [ ] Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
+63. [ ] FERMARSI PRIMA (issue #26): finita la revisione, fermarsi di nuovo anche se il modello è già cambiato; proporre a
+    Vincenzo modello e impegno per la pulizia (col motivo in poche parole) e la Ricerca accesa o spenta; poi aspettare "via".
+    Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
     dall'APK, file troppo lunghi divisi, calcoli inutili a ogni fotogramma, messaggi di prova spenti, `CLAUDE.md`
     riordinato; dopo ogni passo prove e partita del bot (se qualcosa cambia, il passo si annulla); alla fine verifica leggera.
     In mezzo, appena esce stabile: Godot 4.8 (issue #25), con prove complete del bot e foto di tutte le zone.

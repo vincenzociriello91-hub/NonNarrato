@@ -124,6 +124,14 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   l'elenco delle righe che restano da fare (numero e titolo breve, in ordine), per rinfrescare la memoria.
   Precisazione (Vincenzo, 29/11/2026): dopo ogni versione pubblicata l'elenco è sempre completo, riga per riga, fino al
   Mondo 1 compreso; mai riassunto con "il resto della coda".
+- Regola di Vincenzo (01/12/2026, issue #26): prima della riga 62 (Revisione Fable) e prima della riga 63 (Grande Pulizia)
+  Claude si ferma e chiede a Vincenzo di cambiare modello e impegno ("Prima di passare al punto della revisione e poi della
+  grande pulizia, Code mi deve chiedere di cambiare modello e impegno"): per la 62 Fable 5.2 impegno Alto (più alto sulle
+  parti delicate), per la 63 li propone Claude col motivo; in tutte e due dice se la Ricerca va accesa o spenta, poi aspetta
+  "via". Sono due fermate separate, oltre a quella del Mondo 1.
+- Regola di Vincenzo (01/12/2026, issue #27): "Il mio obbiettivo è rendere tutto il gioco Forward+": non basta che funzioni
+  con Forward+, ogni parte (2D, 3D del manichino e dei fogli, sfondi, menu, HUD) deve usare il massimo che Forward+ permette.
+  Elenco voce per voce in `docs/forward_plus.md`; una cosa nuova = una voce lì.
 - Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 64 della roadmap dal 01/12/2026 sera, prima 49, 48, 47, 46 e 45) Claude si
   ferma, lo avvisa e aspetta il suo ok. Il "via per tutta la coda" non vale per quella riga.
 
