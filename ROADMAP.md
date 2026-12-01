@@ -488,7 +488,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    cosa si trova, pericolo e lunghezza; ogni visita toglie il 35% dei forzieri (minimo 25%), ogni 6 notti il pericolo
    sale e i nemici partono da un'ondata più avanti (fino alla terza); l'uscita della spedizione riporta al rifugio; due
    ricordi nuovi nelle spedizioni.
-48. [ ] Restyling e atmosfera (Vincenzo, 01/12/2026): nuovo stile di menu, interfaccia, HUD e impostazioni; niente
+48. [x] Restyling e atmosfera (Vincenzo, 01/12/2026): nuovo stile di menu, interfaccia, HUD e impostazioni; niente
     sfondi neri sotto l'HUD e sotto le scritte a schermo; una vera schermata d'avvio; mostri marini rifatti (ora "sembrano
     fatti da un bambino che ha visto troppi cartoni"); atmosfera e nemici più lovecraftiani (cercare e usare altre fonti
     libere se servono); oggetti di forzieri e nemici attirati al personaggio entro 2 metri; modalità invincibile solo per il
