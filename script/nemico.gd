@@ -3927,7 +3927,7 @@ func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
 
 # ------------------------------------------------------------------ creature dell'acqua (riga 11a, fase 15.6)
 
-const LANTERNA := Vector2(15, -9)        # punta della lanterna del pesce rispetto al centro (foglio pesce_abissale, a destra)
+const LANTERNA := Vector2(11, -2)        # grappolo di occhi del pesce abissale rispetto al centro (foglio pesce_abissale, a destra): si accendono
 const MIRA_PESCE := 0.65                 # il pesce si ferma e la lanterna lampeggia tanto prima di scattare (il suo segnale)
 const SCATTO_PESCE := 1.0                # quanto dura lo scatto al massimo
 const PORTATA_SCATTO := 130.0            # scatta solo da così vicino (165 px/s per SCATTO_PESCE: arriva sempre)
@@ -3936,7 +3936,7 @@ const CICLO_MEDUSA := 1.7                # una pulsazione: spinta in su, poi len
 const RIPOSO_MEDUSA := 1.2               # fra una puntura e l'altra
 const MARGINE_ACQUA := 10.0              # resta così lontana dalla superficie e dal fondo
 const TINTA_ACQUATICI := Color(0.82, 0.88, 1.0)
-const TINTA_PESCE := Color(1.05, 1.12, 1.25)   # il corpo scuro del pesce si deve leggere anche senza la lanterna
+const TINTA_PESCE := Color(0.8, 0.85, 0.98)   # scuro ma leggibile senza la luce degli occhi (riga 48: chiaro sembrava uno squalo qualunque)
 const LUCE_LANTERNA := 0.45
 const LUCE_MEDUSA := 0.35
 const AVVISO_MEDUSA := 0.65              # i tentacoli si accendono di rosso tanto prima di pungere
