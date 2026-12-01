@@ -24,21 +24,21 @@ const INIZIO := Vector2(250, 480)
 
 # Muro di fondo della cripta, un carattere per riquadro da 96 pixel (righe da y 0 a 480).
 const MURO: Array[String] = [
-	"mcvmomgmmomcmm",   # v = breccia verso gli strati lontani (riga 55)
-	"mmgmowmrmomgmm",
-	"cmvmomammomkmm",
+	"mcmmomgmmomcmm",
+	"mmgmowmrmomgmm",   # v, w = brecce verso gli strati lontani (riga 55), mai dietro pietra disegnata davanti
+	"cmmmomammomkmm",
 	"mmcmomgmcommmc",
 	"mmmmomcmmommmm",
 ]
 # Muro di fondo della galleria (da x 1344, righe da y -288 a 480).
 const MURO_GALLERIA: Array[String] = [
-	"mwomvmmomgmmocwm",
+	"mmomvmmomgmmocwm",
 	"cmomgmvomammovmc",
 	"mmvmcmgomcvmommm",
 	"mgommmcovmmgomcm",
 	"mmocmamomvcmommm",
-	"cmomwmgomcvmomma",
-	"mmomrmcommmaomvm",
+	"cmomwmgomcmmomma",
+	"mmomrmcommmaommm",
 	"mcommmmmopmmocmm",   # niente finestra dietro la scure del pendolo (revisione 0.1.48)
 ]
 const SIGLE := {
@@ -104,11 +104,11 @@ const MENSOLE := [Rect2(126, 760, 22, 10), Rect2(84, 700, 22, 10), Rect2(1236, 7
 const ACQUE := [{"nome": "vasca", "rett": Rect2(560, 1056, 520, 184), "superficie": 1056.0, "immersione": [688.0, 992.0, 1168.0]}]
 const MURO_SOTTO: Array[String] = [
 	"mmcvmomgmmomcm",
-	"cmmgmovmmomgmm",
+	"cmmgmommmomgmm",
 	"mmmmomammomkmc",
 	"mgmmomcmmommmm",
 	"mmcmomgmcommmm",
-	"cmmmommwmomgmm",
+	"cmmmommmmomgmm",
 	"mmgmomcmmommcm",
 	"mmmcommmmommmm",
 ]

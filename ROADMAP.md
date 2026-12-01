@@ -568,7 +568,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     `muro_varco2` (sigle "v" e "w") con lo spessore della pietra. Con le sagome in primo piano e il muro: 7 piani.
     Riferimenti studiati (solo studio): Massé, "Dead Cells: what the F*n!?" (gamedeveloper.com: sfondi in scala di grigi
     ricolorati, colori che sfumano senza stacchi), 80.lv su Hollow Knight: Silksong (strati su una vera profondità),
-    Wikipedia "Aerial perspective". Revisione: due Opus e un Sonnet. Restano per il Mondo 1 (composizione della stanza di
+    Wikipedia "Aerial perspective". Revisione: due giri con due Opus e uno con Sonnet; brecce mai dietro pietra disegnata davanti (prova). Restano per il Mondo 1 (composizione della stanza di
     prova): muro di fondo ancora molto pieno, giunture della texture del muro; per la riga 56: riflesso dell'acqua che
     finisce a rettangolo; per la riga 58: porta del sigillo, lapidi e tavolette troppo piatte.
 56. [ ] Luce, acqua e riflessi (issue #25 punto 8): ombre morbide, luce di taglio sui bordi di armature, armi e corpi,
