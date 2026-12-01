@@ -3854,6 +3854,19 @@ func _prova_figure() -> void:
 	var senza := Dispositivo.risoluzione_interna(finestra)
 	_verifica("figure: sul Pixel in alta il mondo si disegna al doppio", int(piena["densita"]) == 2 and piena["resa"] == (piena["dimensione"] as Vector2i) * 2
 			and int(meta["densita"]) == 1 and int(senza["densita"]) == 1 and senza["resa"] == senza["dimensione"], "%s %s %s" % [piena, meta, senza])
+	# Riga 54 (issue #25): mondo a metà esatta dello schermo, ×2 (Pixel 1496×672, Odin 960×540), anche in bassa.
+	Impostazioni.scrivi("grafica/figure", -1)
+	Impostazioni.scegli_qualita("bassa")
+	await _fotogrammi(4)
+	var pixel := Dispositivo.risoluzione_interna(Vector2i(2992, 1344))
+	var odin := Dispositivo.risoluzione_interna(Vector2i(1920, 1080))
+	var piccolo := Dispositivo.risoluzione_interna(Vector2i(1280, 720))
+	_verifica("scala ×2: il mondo a metà dello schermo anche in bassa (Pixel 1496×672, Odin 960×540, 720p 640×360)",
+			pixel["resa"] == Vector2i(1496, 672) and odin["resa"] == Vector2i(960, 540) and piccolo["resa"] == Vector2i(640, 360),
+			"%s %s %s" % [pixel["resa"], odin["resa"], piccolo["resa"]])
+	Impostazioni.scegli_qualita("alta")
+	Impostazioni.scrivi("grafica/figure", 0)
+	await _fotogrammi(4)
 	# Cambio dal vivo: nemici, personaggio e mondo passano all'altra definizione senza cambiare grandezza né animazione.
 	_principale.ricomincia_stanza()
 	await _fotogrammi(20)
@@ -3867,7 +3880,7 @@ func _prova_figure() -> void:
 	for scelta in [0, 1]:
 		Impostazioni.scrivi("grafica/figure", scelta)
 		await _fotogrammi(4)
-		var attesa := 2 if scelta == 1 and float(_principale.get("_scala")) >= 2.0 else 1
+		var attesa := 2 if scelta == 1 and float(_principale.get("_scala")) >= 4.0 else 1   # riga 54
 		var mondo_vp: SubViewport = _principale.mondo
 		misure[scelta] = {
 			"densita": SpriteAnimato.densita_figure, "nemico": n.sprite.densita_px if n != null else -1,

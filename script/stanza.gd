@@ -1316,7 +1316,7 @@ func _fiamma(dove: Vector2, grandezza: float) -> Array:
 	add_child(alone)
 	var f := CPUParticles2D.new()
 	f.position = dove
-	f.amount = maxi(8, Effetti.quantita(int(30 * grandezza)))
+	f.amount = maxi(12, Effetti.quantita(int(45 * grandezza)))   # riga 54: più particelle, più piccole
 	f.lifetime = 0.5
 	f.direction = Vector2.UP
 	f.spread = 16.0
@@ -1325,8 +1325,9 @@ func _fiamma(dove: Vector2, grandezza: float) -> Array:
 	f.gravity = Vector2(0, -30)
 	f.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 	f.emission_sphere_radius = 3.0 * grandezza
-	f.scale_amount_min = 1.5
-	f.scale_amount_max = 3.6 * grandezza
+	# Riga 54 (revisione della scala ×2): a 3,6 px di gioco le scintille erano quadrettoni accanto ai pixel fini della torcia.
+	f.scale_amount_min = 0.75
+	f.scale_amount_max = 1.8 * grandezza
 	f.color_ramp = colori
 	f.material = Effetti.materiale_luminoso()
 	f.light_mask = 0

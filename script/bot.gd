@@ -2403,19 +2403,19 @@ func _qualita() -> void:
 	_verifica("ombre dei muri: si spengono a mano e tornano in automatico", spente and _principale.stanza.torce_con_ombra() > 0)
 	# Figure dettagliate (0.1.37): in alta, su uno schermo con almeno 2 pixel per pixel di gioco, il mondo
 	# si disegna al doppio e personaggio e nemici usano il doppio dei pixel; in bassa no.
-	var doppia := float(_principale.get("_scala")) >= 2.0 and float(Impostazioni.leggi("grafica/risoluzione")) >= 1.0
+	var doppia := float(_principale.get("_scala")) >= 4.0 and float(Impostazioni.leggi("grafica/risoluzione")) >= 1.0   # riga 54
 	var attesa := 2 if doppia else 1
 	var mondo_vp: SubViewport = _principale.mondo
 	_verifica("figure dettagliate in alta (densità %d)" % attesa, SpriteAnimato.densita_figure == attesa
 			and _g().sprite.densita_px == attesa and (attesa == 1 or mondo_vp.size.y == mondo_vp.size_2d_override.y * 2),
 			"densità %d, mondo %s" % [SpriteAnimato.densita_figure, mondo_vp.size])
 	await _scatta("figure_dettagliate")
-	Impostazioni.scrivi("grafica/qualita", "bassa")
+	Impostazioni.scrivi("grafica/figure", 0)   # riga 54: in tutte le qualità le figure sono dettagliate; spente a mano no
 	await _fotogrammi(10)
 	var normali := SpriteAnimato.densita_figure == 1 and _g().sprite.densita_px == 1
-	Impostazioni.scrivi("grafica/qualita", "alta")
+	Impostazioni.scrivi("grafica/figure", -1)
 	await _fotogrammi(10)
-	_verifica("figure: in bassa definizione normale, poi di nuovo dettagliate", normali and SpriteAnimato.densita_figure == attesa)
+	_verifica("figure: spente a mano definizione normale, poi di nuovo dettagliate", normali and SpriteAnimato.densita_figure == attesa)
 
 
 func _tasti_a_schermo() -> void:

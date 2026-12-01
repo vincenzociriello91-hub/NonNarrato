@@ -129,7 +129,7 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 
 ## Procedura
 
-1. Godot 4.7.2 stable per Linux, in una cartella fuori dal repository. Schermo virtuale: `Xvfb :77 -screen 0 1920x1080x24 &`.
+1. Godot 4.7.2 stable per Linux, in una cartella fuori dal repository. Schermo virtuale: `Xvfb :77 -screen 0 3008x1440x24 &` (dalla riga 54 le foto del Pixel sono a 2992×1344).
 2. Dopo aver cambiato file grafici: `godot --headless --path . --import`.
 3. Prova di logica (veloce): `godot --headless --fixed-fps 60 --path . -- --prova` → deve finire con `PROVA FINE falliti: 0`.
 4. Prova con immagini: `DISPLAY=:77 godot --rendering-driver opengl3 --fixed-fps 60 --resolution 1280x720 --path . -- --prova --schermate=/cartella`.
@@ -1843,3 +1843,17 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   Vincenzo: i numeri del Pixel restano nei rapporti ma non frenano niente). Foto con Forward+ in locale:
   `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json DISPLAY=:77 godot --rendering-driver vulkan --rendering-method forward_plus ...`
   (con `--rendering-driver opengl3` il gioco ripiega su Compatibility e non prova Forward+). Prova `_prova_forward_plus`.
+
+## Scala ×2 (0.1.115, riga 54, issue #25)
+
+- `Dispositivo.scala_consigliata(area)`: 4 se l'area ha almeno 1000 righe, 2 da 480, altrimenti 1. Densità 2 solo con scala
+  4 (`risoluzione_interna`): il mondo si disegna sempre a metà dello schermo e si ingrandisce ×2. Pixel 748×336 di gioco
+  (mondo 1496×672), Odin 480×270 (mondo 960×540), 720p 640×360 a densità 1. Profilo "figure" vero in tutti i livelli
+  (il caldo e la scelta a mano lo spengono). Prova in `_prova_figure` ("scala ×2"), fase `qualita` del bot.
+- Foto nel formato del Pixel: dalla riga 54 a 1496×672 la finestra ha 672 righe e il gioco sceglie densità 1 (come un
+  720p). Per vedere il gioco come sul Pixel: schermo virtuale `Xvfb :77 -screen 0 3008x1440x24` e `--resolution 2992x1344`
+  (Odin: `--resolution 1920x1080`).
+- Revisione della riga 54: telecamera più bassa con poche righe visibili (`Giocatore.CAMERA_ALTA` -40 con 336 righe,
+  `CAMERA_ALTA_POCHE_RIGHE` -12 con 270), scintille di torce e bracieri a metà grandezza, tasti a schermo trasparenti
+  anche sopra spalle e arma di chi gioca e ai lati di nemici e interagibili (`Hud._scopri_sotto_i_tasti`). Restano
+  (minori): pipistrello grande ad ali aperte, una riga del ×2 alta 1 px sul Pixel, giunture del pavimento nel pozzo.

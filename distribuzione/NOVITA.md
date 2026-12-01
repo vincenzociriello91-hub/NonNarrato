@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Il doppio dei dettagli
+
+- **Scala ×2 su tutti i dispositivi**: il mondo si disegna a metà della risoluzione dello schermo e si ingrandisce due
+  volte, con personaggi, nemici, oggetti e muri a doppia definizione in ogni qualità grafica (prima solo in "alta").
+  Sul Pixel 8 Pro il mondo è a 1496×672, sulla Odin a 960×540 (si vede un po' meno di stanza, ma tutto è più grande e
+  dettagliato). Scritte, HUD e menu restano a risoluzione piena.
+- Chi vuole più velocità può spegnere "Figure dettagliate" in Grafica.
+
 ## 0.1 — Forward+
 
 - **Motore grafico Forward+ su tutti i dispositivi**, anche sui telefoni (prima "Mobile"): è la base per le luci, le ombre,
