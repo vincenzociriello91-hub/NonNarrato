@@ -249,6 +249,7 @@ func _esegui() -> void:
 		await _prova_misure_proiettili(_g())
 		await _prova_tiri_con_arma(_g())
 		await _prova_scritte_brevi(_g())
+		await _prova_forward_plus(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
@@ -2243,6 +2244,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_misure_proiettili(g)
 	await _prova_tiri_con_arma(g)
 	await _prova_scritte_brevi(g)
+	await _prova_forward_plus(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
@@ -5621,6 +5623,13 @@ func _misura_tiro(colpo: Proiettile) -> Vector2:
 			q = b.size * (f as Polygon2D).scale.abs()
 		r = r.max(q)
 	return r / Stanza.PIXEL_PER_METRO
+
+
+func _prova_forward_plus(_g_: Giocatore) -> void:
+	# Riga 53 (issue #25): Forward+ su tutti i dispositivi, telefoni compresi (prima Mobile).
+	var pc := String(ProjectSettings.get_setting("rendering/renderer/rendering_method"))
+	var telefono := String(ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile"))
+	_verifica("grafica: Forward+ su computer e telefoni", pc == "forward_plus" and telefono == "forward_plus", "%s / %s" % [pc, telefono])
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:

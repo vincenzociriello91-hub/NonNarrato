@@ -1836,3 +1836,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   bot né nelle prove) e in `Sogno.riassunto` (al massimo 6 righe).
 - Sussurri del Dormiente: `dati/testi.json` "sussurri" (30), uno per sogno nuovo in `Principale._entra` (non al primissimo).
 - Prova `_prova_scritte_brevi`.
+
+## Forward+ (0.1.112, riga 53, issue #25)
+
+- `project.godot`: `renderer/rendering_method` e `rendering_method.mobile` = "forward_plus" su tutti i dispositivi (decisione di
+  Vincenzo: i numeri del Pixel restano nei rapporti ma non frenano niente). Foto con Forward+ in locale:
+  `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json DISPLAY=:77 godot --rendering-driver vulkan --rendering-method forward_plus ...`
+  (con `--rendering-driver opengl3` il gioco ripiega su Compatibility e non prova Forward+). Prova `_prova_forward_plus`.

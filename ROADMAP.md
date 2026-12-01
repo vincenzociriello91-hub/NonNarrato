@@ -544,9 +544,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Fatta nella 0.1.111: `Memoria.incontro` = una riga (nome, frase di al massimo 50 lettere, `imparato_breve`), "cade.
     Tornerà." e "Vendetta: tornerà come..." brevi, `dettagli_nemesi` nel bestiario, nel diario (`_al_diario`) e nel
     riepilogo del sogno; bottino dei boss su una riga; 12 sussurri del Dormiente a ogni sogno nuovo (`dati/testi.json`).
-53. [ ] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
+53. [x] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
     materiale, effetto, shader, sfondo, menu e HUD ricontrollato e, se serve, rifatto per Forward+; foto di tutte le zone
     e partita completa del bot dopo il passaggio. I numeri del Pixel restano nei rapporti ma non frenano niente.
+    Fatta nella 0.1.112: `rendering_method` e `rendering_method.mobile` = forward_plus; foto di tutte le zone con Forward+
+    e con Mobile (Vulkan software): stessa resa, nessun errore del motore; prova `_prova_forward_plus`. Le luci, l'acqua e
+    i riflessi rifatti per Forward+ vengono con la riga 56.
 54. [ ] Più pixel, scala ×2 su tutti i dispositivi (issue #25 punto 6): mondo a metà esatta della risoluzione dello
     schermo (Pixel 1496×672, Odin 960×540, altri il ×2 intero più vicino); fogli rifotografati a `px_per_unita` 48;
     scritte, HUD e menu a risoluzione piena; memoria e APK misurati; proporzioni, telecamera, distanze e prove ricontrollate.

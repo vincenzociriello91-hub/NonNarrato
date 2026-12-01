@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Forward+
+
+- **Motore grafico Forward+ su tutti i dispositivi**, anche sui telefoni (prima "Mobile"): è la base per le luci, le ombre,
+  l'acqua e i riflessi nuovi delle prossime versioni. Oggi il gioco si vede uguale a prima.
+- Se un telefono vecchio va più lento, abbassa la qualità nelle impostazioni (Grafica).
+
 ## 0.1 — Poche parole, più storia
 
 - **Scritte dei nemici corte**: quando una nemesi ti riconosce compare una riga sola, col suo nome, una frase breve e cosa
