@@ -177,7 +177,7 @@ func _occhietto(c: Vector2, largo: float, ap: float) -> void:
 	for j in 16:
 		var t := float(j) / 16.0 * TAU
 		punti.append(c + Vector2(cos(t) * largo, sin(t) * alto * (1.0 - 0.2 * absf(cos(t)))))
-	_disegno.draw_colored_polygon(punti, Color(0.6, 0.52, 0.4, 0.85 * ap))
+	Occhio.poligono(_disegno, punti, Color(0.6, 0.52, 0.4, 0.85 * ap))
 	_disegno.draw_circle(c, alto * 0.9, Color(0.45, 0.08, 0.1, ap))
 	_disegno.draw_line(c + Vector2(0, -alto * 0.85), c + Vector2(0, alto * 0.85), Color(0.02, 0.01, 0.02, ap), maxf(1.0, largo * 0.12))
 
@@ -208,7 +208,7 @@ func _tentacolo(base: Vector2, alto: float, verso: float, seme: float, k: float)
 	var dorso := sinistra.duplicate()
 	destra.reverse()
 	sinistra.append_array(destra)
-	_disegno.draw_colored_polygon(sinistra, Color(0.075, 0.06, 0.075))
+	Occhio.poligono(_disegno, sinistra, Color(0.075, 0.06, 0.075))
 	_disegno.draw_polyline(dorso, Color(0.32, 0.12, 0.14, 0.5), maxf(1.0, 1.4 * k))
 	for j in range(3, 20, 3):
 		var q := centri[j] - (destra[destra.size() - 1 - j] - centri[j]).normalized() * float(larghi[j]) * -0.55

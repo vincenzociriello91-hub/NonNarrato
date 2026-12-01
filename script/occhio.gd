@@ -649,8 +649,8 @@ func _disegna_sotto() -> void:
 	var sopra := SPESSORE_SOPRA * k * (1.0 + 0.5 * _pes())
 	var sotto := SPESSORE_SOTTO * k * (1.0 + _pes())
 	if _pes() > 0.0:
-		_sotto.draw_colored_polygon(_occhiaia(c, k), Color(0.2, 0.08, 0.08, 0.35 + 0.55 * _pes()))
-	_sotto.draw_colored_polygon(_contorno(c, sopra, sotto), Color(0.13, 0.085, 0.085))
+		Occhio.poligono(_sotto, _occhiaia(c, k), Color(0.2, 0.08, 0.08, 0.35 + 0.55 * _pes()))
+	Occhio.poligono(_sotto, _contorno(c, sopra, sotto), Color(0.13, 0.085, 0.085))
 	if alto < 2.0 * k:   # chiuso: resta la fessura fra le palpebre
 		_sotto.draw_line(c - Vector2(largo * 0.94, 0), c + Vector2(largo * 0.94, 0), Color(0.04, 0.02, 0.02), maxf(px, 1.5 * k))
 		return
@@ -667,7 +667,7 @@ func _disegna_bianco() -> void:
 	if _alto() < 2.0 * _k():
 		return
 	_bianco.draw_set_transform(Vector2.ZERO, 0.0, _scala_pixel())
-	_bianco.draw_colored_polygon(_bordo_aperto(_centro_vivo()), Color.WHITE)   # il colore lo fa lo shader
+	Occhio.poligono(_bianco, _bordo_aperto(_centro_vivo()), Color.WHITE)   # il colore lo fa lo shader
 
 
 func _disegna_vene() -> void:
@@ -695,7 +695,7 @@ func _disegna_velo() -> void:
 	if membrana <= 0.02 or _alto() < 2.0 * _k():
 		return
 	_velo_c.draw_set_transform(Vector2.ZERO, 0.0, _scala_pixel())
-	_velo_c.draw_colored_polygon(_bordo_aperto(_centro_vivo()), Color.WHITE)
+	Occhio.poligono(_velo_c, _bordo_aperto(_centro_vivo()), Color.WHITE)
 
 
 func _disegna_carne() -> void:
@@ -714,7 +714,7 @@ func _disegna_carne() -> void:
 			fascia.append(_punto_bordo(da + float(i) / 24.0 * PI, alto, largo, 1.0, 0.0, c))
 		for i in 25:
 			fascia.append(_punto_bordo(da + PI - float(i) / 24.0 * PI, alto, largo, 1.0, sopra if meta == 0 else sotto, c))
-		_carne.draw_colored_polygon(fascia, Color.WHITE)
+		Occhio.poligono(_carne, fascia, Color.WHITE)
 
 
 func _disegna_sopra() -> void:
@@ -775,17 +775,25 @@ func _riflesso(g: Vector2, ri: float) -> void:
 				var a := PI + float(i) / 8.0 * PI
 				arco.append(Vector2(cos(a) * w, -0.02 + sin(a) * w))
 			arco.append(Vector2(w, 0.18))
-			_sopra.draw_colored_polygon(poligono.call(arco), luce)
+			Occhio.poligono(_sopra, poligono.call(arco), luce)
 			if forma == "finestra":   # la croce scura della finestra
 				_sopra.draw_line(piega.call(Vector2(0, -0.1)), piega.call(Vector2(0, 0.18)), Color(0.02, 0.01, 0.01, 0.7 * forza), maxf(1.0 / _scala_pixel().y, 0.8))
 		"candela":
-			_sopra.draw_colored_polygon(poligono.call([Vector2(-0.03, 0.0), Vector2(0.03, 0.0), Vector2(0.03, 0.18), Vector2(-0.03, 0.18)]), luce)
-			_sopra.draw_colored_polygon(poligono.call([Vector2(0, -0.1), Vector2(0.035, -0.02), Vector2(0, 0.01), Vector2(-0.035, -0.02)]), Color(0.98, 0.78, 0.45, 0.6 * forza))
+			Occhio.poligono(_sopra, poligono.call([Vector2(-0.03, 0.0), Vector2(0.03, 0.0), Vector2(0.03, 0.18), Vector2(-0.03, 0.18)]), luce)
+			Occhio.poligono(_sopra, poligono.call([Vector2(0, -0.1), Vector2(0.035, -0.02), Vector2(0, 0.01), Vector2(-0.035, -0.02)]), Color(0.98, 0.78, 0.45, 0.6 * forza))
 		"mago":
-			_sopra.draw_colored_polygon(poligono.call([Vector2(0, -0.16), Vector2(0.08, 0.18), Vector2(-0.08, 0.18)]), luce)
+			Occhio.poligono(_sopra, poligono.call([Vector2(0, -0.16), Vector2(0.08, 0.18), Vector2(-0.08, 0.18)]), luce)
 		"bestione":
-			_sopra.draw_colored_polygon(poligono.call([Vector2(-0.12, -0.02), Vector2(0.12, -0.02), Vector2(0.12, 0.18), Vector2(-0.12, 0.18)]), luce)
-			_sopra.draw_colored_polygon(poligono.call([Vector2(-0.04, -0.11), Vector2(0.04, -0.11), Vector2(0.04, -0.03), Vector2(-0.04, -0.03)]), luce)
+			Occhio.poligono(_sopra, poligono.call([Vector2(-0.12, -0.02), Vector2(0.12, -0.02), Vector2(0.12, 0.18), Vector2(-0.12, 0.18)]), luce)
+			Occhio.poligono(_sopra, poligono.call([Vector2(-0.04, -0.11), Vector2(0.04, -0.11), Vector2(0.04, -0.03), Vector2(-0.04, -0.03)]), luce)
 		_:   # figura in piedi (anche le nemesi umane)
-			_sopra.draw_colored_polygon(poligono.call([Vector2(-0.025, -0.15), Vector2(0.025, -0.15), Vector2(0.03, -0.09), Vector2(-0.03, -0.09)]), luce)
-			_sopra.draw_colored_polygon(poligono.call([Vector2(-0.06, -0.07), Vector2(0.06, -0.07), Vector2(0.04, 0.18), Vector2(-0.04, 0.18)]), luce)
+			Occhio.poligono(_sopra, poligono.call([Vector2(-0.025, -0.15), Vector2(0.025, -0.15), Vector2(0.03, -0.09), Vector2(-0.03, -0.09)]), luce)
+			Occhio.poligono(_sopra, poligono.call([Vector2(-0.06, -0.07), Vector2(0.06, -0.07), Vector2(0.04, 0.18), Vector2(-0.04, 0.18)]), luce)
+
+
+static func poligono(canvas: CanvasItem, forma, colore: Color) -> void:
+	# Con la palpebra chiusa (battito, fessura) alcune forme si schiacciano a zero: il motore non le sa dividere in
+	# triangoli e scrive un errore a ogni fotogramma ("triangulation failed"). Quelle forme non si vedono: si saltano.
+	var punti := PackedVector2Array(forma)
+	if punti.size() >= 3 and not Geometry2D.triangulate_polygon(punti).is_empty():
+		canvas.draw_colored_polygon(punti, colore)
