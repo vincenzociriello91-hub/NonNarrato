@@ -29,7 +29,7 @@ const NOMI_EVOLUZIONE := ["colpo finale nella combinazione", "colpo caricato pi�
 # Riga 30: ciò che si ha all'inizio (il resto si trova nel sogno e poi resta sbloccato, come i progetti di Dead Cells).
 const BASE_SBLOCCATI := ["cappuccio_viandante", "volto_ladro", "volto_cavaliere", "volto_barbaro", "volto_mago", "nessun_copricapo",
 	"giubba_viandante", "maniche_viandante", "brache_viandante", "nessun_mantello", "mantello_viandante", "spada_viandante",
-	"mani_nude", "mano_vuota"]
+	"mani_nude", "mano_vuota", "bacchetta", "balestra", "arco"]   # riga 51: si tira solo con queste in mano
 # Reliquie: una alla volta per sogno (la dà il forziere d'oro), cambiano le regole finché non si muore.
 const RELIQUIE := {
 	"dente_lupo": ["Dente di lupo", "+1 ai colpi su chi non è ancora ferito"],

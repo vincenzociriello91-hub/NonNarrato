@@ -3389,7 +3389,12 @@ func _lascia_bottino() -> void:
 	# I deboli niente; i forti secondo l'arma del colpo finale (dardi, frecce, mana) e a volte pozioni.
 	if evocato:
 		return   # i rinforzi di una nemesi non portano niente
-	bottino_lasciato = Bottino.per_nemico(tipo, _forza, not nemesi.is_empty(), _ultima_arma, _caso)
+	# Riga 51: battuto da vicino, il bottino segue l'arma che chi gioca ha in mano (balestra dardi, arco frecce, bastone mana).
+	var arma := _ultima_arma
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	if not arma in ["dardi", "frecce", "magia"] and g != null:
+		arma = g.arma_distanza
+	bottino_lasciato = Bottino.per_nemico(tipo, _forza, not nemesi.is_empty(), arma, _caso)
 	if bottino_lasciato.is_empty():
 		return
 	Bottino.lascia(get_parent(), global_position + Vector2(0, -16), bottino_lasciato, false, _caso)

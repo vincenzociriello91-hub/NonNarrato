@@ -63,6 +63,8 @@ const ARMI_SFUSE := {
 	"res://sorgenti3d/oggetti/Skeleton_Blade.gltf": ["Sepolto", "Lama"],
 	"res://sorgenti3d/oggetti/Skeleton_Axe.gltf": ["Sepolto", "Ascia"],
 	"res://sorgenti3d/oggetti/Skeleton_Staff.gltf": ["Sepolto", "Bastone"],
+	# Riga 51: l'arco nella mano sinistra. Il file è solo un segnaposto per creare il pezzo: la forma la dà SOSTITUZIONI.
+	"res://sorgenti3d/oggetti/sword_1handed.gltf#arco": ["Viandante", "Arco", "handslot.l"],
 }
 # Osso KayKit -> [osso Quaternius, scala, punto d'attacco Quaternius nello spazio del modello a riposo]
 # Il punto KayKit è l'origine del suo osso. Testa e armi KayKit sono grandi: si rimpiccioliscono.
@@ -97,6 +99,7 @@ const SOSTITUZIONI := {
 	"Sepolto__Ascia": ["ascia_bronzo", "arma", {"punta": "+y", "presa": 0.15, "lungo": 0.75}],
 	"Sepolto__Bastone": ["bastone_sepolti", "arma", {"punta": "+y", "presa": 0.35, "lungo": 1.6, "colore": "#a89c88"}],
 	"Viandante__1H_Crossbow": ["balestra", "centro", {"faccia": true, "grande": 1.0}],
+	"Viandante__Arco": ["arco", "arma", {"punta": "+z", "presa": 0.5, "lungo": 1.25}],
 	"Ladro__1H_Crossbow": ["balestra", "centro", {"faccia": true, "grande": 1.0}],
 	"Mago__Spellbook": ["grimorio", "centro", {"faccia": true, "grande": 0.9, "tinta": "#8a7262"}],
 	"Cavaliere__Round_Shield": ["scudo_tondo", "centro", {"faccia": true, "grande": 1.0, "colore": "#5a5560"}],
@@ -635,13 +638,14 @@ func _avvia() -> void:
 		scena.free()
 	for percorso: String in ARMI_SFUSE:
 		var info: Array = ARMI_SFUSE[percorso]
-		var scena := _carica(percorso)
+		var slot: String = info[2] if info.size() > 2 else "handslot.r"
+		var scena := _carica(percorso.get_slice("#", 0))
 		var trovati := scena.find_children("*", "MeshInstance3D", true, false)
 		if not trovati.is_empty():
 			var mi := trovati[0] as MeshInstance3D
 			var nome := "%s__%s" % [info[0], info[1]]
-			var mondo_kk := sk_kk.get_bone_global_rest(sk_kk.find_bone("handslot.r")) * mi.transform
-			_attacca_rigido(scheletro, attacchi, nome, _ricolora(mi.mesh, cache_tex), "handslot.r", mondo_kk, sk_kk)
+			var mondo_kk := sk_kk.get_bone_global_rest(sk_kk.find_bone(slot)) * mi.transform
+			_attacca_rigido(scheletro, attacchi, nome, _ricolora(mi.mesh, cache_tex), slot, mondo_kk, sk_kk)
 			parti.append(nome)
 		scena.free()
 
@@ -1105,7 +1109,7 @@ func _proprietario(nodo: Node, radice: Node) -> void:
 
 
 const CLIP_ARMATE := ["Sword", "Spell", "Pistol", "Shoot", "Throw", "Melee", "Punch", "Attack", "Hook", "Scratch", "Death",
-		"Lay", "Kneel", "Interact", "Push", "Climb", "Ledge"]
+		"Lay", "Kneel", "Interact", "Push", "Climb", "Ledge", "Bow"]
 const LAMA_AVANTI_MIN := 0.6    # quanto la lama deve puntare in avanti (+Z del modello) nelle clip a mani vuote
 const LAMA_GIU_MAX := 0.3       # quanto al massimo può scendere verso terra
 const LAMA_SU_MAX := 0.3        # quanto al massimo può salire: correndo, più dritta passava sulla faccia (asce, spadone)

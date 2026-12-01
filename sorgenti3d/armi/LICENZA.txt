@@ -3,7 +3,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 Convertiti in .glb con strumenti/converti_modelli.py (Blender 4.2), texture ridotte a 512 pixel.
 
-- spada, spadone, ascia, bipenne, pugnale, bastone, bacchetta, balestra, grimorio, scudo_torre:
+- spada, spadone, ascia, bipenne, pugnale, bastone, bacchetta, balestra, grimorio, scudo_torre, arco (dalla riga 51):
   "Medieval Weapon Pack", OpenGameArt, https://opengameart.org/content/medieval-weapon-pack (CC0)
 - faretra: "Medieval Weapon Pack" (stesso pacchetto delle armi)
 - freccia: "Archery Set", https://opengameart.org/content/archery-set (CC0)

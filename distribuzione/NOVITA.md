@@ -1,5 +1,16 @@
 # Novità di NonNarrato
 
+## 0.1 — Arco e balestra in mano
+
+- **Si tira solo con l'arma giusta**: magie con bastone o bacchetta, dardi con la balestra, frecce con l'arco, l'ascia da
+  lancio solo con l'ascia in mano. Con spada, spadone, pugnale, bipenne o a mani nude non si tira.
+- **Arco e balestra si impugnano**: l'arco si tende in verticale col braccio teso, la balestra si punta come i
+  Balestrieri. Da vicino colpiscono col legno o col calcio, ma fanno poco male.
+- **Tasto Arma**: cambia l'arma in mano (anche dal menu di pausa). Il tasto dice l'arma che hai, e "Tira" compare solo se
+  quell'arma tira. L'indicatore mostra solo le munizioni dell'arma in mano.
+- **Munizioni**: forzieri, barili e nemici battuti lasciano le munizioni dell'arma che hai in mano.
+- Bacchetta, balestra e arco ci sono fin dall'inizio.
+
 ## 0.1 — Frecce e dardi a misura vera
 
 - **Frecce, dardi e asce della misura giusta**: la freccia è lunga circa 75 cm e il dardo 40 cm, sottili (prima sembravano

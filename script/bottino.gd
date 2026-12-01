@@ -81,9 +81,12 @@ static func per_nemico(tipo: String, forza: int, nemesi: bool, arma: String, cas
 	return bottino
 
 
-static func per_forziere(oro: bool, caso: RandomNumberGenerator) -> Array:
+static func per_forziere(oro: bool, caso: RandomNumberGenerator, tiro: String = "") -> Array:
 	# Due o tre oggetti a caso, senza doppioni dello stesso genere. Il forziere d'oro dà pozioni più grandi.
-	var generi: Array = ["cura", "dardi", "frecce", "pozione", "pozione", "pozione"]
+	# Riga 51: munizioni solo per l'arma in mano (tiro = "dardi" o "frecce"; altrimenti nessuna).
+	var generi: Array = ["cura", "pozione", "pozione", "pozione"]
+	if tiro in ["dardi", "frecce"]:
+		generi.append_array([tiro, tiro])
 	var quanti := 2 + (1 if caso.randf() < 0.5 else 0)
 	var bottino: Array = []
 	var usati := {}

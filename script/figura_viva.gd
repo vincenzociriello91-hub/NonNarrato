@@ -597,6 +597,8 @@ func _applica_aspetto() -> void:
 			continue
 		if armi_riposte and posto in ["arma", "mano_sinistra"]:
 			continue
+		if posto == "mano_sinistra" and Equipaggiamento.mano_sinistra() != Equipaggiamento.indossati[posto]:
+			continue   # riga 51: con l'arco la sinistra tiene l'arco
 		for p: String in Equipaggiamento.pezzi(Equipaggiamento.indossati[posto]):
 			accesi[p] = true
 	for p: String in _in_mano:

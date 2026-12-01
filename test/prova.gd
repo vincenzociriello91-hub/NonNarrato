@@ -247,6 +247,7 @@ func _esegui() -> void:
 		await _prova_nemici_acqua_parete(_g())
 		await _prova_proiettili(_g())
 		await _prova_misure_proiettili(_g())
+		await _prova_tiri_con_arma(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
@@ -1217,7 +1218,11 @@ func _prova_hud() -> void:
 	await _fotogrammi(90)
 	_verifica("hud: la vita persa resta come scia per un attimo, poi sparisce", scia > 0.2 and hud.barre_scia("vita") < 0.01,
 			"scia %.2f, poi %.2f" % [scia, hud.barre_scia("vita")])
+	var arma_hud: String = Equipaggiamento.indossati.get("arma", "")
+	g.arma_distanza = "frecce"   # riga 51: con l'arco in mano l'indicatore mostra le frecce
+	await _fotogrammi(2)
 	_verifica("hud: l'arma scelta è evidenziata", hud.scelta_evidenziata().size.x > 0.0)
+	Equipaggiamento.indossa("arma", arma_hud)
 	var grande := DisplayServer.get_name() != "headless" or get_viewport().get_visible_rect().size.x >= 1000.0
 	for giro: Array in [[-1.0, false], [1.4, false], [-1.0, true], [1.4, true]]:
 		Impostazioni.scrivi("gioco/dimensione_hud", giro[0])
@@ -2235,6 +2240,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_nemici_acqua_parete(g)
 	await _prova_proiettili(g)
 	await _prova_misure_proiettili(g)
+	await _prova_tiri_con_arma(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
@@ -3531,19 +3537,19 @@ func _prova_disposizione() -> void:
 	Controlli.touch = true
 	hud.call("_aggiorna_touch")
 	var g := _g()
-	var arma_prima := g.arma_distanza
+	var arma_prima: String = Equipaggiamento.indossati.get("arma", "")   # riga 51: si rimette l'arma in mano
 	var tagliati: Array = []
-	for arma: String in Giocatore.ORDINE_ARMI:
-		g.arma_distanza = arma
+	for arma: String in g.armi_a_disposizione():   # riga 51: il tasto Arma dice l'arma in mano
+		Equipaggiamento.indossa("arma", arma)
 		hud.call("_su_armi")
 		tagliati.append_array(hud.tasti_tagliati())
 	for scritta: String in ["Apri", "Leva", "Afferra"]:
 		hud.call("_scrivi_tasto", "afferra", scritta)
 		tagliati.append_array(hud.tasti_tagliati())
-	g.arma_distanza = arma_prima
+	Equipaggiamento.indossa("arma", arma_prima)
 	hud.call("_su_armi")
 	_verifica("tasti a schermo: nessuna scritta tagliata (anche \"Frecce\")", tagliati.is_empty()
-			and hud.testo_tasto("cambia_arma") == Giocatore.ARMI_DISTANZA[arma_prima]["nome"], str(tagliati))
+			and hud.testo_tasto("cambia_arma") == Armi.FAMIGLIE[Armi.famiglia(arma_prima)]["nome"], str(tagliati))
 	var centro := hud.centro_tasto("salta")
 	_verifica("tasti a schermo: la regola del nemico sotto il tasto", hud.tasto_sopra("salta", centro)
 			and not hud.tasto_sopra("salta", centro + Vector2(400, 0)))
@@ -3973,8 +3979,9 @@ func _prova_impugnature(sk: Skeleton3D) -> void:
 				if q.length() < dall_asse:
 					dall_asse = q.length()
 					t = clampf((q - fondo).dot(cima - fondo) / (lungo * lungo), 0.0, 1.0)
-		var ok := cima.length() > fondo.length() and t < 0.4 and dall_asse < 0.18   # dal polso al palmo
 		var fonte := String(mi.get_meta("fonte"))
+		# L'arco si tiene nel mezzo (riga 51): presa fra il 40% e il 60%, nessuna punta da allontanare dal polso.
+		var ok := (cima.length() > fondo.length() and t < 0.4 or fonte == "arco" and absf(t - 0.5) < 0.1) and dall_asse < 0.18
 		if fonte in lame or fonte in teste:
 			var prof: Array = crea.profilo_arma(mi.mesh, asse)
 			var k := 0
@@ -5614,6 +5621,54 @@ func _misura_tiro(colpo: Proiettile) -> Vector2:
 	return r / Stanza.PIXEL_PER_METRO
 
 
+func _prova_tiri_con_arma(g: Giocatore) -> void:
+	# Riga 51 (issue #25): si tira solo con l'arma giusta in mano; il tasto Arma cambia l'arma; l'HUD mostra solo il suo tiro;
+	# con l'arco la sinistra non tiene lo scudo; forzieri e barili danno solo le munizioni dell'arma in mano.
+	var arma_prima: String = Equipaggiamento.indossati.get("arma", "")
+	var mano_prima: String = Equipaggiamento.indossati.get("mano_sinistra", "")
+	var hud = _principale.hud
+	var attesi := {"spada_viandante": "", "spadone": "", "pugnale": "", "bipenne": "", "mani_nude": "", "ascia": "ascia",
+			"bastone": "magia", "bacchetta": "magia", "balestra": "dardi", "arco": "frecce"}
+	var sbagliati: Array = []
+	for id: String in attesi:
+		Equipaggiamento.indossa("arma", id)
+		hud.call("_su_armi")
+		var testo := String(hud.testo_armi())
+		var tira_visibile: bool = ((hud.get("_pulsanti") as Dictionary)["tira"]["nodo"] as TouchScreenButton).visible
+		var ok: bool = g.arma_distanza == attesi[id] and (attesi[id] != "" or not g.puo_tirare()) \
+				and (testo.contains("[") == (attesi[id] != "")) and tira_visibile == (attesi[id] != "")
+		if not ok:
+			sbagliati.append("%s -> %s (%s)" % [id, g.arma_distanza, testo])
+	_verifica("tiri: solo con l'arma giusta in mano (bastone e bacchetta magia, balestra dardi, arco frecce, ascia l'ascia)",
+			sbagliati.is_empty(), str(sbagliati))
+	Equipaggiamento.indossa("arma", "spada_viandante")
+	var prima: String = Equipaggiamento.indossati["arma"]
+	g.cambia_arma()
+	_verifica("tiri: il tasto Arma cambia l'arma in mano", Equipaggiamento.indossati["arma"] != prima
+			and g.armi_a_disposizione().has(Equipaggiamento.indossati["arma"]), "%s -> %s" % [prima, Equipaggiamento.indossati["arma"]])
+	g.arma_distanza = "frecce"
+	_verifica("tiri: chi sceglie le frecce impugna l'arco", Equipaggiamento.indossati["arma"] == "arco")
+	Equipaggiamento.indossa("mano_sinistra", "scudo_tondo")
+	var scudo_con_arco := Equipaggiamento.mano_sinistra()
+	Equipaggiamento.indossa("arma", "spada_viandante")
+	_verifica("tiri: con l'arco in mano lo scudo resta riposto", scudo_con_arco == "mano_vuota"
+			and Equipaggiamento.mano_sinistra() == "scudo_tondo", scudo_con_arco)
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 51
+	var munizioni_sbagliate := 0
+	for i in 200:
+		for voce: Dictionary in Bottino.per_forziere(i % 2 == 0, caso, "dardi"):
+			if voce["cosa"] == "frecce":
+				munizioni_sbagliate += 1
+		for voce: Dictionary in Bottino.per_forziere(false, caso, ""):
+			if voce["cosa"] in ["dardi", "frecce"]:
+				munizioni_sbagliate += 1
+	_verifica("tiri: i forzieri danno solo le munizioni dell'arma in mano", munizioni_sbagliate == 0, str(munizioni_sbagliate))
+	Equipaggiamento.indossa("arma", arma_prima)
+	Equipaggiamento.indossa("mano_sinistra", mano_prima)
+	hud.call("_su_armi")
+
+
 func _prova_misure_proiettili(g: Giocatore) -> void:
 	# Riga 50 (issue #25: "sembrano missili lanciati da un carro armato"): ogni tiro a misura vera rispetto a chi gioca
 	# (alto 1,8 m = 45 px). [tipo, autore, pesante, cerca, carica, lunghezza minima e massima in metri, spessore massimo].
@@ -5657,7 +5712,7 @@ func _prova_proiettili(g: Giocatore) -> void:
 	_verifica("proiettili: foglio dell'ascia in volo", mancano.is_empty(), str(mancano))
 	# Ascia: parte, colpisce, e mentre vola non se ne tira un'altra; poi torna in mano.
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
-	var arma_prima := g.arma_distanza
+	var arma_prima: String = Equipaggiamento.indossati.get("arma", "")   # riga 51: si rimette l'arma in mano
 	g.arma_distanza = "ascia"
 	g.ascia_in_volo = false
 	var bersaglio := _bersaglio_colpi("scheletro", 110.0)
@@ -5682,7 +5737,7 @@ func _prova_proiettili(g: Giocatore) -> void:
 			bersaglio.vita if is_instance_valid(bersaglio) else -1])
 	if is_instance_valid(bersaglio):
 		bersaglio.queue_free()
-	g.arma_distanza = arma_prima
+	Equipaggiamento.indossa("arma", arma_prima)
 	# Dardo che rimbalza: lanciato contro un muro torna indietro invece di spegnersi.
 	var rimbalzi0 := Rapporto.contatore("rimbalzi_tiri")
 	var d := Proiettile.new()
@@ -5752,7 +5807,7 @@ func _prova_proiettili(g: Giocatore) -> void:
 	var partito := Rapporto.contatore("tiri_nuoto") > tiri0
 	_verifica("proiettili: nuotando si tira e si resta a nuotare", partito and g.stato == Giocatore.Stato.NUOTO,
 			"tiro partito %s, stato %s" % [partito, Giocatore.Stato.keys()[g.stato]])
-	g.arma_distanza = arma_prima
+	Equipaggiamento.indossa("arma", arma_prima)
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 
 

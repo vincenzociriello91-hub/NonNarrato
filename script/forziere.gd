@@ -106,13 +106,13 @@ func _premio(g: Node) -> Dictionary:
 	if giocatore != null:
 		if giocatore.vita < Giocatore.VITA_MASSIMA and not oro:
 			cura = 3
-		if int(giocatore.munizioni["frecce"]) == 0:
-			frecce = 3
-		if int(giocatore.munizioni["dardi"]) == 0:
+		if giocatore.arma_distanza == "frecce" and int(giocatore.munizioni["frecce"]) == 0:
+			frecce = 3   # riga 51: l'aiuto segue l'arma in mano
+		if giocatore.arma_distanza == "dardi" and int(giocatore.munizioni["dardi"]) == 0:
 			dardi = 4
 	# Il resto è a caso.
 	var pozioni: Array = []
-	for voce: Dictionary in Bottino.per_forziere(oro, _caso):
+	for voce: Dictionary in Bottino.per_forziere(oro, _caso, giocatore.arma_distanza if giocatore != null else ""):
 		match String(voce["cosa"]):
 			"cura":
 				cura += int(voce["quante"])

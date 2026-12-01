@@ -65,6 +65,19 @@ const FAMIGLIE := {
 			{"d": 1, "t": 0.3, "da": 0.08, "a": 0.2, "p": 34.0, "h": 44.0, "passo": 60.0, "spinta": 120.0},
 		],
 	},
+	# Riga 51 (issue #25): arco e balestra si impugnano. Da vicino colpiscono col legno o col calcio, deboli.
+	"arco": {
+		"nome": "Arco", "dote": "Tira frecce da caricare (Tira); da vicino colpisce col legno, debole.",
+		"colpi": [
+			{"d": 1, "t": 0.34, "da": 0.1, "a": 0.22, "p": 34.0, "h": 44.0, "passo": 40.0, "spinta": 160.0},
+		],
+	},
+	"balestra": {
+		"nome": "Balestra", "dote": "Tira dardi a raffica (Tira); da vicino colpisce col calcio, debole.",
+		"colpi": [
+			{"d": 1, "t": 0.36, "da": 0.1, "a": 0.24, "p": 32.0, "h": 44.0, "passo": 40.0, "spinta": 200.0},
+		],
+	},
 	"mani_nude": {
 		"nome": "Pugni", "dote": "Rapidissimi; l'ultimo colpo stordisce e interrompe gli attacchi.",
 		"colpi": [
@@ -81,8 +94,13 @@ const FAMIGLIA_DI := {
 	"ascia": "ascia", "ascia_sepolti": "ascia", "pugnale": "pugnale",
 	"spadone": "spadone", "bipenne": "bipenne",
 	"bastone": "bastone", "bastone_sepolti": "bastone", "bacchetta": "bacchetta",
-	"mani_nude": "mani_nude",
+	"mani_nude": "mani_nude", "arco": "arco", "balestra": "balestra",
 }
+# Riga 51 (issue #25): si tira solo con l'arma giusta in mano. Famiglia -> arma a distanza ("" = non si tira).
+# L'ascia da lancio solo con l'ascia a una mano (con la bipenne servono tutte e due le mani: scelta di Claude).
+const TIRO_DI := {"bastone": "magia", "bacchetta": "magia", "balestra": "dardi", "arco": "frecce", "ascia": "ascia"}
+# Per chi sceglie un tiro (bot, prove): l'arma da impugnare.
+const ARMA_PER_TIRO := {"magia": "bacchetta", "dardi": "balestra", "frecce": "arco", "ascia": "ascia"}
 # Armi lente e veloci: i nemici imparano a riconoscerle.
 const LENTE := ["ascia", "spadone", "bipenne"]
 const RAPIDE := ["pugnale", "mani_nude"]
@@ -132,7 +150,7 @@ static func colpi(fam: String, mano: String) -> Array:
 static func attuali() -> Dictionary:
 	# L'arma che si ha in mano adesso, con tutto quello che serve per combattere.
 	var arma: String = Equipaggiamento.indossati.get("arma", "spada_viandante")
-	var mano: String = Equipaggiamento.indossati.get("mano_sinistra", "mano_vuota")
+	var mano: String = Equipaggiamento.mano_sinistra()
 	var fam := famiglia(arma)
 	var dati: Dictionary = (FAMIGLIE[fam] as Dictionary).duplicate()
 	dati["famiglia"] = fam
