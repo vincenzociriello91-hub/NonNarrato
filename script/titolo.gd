@@ -15,6 +15,7 @@ const VOLTE_INDIETRO_S := 2.0
 var tasti := {}                 # nome -> Button (li usano le prove)
 var _fondo: Control
 var _colonna: VBoxContainer
+var occhio: Occhio
 var _descrizione: Label
 var _conferma: PanelContainer
 var _avviso: Label
@@ -67,9 +68,10 @@ func _costruisci() -> void:
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Stile.titolo(nome, 68, Stile.OSSO)
 	_colonna.add_child(nome)
-	var fregio := Stile.ornamento(380.0)
+	var fregio := Stile.ornamento(260.0)   # riga 60: fili più corti, non arrivano al lampadario dello sfondo
 	fregio.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_colonna.add_child(fregio)
+	occhio = Occhio.nel_fregio(fregio)   # riga 60: lo stesso occhio dell'avvio, piccolo, al centro del fregio
 	var motto := Label.new()
 	motto.text = "l'ultima leggenda mai finita"
 	motto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -206,6 +208,7 @@ func mostra() -> void:
 	_versione.text = "Versione %s" % Aggiornatore.versione_attuale
 	_conferma.visible = false
 	_avviso.modulate.a = 0.0
+	occhio.leggi_stato()   # riga 60: morti, scelte e nemesi di adesso
 	visible = true
 	_colonna.modulate.a = 0.0
 	var tw := create_tween()
