@@ -43,12 +43,12 @@ func costruisci(e: Rect2, pavimenti_px: Array, nebbia: Color, globale: bool) -> 
 	_quadro.texture = vista.get_texture()
 	_quadro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_quadro.stretch_mode = TextureRect.STRETCH_SCALE
-	_quadro.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_quadro.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST   # pixel netti come il resto del gioco (revisione)
 	_quadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_quadro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_quadro)
 	telecamera = Camera3D.new()
-	telecamera.fov = 52.0
+	telecamera.fov = 38.0   # campo stretto e telecamera lontana: 2-3 colonne per apertura, non una che la riempie
 	telecamera.near = 0.5
 	telecamera.far = 120.0
 	ambiente = _ambiente(nebbia, globale)
@@ -69,14 +69,14 @@ func costruisci(e: Rect2, pavimenti_px: Array, nebbia: Color, globale: bool) -> 
 
 func colora(nebbia: Color) -> void:
 	# Il colore della nebbia segue la zona (cripta, galleria, sotterraneo), come la nebbia 2D.
-	ambiente.volumetric_fog_albedo = nebbia.lerp(Color(0.55, 0.6, 0.75), 0.35)
+	ambiente.volumetric_fog_albedo = nebbia.lerp(Color(0.3, 0.34, 0.44), 0.6)   # fredda, grigia e scura: il caldo solo vicino alle torce
 	ambiente.background_color = Color(0.02, 0.02, 0.035).lerp(nebbia, 0.08)
 
 
 func segui(centro_px: Vector2, schermo: Vector2) -> void:
 	# La telecamera 3D sta dove sta quella del gioco (in metri), un po' più indietro del muro di fondo: le cose a
 	# profondità diverse scorrono a velocità diverse per la prospettiva vera.
-	telecamera.position = Vector3(centro_px.x / PIXEL_PER_METRO, -centro_px.y / PIXEL_PER_METRO, 4.0)
+	telecamera.position = Vector3(centro_px.x / PIXEL_PER_METRO, -centro_px.y / PIXEL_PER_METRO, 12.0)
 	var dimensione := Vector2i(maxi(64, int(schermo.x)), maxi(36, int(schermo.y)))
 	if vista.size != dimensione:
 		vista.size = dimensione
@@ -95,8 +95,8 @@ func _ambiente(nebbia: Color, globale: bool) -> Environment:
 	var a := Environment.new()
 	a.background_mode = Environment.BG_COLOR
 	a.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	a.ambient_light_color = Color(0.32, 0.36, 0.5)
-	a.ambient_light_energy = 0.25
+	a.ambient_light_color = Color(0.4, 0.45, 0.6)
+	a.ambient_light_energy = 0.32
 	a.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	a.tonemap_exposure = 1.0
 	a.ssao_enabled = true
@@ -106,13 +106,20 @@ func _ambiente(nebbia: Color, globale: bool) -> Environment:
 	a.glow_intensity = 0.7
 	a.glow_hdr_threshold = 1.0
 	a.volumetric_fog_enabled = true
-	a.volumetric_fog_density = 0.024
+	a.volumetric_fog_density = 0.016
 	a.volumetric_fog_emission = Color(0.0, 0.0, 0.0)
 	a.volumetric_fog_length = 70.0
 	a.volumetric_fog_gi_inject = 1.0
 	a.sdfgi_enabled = globale
 	ambiente = a
 	colora(nebbia)
+	# Luce fredda dall'alto e di lato (come dalle finestre): le colonne si leggono come sagome con un lato chiaro.
+	var luna := DirectionalLight3D.new()
+	luna.light_color = Color(0.62, 0.7, 0.95)
+	luna.light_energy = 0.4
+	luna.light_volumetric_fog_energy = 0.12
+	luna.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
+	vista.add_child(luna)
 	return a
 
 
@@ -152,10 +159,16 @@ func _sala(da: float, a: float, y: float) -> void:
 		multi.mesh = colonna
 		var n := int((a - da) / PASSO_COLONNE) + 1
 		multi.instance_count = n
+		var caso := RandomNumberGenerator.new()
+		caso.seed = hash(Vector2(y, z))
 		for k in n:
-			var x := da + float(k) * PASSO_COLONNE + float(i) * PASSO_COLONNE * 0.37
-			var base := Basis.from_scale(Vector3.ONE * SCALA_COLONNA * (1.0 + 0.06 * float(i)))
-			multi.set_instance_transform(k, Transform3D(base, Vector3(x, y, z)))
+			var x := da + float(k) * PASSO_COLONNE + float(i) * PASSO_COLONNE * 0.37 + caso.randf_range(-0.6, 0.6)
+			# Colonne diverse: un po' più grosse o più sottili, ogni tanto spezzata (bassa) o mancante (sotto il pavimento).
+			var larga := caso.randf_range(0.85, 1.2)
+			var alta := 0.35 if caso.randf() < 0.12 else 1.0
+			var sparita := caso.randf() < 0.08
+			var base := Basis.from_scale(Vector3(larga, alta, larga) * SCALA_COLONNA * (1.0 + 0.06 * float(i)))
+			multi.set_instance_transform(k, Transform3D(base, Vector3(x, y - (20.0 if sparita else 0.0), z)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = multi
 		vista.add_child(mmi)
@@ -173,7 +186,7 @@ func _sala(da: float, a: float, y: float) -> void:
 		else:
 			oggetto.mesh = statua
 			oggetto.scale = Vector3.ONE * 1.6
-			oggetto.position = Vector3(x0, y + 1.9, -20.5)
+			oggetto.position = Vector3(x0, y + 1.9, -12.5)
 			oggetto.rotation_degrees = Vector3(0.0, 15.0 * float(k2 % 5 - 2), 0.0)
 		vista.add_child(oggetto)
 		x0 += 7.0 + float((k2 * 5) % 4) * 1.7
@@ -190,8 +203,8 @@ func _sala(da: float, a: float, y: float) -> void:
 		vista.add_child(luce)
 		var fiamma := MeshInstance3D.new()
 		var sfera := SphereMesh.new()
-		sfera.radius = 0.12
-		sfera.height = 0.3
+		sfera.radius = 0.22
+		sfera.height = 0.5
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.albedo_color = COLORE_FIAMMA * 3.0
