@@ -251,6 +251,7 @@ func _esegui() -> void:
 		await _prova_scritte_brevi(_g())
 		await _prova_forward_plus(_g())
 		await _prova_profondita(_g())
+		await _prova_sfondo_3d(_g())
 		await _prova_luce_acqua(_g())
 		await _prova_fluidita(_g())
 		await _prova_eventi(_g())
@@ -2249,6 +2250,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_scritte_brevi(g)
 	await _prova_forward_plus(g)
 	await _prova_profondita(g)
+	await _prova_sfondo_3d(g)
 	await _prova_luce_acqua(g)
 	await _prova_fluidita(g)
 	await _prova_eventi(g)
@@ -5803,6 +5805,34 @@ func _prova_fluidita(g: Giocatore) -> void:
 				diverse.append("%s/%s %.2f invece di %.2f" % [nome, a["nome"], nel_foglio, scritta])
 	_verifica("animazioni: le durate nei fogli sono quelle delle voci (tempi di gioco invariati)", voci_json.size() > 10
 			and diverse.is_empty(), str(diverse))
+
+
+func _prova_sfondo_3d(_g_: Giocatore) -> void:
+	# Riga 56b (issue #27): lo sfondo lontano come scena 3D vera (Forward+): gallerie su tutta l'altezza della stanza,
+	# nebbia volumetrica, SSAO, bagliore, illuminazione globale solo se chiesta; la telecamera 3D segue quella del gioco.
+	# Con il profilo che non lo vuole (o con Compatibility) restano gli strati 2D.
+	var st: Stanza = _principale.stanza
+	var atteso := Sfondo3D.disponibile() and bool(Dispositivo.profilo.get("sfondo_3d", false))
+	_verifica("sfondo 3D: c'è solo quando il renderer e il profilo lo permettono, altrimenti gli strati 2D",
+			is_instance_valid(st.sfondo_3d) == atteso and (atteso or st.strati_lontani.size() >= 5),
+			"atteso %s, profilo %s" % [atteso, Dispositivo.profilo.get("sfondo_3d")])
+	var s := Sfondo3D.new()
+	add_child(s)
+	s.costruisci(Rect2(0, -288, 1200, 1600), [480.0, 1040.0], Stanza.COLORI_ZONA["cripta"], false)
+	var colonne := 0
+	for m: Node in s.vista.find_children("*", "MultiMeshInstance3D", true, false):
+		colonne += (m as MultiMeshInstance3D).multimesh.instance_count
+	var piani: Array = s.get("_piani")
+	var copre := not piani.is_empty() and float(piani.min()) <= -1040.0 / 25.0 + 0.01 and float(piani.max()) >= 288.0 / 25.0
+	s.segui(Vector2(100, 400), Vector2(748, 336))
+	var x1 := s.telecamera.position.x
+	s.segui(Vector2(600, 400), Vector2(748, 336))
+	var segue := s.telecamera.position.x - x1 > 15.0 and s.vista.size == Vector2i(748, 336)
+	_verifica("sfondo 3D: gallerie dal pavimento più basso alla cima, colonne, telecamera che segue il gioco",
+			copre and colonne > 30 and segue, "piani %d, colonne %d, segue %s" % [piani.size(), colonne, segue])
+	_verifica("sfondo 3D: nebbia volumetrica, SSAO e bagliore (Forward+), illuminazione globale solo se chiesta",
+			s.ambiente.volumetric_fog_enabled and s.ambiente.ssao_enabled and s.ambiente.glow_enabled and not s.ambiente.sdfgi_enabled, "")
+	s.queue_free()
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:

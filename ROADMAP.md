@@ -587,12 +587,19 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     caustiche a reticolo, creste sulle onde a tre scale, riflesso più tenue e scuro che sfuma senza scalini. Raggi,
     bagliore, colori per zona (`COLORI_ZONA`, toni del film) e schiuma c'erano già. Restano (riga 58): porta del sigillo,
     lapidi e tavolette troppo piatte, figura della Velata ancora un arco viola.
-56b. [ ] Luce HDR e sfondi 3D con Forward+ (issue #27, scritto qui perché tocca le luci): mondo con `use_hdr_2d` e bagliore
+56b. [x] Sfondi 3D con Forward+ (issue #27). Fatta nella 0.1.119: `Sfondo3D` (`script/sfondo_3d.gd`), sala di colonne in
+    prospettiva su gallerie sovrapposte ogni 9 m (dal pavimento più basso alla cima della stanza), nebbia volumetrica accesa
+    da torce lontane, SSAO, bagliore, SDFGI solo in "ultra"; telecamera 3D legata a quella 2D (parallasse vera); su un
+    CanvasLayer sotto il mondo, visto da archi, grate e brecce. Profilo `sfondo_3d` (alta e ultra; il caldo lo spegne),
+    impostazione "Sfondo lontano in 3D"; con Compatibility o "no" restano gli strati 2D della riga 55. Modelli CC0 in
+    `arte/sfondo3d/` (2,5 MB). Prova `_prova_sfondo_3d`.
+56c. [ ] Luce HDR con Forward+ (issue #27, tocca le luci): mondo con `use_hdr_2d` e bagliore
     del motore (glow dell'Environment, solo con HDR: provato), vista e palette che convertono da lineare a sRGB (provato),
     ricalibrate tutte le cose additive e la penombra (nebbia, raggi, foschie, particelle, luci: in HDR si sommano in spazio
-    lineare e cambiano forza); il bagliore fatto a mano resta il ripiego con Compatibility. Sfondi lontani come scena 3D
-    vera in un SubViewport (colonnati e volte dai modelli già usati, nebbia volumetrica, SDFGI, SSAO), telecamera legata a
-    quella 2D per una parallasse vera, legata al profilo (`Dispositivo.profilo`). Elenco in `docs/forward_plus.md`.
+    lineare e cambiano forza); il bagliore fatto a mano resta il ripiego con Compatibility. Provato due volte (01/12/2026):
+    con le due manopole globali degli shader (`forza_additiva` per nebbia e foschie, `forza_luminosa` per fiamme e raggi)
+    la nebbia torna giusta, ma le pozze calde delle torce sul muro spariscono e il muro diventa grigio: va ridisegnata la
+    luce 2D (texture delle luci, colori, penombra) con foto e revisione dedicate. Elenco in `docs/forward_plus.md`.
 57. [x] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
     secondo, tempi di gioco invariati (`SpriteAnimato.densita`); memoria e peso dei fogli misurati (anche ×2).
     Fatta nella 0.1.118: `fps_minimo` 30 per tutti i nemici, i boss, le creature e il corvo in `strumenti/render_sprite.json`

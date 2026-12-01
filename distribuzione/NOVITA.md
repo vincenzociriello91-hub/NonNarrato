@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Le sale oltre i muri
+
+- **Uno sfondo vero in 3D**: dalle brecce, dagli archi e dalle grate si vedono sale di colonne in prospettiva, una sopra
+  l'altra, con torce lontane che accendono la nebbia. Spostandoti le colonne vicine scorrono più veloci di quelle in fondo.
+  In qualità "alta" e "ultra" (in "ultra" anche la luce che rimbalza sulle pietre); si può spegnere in Grafica.
+
 ## 0.1 — Movimenti più fluidi, tutto Forward+
 
 - **Nemici e boss a 30 fotogrammi al secondo** nelle loro mosse, **il Non Narrato a 60**: movimenti più morbidi, stessi
