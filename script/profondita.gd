@@ -11,13 +11,14 @@ extends RefCounted
 # della nebbia, "sfoca": raggio della sfocatura in pixel del foglio}. Il primo strato dell'elenco è il più lontano.
 
 const STRATI := [
-	{"scorre": 0.18, "giro": [840, 210], "fogli": ["rocce", "statua", "rocce"], "passo": 210.0, "alto": -4.0, "scala": 2.6, "nebbia": 0.82, "sfoca": 1.6},
-	{"scorre": 0.32, "giro": [760, 240], "fogli": ["pilastro", "pilastro", "statua"], "passo": 170.0, "alto": -10.0, "scala": 1.45, "nebbia": 0.66, "sfoca": 1.0},
-	{"scorre": 0.48, "giro": [690, 270], "fogli": ["pilastro", "sarcofago", "pilastro", "ossa_mucchio"], "passo": 150.0, "alto": -18.0, "scala": 1.2, "nebbia": 0.5, "sfoca": 0.6},
-	{"scorre": 0.66, "giro": [620, 300], "fogli": ["pilastro", "statua", "pilastro", "rocce"], "passo": 130.0, "alto": -26.0, "scala": 1.0, "nebbia": 0.34, "sfoca": 0.0},
+	{"scorre": 0.18, "giro": [1680, 210], "fogli": ["rocce", "statua", "rocce"], "passo": 210.0, "alto": -4.0, "scala": 2.6, "nebbia": 0.82, "sfoca": 2.4},
+	{"scorre": 0.32, "giro": [1520, 240], "fogli": ["pilastro", "pilastro", "statua"], "passo": 170.0, "alto": -10.0, "scala": 1.45, "nebbia": 0.66, "sfoca": 1.5},
+	{"scorre": 0.48, "giro": [1380, 270], "fogli": ["pilastro", "sarcofago", "pilastro", "ossa_mucchio"], "passo": 150.0, "alto": -18.0, "scala": 1.2, "nebbia": 0.5, "sfoca": 0.8},
+	{"scorre": 0.66, "giro": [1240, 300], "fogli": ["pilastro", "statua", "pilastro", "rocce"], "passo": 130.0, "alto": -26.0, "scala": 1.0, "nebbia": 0.34, "sfoca": 0.0},
 ]
 const BUIO := Color(0.03, 0.03, 0.06)
 static var _sfocatura: Shader
+static var _texture_bianca: ImageTexture
 
 
 static func costruisci(genitore: Node, e: Rect2, nebbia: Color, strati: Array = STRATI) -> Array[Parallax2D]:
@@ -54,14 +55,35 @@ static func costruisci(genitore: Node, e: Rect2, nebbia: Color, strati: Array = 
 		strato.set_meta("materiale", materiale)
 		# Fascia di nebbia ai piedi dei pezzi (prima dei pezzi: sta dietro le loro basi più chiare, davanti al cielo).
 		var velo := Polygon2D.new()
-		velo.polygon = PackedVector2Array([Vector2(0, giro.y - 120.0), Vector2(giro.x, giro.y - 120.0), Vector2(giro.x, giro.y),
-				Vector2(0, giro.y)])
-		var c := Color(nebbia.lerp(BUIO, 0.35), 0.0)
-		var c2 := Color(c, 0.3 + 0.3 * float(d["nebbia"]))
-		velo.vertex_colors = PackedColorArray([c, c, c2, c2])
+		# Bordo alto ondulato (niente fasce dritte da un lato all'altro): sale e scende piano lungo la tessera.
+		var punti := PackedVector2Array()
+		var colori := PackedColorArray()
+		var c := Color(nebbia.lerp(BUIO, 0.55), 0.0)
+		var c2 := Color(c, 0.25 + 0.25 * float(d["nebbia"]))
+		var passi := 12
+		for j in passi + 1:
+			var px := giro.x * float(j) / float(passi)
+			var onda := sin(float(j) / float(passi) * TAU * 2.0 + float(i)) * 22.0 + sin(float(j) * 1.7 + float(i) * 3.0) * 10.0
+			punti.append(Vector2(px, giro.y - 120.0 + onda))
+			colori.append(c)
+		punti.append(Vector2(giro.x, giro.y))
+		punti.append(Vector2(0, giro.y))
+		colori.append(c2)
+		colori.append(c2)
+		velo.polygon = punti
+		velo.vertex_colors = colori
 		velo.material = Effetti.materiale_piatto()
 		velo.light_mask = 0
 		strato.add_child(velo)
+		# Pavimento della galleria lontana: i pezzi poggiano su qualcosa (con la mappa a gradiente del suo strato).
+		var piano := Polygon2D.new()
+		var sotto := float(d["alto"]) + 2.0
+		piano.polygon = PackedVector2Array([Vector2(0, giro.y + sotto), Vector2(giro.x, giro.y + sotto), Vector2(giro.x, giro.y + sotto + 9.0),
+				Vector2(0, giro.y + sotto + 9.0)])
+		piano.material = materiale
+		piano.texture = _bianco()
+		piano.light_mask = 0
+		strato.add_child(piano)
 		var k := 0
 		var x := fmod(float(i) * 57.0, float(d["passo"]) * 0.5)
 		while x < giro.x - float(d["passo"]) * 0.4:
@@ -111,12 +133,21 @@ static func colora(fatti: Array, nebbia: Color) -> void:
 		m.set_shader_parameter("luce", c[1])
 
 
+static func _bianco() -> ImageTexture:
+	# Il pavimento passa dallo stesso shader dei pezzi: serve una texture piena, la sua luminosità sceglie il tono.
+	if _texture_bianca == null:
+		var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0.34, 0.34, 0.34))   # luminosità del pavimento nella mappa a gradiente
+		_texture_bianca = ImageTexture.create_from_image(img)
+	return _texture_bianca
+
+
 static func colori_per(nebbia: Color, quanto: float) -> Array[Color]:
 	# Prospettiva atmosferica: vicino = scuro e contrastato, lontano = sbiadito, chiaro, verso la nebbia e il blu.
 	var q := clampf(quanto, 0.0, 1.0)
 	var blu := nebbia.lerp(Color(0.5, 0.58, 0.82), 0.45)
-	var ombra := BUIO.lerp(blu, 0.05 + 0.6 * q)
-	var luce := Color(0.36, 0.35, 0.42).lerp(blu, q)
+	var ombra := BUIO.lerp(blu, 0.03 + 0.34 * q)
+	var luce := Color(0.22, 0.22, 0.27).lerp(blu * 0.58, q)
 	return [ombra, luce]
 
 

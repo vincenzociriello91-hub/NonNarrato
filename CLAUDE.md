@@ -1857,3 +1857,17 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `CAMERA_ALTA_POCHE_RIGHE` -12 con 270), scintille di torce e bracieri a metà grandezza, tasti a schermo trasparenti
   anche sopra spalle e arma di chi gioca e ai lati di nemici e interagibili (`Hud._scopri_sotto_i_tasti`). Restano
   (minori): pipistrello grande ad ali aperte, una riga del ×2 alta 1 px sul Pixel, giunture del pavimento nel pozzo.
+
+## Profondità del mondo (0.1.116, riga 55, issue #25)
+
+- `Profondita` (`script/profondita.gd`, statica): `costruisci(genitore, estensione, nebbia)` = cielo (Parallax2D 0,1) e
+  `STRATI` (scorre, giro = tessera [largo, alto], fogli, passo, alto, scala, nebbia, sfoca). Ogni strato è una tessera ripetuta
+  da Parallax2D (`repeat_size`, `repeat_times` 1): pochi nodi, gallerie a ogni quota. Parallax2D sposta lo strato di
+  (1 - velocità) × l'angolo in alto della vista. `colora(strati, nebbia)` = mappa a gradiente (uniform `ombra`, `luce`;
+  `colori_per`), la chiama `Stanza._tinta_per_zona`. I pilastri vanno da una tessera all'altra; pavimento grigio con lo
+  stesso shader (`_bianco`). `Stanza.strati_lontani`.
+- Aperture: `"buco": true` nella voce di `render_sprite.json` + pezzi `#ff00ff` = trasparenti (`_taglia_buchi`). Brecce
+  `muro_varco`, `muro_varco2` (sigle "v", "w" nei muri), messe dove la prova della disposizione lo permette (niente torce
+  davanti, niente pietra sopra). Le prove sulle aperture saltano i figli dei Parallax2D.
+- `strumenti/controllo/foto_prova.gd -- --spegni=muro`: gli strati lontani da soli. Prova `_prova_profondita`.
+

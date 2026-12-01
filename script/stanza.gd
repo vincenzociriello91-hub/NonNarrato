@@ -25,25 +25,25 @@ const INIZIO := Vector2(250, 480)
 # Muro di fondo della cripta, un carattere per riquadro da 96 pixel (righe da y 0 a 480).
 const MURO: Array[String] = [
 	"mcvmomgmmomcmm",   # v = breccia verso gli strati lontani (riga 55)
-	"mmgmommrmomgmm",
-	"cmmmomammomkmm",
+	"mmgmowmrmomgmm",
+	"cmvmomammomkmm",
 	"mmcmomgmcommmc",
 	"mmmmomcmmommmm",
 ]
 # Muro di fondo della galleria (da x 1344, righe da y -288 a 480).
 const MURO_GALLERIA: Array[String] = [
-	"mmomvmmomgmmocvm",
-	"cmomgmmomammommc",
-	"mmomcmgomcvmommm",
-	"mgommmcommmgomcm",
-	"mmocmamommcmommm",
-	"cmommmgomcmmomma",
-	"mmomrmcommmaommm",
+	"mwomvmmomgmmocwm",
+	"cmomgmvomammovmc",
+	"mmvmcmgomcvmommm",
+	"mgommmcovmmgomcm",
+	"mmocmamomvcmommm",
+	"cmomwmgomcvmomma",
+	"mmomrmcommmaomvm",
 	"mcommmmmopmmocmm",   # niente finestra dietro la scure del pendolo (revisione 0.1.48)
 ]
 const SIGLE := {
 	"m": "muro", "c": "muro_crepe", "a": "muro_arco", "g": "muro_grata",
-	"r": "muro_rotto", "k": "muro_cancello", "p": "muro_porta", "o": "muro_colonna", "v": "muro_varco",
+	"r": "muro_rotto", "k": "muro_cancello", "p": "muro_porta", "o": "muro_colonna", "v": "muro_varco", "w": "muro_varco2",
 }
 # Piattaforme attraversabili dal basso: x, y, larghezza.
 const PIATTAFORME := [[300, 412, 96], [430, 344, 96], [580, 290, 192], [840, 356, 96], [980, 432, 96]]
@@ -103,12 +103,12 @@ const MENSOLE := [Rect2(126, 760, 22, 10), Rect2(84, 700, 22, 10), Rect2(1236, 7
 # "immersione": [x da, x a, quota dei piedi] = tratto sotto l'arco di roccia, da fare con i piedi sotto quella quota.
 const ACQUE := [{"nome": "vasca", "rett": Rect2(560, 1056, 520, 184), "superficie": 1056.0, "immersione": [688.0, 992.0, 1168.0]}]
 const MURO_SOTTO: Array[String] = [
-	"mmcmmomgmmomcm",
-	"cmmgmommmomgmm",
+	"mmcvmomgmmomcm",
+	"cmmgmovmmomgmm",
 	"mmmmomammomkmc",
 	"mgmmomcmmommmm",
 	"mmcmomgmcommmm",
-	"cmmmommmmomgmm",
+	"cmmmommwmomgmm",
 	"mmgmomcmmommcm",
 	"mmmcommmmommmm",
 ]

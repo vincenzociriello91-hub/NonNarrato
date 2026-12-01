@@ -5690,7 +5690,7 @@ func _prova_profondita(_g_: Giocatore) -> void:
 			and strati.slice(1).all(func(x: Parallax2D) -> bool: return x.repeat_size.x > 0.0 and x.repeat_size.y > 0.0), "raggi %d, nodi %d" % [raggi, nodi])
 	# Archi, grate, cancelli e brecce del muro hanno il buco vero al centro (dietro si vedono gli strati), il muro pieno no.
 	var bucati: Array = []
-	for nome: String in ["muro_arco", "muro_grata", "muro_cancello", "muro_varco", "muro"]:
+	for nome: String in ["muro_arco", "muro_grata", "muro_cancello", "muro_varco", "muro", "muro_varco2"]:
 		var img := ((SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["texture"] as CanvasTexture).diffuse_texture).get_image()
 		if img.is_compressed():
 			img.decompress()
@@ -5701,10 +5701,10 @@ func _prova_profondita(_g_: Giocatore) -> void:
 					trasparenti += 1
 		bucati.append(trasparenti)
 	_verifica("profondità: archi, grate, cancelli e brecce del muro sono bucati, il muro pieno no",
-			bucati[0] > 300 and bucati[1] > 300 and bucati[2] > 300 and bucati[3] > 1500 and bucati[4] == 0, str(bucati))
+			bucati[0] > 300 and bucati[1] > 300 and bucati[2] > 300 and bucati[3] > 1500 and bucati[4] == 0 and bucati[5] > 1500, str(bucati))
 	var brecce := 0
 	for n: Node in st.get_children():
-		if n is SpriteAnimato and str(n.get("_nome")) == "muro_varco":
+		if n is SpriteAnimato and str(n.get("_nome")).begins_with("muro_varco"):
 			brecce += 1
 	_verifica("profondità: nel muro di fondo ci sono brecce verso gli strati lontani", brecce >= 3, str(brecce))
 
