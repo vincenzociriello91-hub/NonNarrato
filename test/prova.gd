@@ -222,7 +222,11 @@ func _esegui() -> void:
 				(n as Nemico).tregua(true)
 			var nome := arg.trim_prefix("--solo-prova=")
 			if get_method_argument_count(nome) > 0:
-				await call(nome, _g())
+				var primo: Variant = _g()
+				for m: Dictionary in get_method_list():
+					if m["name"] == nome and String((m["args"] as Array)[0]["class_name"]) == "Stanza":
+						primo = _principale.stanza   # _prova_sul_posto e simili vogliono la stanza
+				await call(nome, primo)
 			else:
 				await call(nome)
 			Memoria.ripristina_stato(memoria_vera)
@@ -251,6 +255,7 @@ func _esegui() -> void:
 		await _prova_scritte_brevi(_g())
 		await _prova_forward_plus(_g())
 		await _prova_ui_viva(_g())
+		await _prova_routine_nemici(_g())
 		await _prova_profondita(_g())
 		await _prova_sfondo_3d(_g())
 		await _prova_mondo_vivo(_g())
@@ -2252,6 +2257,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_scritte_brevi(g)
 	await _prova_forward_plus(g)
 	await _prova_ui_viva(g)
+	await _prova_routine_nemici(g)
 	await _prova_profondita(g)
 	await _prova_sfondo_3d(g)
 	await _prova_mondo_vivo(g)
@@ -6490,6 +6496,121 @@ func _prova_gruppo(g: Giocatore) -> void:
 	for n: Nemico in [debole, lontano]:
 		if is_instance_valid(n):
 			n.queue_free()
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _scatta_verso(nome: String, punto: Vector2) -> void:
+	# Foto di un punto lontano da chi gioca (solo con --schermate: la telecamera si sposta e torna).
+	if _cartella == "" or DisplayServer.get_name() == "headless":
+		return
+	var g := _g()
+	g.camera.position.x = punto.x - g.global_position.x
+	g.camera.reset_smoothing()
+	await _fotogrammi(3)
+	await _scatta(nome)
+	g.camera.position.x = 0.0
+	g.camera.reset_smoothing()
+
+
+func _nemico_libero(tipo: String, dove: Vector2, verso: int) -> Nemico:
+	# Un nemico vero (col suo cervello), sveglio e di ronda, che non ha ancora visto chi gioca.
+	var n := Nemico.new()
+	n.tipo = tipo
+	n.evocato = true   # niente esperienza né bottino: è solo un controllo
+	n.position = dove
+	n.verso = verso
+	n.add_to_group("nemici")
+	_principale.stanza.add_child(n)
+	return n
+
+
+func _prova_routine_nemici(g: Giocatore) -> void:
+	# Riga 58 (issue #25): finché non vedono chi gioca i nemici fanno la loro vita. Si guarda cosa fanno, non come decidono:
+	# due Sepolti vicini si fermano uno di fronte all'altro e uno alla volta mostrano la nuvoletta; il ghoul va alle ossa
+	# della cripta e ci resta accucciato; appena vedono chi gioca lasciano tutto e gli vanno addosso.
+	await _sposta(Vector2(200, Stanza.PAVIMENTO), -1)
+	var parlano0 := Rapporto.contatore("nemici_parlano")
+	var a := _nemico_libero("scheletro", Vector2(800, Stanza.PAVIMENTO), 1)
+	var b := _nemico_libero("scheletro", Vector2(852, Stanza.PAVIMENTO), -1)
+	var fermi := 0
+	var nuvolette := {}
+	var xa := a.global_position.x
+	var xb := b.global_position.x
+	for i in 420:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		var dx := b.global_position.x - a.global_position.x
+		var di_fronte := absf(dx) < 80.0 and (a.verso > 0) == (dx > 0.0) and (b.verso > 0) == (dx < 0.0) \
+				and a.sprite.flip_h == (a.verso < 0) and b.sprite.flip_h == (b.verso < 0)
+		var immobili := absf(a.global_position.x - xa) < 1.0 and absf(b.global_position.x - xb) < 1.0
+		fermi = fermi + 1 if di_fronte and immobili else 0
+		xa = a.global_position.x
+		xb = b.global_position.x
+		for n: Nemico in [a, b]:
+			for f: Node in n.get_children():
+				if f is Nemico.Fumetto and (f as Node2D).modulate.a > 0.5:
+					if nuvolette.size() == 1 and not nuvolette.has(n.get_instance_id()):
+						await _scatta_verso("routine_parlano", a.global_position)   # la seconda battuta
+					nuvolette[n.get_instance_id()] = true
+		if fermi > 120 and nuvolette.size() == 2:
+			break
+	_verifica("routine: due Sepolti vicini si fermano uno di fronte all'altro e parlano a turno (nuvoletta su tutti e due)",
+			fermi > 120 and nuvolette.size() == 2 and Rapporto.contatore("nemici_parlano") > parlano0,
+			"fermi di fronte %d fotogrammi, nuvolette su %d, stati %s/%s" % [fermi, nuvolette.size(), a.stato, b.stato])
+	# Chi gioca entra in vista: smettono subito e lo inseguono.
+	await _sposta(Vector2(a.global_position.x - 70.0, Stanza.PAVIMENTO), 1)
+	var reagito := false
+	for i in 60:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if a.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO] and a.routine == "" and b.routine == "":
+			reagito = true
+			break
+	var nuvoletta_rimasta := false
+	for n: Nemico in [a, b]:
+		for f: Node in n.get_children():
+			nuvoletta_rimasta = nuvoletta_rimasta or (f is Nemico.Fumetto and not f.is_queued_for_deletion())
+	_verifica("routine: visto chi gioca, il Sepolto smette di parlare e lo insegue", reagito and not nuvoletta_rimasta,
+			"stato %s, routine %s/%s" % [a.stato, a.routine, b.routine])
+	for n: Nemico in [a, b]:
+		n.queue_free()
+	await _fotogrammi(3)
+	# Il ghoul e le ossa della cripta (arredo "ossa" vero, non messo dalla prova).
+	var ossa: Node2D = null
+	for o: Node in get_tree().get_nodes_in_group("ossa"):
+		if absf((o as Node2D).global_position.y - Stanza.PAVIMENTO) < 2.0 and (o as Node2D).global_position.x < 1200.0:
+			ossa = o
+	_verifica("routine: le ossa della cripta sono segnate per il ghoul", ossa != null)
+	if ossa == null:
+		return
+	await _sposta(Vector2(ossa.global_position.x + 560.0, Stanza.PAVIMENTO), 1)
+	var mangiano0 := Rapporto.contatore("nemici_mangiano")
+	var gh := _nemico_libero("saltatore", ossa.global_position + Vector2(60, 0), -1)
+	var accucciato := 0
+	var xg := gh.global_position.x
+	for i in 480:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		var sopra := absf(gh.global_position.x - ossa.global_position.x) < 20.0
+		accucciato = accucciato + 1 if sopra and gh.sprite.animazione == "scava" and absf(gh.global_position.x - xg) < 1.0 else 0
+		xg = gh.global_position.x
+		if accucciato == 100:
+			await _scatta_verso("routine_mangia", gh.global_position)
+		if accucciato > 120:
+			break
+	_verifica("routine: il ghoul va alle ossa e ci resta accucciato a mangiare", accucciato > 120
+			and Rapporto.contatore("nemici_mangiano") > mangiano0,
+			"accucciato %d fotogrammi, x %d (ossa %d), animazione %s" % [accucciato, gh.global_position.x, ossa.global_position.x, gh.sprite.animazione])
+	await _sposta(Vector2(gh.global_position.x + 70.0, Stanza.PAVIMENTO), -1)
+	reagito = false
+	for i in 60:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if gh.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO] and gh.routine == "":
+			reagito = true
+			break
+	_verifica("routine: visto chi gioca, il ghoul lascia le ossa e lo attacca", reagito, "stato %s" % gh.stato)
+	gh.queue_free()
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 
 

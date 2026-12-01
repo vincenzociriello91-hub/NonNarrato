@@ -166,6 +166,18 @@ var _t_salto_cassa := 0.0
 var _x_lungo := 0.0                # dove stava all'ultimo spostamento vero di 6 px (camminare sul posto, ogni stato)
 var _f_lungo := 0                  # fotogrammi di camminata senza quello spostamento
 var _giri_ronda: Array = []        # fotogrammi degli ultimi giri della ronda (ronda chiusa in pochi pixel)
+# Riga 58 (issue #25): la routine di chi non si è accorto di chi gioca. "" = ronda, "parla", "mangia".
+var routine := ""
+var compagno_routine: Nemico = null
+var _t_routine := 0.0
+var _durata_routine := 0.0
+var _t_riposo_routine := 0.0       # dopo una routine si fa un po' di ronda prima di cominciarne un'altra
+var _t_cerca_routine := 0.0
+var _parla_pari := false           # chi ha cominciato parla nei turni pari, l'altro nei dispari
+var _turno_parola := -1
+var _cibo := Vector2.INF
+var _mangia_contato := false
+var _fumetto: Node2D = null
 var _ultimo_incastro := -100000   # fotogramma dell'ultimo incastro (ronda chiusa da due parti: 1,5 s = 90)
 var _t_ultimo_blocco := -99.0
 var _t_balzo := 0.0
@@ -1484,6 +1496,8 @@ func _pattuglia(allerta: bool) -> void:
 		velocity.x = 0.0
 		sprite.riproduci("fermo")
 		return
+	if _routine(get_physics_process_delta_time()):
+		return
 	velocity.x = verso * float(_dati["passo"])
 	var chiuso := false
 	if is_on_floor() and (is_on_wall() or _vuoto_davanti() or _corpo_davanti()):
@@ -1508,6 +1522,200 @@ func _pattuglia(allerta: bool) -> void:
 			chiuso = true
 			_t_pausa = 1.0   # chiuso da due parti: resta fermo davvero, poi riprova
 	sprite.riproduci("fermo" if chiuso else "cammina")
+
+
+# ------------------------------------------------------------------ routine (riga 58, issue #25)
+# Finché non si accorge di chi gioca un nemico vive la sua vita: due compagni vicini parlano fra loro, il ghoul mangia
+# le ossa. Solo dentro la ronda: vista, rumore o un colpo lo fanno uscire subito (`_pattuglia` e `_cambia`).
+
+const PARLANO := ["scheletro", "mago", "arciere", "bestione"]
+const PARLA_DISTANZA := 70.0
+const TURNO_PAROLA := 2.4          # secondi per battuta
+const GESTI := {"scheletro": ["parata", 0.3], "bestione": ["parata", 0.25], "mago": ["giro", 0.45], "arciere": ["giro", 0.45]}
+const CIBO_DISTANZA := 90.0
+const COLORE_BRICIOLE := Color(0.5, 0.42, 0.36, 0.9)
+
+
+func _libero_per_routine() -> bool:
+	return stato == Stato.PATTUGLIA and not _allertato and routine == "" and _t_riposo_routine <= 0.0 and is_on_floor() \
+			and not in_acqua and not aggrappato and _t_fuga <= 0.0 and not has_meta("arena")
+
+
+func _routine(delta: float) -> bool:
+	# Vero = la routine ha deciso il fotogramma (niente ronda).
+	_t_riposo_routine = maxf(0.0, _t_riposo_routine - delta)
+	if routine == "":
+		_t_cerca_routine -= delta
+		if _t_cerca_routine > 0.0 or not _libero_per_routine():
+			return false
+		_t_cerca_routine = 0.5   # si cerca due volte al secondo: le domande alla fisica costano
+		if tipo in PARLANO:
+			_cerca_chi_parla()
+		elif tipo == "saltatore":
+			_cerca_cibo()
+		if routine == "":
+			return false
+	_t_routine += delta
+	if routine == "parla":
+		return _parla()
+	return _mangia(delta)
+
+
+func _in_vista_libera(punto: Vector2) -> bool:
+	var domanda := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -20), punto + Vector2(0, -20), Effetti.S_MONDO)
+	return get_world_2d().direct_space_state.intersect_ray(domanda).is_empty()
+
+
+func _cerca_chi_parla() -> void:
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var altro := n as Nemico
+		if altro == null or altro == self or altro.tipo not in PARLANO or not altro._libero_per_routine():
+			continue
+		var dx := altro.global_position.x - global_position.x
+		if absf(dx) > PARLA_DISTANZA or absf(dx) < 16.0 or absf(altro.global_position.y - global_position.y) > 12.0:
+			continue
+		if not _in_vista_libera(altro.global_position):
+			continue
+		var durata := _caso.randf_range(7.0, 12.0)
+		_comincia_a_parlare(altro, durata, true)
+		altro._comincia_a_parlare(self, durata, false)
+		Rapporto.conta("nemici_parlano")
+		return
+
+
+func _comincia_a_parlare(altro: Nemico, durata: float, primo: bool) -> void:
+	routine = "parla"
+	compagno_routine = altro
+	_durata_routine = durata
+	_t_routine = 0.0
+	_parla_pari = primo
+	_turno_parola = -1
+	velocity.x = 0.0
+	verso = 1 if altro.global_position.x > global_position.x else -1   # si guardano in faccia
+
+
+func _parla() -> bool:
+	var altro := compagno_routine
+	if not is_instance_valid(altro) or altro.routine != "parla" or altro.compagno_routine != self or _t_routine > _durata_routine:
+		_fine_routine(_caso.randf_range(8.0, 12.0), true)
+		return false
+	velocity.x = 0.0
+	verso = 1 if altro.global_position.x > global_position.x else -1
+	var turno := int(_t_routine / TURNO_PAROLA)
+	var nel_turno := fmod(_t_routine, TURNO_PAROLA)
+	var parlo := (turno % 2 == 0) == _parla_pari
+	if parlo and turno != _turno_parola:
+		_turno_parola = turno
+		_mostra_fumetto()
+		if turno % 2 == 0 or _caso.randf() < 0.5:
+			Suoni.suona("verso_voce", global_position, -16.0, 0.55 if tipo == "bestione" else 0.75)   # un borbottio
+	var gesto: Array = GESTI.get(tipo, ["fermo", 0.0])
+	if parlo and nel_turno > 0.3 and nel_turno < 1.0 and sprite.ha(String(gesto[0])):
+		sprite.posa(String(gesto[0]), float(gesto[1]))   # un gesto mentre parla
+	else:
+		sprite.riproduci("fermo")
+	return true
+
+
+func _cerca_cibo() -> void:
+	var meglio := Vector2.INF
+	for n: Node in get_tree().get_nodes_in_group("ossa"):
+		var o := n as Node2D
+		if o == null or not o.is_visible_in_tree():
+			continue
+		var p := o.global_position
+		if absf(p.y - global_position.y) > 14.0 or absf(p.x - global_position.x) > CIBO_DISTANZA:
+			continue
+		if absf(p.x - global_position.x) < absf(meglio.x - global_position.x) and _in_vista_libera(p):
+			meglio = p
+	if meglio != Vector2.INF:
+		routine = "mangia"
+		_cibo = meglio
+		_t_routine = 0.0
+		_durata_routine = _caso.randf_range(10.0, 16.0)
+		_mangia_contato = false
+
+
+func _mangia(delta: float) -> bool:
+	if _t_routine > _durata_routine:
+		_fine_routine(_caso.randf_range(8.0, 12.0), true)
+		return false
+	var dx := _cibo.x - global_position.x
+	if absf(dx) > 16.0:   # si ferma accanto alle ossa, non sopra: le mani ci arrivano e le ossa restano in vista
+		# Va alle ossa con le stesse regole della ronda: davanti un muro, un vuoto o un corpo = lascia perdere.
+		verso = 1 if dx > 0.0 else -1
+		if is_on_wall() or _vuoto_davanti() or _corpo_davanti() or _t_routine > 6.0:
+			_fine_routine(6.0, false)
+			return false
+		velocity.x = verso * float(_dati["passo"])
+		sprite.riproduci("cammina")
+		return true
+	velocity.x = 0.0
+	if not _mangia_contato:
+		_mangia_contato = true
+		Rapporto.conta("nemici_mangiano")
+	# Accucciato sulle ossa: la fine di "scava" (mani a terra) avanti e indietro, e qualche briciola che salta via.
+	sprite.posa("scava", 0.6 + 0.4 * (0.5 + 0.5 * sin(_t_routine * 7.0)))
+	if fmod(_t_routine, 0.45) < delta:
+		Effetti.scoppio(get_parent(), global_position + Vector2(verso * 10.0, -6.0), COLORE_BRICIOLE, 3, 40.0, 0.4, 260.0, false,
+				0.6, Vector2.UP, 70.0)
+	return true
+
+
+func _fine_routine(riposo: float, si_allontana: bool) -> void:
+	if routine == "":
+		return
+	var altro := compagno_routine
+	var era := routine
+	routine = ""
+	compagno_routine = null
+	_t_riposo_routine = riposo
+	if is_instance_valid(_fumetto):
+		_fumetto.queue_free()
+	_fumetto = null
+	if si_allontana and era == "parla":
+		verso = -verso   # finito di parlare ognuno riprende la sua strada
+	if is_instance_valid(altro) and altro.compagno_routine == self:
+		altro._fine_routine(riposo, si_allontana)
+
+
+func _mostra_fumetto() -> void:
+	if not is_instance_valid(_fumetto):
+		_fumetto = Fumetto.new()
+		add_child(_fumetto)
+	_fumetto.position = Vector2(verso * 7.0, _altezza_stelle() - 6.0)
+	(_fumetto as Fumetto).mostra()
+
+
+class Fumetto extends Node2D:
+	# Nuvoletta "…" sopra chi parla: senza luci (la penombra non la tocca), si legge anche al buio.
+	const FONDO := Color(0.13, 0.12, 0.15, 0.88)
+	const PUNTI := Color(0.86, 0.82, 0.74)
+	var _tween: Tween
+
+	func _init() -> void:
+		var m := CanvasItemMaterial.new()
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = m
+		z_index = 6
+		modulate.a = 0.0
+
+	func mostra() -> void:
+		if _tween != null:
+			_tween.kill()
+		modulate.a = 0.0
+		_tween = create_tween()
+		_tween.tween_property(self, "modulate:a", 1.0, 0.15)
+		_tween.tween_interval(1.1)
+		_tween.tween_property(self, "modulate:a", 0.0, 0.35)
+
+	func _draw() -> void:
+		draw_circle(Vector2(-4, 0), 4.5, FONDO)
+		draw_circle(Vector2(4, 0), 4.5, FONDO)
+		draw_rect(Rect2(-4, -4.5, 8, 9), FONDO)
+		draw_colored_polygon(PackedVector2Array([Vector2(-2, 4), Vector2(2, 4), Vector2(-4, 8)]), FONDO)
+		for x: float in [-4.0, 0.0, 4.0]:
+			draw_circle(Vector2(x, 0.5), 1.1, PUNTI)
 
 
 func _scegli_tattica() -> void:
@@ -2973,6 +3181,8 @@ func _vuoto_davanti() -> bool:
 
 
 func _cambia(nuovo: Stato) -> void:
+	if routine != "" and nuovo != Stato.PATTUGLIA:
+		_fine_routine(6.0, false)   # visto, sentito, colpito o chiamato: la routine finisce subito
 	if aggrappato and nuovo not in [Stato.INSEGUE, Stato.ATTACCO]:
 		_lascia_parete()   # colpito o morto sulla parete: cade
 	if tipo == "arpia" and not (nuovo == Stato.INSEGUE and _fase_volo == "scende"):
