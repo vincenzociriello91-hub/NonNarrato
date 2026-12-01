@@ -513,10 +513,16 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     lunga, corvi pallidi, stemma dello stendardo, scala senza pioli, coppe dei bracieri lilla e bianche, corpi stesi
     col contorno chiaro, NPC inginocchiata troppo scura, vuoto nell'HUD fra la vita e le risorse, voci del bot nel
     titolo, il pesce abissale resta uno squalo con un grappolo d'occhi (scelta di Claude, che Vincenzo può cambiare).
-49. [ ] Armi impugnate al contrario o a rovescio (issue #25 punto 1), del personaggio e dei nemici: trovare la causa vera
+49. [x] Armi impugnate al contrario o a rovescio (issue #25 punto 1), del personaggio e dei nemici: trovare la causa vera
     (probabile: clip Mesh2Motion con l'osso della mano orientato diversamente, o pose nuove a mano), correggerla una volta
     sola; controllo di ogni arma (anche trovate, migliorate, ascia da lancio) in tutte le animazioni con `foglio_armi.gd`;
     prova automatica del verso della lama rispetto al braccio (punta lontana dal polso, filo verso il bersaglio).
+    Fatta nella 0.1.109: causa = polso delle clip pronte a mani vuote girato come per una mano libera; `crea_manichino.gd`
+    raddrizza le due mani 120 volte al secondo dentro un cono (avanti, poco su, poco giù, poco di lato); attacco2 a una
+    mano, corsa a una mano, tiro con lo scudo, camminata del Balestriere e Boia colpito con clip pronte migliori; prova che
+    misura la spada vera nelle due mani. Revisione: due Opus (17 difetti gravi distinti su armi e nemici) e due giri di controllo, tutti corretti. Restano
+    (minori, alla riga 57 animazioni): armi che toccano il cappuccio arrampicandosi, scudi visti di taglio da fermi,
+    bacchetta piccola, pugno del gigante davanti al viso camminando, scudo chiodato e tondo un po' trasparenti nel foglio.
 50. [ ] Dardi e frecce a misura vera (issue #25 punto 2: "sembrano missili lanciati da un carro armato"): dardo 35-40 cm,
     freccia 70-80 cm, sottili; stesso controllo per sfere magiche, ascia da lancio, colpi dei nemici e scie; prova delle
     misure dei proiettili rispetto all'altezza del personaggio.
