@@ -470,7 +470,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    `shader/vista.gdshader`: un ospite che se ne va, un gradino di crudeltà). Bot: un tiratore che lo ha appena colpito
    da un altro piano lo manda al riparo prima degli enigmi (la partita completa moriva 28-33 volte sotto le sfere del
    mago durante l'enigma dell'alcova).
-47. [ ] Viaggio fra i mondi e rifugio come in This War of Mine (Vincenzo, 01/12/2026: "metti tutto"). Ibrido (scelta di
+47. [x] Viaggio fra i mondi e rifugio come in This War of Mine (Vincenzo, 01/12/2026: "metti tutto"). Ibrido (scelta di
     Claude, che Vincenzo può cambiare): la strada principale resta quella decisa (6 mondi in ordine, livelli e boss). A tappe:
     47a ritorno volontario al rifugio da un altare del riposo (lo zaino arriva a casa), conto dei sogni come i giorni,
     il rifugio vive mentre sei via (al ritorno può essere successo qualcosa: incubi in visita, materiali spariti, un
