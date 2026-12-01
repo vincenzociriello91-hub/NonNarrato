@@ -246,6 +246,7 @@ func _esegui() -> void:
 		await _prova_colpi_in_stato(_g())
 		await _prova_nemici_acqua_parete(_g())
 		await _prova_proiettili(_g())
+		await _prova_misure_proiettili(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
@@ -2233,6 +2234,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_colpi_in_stato(g)
 	await _prova_nemici_acqua_parete(g)
 	await _prova_proiettili(g)
+	await _prova_misure_proiettili(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
@@ -5592,6 +5594,56 @@ func _prova_nemici_acqua_parete(g: Giocatore) -> void:
 	g.call("_stacca", false)
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(30)
+
+
+func _misura_tiro(colpo: Proiettile) -> Vector2:
+	# Ingombro disegnato di un tiro (sprite e poligoni figli diretti, non scie né particelle), in metri.
+	var r := Vector2.ZERO
+	for f in colpo.get_children():
+		var q := Vector2.ZERO
+		if f is SpriteAnimato:
+			var sp := f as SpriteAnimato
+			q = Vector2(sp.dimensione()) * Vector2(absf(sp.scale.x / sp.scala_base.x), absf(sp.scale.y / sp.scala_base.y))
+		elif f is Polygon2D:
+			var pts := (f as Polygon2D).polygon
+			var b := Rect2(pts[0], Vector2.ZERO)
+			for pt in pts:
+				b = b.expand(pt)
+			q = b.size * (f as Polygon2D).scale.abs()
+		r = r.max(q)
+	return r / Stanza.PIXEL_PER_METRO
+
+
+func _prova_misure_proiettili(g: Giocatore) -> void:
+	# Riga 50 (issue #25: "sembrano missili lanciati da un carro armato"): ogni tiro a misura vera rispetto a chi gioca
+	# (alto 1,8 m = 45 px). [tipo, autore, pesante, cerca, carica, lunghezza minima e massima in metri, spessore massimo].
+	var casi := [["freccia_eroe", null, false, false, 0.0, 0.65, 0.85, 0.2], ["dardo", null, false, false, 0.0, 0.32, 0.48, 0.2],
+			["freccia", g, false, false, 0.0, 0.32, 0.48, 0.2], ["freccia", g, true, false, 0.0, 0.32, 0.48, 0.3],
+			["freccia", null, false, false, 0.0, 0.32, 0.48, 0.2], ["ascia_eroe", null, false, false, 0.0, 0.15, 0.55, 0.55],
+			["magia_eroe", null, false, false, 0.0, 0.15, 0.45, 0.45], ["magia_eroe", null, false, false, 30.0, 0.15, 0.7, 0.7],
+			["sfera", g, false, false, 0.0, 0.15, 0.45, 0.45], ["sfera", g, false, true, 0.0, 0.15, 0.6, 0.6],
+			["piuma", g, false, false, 0.0, 0.2, 0.5, 0.2]]
+	var storte: Array = []
+	var viste: Array = []
+	for c: Array in casi:
+		var colpo := Proiettile.new()
+		colpo.tipo = c[0]
+		colpo.autore = c[1]
+		colpo.pesante = c[2]
+		if c[3]:
+			colpo.cerca = g
+		colpo.raggio_esplosione = c[4]
+		colpo.velocita = Vector2(-100, 0)
+		colpo.position = g.position + Vector2(0, -400)
+		_principale.stanza.add_child(colpo)
+		var m := _misura_tiro(colpo)
+		colpo.queue_free()
+		var nome := "%s%s%s" % [c[0], " pesante" if c[2] else (" cercante" if c[3] else ""), " carica" if c[4] > 0.0 else ""]
+		viste.append("%s %.2fx%.2f" % [nome, m.x, m.y])
+		if maxf(m.x, m.y) < float(c[5]) or maxf(m.x, m.y) > float(c[6]) or minf(m.x, m.y) > float(c[7]):
+			storte.append(viste[-1])
+	_verifica("tiri a misura vera rispetto a chi gioca (freccia 70-80 cm, dardi 35-45 cm, sottili; sfere, ascia e piuma piccole)",
+			storte.is_empty(), "storte %s; tutte %s" % [storte, viste])
 
 
 func _prova_proiettili(g: Giocatore) -> void:

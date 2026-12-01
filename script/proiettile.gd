@@ -190,14 +190,14 @@ func _aspetto_freccia() -> void:
 	forma.shape = rett
 	add_child(forma)
 	var s := SpriteAnimato.new()
-	s.carica("freccia")
+	s.carica("dardo")   # riga 50: balestre murate e balestriere tirano dardi da 40 cm, sottili (prima un foglio lungo 1,3 m)
 	s.light_mask = Effetti.L_DAVANTI
 	s.set_process(false)
 	add_child(s)
 	if autore != null:
-		# Dardo di balestra a mano (revisione 0.1.64): il foglio è lungo più di un metro (quello delle balestre murate);
-		# in mano al balestriere è un dardo di 40 cm, legno e ferro scuri. Il dardo mirato è più spesso e lascia una scia.
-		s.scale = s.scale * (Vector2(0.4, 1.0) if pesante else Vector2(0.34, 0.55))
+		# Dardo del balestriere: legno e ferro scuri. Il dardo mirato è più spesso e lascia una scia.
+		if pesante:
+			s.scale = s.scale * Vector2(1.0, 1.5)
 		s.modulate = Color(0.42, 0.38, 0.38) if pesante else Color(0.68, 0.58, 0.52)
 		rett.size = Vector2(10, 4)
 		if pesante:
@@ -213,25 +213,25 @@ func _aspetto_freccia() -> void:
 
 
 func _aspetto_piuma() -> void:
-	# Piuma dell'arpia (riga 11d): penna scura con il bordo chiaro, senza luci (si vede anche al buio), che punta dove vola.
+	# Piuma dell'arpia (riga 11d; riga 50: lunga 40 cm, prima 76): penna scura con il bordo chiaro, senza luci (si vede anche al buio), che punta dove vola.
 	_vita = 1.8
 	var rett := RectangleShape2D.new()
-	rett.size = Vector2(12, 4)
+	rett.size = Vector2(12, 4)   # il colpo resta largo com'era: cambia solo il disegno
 	var forma := CollisionShape2D.new()
 	forma.shape = rett
 	add_child(forma)
 	var bordo := Polygon2D.new()
-	bordo.polygon = PackedVector2Array([Vector2(-10, 0), Vector2(-2, -2.6), Vector2(6, -2.0), Vector2(9, 0), Vector2(6, 2.0), Vector2(-2, 2.6)])   # appuntita
+	bordo.polygon = PackedVector2Array([Vector2(-5.5, 0), Vector2(-1.1, -1.43), Vector2(3.3, -1.1), Vector2(4.95, 0), Vector2(3.3, 1.1), Vector2(-1.1, 1.43)])   # appuntita
 	bordo.color = Color(0.46, 0.42, 0.44)
 	bordo.material = Catena.materiale()
 	add_child(bordo)
 	var lama := Polygon2D.new()
-	lama.polygon = PackedVector2Array([Vector2(-6.5, 0), Vector2(-1.5, -2), Vector2(5.5, -1.4), Vector2(6.5, 0), Vector2(5.5, 1.4), Vector2(-1.5, 2)])
+	lama.polygon = PackedVector2Array([Vector2(-3.58, 0), Vector2(-0.83, -1.1), Vector2(3.03, -0.77), Vector2(3.58, 0), Vector2(3.03, 0.77), Vector2(-0.83, 1.1)])
 	lama.color = Color(0.17, 0.14, 0.17)
 	lama.material = Catena.materiale()
 	add_child(lama)
 	var stelo := Line2D.new()
-	stelo.points = PackedVector2Array([Vector2(-10, 0), Vector2(-3, 0)])   # solo la punta
+	stelo.points = PackedVector2Array([Vector2(-5.5, 0), Vector2(-1.65, 0)])   # solo la punta
 	stelo.width = 1.0
 	stelo.default_color = Color(0.86, 0.8, 0.74)   # il filo di luce: si vede al buio
 	stelo.material = Catena.materiale()
