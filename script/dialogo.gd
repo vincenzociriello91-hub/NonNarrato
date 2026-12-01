@@ -91,8 +91,8 @@ func _ready() -> void:
 	_pagina.add_theme_color_override("font_color", COLORE_PAGINA)
 	_velo.add_child(_pagina)
 	_riquadro = Panel.new()
-	_riquadro.anchor_left = 0.12
-	_riquadro.anchor_right = 0.88
+	_riquadro.anchor_left = 0.27   # revisione 0.1.107: fra la leva a schermo (a sinistra) e i tasti (a destra)
+	_riquadro.anchor_right = 0.76
 	_riquadro.anchor_top = 0.7
 	_riquadro.anchor_bottom = 0.95
 	_riquadro.mouse_filter = Control.MOUSE_FILTER_IGNORE

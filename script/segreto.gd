@@ -45,9 +45,10 @@ func _ready() -> void:
 				lastra.color = Color(0.25, 0.23, 0.27)
 				lastra.light_mask = Effetti.L_DAVANTI
 				add_child(lastra)
-			_segno = Polygon2D.new()   # tre tacche incise che brillano appena
-			_segno.polygon = PackedVector2Array([Vector2(-6, h), Vector2(6, h), Vector2(6, h + 2), Vector2(-6, h + 2), Vector2(-6, h + 4),
-					Vector2(4, h + 4), Vector2(4, h + 6), Vector2(-6, h + 6)])
+			_segno = Polygon2D.new()   # una runa incisa: un tratto con due rami (revisione 0.1.107: due barre sembravano un "=")
+			_segno.polygon = PackedVector2Array([Vector2(-1, h - 4), Vector2(1, h - 4), Vector2(1, h - 1), Vector2(5, h - 4),
+					Vector2(6, h - 3), Vector2(1, h + 1), Vector2(1, h + 3), Vector2(5, h + 6), Vector2(4, h + 7), Vector2(1, h + 5),
+					Vector2(1, h + 9), Vector2(-1, h + 9), Vector2(-1, h + 2), Vector2(-5, h - 1), Vector2(-4, h - 2), Vector2(-1, h)])
 			_segno.color = Color(0.58, 0.53, 0.42, 0.85) if arena == null else Color(0.7, 0.24, 0.22, 0.9)
 			_segno.material = Effetti.materiale_piatto()   # incise, non accese: col bagliore erano due barre luminose
 			_segno.light_mask = 0
@@ -56,11 +57,16 @@ func _ready() -> void:
 			_segno = Polygon2D.new()   # una scheggia di sigillo spezzata (revisione 0.1.107: il mezzo disco pieno sembrava un sole)
 			_segno.polygon = PackedVector2Array([Vector2(-5, -6), Vector2(-1, -16), Vector2(2, -12), Vector2(5, -15), Vector2(6, -7),
 					Vector2(2, -4), Vector2(-2, -5)])
-			_segno.color = Color(0.85, 0.72, 0.42)
-			_segno.material = Effetti.materiale_piatto()
-			_segno.light_mask = 0
+			_segno.color = Color(0.3, 0.26, 0.22)   # pietra del sigillo, scura; solo il filo del taglio è d'oro
+			_segno.material = Effetti.materiale_piatto()   # sotto la sua luce diventava una fiamma gialla piena
+			var taglio := Line2D.new()
+			taglio.points = PackedVector2Array([Vector2(-1, -16), Vector2(2, -12), Vector2(5, -15), Vector2(6, -7)])
+			taglio.width = 1.0
+			taglio.default_color = Color(0.85, 0.68, 0.36, 0.85)
+			taglio.material = Effetti.materiale_piatto()
+			_segno.add_child(taglio)
 			add_child(_segno)
-			_luce = Effetti.luce(Color(1.0, 0.8, 0.45), 40.0, 0.55)
+			_luce = Effetti.luce(Color(1.0, 0.8, 0.45), 40.0, 0.35)
 			_luce.position = Vector2(0, -10)
 			add_child(_luce)
 			if Crescita.sigilli.has(sigillo):

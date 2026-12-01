@@ -2499,7 +2499,7 @@ func _menu_e_aspetto() -> void:
 	var vetrina: FiguraViva = menu.vetrina
 	_verifica("mosse: anteprima animata pronta", vetrina != null and menu.tasti_prova.size() >= 30, "tasti %d" % menu.tasti_prova.size())
 	var non_partite: Array = []
-	var scorri := menu.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	var scorri := menu.get("_scorri") as ScrollContainer   # la pagina delle schede (dalla 0.1.107 scorre anche la colonna a sinistra)
 	for azione: String in menu.tasti_prova:
 		scorri.ensure_control_visible(menu.tasti_prova[azione])  # come farebbe chi gioca
 		(menu.tasti_prova[azione] as Button).pressed.emit()
@@ -4238,6 +4238,10 @@ func _decidi(ultimi: Array) -> Dictionary:
 		# scelta. Combattere e scappare no: rispondono a un nemico che arriva, non a un capriccio.
 		if c["nome"] not in ["combatti", "ritirata"]:
 			punti *= pow(BOT_NOIA, ripetute)
+		if Dispositivo.bot_invincibile and is_instance_valid(_principale.stanza) and not _principale.stanza.sogno_completato:
+			# Riga 48 (prova completa): invincibile, il bot va dritto a finire il sogno (ondate e mid boss) invece di
+			# raccogliere e provare armi; il resto lo vede dopo, nel tempo che resta a sogno completato.
+			punti *= 4.0 if c["nome"] in ["combatti", "caccia", "aspetta"] else 0.25
 		c["punti"] = punti
 		if punti > float(migliore["punti"]):
 			migliore = c
