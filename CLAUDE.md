@@ -1923,3 +1923,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (`Hud.tremolio`, `Barre.pulsa`, contorno scuro delle icone delle risorse). `--solo-prova` passa la stanza alle prove che
   la chiedono.
 
+## Schermo veloce, FSR 1, Ultra (0.1.123, riga 61)
+
+- `Dispositivo.fps_consigliati()` (ultra: la frequenza più alta fino a 120; altrimenti 60), usato quando il limite FPS è
+  "consigliato"; risparmio e caldo lo abbassano come prima.
+- Filtro 3 "fsr" in `shader/vista.gdshader` (`fsr`, `_fsr_set`, `_fsr_tap`, `fsr_rcas_sorgente`): EASU di ffx_fsr1.h con
+  texelFetch; la nitidezza del menu regola RCAS. A scala intera il filtro è sempre "nitido". Prova `_prova_schermo_veloce`.
+

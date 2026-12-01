@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Più fluido, più nitido
+
+- **FSR 1 di AMD**: nuovo filtro di ingrandimento in Grafica, per chi abbassa la risoluzione interna (bordi netti senza
+  scalini).
+- **Ultra davvero al massimo**: in qualità "ultra" il gioco chiede allo schermo la frequenza più alta che regge (90 o
+  120 Hz); si può sempre scegliere a mano in Schermo.
+
 ## 0.1 — Il mondo vive senza di te
 
 - **Niente di fermo**: stendardi, edera, gabbie e lampadari si muovono con l'aria; gocce cadono dai soffitti; topi
