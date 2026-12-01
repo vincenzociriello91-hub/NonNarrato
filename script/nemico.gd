@@ -1794,7 +1794,9 @@ func _controlla_incastro(delta: float) -> void:
 	# Anche con la velocità quasi a zero (frenata dolce, attesa sotto chi gioca): se l'animazione è la camminata conta
 	# (compilazione 110: scheletro che inseguiva fermo con le gambe in movimento per 1,75 s).
 	var in_marcia := sprite.animazione == "cammina" and (absf(velocity.x) > 5.0 or is_on_floor())
-	if not in_marcia or absf(global_position.x - _x_lungo) >= 6.0:
+	# 12 px di avanzamento vero (compilazioni 110 e 111): chi trema avanti e indietro di 6 px azzerava la finestra a ogni
+	# oscillazione e camminava sul posto per 1,75 s.
+	if not in_marcia or absf(global_position.x - _x_lungo) >= 12.0:
 		_x_lungo = global_position.x
 		_f_lungo = 0
 	else:
