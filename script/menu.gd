@@ -430,7 +430,7 @@ func _costruisci_grafica(p: VBoxContainer) -> void:
 	_nota(p, "Il gioco disegna il mondo a bassa risoluzione e lo ingrandisce: è lo stesso trucco di DLSS e FSR, ma senza perdere nitidezza sulla pixel art. DLSS (solo schede NVIDIA) e FSR 2/3/4 (servono scene 3D) non funzionano su Android con un gioco 2D: qui c'è SGSR di Qualcomm, il loro equivalente per telefoni.")
 	_scelta(p, "Risoluzione interna", "grafica/risoluzione", [[1.0, "100% (nitida)"], [0.75, "75%"], [0.5, "50% (massime prestazioni)"]],
 			"Sotto il 100% il gioco calcola meno pixel e li ingrandisce col filtro qui sotto: consuma meno, ma i pixel si ammorbidiscono.")
-	_scelta(p, "Filtro di ingrandimento", "grafica/filtro", [["nitido", "Nitido"], ["liscio", "Liscio"], ["sgsr", "SGSR (Qualcomm)"]],
+	_scelta(p, "Filtro di ingrandimento", "grafica/filtro", [["nitido", "Nitido"], ["liscio", "Liscio"], ["sgsr", "SGSR (Qualcomm)"], ["fsr", "FSR 1 (AMD)"]],
 			"Serve solo quando l'ingrandimento non è intero (risoluzione interna sotto il 100% o \"Sempre 360 righe\"). A scala intera i pixel pieni sono già perfetti.")
 	_cursore(p, "Nitidezza di SGSR", "grafica/nitidezza", 0.0, 1.0, 0.1, "%d%%", false, 100.0)
 	_pulsante(p, "Ripristina i valori consigliati di questa scheda", Impostazioni.ripristina_scheda.bind("grafica"))
@@ -935,7 +935,7 @@ func _aggiorna_opzioni_dispositivo() -> void:
 	for s: int in Dispositivo.scale_possibili(area):
 		scale.append([s, "×%d — %d righe" % [s, roundi(float(area.y) / s)]])
 	_imposta_opzioni("schermo/scala", scale)
-	var fps: Array = [[0, "Consigliato (60)"]]
+	var fps: Array = [[0, "Consigliato (%d)" % Dispositivo.fps_consigliati()]]
 	for f: int in Dispositivo.fps_possibili():
 		fps.append([f, str(f)])
 	_imposta_opzioni("grafica/limite_fps", fps)

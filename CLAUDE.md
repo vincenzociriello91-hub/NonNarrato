@@ -574,7 +574,6 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
 - `Equipaggiamento.OGGETTI`: stessi id di prima (i salvataggi restano), pezzi nuovi. Prova: `_prova_quaternius` in `test/prova.gd`.
 - Strumenti fuori dal repository (scratchpad): `strumenti/aspetti.gd` (foto nel gioco con vari aspetti), `strumenti/confronto.gd` (due stili nello stesso punto), `strumenti/figura.gd` (fogli delle animazioni). Il primo fotogramma di ogni riga in `figura.gd` mostra la fusione con l'animazione di prima: non è un difetto.
 
-
 ## Nemici nello stesso stile (0.1.39, punto 4 tappa 2 terza parte)
 
 - I nemici umani sono fatti col manichino del protagonista: in `strumenti/render_sprite.json` le voci `scheletro` (sepolto
@@ -828,7 +827,6 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Dopo sette giri i revisori trovavano ancora 3-5 "gravi" per giro, quasi tutti scelte di composizione della stanza di prova:
   Vincenzo ha scelto di pubblicare e rifarle da zero nel Mondo 1.
 
-
 ## HUD rifatto (0.1.50, issue #8, ROADMAP 11.4)
 
 - Stile in `Hud`: `ARGENTO`, `ARGENTO_SCURO`, `FONDO`, `TESTO`, un solo accento `ACCENTO` (cremisi della vita); stamina
@@ -1055,7 +1053,6 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Onda della mazzata: fronte a `Nemico.VELOCITA_ONDA` (480 px/s) dai due lati con sbuffi a ogni passo e una crepa chiara
   (`_crepa`, senza luci); colpisce chi è a terra quando il fronte arriva a lui. Il bot salta 0,25 s prima dell'arrivo.
 
-
 ## Mosse dei nemici, tappa del mago (0.1.63, riga 10c, issue #16)
 
 - Scheda `mago` ("Eremita", tetto 2): sfera e raffica di base (le tattiche dritto/anticipo/raffica di `Memoria` restano;
@@ -1145,7 +1142,6 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   occhi, balzi della frenesia più bassi, lastre del dosso più scure.
 - Errore da non ripetere (0.1.65): rifare manichino o fogli mentre gira una prova di Godot la fa cadere (FiguraViva carica
   `manichino.scn` mentre viene riscritto: crash in `figura_viva.gd`). Mai toccare i file del gioco con una prova in corso.
-
 
 ## Creature non umane, tappa dell'acqua (0.1.66, riga 11a, fase 15.6)
 
@@ -1341,7 +1337,6 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Una classe nuova (`class_name`) va registrata con `godot --headless --path . --import` prima di avviare il gioco, altrimenti
   "Identifier not declared" e la prova resta ferma.
 - Prova `_prova_marea`.
-
 
 ## Forze esterne e tasto àncora (0.1.79, riga 17)
 
@@ -1948,3 +1943,9 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   palpebre, alone e seconda palpebra sono shader a gradiente continuo con dithering (revisione: a dischi e strati si
   vedevano bande). Prova `_prova_occhio` (con lo schermo vero anche "senza gradini": salto massimo 3/255).
 
+## Schermo veloce, FSR 1, Ultra (0.1.123, riga 61)
+
+- `Dispositivo.fps_consigliati()` (ultra: la frequenza più alta fino a 120; altrimenti 60), usato quando il limite FPS è
+  "consigliato"; risparmio e caldo lo abbassano come prima.
+- Filtro 3 "fsr" in `shader/vista.gdshader` (`fsr`, `_fsr_set`, `_fsr_tap`, `fsr_rcas_sorgente`): EASU di ffx_fsr1.h con
+  texelFetch; la nitidezza del menu regola RCAS. A scala intera il filtro è sempre "nitido". Prova `_prova_schermo_veloce`.

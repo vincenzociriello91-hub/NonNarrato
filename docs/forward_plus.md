@@ -71,4 +71,25 @@ migliori; **Riga N** = si fa lì (scritto nella roadmap).
 
 ## Partita completa del bot
 
-Da scrivere quando le due partite (Forward+ e Mobile, Vulkan con lavapipe sul computer) sono finite.
+Sul computer la partita con Forward+ e Mobile non dice niente (senza scheda video disegna il processore, meno di un
+fotogramma al secondo): i numeri veri vengono dal Pixel 8 Pro.
+
+| | Forward+ (0.1.121, 01/12/2026 sera) | Mobile (0.1.104, 01/12/2026 mattina) |
+|---|---|---|
+| Durata della partita misurata | 1484 s (partita completa) | 110 s e 12 s (due partite fermate) |
+| FPS medi | 46,0 (primi 110 s a freddo: 45,3) | 61,2 e 60,9 |
+| Fotogramma peggiore | 140 ms (cambio di qualità per il caldo) | 48 e 41 ms |
+| Fotogrammi sotto 30 / sotto 20 | 166 / 15 | 2 / 0 |
+| Scatti oltre 50 ms (fuori dal velo / a velo chiuso) | 18 / 14 | 2 / 4 |
+| Stato termico | 0, poi 1 da 328 s, 2 a 1400 s (qualità scesa a "media") | 0 |
+| Batteria | 35% → 54%, in carica | 99-100% |
+| Schermo | 120 Hz, obiettivo 60 FPS | 60 Hz, obiettivo 60 FPS |
+
+Il confronto non è pulito: fra le due versioni ci sono 17 versioni di grafica nuova (sfondo lontano in 3D con nebbia
+volumetrica, particelle sulla scheda video, mondo vivo: +15% di nodi e +28% di disegni), il telefono era in carica e lo
+schermo a 120 Hz. Quindi il calo da 61 a 45 FPS non si può dare tutto a Forward+.
+
+Decisione (Vincenzo, 01/12/2026: "Prima misuro"): lo sfondo 3D passa di serie solo in "ultra" (in "alta" resta
+accendibile dal menu) e il bot, prima della partita, misura gli FPS della stessa stanza col profilo consigliato e con
+ogni effetto pesante acceso o spento (`Bot.EFFETTI_DA_MISURARE`, rapporto `bot.effetti_misurati`). Con la prossima
+partita sul Pixel si decide coi numeri quali effetti tenere in "alta".

@@ -639,8 +639,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     figura, una porta, una candela o della nemesi viva; segue il dito o il mouse e dopo 2,5 s torna a guardarsi intorno.
     Cambia con chi gioca (`leggi_stato`): morti (vene, rosso, palpebre pesanti, crepe), scelte (oro e bianco con pietà e
     sigilli, verde malato con la crudeltà), assenza (più aperto). Prova `_prova_occhio`.
-61. [ ] Schermo veloce, upscaling e livello Ultra (issue #25 punto 13), per ultimi: opzione 90/120 Hz dove lo schermo li
+61. [x] Schermo veloce, upscaling e livello Ultra (issue #25 punto 13), per ultimi: opzione 90/120 Hz dove lo schermo li
     supporta, upscaling tipo FSR vero (dal filtro SGSR di oggi, compatibile col ×2), livello Ultra con tutto al massimo.
+    Fatta nella 0.1.123: le opzioni 90/120 Hz c'erano già (dalle frequenze dello schermo, `Dispositivo.fps_possibili`,
+    richiesta ad Android con `_richiedi_frequenza`); in "ultra" il consigliato è la frequenza più alta fino a 120
+    (`Dispositivo.fps_consigliati`); FSR 1 di AMD fra i filtri di ingrandimento (`vista.gdshader`, EASU fedele con letture
+    dirette dei pixel, RCAS sui pixel di partenza perché un secondo passaggio a piena risoluzione costerebbe troppo; licenza
+    MIT in `CREDITS.md`); a scala intera (il ×2 di oggi) il filtro resta "nitido" perché il pixel pieno è già perfetto:
+    FSR serve con la risoluzione interna sotto il 100%. "Ultra" ha ogni voce almeno come "alta" (prova). Prova
+    `_prova_schermo_veloce`.
 62. [ ] FERMARSI PRIMA (issue #26, Vincenzo 01/12/2026: "Prima di passare al punto della revisione e poi della grande
     pulizia, Code mi deve chiedere di cambiare modello e impegno"): finita la riga 61, chiedere a Vincenzo di passare a
     Fable 5.2, impegno Alto (più alto solo sulle parti delicate), e dire se la Ricerca va accesa o spenta; poi aspettare

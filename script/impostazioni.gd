@@ -59,7 +59,7 @@ const PREDEFINITE := {
 	"grafica/palette": true,             # filtro "palette fissa" in pixel art
 	"grafica/adattamento": true,         # abbassa da solo la qualità se il gioco va a scatti (il caldo la abbassa sempre)
 	"grafica/risoluzione": 1.0,          # risoluzione interna: 1, 0,75, 0,5
-	"grafica/filtro": "nitido",          # ingrandimento: nitido, liscio, sgsr
+	"grafica/filtro": "nitido",          # ingrandimento: nitido, liscio, sgsr, fsr (riga 61)
 	"grafica/nitidezza": 0.5,            # solo per sgsr
 	# --- Audio
 	"audio/generale": 0.8,

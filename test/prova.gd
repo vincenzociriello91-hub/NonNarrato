@@ -177,7 +177,7 @@ func _solo_foto() -> void:
 	await _sposta(Vector2(420, Stanza.PAVIMENTO), 1)
 	await _fotogrammi(20)
 	Impostazioni.scrivi("grafica/risoluzione", 0.5)
-	for filtro in ["nitido", "liscio", "sgsr"]:
+	for filtro in ["nitido", "liscio", "sgsr", "fsr"]:   # riga 61: anche FSR 1
 		Impostazioni.scrivi("grafica/filtro", filtro)
 		await _fotogrammi(4)
 		await _scatta("risoluzione_50_" + filtro)
@@ -263,6 +263,7 @@ func _esegui() -> void:
 		await _prova_mondo_vivo(_g())
 		await _prova_luce_acqua(_g())
 		await _prova_fluidita(_g())
+		await _prova_schermo_veloce(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
@@ -2267,6 +2268,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mondo_vivo(g)
 	await _prova_luce_acqua(g)
 	await _prova_fluidita(g)
+	await _prova_schermo_veloce(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
@@ -6098,6 +6100,44 @@ func _prova_mondo_vivo(g: Giocatore) -> void:
 			"%d corvi, %d lanterne" % [lontana, lanterne])
 	var cenere := st.get_node_or_null("Cenere")
 	_verifica("mondo vivo: cenere e pulviscolo sulla scheda video", cenere is GPUParticles2D and st.get("_pulviscolo") is GPUParticles2D, "")
+
+
+func _prova_schermo_veloce(_g_: Giocatore) -> void:
+	# Riga 61 (issue #25 punto 13): 90/120 Hz dove lo schermo li regge, FSR 1 fra i filtri, "ultra" con tutto al massimo
+	# (anche la frequenza consigliata).
+	var modi_prima: Array = Dispositivo.modi_schermo.duplicate()
+	var livello_prima: String = Dispositivo.livello
+	Dispositivo.modi_schermo = [{"id": 1, "w": 2992, "h": 1344, "hz": 120.0}, {"id": 2, "w": 2992, "h": 1344, "hz": 60.0}]
+	var possibili := Dispositivo.fps_possibili()
+	Dispositivo.livello = "ultra"
+	var in_ultra := Dispositivo.fps_consigliati()
+	Dispositivo.livello = "alta"
+	var in_alta := Dispositivo.fps_consigliati()
+	Dispositivo.modi_schermo = [{"id": 2, "w": 1920, "h": 1080, "hz": 60.0}]
+	Dispositivo.livello = "ultra"
+	var ultra_a_60 := Dispositivo.fps_consigliati()
+	Dispositivo.modi_schermo = modi_prima
+	Dispositivo.livello = livello_prima
+	_verifica("schermo veloce: 90 e 120 solo se lo schermo li regge; in ultra il consigliato è il massimo (fino a 120)",
+			possibili.has(120) and in_ultra == 120 and in_alta == 60 and ultra_a_60 == 60, "%s, ultra %d, alta %d, ultra su 60 Hz %d"
+			% [possibili, in_ultra, in_alta, ultra_a_60])
+	var shader := FileAccess.get_file_as_string("res://shader/vista.gdshader")
+	var crediti := FileAccess.get_file_as_string("res://CREDITS.md")
+	var opzioni: Array = Impostazioni.PREDEFINITE.keys()
+	_verifica("schermo veloce: FSR 1 di AMD fra i filtri di ingrandimento, con la licenza nei crediti",
+			shader.contains("vec3 fsr(") and shader.contains("filtro == 3") and crediti.contains("Advanced Micro Devices")
+			and opzioni.has("grafica/filtro"), "")
+	var ultra: Dictionary = Dispositivo.PROFILI["ultra"]
+	var alta: Dictionary = Dispositivo.PROFILI["alta"]
+	var massimo := true
+	for chiave: String in ultra:
+		var u: Variant = ultra[chiave]
+		var a: Variant = alta.get(chiave, u)
+		if (u is float or u is int) and float(u) < float(a):
+			massimo = false
+		if u is bool and a == true and u == false:
+			massimo = false
+	_verifica("schermo veloce: in ultra ogni voce del profilo è almeno quanto in alta", massimo, str(ultra))
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:

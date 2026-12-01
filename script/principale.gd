@@ -377,6 +377,11 @@ func avvia_bot(fasi: Array = [], origine: String = "menu") -> Bot:
 		create_tween().tween_property(_velo, "color:a", 0.0, 0.4)
 	bot = Bot.new()
 	bot.solo_fasi = fasi
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--durata-partita="):
+			bot.durata_partita = float(a.trim_prefix("--durata-partita="))
+		elif a.begins_with("--seme="):
+			bot.seme = int(a.trim_prefix("--seme="))
 	add_child(bot)
 	if not Dispositivo.in_prova:
 		bot.avvia()
@@ -799,7 +804,7 @@ func _applica_vista() -> void:
 	# Filtro di ingrandimento (nitido, liscio, SGSR), luminosità, contrasto e correzione dei colori.
 	if _vista == null or _materiale_vista == null:
 		return
-	var filtro := ["nitido", "liscio", "sgsr"].find(Impostazioni.leggi("grafica/filtro"))
+	var filtro := ["nitido", "liscio", "sgsr", "fsr"].find(Impostazioni.leggi("grafica/filtro"))
 	var intera := is_equal_approx(_scala, roundf(_scala)) and mondo.size_2d_override == Vector2i.ZERO
 	if intera:
 		filtro = 0   # a scala intera il pixel pieno è già la ricostruzione perfetta: gli altri filtri non servono
@@ -822,7 +827,7 @@ func _applica_vista() -> void:
 	_materiale_vista.set_shader_parameter("gamma_scelta", luce)
 	_materiale_vista.set_shader_parameter("contrasto", contrasto)
 	_materiale_vista.set_shader_parameter("daltonismo", maxi(0, daltonismo))
-	Rapporto.grafica("filtro_vista", ["nitido", "liscio", "sgsr"][maxi(0, filtro)] if serve else "nessuno")
+	Rapporto.grafica("filtro_vista", ["nitido", "liscio", "sgsr", "fsr"][maxi(0, filtro)] if serve else "nessuno")
 
 
 func _applica_profilo() -> void:
