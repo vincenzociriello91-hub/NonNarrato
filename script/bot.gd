@@ -90,8 +90,8 @@ var _esito_armi := {}            # tipo di nemico -> famiglia d'arma -> [combatt
 var _pacchi_ignorati := {}        # oggetti a terra che non si è riusciti a prendere: lasciati stare per un po'
 var _ignorati := {}              # nemici che non si riesce a raggiungere: lasciati stare per un po'
 
-const MORTI_PER_INVINCIBILE := 8    # riga 48a (Vincenzo): se il bot muore troppo o resta indietro, diventa invincibile
-const META_SENZA_ONDATE := 0.5       # ...o se a metà del tempo non ha superato la prima ondata (come nel gioco dei Varchi)
+const MORTI_PER_INVINCIBILE := 4    # riga 48a (Vincenzo): se il bot muore troppo o resta indietro diventa invincibile (con 8 arrivava a 905 s e non finiva)
+const META_SENZA_ONDATE := 0.35      # ...o se a un terzo del tempo non ha superato la prima ondata (come nel gioco dei Varchi)
 const DURATA_PARTITA := 1500.0   # 11.3: la partita completa finisce a sogno completato; questo è solo il tetto (secondi di gioco)
 const DOPO_IL_SOGNO := 120.0     # a sogno completato, ancora al massimo tanto per ciò che non ha visto o usato
 const PARTITA_BOT := "user://bot_partita.cfg"   # il sogno del bot: quello di chi gioca non si tocca mai
