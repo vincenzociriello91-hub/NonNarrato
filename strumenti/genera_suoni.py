@@ -941,7 +941,27 @@ def scrivi_ogg(nome, x, sr, livello, qualita=3):
                         "-q:a", str(qualita), "-map_metadata", "-1", str(CARTELLA / f"{nome}.ogg")], check=True)
 
 
+def s_sussurro():
+    # Riga 48: sussurro dal buio (occhi nel buio). Fiato senza voce in sillabe irregolari, formanti che scivolano,
+    # lontano e con eco: non si capisce cosa dice.
+    rng = np.random.default_rng(48)
+    n = 1.6
+    pezzi = []
+    tempo = 0.0
+    while tempo < n - 0.25:
+        d = rng.uniform(0.09, 0.22)
+        f1, f2 = rng.uniform(600, 1100), rng.uniform(1800, 3200)
+        sill = somma(passa(rumore(d), "bandpass", [f1 * 0.8, f1 * 1.2]),
+                     passa(rumore(d), "bandpass", [f2 * 0.85, f2 * 1.15]) * 0.7,
+                     passa(rumore(d), "highpass", 4500) * 0.25) * inviluppo(n_(d), 0.03, d * 0.5)
+        pezzi.append(ritarda(sill * rng.uniform(0.5, 1.0), tempo))
+        tempo += d + rng.uniform(0.02, 0.12)
+    x = somma(*pezzi)
+    return riverbero(passa(x, "bandpass", [450, 6000]), 0.6, 0.3)
+
+
 SUONI = {
+    "sussurro": s_sussurro,
     "battito": s_battito, "tamburo": s_tamburo,
     "verso_voce": s_verso_voce, "verso_incisione": s_verso_incisione, "pagina": s_pagina,
     "passo": s_passo, "salto": s_salto, "atterra": s_atterra, "rotola": s_rotola, "schiva": s_schiva,
@@ -965,7 +985,7 @@ LUNGHI = {"musica_base": (s_musica_base, 0.42), "musica_presenza": (s_musica_pre
           "musica_lotta": (s_musica_lotta, 0.42), "ambiente_cripta": (s_ambiente_cripta, 0.55),
           "ambiente_sotto": (s_ambiente_sotto, 0.55)}
 # I suoni della 0.1.43 non sono più forti di "colpo" (picco 0,62, 100 ms più rumorosi a -15,9 dB RMS).
-LIVELLI = {"verso_voce": 0.45, "verso_incisione": 0.4, "pagina": 0.35, "carica": 0.31, "carica_piena": 0.58, "colpo_pesante": 0.43, "parata_perfetta": 0.52, "esecuzione": 0.39, "stordito": 0.46,
+LIVELLI = {"sussurro": 0.3, "verso_voce": 0.45, "verso_incisione": 0.4, "pagina": 0.35, "carica": 0.31, "carica_piena": 0.58, "colpo_pesante": 0.43, "parata_perfetta": 0.52, "esecuzione": 0.39, "stordito": 0.46,
            "pozione_cade": 0.5, "presa": 0.5, "bolle": 0.5, "passo": 0.5, "ui_tocco": 0.5, "ui_indietro": 0.5, "tiro_vuoto": 0.5}
 
 

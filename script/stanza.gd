@@ -216,6 +216,7 @@ func _ready() -> void:
 	_raggi()
 	_primo_piano()
 	_corvi()
+	_occhi_nel_buio()
 	Dispositivo.profilo_cambiato.connect(_applica_profilo)
 	_applica_profilo()
 
@@ -416,6 +417,7 @@ func _costruisci_livello() -> void:
 	_atmosfera()
 	_primo_piano()
 	_corvi()
+	_occhi_nel_buio()
 	_aggiorna_pezzi(Livello.stanza_di(livello, livello["inizio"] + Vector2(0, -20)), true)
 
 
@@ -2032,6 +2034,48 @@ func _corvi() -> void:
 		add_child(corvo)
 
 
+const OCCHI_BUIO := 5   # coppie di occhi nel buio nella stanza di prova; nei livelli una ogni due stanze (riga 48)
+
+
+func _occhi_nel_buio() -> void:
+	# Riga 48: occhi che si aprono dove le torce non arrivano, mai sulla pietra davanti né vicino a dove si comincia.
+	if not livello.is_empty() and livello.get("nome", "") == "rifugio":
+		return
+	var caso := RandomNumberGenerator.new()
+	caso.seed = int(Memoria.sogni) * 104729 + 7
+	var e := estensione()
+	var inizio := giocatore.global_position if is_instance_valid(giocatore) else Vector2.ZERO
+	var quanti := OCCHI_BUIO if livello.is_empty() else maxi(1, (livello["stanze"] as Array).size() / 2)
+	var messi: Array[Vector2] = []
+	for prova in 400:
+		if messi.size() >= quanti:
+			break
+		var p := Vector2(caso.randf_range(e.position.x + 40.0, e.end.x - 40.0), caso.randf_range(e.position.y + 40.0, e.end.y - 60.0))
+		if not posto_per_occhi(p, inizio, messi):
+			continue
+		var occhi := OcchiNelBuio.new()
+		occhi.position = p
+		add_child(occhi)
+		messi.append(p)
+
+
+func posto_per_occhi(p: Vector2, inizio: Vector2, altri: Array[Vector2]) -> bool:
+	if p.distance_to(inizio) < 300.0 or illuminato(p):
+		return false
+	for t: Dictionary in _torce:
+		if t.has("dove") and (t["dove"] as Vector2).distance_to(p) < LUCE_TORCIA + 60.0:
+			return false   # anche le torce spente: si riaccendono
+	for r: Rect2 in _rett_solidi:
+		if r.grow(10.0).has_point(p):
+			return false
+	if acqua_in(p).size() > 0:
+		return false
+	for q: Vector2 in altri:
+		if q.distance_to(p) < 260.0:
+			return false
+	return true
+
+
 var _t_tremito := 30.0
 var _t_strano := 90.0
 
@@ -2281,6 +2325,8 @@ func _primo_piano() -> void:
 		for st: Dictionary in livello["stanze"]:   # una roccia sul bordo basso di ogni stanza
 			var r: Rect2 = st["rett"]
 			_sagome_sopra.append(_roccia_sagoma(Vector2(r.position.x + r.size.x * (0.2 + 0.6 * float(k % 2)), r.end.y + Livello.MURO), GRANDEZZE_SAGOME[k % 3], k, strato))
+			if k % 2 == 1:   # riga 48: un tentacolo ogni due stanze, dalla parte opposta alla roccia
+				_sagome_sopra.append(_tentacolo_sagoma(Vector2(r.position.x + r.size.x * 0.25, r.end.y + Livello.MURO + 6.0), 1.0, k, strato))
 			k += 1
 		return
 	# Le sagome in basso della stanza cadono in mezzo al sotterraneo: quando la telecamera scende
@@ -2288,6 +2334,9 @@ func _primo_piano() -> void:
 	var i := 0
 	for x: float in [140.0, 640.0, 1180.0, 1600.0, 2150.0, 2700.0, 3250.0, 3800.0]:
 		_sagome_sopra.append(_roccia_sagoma(Vector2(x, FONDO), GRANDEZZE_SAGOME[i % 3], i, strato))
+		i += 1
+	for x: float in [900.0, 2450.0, 3520.0]:   # riga 48: tentacoli che salgono dalle rocce, fra un cumulo e l'altro
+		_sagome_sopra.append(_tentacolo_sagoma(Vector2(x, FONDO + 6.0), 1.0 + 0.2 * float(i % 3), i, strato))
 		i += 1
 	for x: float in [140.0, 760.0, 1380.0]:
 		var sagoma := _roccia_sagoma(Vector2(x, FONDO_SOTTO), GRANDEZZE_SAGOME[i % 3], i, strato)
@@ -2322,6 +2371,39 @@ func _roccia_sagoma(base: Vector2, grandezza: float, seme: int, strato: Node) ->
 	roccia.add_to_group(GRUPPO_SAGOME)
 	strato.add_child(roccia)
 	return roccia
+
+
+func _tentacolo_sagoma(base: Vector2, grandezza: float, seme: int, strato: Node) -> Polygon2D:
+	# Riga 48: un tentacolo scuro che sale dal bordo basso e si piega, stretto verso la punta, con le ventose a tacche.
+	# Sta nel primo piano come le rocce: non copre l'azione (alto al massimo 110 px, sul bordo).
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 104729 * (seme + 3)
+	var alto := 95.0 * grandezza
+	var piega := caso.randf_range(0.6, 1.1) * (1.0 if caso.randf() < 0.5 else -1.0)
+	var sinistra := PackedVector2Array()
+	var destra := PackedVector2Array()
+	var passi := 22
+	for k in passi + 1:
+		var t := float(k) / passi
+		var centro := Vector2(sin(t * PI * 0.9) * 26.0 * piega * grandezza + t * t * 18.0 * piega, -alto * t)
+		var largo := lerpf(15.0, 1.2, pow(t, 0.8)) * grandezza
+		var tacca := 0.75 if k % 3 == 1 and t < 0.85 else 1.0   # ventose: il bordo interno a tacche
+		sinistra.append(centro + Vector2(-largo * tacca, 0))
+		destra.append(centro + Vector2(largo, 0))
+	destra.reverse()
+	var punti := PackedVector2Array([Vector2(-17.0 * grandezza, 60.0)])
+	punti.append_array(sinistra)
+	punti.append_array(destra)
+	punti.append(Vector2(17.0 * grandezza, 60.0))
+	var tentacolo := Polygon2D.new()
+	tentacolo.polygon = punti
+	tentacolo.position = base
+	tentacolo.color = Color(0.03, 0.03, 0.05, ALFA_SAGOME)
+	tentacolo.material = Effetti.materiale_piatto()
+	tentacolo.add_to_group(GRUPPO_SAGOME)
+	tentacolo.add_to_group("tentacoli_sagoma")
+	strato.add_child(tentacolo)
+	return tentacolo
 
 
 func _sagoma(foglio: String, dove: Vector2, grandezza: float, strato: Node, girata: bool = false) -> SpriteAnimato:

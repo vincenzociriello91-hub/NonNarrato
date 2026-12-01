@@ -299,8 +299,7 @@ func testo_bestiario() -> String:
 	var tipi: Array = Memoria.battuti_per_tipo.keys()
 	tipi.sort_custom(func(a: String, b: String) -> bool: return int(Memoria.battuti_per_tipo[a]) > int(Memoria.battuti_per_tipo[b]))
 	for tipo: String in tipi:
-		var scheda_mosse := MosseNemici.di(tipo)
-		var nome := String(scheda_mosse.get("nome", tipo.capitalize())) if not scheda_mosse.is_empty() else tipo.capitalize()
+		var nome := Nemico.nome_tipo(tipo)
 		righe.append("%s: battuti %d, li conosci %s" % [nome, int(Memoria.battuti_per_tipo[tipo]),
 				["poco", "abbastanza", "bene", "a memoria"][clampi(Memoria.maestria(tipo), 0, 3)]])
 	for rec: Dictionary in Memoria.nemesi:

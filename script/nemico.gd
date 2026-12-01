@@ -13,7 +13,7 @@ extends CharacterBody2D
 #    dopo un suo colpo (quando è scoperto), con la magia o con le trappole. Colpisce forte e carica.
 #  - "saltatore": piccolo e veloce, ti balza addosso (dritto, a zig-zag o dall'alto) e ti segue
 #    saltando da una piattaforma all'altra.
-#  - "granchio": granchio gigante delle grotte: cammina di lato e chiude le chele su chi gli sta davanti.
+#  - "granchio": dalla 0.1.107 una tessitrice a otto zampe (ragno di Mesh2Motion): si avvicina e morde chi le sta davanti.
 #  - "pesce" (pesce abissale) e "medusa": vivono solo nell'acqua (ACQUATICI). Il pesce gira con la sua lanterna,
 #    vede chi nuota, si ferma un attimo (la lanterna lampeggia) e scatta a mordere; la medusa pulsa, va alla deriva
 #    e punge chi la tocca. Sott'acqua non si combatte ancora (ROADMAP riga 18): si colpiscono dalla riva coi tiri.
@@ -609,7 +609,19 @@ func nome_da_mostrare() -> String:
 		return Memoria.nome_completo(nemesi)
 	if Boss.e_boss(tipo):
 		return Boss.nome(tipo)
-	return String(MosseNemici.di(tipo).get("nome", tipo)) if not MosseNemici.di(tipo).is_empty() else tipo.capitalize()
+	return Nemico.nome_tipo(tipo)
+
+
+# Nomi per chi gioca dei tipi senza scheda delle mosse (riga 48: il "granchio" è ora una tessitrice a otto zampe).
+const NOMI_TIPI := {"granchio": "Tessitrice", "pesce": "Occhio dell'abisso", "medusa": "Velo che punge", "pipistrello": "Pipistrello",
+		"mimic": "Mimic", "kraken": "Kraken", "idra": "Idra"}
+
+
+static func nome_tipo(t: String) -> String:
+	var scheda := MosseNemici.di(t)
+	if not scheda.is_empty():
+		return String(scheda.get("nome", t))
+	return String(NOMI_TIPI.get(t, t.capitalize()))
 
 
 func _compagni_vicini(raggio: float) -> Array:

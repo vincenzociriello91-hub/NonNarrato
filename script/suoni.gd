@@ -15,7 +15,7 @@ const PIATTI := 4                # suoni dell'interfaccia
 const DI_AMBIENTE := ["porta", "crollo", "bracere", "pendolo", "ondata", "sogno_quieto"]
 # Didascalie per i suoni importanti (accessibilità).
 const DIDASCALIE := {
-	"battito": "Il cuore batte forte", "tamburo": "Un tamburo lontano",
+	"battito": "Il cuore batte forte", "tamburo": "Un tamburo lontano", "sussurro": "Qualcuno sussurra nel buio",
 	"avviso_attacco": "[un nemico carica il colpo]", "sfera_nemica": "[sfera magica]", "dardo_nemico": "[dardo in volo]",
 	"ruggito": "[ruggito]", "pipistrello": "[stridio d'ala]", "risveglio": "[ossa che si alzano]",
 	"porta": "[pietra che scorre]", "crollo": "[crollo]", "spuntoni": "[spuntoni]", "pendolo": "[lama che oscilla]",

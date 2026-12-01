@@ -2264,6 +2264,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_notti()
 	await _prova_luoghi()
 	await _prova_48a()
+	await _prova_48d()
 	await _prova_schermate()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
@@ -7494,6 +7495,49 @@ func _prova_48a() -> void:
 	await _fotogrammi(60)
 	var colpito := g.subisci(1, g.global_position + Vector2(20, 0), 100.0) and g.vita < v0
 	_verifica("bot: invincibile non subisce danni (solo il bot); chi gioca sì", intatto and colpito, "intatto %s, colpito %s" % [intatto, colpito])
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_48d() -> void:
+	# Riga 48d: mostri marini e atmosfera lovecraftiana. Occhi nel buio lontani da torce e pietra, che si chiudono
+	# quando chi gioca si avvicina; tentacoli scuri in primo piano; sussurro col suo suono; nomi nuovi delle creature.
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	var stanza: Stanza = _principale.stanza
+	var occhi := get_tree().get_nodes_in_group("occhi_nel_buio")
+	var al_posto := occhi.size() >= 3
+	var inizio := _g().global_position
+	for o: Node in occhi:
+		var p := (o as Node2D).global_position
+		for r: Rect2 in stanza.get("_rett_solidi"):
+			if r.has_point(p):
+				al_posto = false
+		if stanza.illuminato(p):
+			al_posto = false
+	_verifica("occhi nel buio: almeno tre coppie, mai sulla pietra né alla luce delle torce", al_posto, "%d occhi" % occhi.size())
+	var tentacoli := get_tree().get_nodes_in_group("tentacoli_sagoma")
+	var stretti := tentacoli.size() >= 2
+	for t: Node in tentacoli:
+		var pol := (t as Polygon2D).polygon
+		var alto := 0.0
+		for q: Vector2 in pol:
+			alto = maxf(alto, -q.y)
+		stretti = stretti and alto < 140.0   # sul bordo basso: non coprono l'azione
+	_verifica("tentacoli scuri in primo piano, bassi sul bordo", stretti, "%d tentacoli" % tentacoli.size())
+	if not occhi.is_empty():
+		var o := occhi[0] as OcchiNelBuio
+		o.set("_t_chiusi", 0.0)
+		var g := _g()
+		g.global_position = o.global_position + Vector2(0, 400)   # lontano: si aprono
+		await _fotogrammi(150)
+		var aperti := o.aperti and o.apertura > 0.8
+		g.global_position = o.global_position + Vector2(40, 10)
+		await _fotogrammi(40)
+		_verifica("occhi nel buio: si aprono al buio e si chiudono se chi gioca si avvicina", aperti and not o.aperti and o.apertura < 0.2,
+				"aperti %s, poi %s %.2f" % [aperti, o.aperti, o.apertura])
+	_verifica("sussurro: suono e didascalia", Suoni.ha_suono("sussurro") and Suoni.DIDASCALIE.has("sussurro"))
+	_verifica("creature con nomi nuovi per chi gioca", Nemico.nome_tipo("granchio") == "Tessitrice" and Nemico.nome_tipo("medusa") == "Velo che punge")
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
 
