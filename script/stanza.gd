@@ -166,8 +166,8 @@ var zona_tinta := ""
 var _colore_strati: Color = COLORI_ZONA["cripta"]
 var sfondo_3d: Sfondo3D   # riga 56b: lo sfondo lontano in 3D (se c'è, niente strati 2D)
 var _dove_tinta := Vector2.ZERO
-var _cenere: CPUParticles2D
-var _pulviscolo: CPUParticles2D
+var _cenere: GPUParticles2D        # riga 58: sulla scheda video (Effetti.su_scheda_video)
+var _pulviscolo: GPUParticles2D
 var _rett_solidi: Array[Rect2] = []   # blocchi di pietra (i raggi non escono da una finestra coperta)
 var raggi: Array[Node2D] = []         # raggi di luce dalle finestre (0.1.36)
 var strati_lontani: Array[Parallax2D] = []   # riga 55: cielo e strati lontani (Profondita)
@@ -205,6 +205,7 @@ func _ready() -> void:
 	_muro_di_fondo()
 	_solidi()
 	_decorazioni()
+	call_deferred("_vento")   # dopo tutti gli arredi (anche quelli della galleria e dei livelli)
 	_luci()
 	_oggetti()
 	_galleria()
@@ -220,6 +221,7 @@ func _ready() -> void:
 	_raggi()
 	_primo_piano()
 	_corvi()
+	_topi_e_gocce()   # riga 58
 	_occhi_nel_buio()
 	Dispositivo.profilo_cambiato.connect(_applica_profilo)
 	_applica_profilo()
@@ -305,7 +307,8 @@ func _tinta_per_zona(subito: bool = false) -> void:
 	_colore_strati = c
 	var luce := c.lerp(Color.WHITE, 0.55)
 	if is_instance_valid(_pulviscolo):
-		_pulviscolo.color = Color(luce, _pulviscolo.color.a)
+		var pm := _pulviscolo.process_material as ParticleProcessMaterial
+		pm.color = Color(luce, pm.color.a)
 
 
 func _zona_telecamera() -> void:
@@ -430,6 +433,7 @@ func _costruisci_livello() -> void:
 	_atmosfera()
 	_primo_piano()
 	_corvi()
+	_topi_e_gocce()   # riga 58
 	_occhi_nel_buio()
 	_aggiorna_pezzi(Livello.stanza_di(livello, livello["inizio"] + Vector2(0, -20)), true)
 
@@ -1235,6 +1239,28 @@ func _appendi_edera(da_solido: int = 0) -> void:
 			s.position.y += meglio - cima
 
 
+const MOSSI_DAL_VENTO := {"stendardo": 1.0, "stendardo_scudo": 0.7, "rampicante": 0.8, "rampicante_corto": 0.6,
+		"gabbia": 0.5, "lampadario": 0.35}   # riga 58: quanto oscilla ognuno (le gabbie pesano di più dei drappi)
+
+
+func _vento() -> void:
+	# Riga 58 (issue #25 punto 10, "niente di fermo nel mondo"): drappi, edera, gabbie e lampadari mossi dall'aria.
+	# Fuori dal gruppo del muro di fondo (avevano il materiale delle ombre dei muri, che si perde per loro).
+	var n := 0
+	for figlio: Node in find_children("*", "SpriteAnimato", true, false):
+		var s := figlio as SpriteAnimato
+		var nome := str(s._nome)
+		if not MOSSI_DAL_VENTO.has(nome) or s.is_in_group(GRUPPO_SAGOME) or s.get_parent() is Parallax2D:
+			continue
+		var r := s.get_rect()   # anche l'edera capovolta pende dal bordo in alto del rettangolo: la cima resta ferma
+		s.remove_from_group(MURO_FONDO)
+		s.material = Effetti.materiale_vento(r.position.y, r.size.y, fmod(s.global_position.x * 0.031 + s.global_position.y * 0.017, TAU),
+				float(MOSSI_DAL_VENTO[nome]))
+		s.add_to_group("mossi_dal_vento")
+		n += 1
+	Rapporto.conta("mossi_dal_vento", n)
+
+
 func _decorazioni() -> void:
 	# Arredi (0.1.41): solo aspetto, niente corpi. Davanti al muro, dietro a personaggi e oggetti.
 	for a: Array in ARREDI:
@@ -1262,6 +1288,8 @@ func _arredo(foglio: String, dove: Vector2, maschera: int = Effetti.L_DAVANTI, z
 	if z == 1000:
 		z = Z_ARREDI.get(foglio, -22)
 	var s := _sprite(foglio, dove, maschera, z)
+	if str(foglio).begins_with("ossa"):
+		s.add_to_group("ossa")   # riga 58: il ghoul che non ti ha visto ci si ferma a mangiare
 	if str(foglio).begins_with("rampicante"):
 		# Capovolta: folta sotto il bordo e sfrangiata in basso, come l'edera che pende (revisione 0.1.48: larga in
 		# basso e piatta sembrava un cespuglio). La cella è ritagliata sul disegno: l'aggancio non cambia.
@@ -1332,8 +1360,9 @@ func _fiamma(dove: Vector2, grandezza: float) -> Array:
 	f.material = Effetti.materiale_luminoso()
 	f.light_mask = 0
 	f.z_index = -29
-	add_child(f)
-	var pezzi: Array = [alone, f]
+	var scintille := Effetti.su_scheda_video(f)   # riga 58: sempre accese, sulla scheda video
+	add_child(scintille)
+	var pezzi: Array = [alone, scintille]
 	if int(Dispositivo.profilo.get("bagliore", 1)) > 0:
 		# Riga 56: la fiamma accende la foschia attorno (nebbia illuminata); spenta col bagliore (qualità bassa, caldo).
 		var foschia := ColorRect.new()
@@ -2055,6 +2084,76 @@ func _corvi() -> void:
 		add_child(corvo)
 
 
+const TOPI := 3        # riga 58: topi sui pavimenti (stanza di prova e livelli)
+const GOCCE := 6       # punti da cui gocciola il soffitto
+
+
+func _topi_e_gocce() -> void:
+	# Riga 58 (issue #25 punto 10): topi che zampettano sui pavimenti larghi lontano dall'inizio, gocce che cadono da sotto
+	# i blocchi di pietra sopra un pavimento. Col seme del sogno: stessi posti nello stesso sogno.
+	var caso := RandomNumberGenerator.new()
+	caso.seed = int(Memoria.sogni) * 104729 + 7
+	var inizio := giocatore.global_position if is_instance_valid(giocatore) else Vector2.ZERO
+	var larghi: Array = []
+	for sup: Dictionary in superfici_qui():
+		if float(sup["x1"]) - float(sup["x0"]) >= 160.0 and not sup.get("isolata", false) and not sup.has("condizione"):
+			larghi.append(sup)
+	for k in mini(TOPI, larghi.size()):
+		var sup: Dictionary = larghi.pop_at(caso.randi() % larghi.size())
+		var topo := Topo.new()
+		topo.da = float(sup["x0"]) + 10.0
+		topo.a = float(sup["x1"]) - 10.0
+		topo.position = Vector2(caso.randf_range(topo.da, topo.a), float(sup["y"]))
+		if topo.position.distance_to(inizio) < 120.0:
+			topo.position.x = topo.a
+		add_child(topo)
+	# Gocce: sotto un blocco solido, sopra un piano a meno di 220 px.
+	var punti: Array = []
+	for b: Rect2 in _rett_solidi:
+		if b.size.x < 40.0:
+			continue
+		var x := b.position.x + caso.randf_range(10.0, b.size.x - 10.0)
+		var sotto := b.end.y
+		var piano := INF
+		for sup: Dictionary in superfici_qui():
+			if float(sup["x0"]) <= x and float(sup["x1"]) >= x and float(sup["y"]) > sotto + 30.0:
+				piano = minf(piano, float(sup["y"]))
+		if piano - sotto < 220.0:
+			punti.append([Vector2(x, sotto), piano - sotto])
+	for k in mini(GOCCE, punti.size()):
+		var p: Array = punti.pop_at(caso.randi() % punti.size())
+		add_child(_gocciolio(p[0], p[1], caso.randf()))
+
+
+func _gocciolio(dove: Vector2, caduta: float, fase: float) -> GPUParticles2D:
+	# Una goccia ogni due o tre secondi; sparisce quando tocca il piano (la caduta dura sqrt(2h/g)).
+	var g := 520.0
+	var dura := sqrt(2.0 * caduta / g)
+	var c := CPUParticles2D.new()
+	c.position = dove + Vector2(0, 2)
+	c.amount = 1
+	c.lifetime = 2.2 + fase
+	c.direction = Vector2.DOWN
+	c.spread = 0.0
+	c.initial_velocity_min = 0.0
+	c.initial_velocity_max = 0.0
+	c.gravity = Vector2(0, g)
+	var goccia := Image.create(1, 3, false, Image.FORMAT_RGBA8)
+	goccia.fill(Color(1, 1, 1, 1))
+	c.texture = ImageTexture.create_from_image(goccia)
+	var vita := Gradient.new()
+	var fine := clampf(dura / c.lifetime, 0.05, 0.95)
+	vita.offsets = PackedFloat32Array([0.0, fine * 0.98, fine, 1.0])
+	vita.colors = PackedColorArray([Color(0.7, 0.8, 0.9, 0.9), Color(0.7, 0.8, 0.9, 0.9), Color(0.7, 0.8, 0.9, 0.0), Color(0.7, 0.8, 0.9, 0.0)])
+	c.color_ramp = vita
+	c.material = Effetti.materiale_luminoso()
+	c.light_mask = 0
+	c.z_index = 5
+	var gpu := Effetti.su_scheda_video(c)
+	gpu.add_to_group("gocce")
+	return gpu
+
+
 const OCCHI_BUIO := 5   # coppie di occhi nel buio nella stanza di prova; nei livelli una ogni due stanze (riga 48)
 
 
@@ -2133,7 +2232,7 @@ func _meteo() -> void:
 			p.z_index = 18
 			p.position = Vector2(0, -230)
 			if is_instance_valid(giocatore) and giocatore.camera != null:
-				giocatore.camera.add_child(p)   # segue la vista
+				giocatore.camera.add_child(Effetti.su_scheda_video(p))   # segue la vista
 			if Sogno.meteo == "sangue":
 				for cm: Node in get_children():
 					if cm is CanvasModulate:
@@ -2221,45 +2320,47 @@ func _atmosfera() -> void:
 	var respiro := Gradient.new()
 	respiro.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
 	respiro.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
-	_pulviscolo = CPUParticles2D.new()
+	var pulviscolo := CPUParticles2D.new()
 	var zona := Rect2(0, CIELO, LARGHEZZA, PAVIMENTO - CIELO) if livello.is_empty() else estensione()
-	_pulviscolo.position = zona.get_center()
-	_pulviscolo.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_pulviscolo.emission_rect_extents = zona.size * 0.5
-	_pulviscolo.amount = Effetti.quantita(PULVISCOLO)
-	_pulviscolo.lifetime = 6.0
-	_pulviscolo.preprocess = 6.0
-	_pulviscolo.spread = 180.0
-	_pulviscolo.initial_velocity_min = 2.0
-	_pulviscolo.initial_velocity_max = 7.0
-	_pulviscolo.gravity = Vector2(0, -1)
-	_pulviscolo.color = Color(0.8, 0.72, 0.6, 0.3)
-	_pulviscolo.color_ramp = respiro
-	_pulviscolo.material = Effetti.materiale_luminoso()
-	_pulviscolo.light_mask = 0
-	_pulviscolo.z_index = 25
+	pulviscolo.position = zona.get_center()
+	pulviscolo.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	pulviscolo.emission_rect_extents = zona.size * 0.5
+	pulviscolo.amount = Effetti.quantita(PULVISCOLO)
+	pulviscolo.lifetime = 6.0
+	pulviscolo.preprocess = 6.0
+	pulviscolo.spread = 180.0
+	pulviscolo.initial_velocity_min = 2.0
+	pulviscolo.initial_velocity_max = 7.0
+	pulviscolo.gravity = Vector2(0, -1)
+	pulviscolo.color = Color(0.8, 0.72, 0.6, 0.3)
+	pulviscolo.color_ramp = respiro
+	pulviscolo.material = Effetti.materiale_luminoso()
+	pulviscolo.light_mask = 0
+	pulviscolo.z_index = 25
+	_pulviscolo = Effetti.su_scheda_video(pulviscolo)
 	add_child(_pulviscolo)
-	_cenere = CPUParticles2D.new()
-	_cenere.name = "Cenere"
-	_cenere.position = Vector2(zona.get_center().x, zona.position.y)
-	_cenere.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_cenere.emission_rect_extents = Vector2(zona.size.x * 0.5, 4.0)
-	_cenere.amount = Effetti.quantita(CENERE)
-	_cenere.lifetime = maxf(8.0, zona.size.y / 14.0)
-	_cenere.preprocess = _cenere.lifetime
-	_cenere.direction = Vector2(0.15, 1.0)
-	_cenere.spread = 12.0
-	_cenere.initial_velocity_min = 9.0
-	_cenere.initial_velocity_max = 16.0
-	_cenere.gravity = Vector2(0, 1.5)
-	_cenere.angular_velocity_min = -40.0
-	_cenere.angular_velocity_max = 40.0
-	_cenere.scale_amount_min = 1.0
-	_cenere.scale_amount_max = 2.0
-	_cenere.color = Color(0.74, 0.72, 0.74, 0.8)
-	_cenere.color_ramp = respiro
-	_cenere.light_mask = Effetti.L_DAVANTI
-	_cenere.z_index = 24
+	var cenere := CPUParticles2D.new()
+	cenere.name = "Cenere"
+	cenere.position = Vector2(zona.get_center().x, zona.position.y)
+	cenere.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	cenere.emission_rect_extents = Vector2(zona.size.x * 0.5, 4.0)
+	cenere.amount = Effetti.quantita(CENERE)
+	cenere.lifetime = maxf(8.0, zona.size.y / 14.0)
+	cenere.preprocess = cenere.lifetime
+	cenere.direction = Vector2(0.15, 1.0)
+	cenere.spread = 12.0
+	cenere.initial_velocity_min = 9.0
+	cenere.initial_velocity_max = 16.0
+	cenere.gravity = Vector2(0, 1.5)
+	cenere.angular_velocity_min = -40.0
+	cenere.angular_velocity_max = 40.0
+	cenere.scale_amount_min = 1.0
+	cenere.scale_amount_max = 2.0
+	cenere.color = Color(0.74, 0.72, 0.74, 0.8)
+	cenere.color_ramp = respiro
+	cenere.light_mask = Effetti.L_DAVANTI
+	cenere.z_index = 24
+	_cenere = Effetti.su_scheda_video(cenere)
 	add_child(_cenere)
 	_tinta_per_zona(true)
 
@@ -2322,7 +2423,7 @@ func _raggi() -> void:
 		polvere.color_ramp = respiro
 		polvere.material = Effetti.materiale_luminoso()
 		polvere.light_mask = 0
-		fascio.add_child(polvere)
+		fascio.add_child(Effetti.su_scheda_video(polvere))
 		add_child(fascio)
 		raggi.append(fascio)
 
@@ -2469,7 +2570,7 @@ func _sagome_per_zona(sotto: bool) -> void:
 	Suoni.imposta_zona(sotto)
 	# Riga 48 (revisione): la pioggia del meteo non arriva sotto terra né nell'acqua del sotterraneo.
 	if is_instance_valid(giocatore) and giocatore.camera != null:
-		var pioggia := giocatore.camera.get_node_or_null("Pioggia") as CPUParticles2D
+		var pioggia := giocatore.camera.get_node_or_null("Pioggia") as GPUParticles2D
 		if pioggia != null:
 			pioggia.emitting = not sotto
 	for gruppo: Array in [[_sagome_sopra, not sotto], [_sagome_sotto, sotto]]:
@@ -2571,8 +2672,8 @@ func spegni_torce_vicino(punto: Vector2, raggio: float) -> int:
 func _accendi_torcia(t: Dictionary, si: bool) -> void:
 	t["spenta"] = 0.0 if si else TORCIA_SPENTA
 	for pezzo: Node in t.get("fuoco", []):
-		if pezzo is CPUParticles2D:
-			(pezzo as CPUParticles2D).emitting = si
+		if pezzo is CPUParticles2D or pezzo is GPUParticles2D:
+			pezzo.set("emitting", si)
 		elif pezzo is CanvasItem:
 			(pezzo as CanvasItem).visible = si
 	if not si:

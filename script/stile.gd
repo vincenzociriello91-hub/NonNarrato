@@ -184,3 +184,86 @@ static func ornamento(largo: float = 260.0) -> Control:
 		c.draw_circle(Vector2(m.x - mezzo, m.y), 1.5, FILO)
 		c.draw_circle(Vector2(m.x + mezzo, m.y), 1.5, FILO))
 	return c
+
+
+static func atmosfera() -> Control:
+	# Issue #25 riga 58: dietro menu e titolo il vento muove nebbia e braci, così le schermate non sono ferme.
+	# Nebbia lenta (lo shader della stanza) e braci cremisi che salgono (particelle sulla scheda video, la quantità
+	# segue il profilo). Piano e scura: non deve rubare l'occhio alle voci.
+	var a := Control.new()
+	a.name = "Atmosfera"
+	a.set_anchors_preset(Control.PRESET_FULL_RECT)
+	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var nuvola: Texture2D = load("res://arte/ambiente/rumore.png")
+	var shader: Shader = load("res://shader/nebbia.gdshader")
+	# Due veli: uno su tutto lo schermo, appena visibile, e uno più denso in basso che scorre più svelto (il vento).
+	for dati: Array in [[0.0, 1.0, 0.12, Vector2(4.0, 2.0), Vector2(0.010, 0.002)], [0.55, 0.45, 0.2, Vector2(6.0, 1.2), Vector2(0.024, 0.003)]]:
+		var m := ShaderMaterial.new()
+		m.shader = shader
+		m.set_shader_parameter("rumore", nuvola)
+		m.set_shader_parameter("densita", dati[2])
+		m.set_shader_parameter("ripetizioni", dati[3])
+		m.set_shader_parameter("scorrimento", dati[4])
+		m.set_shader_parameter("colore", Color(0.3, 0.3, 0.42))
+		var velo := ColorRect.new()
+		velo.name = "Velo%d" % a.get_child_count()
+		velo.material = m
+		velo.anchor_top = float(dati[0])
+		velo.anchor_bottom = float(dati[0]) + float(dati[1])
+		velo.anchor_right = 1.0
+		velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		a.add_child(velo)
+
+	var punto := Gradient.new()
+	punto.offsets = PackedFloat32Array([0.0, 1.0])
+	punto.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var tondo := GradientTexture2D.new()
+	tondo.gradient = punto
+	tondo.fill = GradientTexture2D.FILL_RADIAL
+	tondo.fill_from = Vector2(0.5, 0.5)
+	tondo.fill_to = Vector2(1.0, 0.5)
+	tondo.width = 8
+	tondo.height = 8
+	var vita := Gradient.new()   # nasce piano, brilla, si spegne in cremisi
+	vita.offsets = PackedFloat32Array([0.0, 0.15, 0.6, 1.0])
+	vita.colors = PackedColorArray([Color(1, 0.6, 0.3, 0.0), Color(1, 0.55, 0.28, 0.95), Color(0.85, 0.24, 0.18, 0.7), Color(CREMISI, 0.0)])
+	var rampa := GradientTexture1D.new()
+	rampa.gradient = vita
+	var p := ParticleProcessMaterial.new()
+	p.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(400, 4, 1)
+	p.direction = Vector3(0, -1, 0)
+	p.spread = 30.0
+	p.initial_velocity_min = 30.0
+	p.initial_velocity_max = 80.0
+	p.gravity = Vector3(14, -6, 0)
+	p.scale_min = 0.5
+	p.scale_max = 1.3
+	p.turbulence_enabled = true
+	p.turbulence_noise_strength = 3.0
+	p.turbulence_noise_scale = 4.0
+	p.color_ramp = rampa
+	var braci := GPUParticles2D.new()
+	braci.name = "Braci"
+	braci.texture = tondo
+	braci.process_material = p
+	braci.amount = Effetti.quantita(70)
+	braci.lifetime = 8.0
+	braci.preprocess = 8.0   # già piena al primo fotogramma
+	braci.process_mode = Node.PROCESS_MODE_ALWAYS   # il gioco è in pausa dietro il menu
+	var luminoso := CanvasItemMaterial.new()
+	luminoso.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	braci.material = luminoso
+	braci.emitting = true
+	a.add_child(braci)
+	var misura := func() -> void:
+		braci.position = Vector2(a.size.x * 0.5, a.size.y + 8.0)
+		p.emission_box_extents = Vector3(a.size.x * 0.5, 4.0, 1.0)
+		braci.visibility_rect = Rect2(-a.size.x, -a.size.y * 1.3, a.size.x * 2.0, a.size.y * 1.4)
+	a.resized.connect(misura)
+	misura.call()
+	# Raffiche: il vento che spinge le braci va e viene.
+	var vento := braci.create_tween().set_loops()
+	vento.tween_property(p, "gravity", Vector3(46, -8, 0), 3.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	vento.tween_property(p, "gravity", Vector3(-6, -5, 0), 4.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	return a

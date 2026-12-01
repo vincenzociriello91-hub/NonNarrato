@@ -21,6 +21,7 @@ var scheda := "gioco"
 var _fondo: ColorRect
 var _pannello: PanelContainer
 var _scorri: ScrollContainer
+var occhio: Occhio
 var _riprendi: Button
 var _al_titolo: Button
 var dal_titolo := false           # aperto dalla schermata iniziale: "Indietro" invece di "Riprendi"
@@ -77,6 +78,7 @@ func _costruisci() -> void:
 	_fondo.color = Color(0.01, 0.008, 0.015, 0.78)   # riga 48: la stanza resta appena visibile dietro
 	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_fondo)
+	_fondo.add_child(Stile.atmosfera())   # riga 58: nebbia e braci mosse dal vento dietro il pannello
 
 	var tema := Stile.tema()   # riga 48: lo stesso aspetto di titolo, dialoghi e mappa
 	_icone_interruttori(tema)
@@ -101,6 +103,7 @@ func _costruisci() -> void:
 	var fregio := Stile.ornamento(420.0)
 	fregio.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	corpo.add_child(fregio)
+	occhio = Occhio.nel_fregio(fregio)   # riga 60: lo stesso occhio dell'avvio, piccolo, al centro del fregio
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 20)
 	corpo.add_child(riga)
@@ -871,6 +874,7 @@ func apri(da_titolo: bool = false) -> void:
 	_titolo_menu.text = "Non Narrato — impostazioni" if da_titolo else "Non Narrato — pausa"
 	_al_titolo.visible = not da_titolo
 	aperto = true
+	occhio.leggi_stato()   # riga 60: morti, scelte e nemesi di adesso
 	_prepara_vetrina()
 	vetrina.process_mode = Node.PROCESS_MODE_INHERIT
 	_anteprima.texture = vetrina.anteprima()
@@ -919,7 +923,7 @@ func _adatta_al_display() -> void:
 	# Il pannello sta sempre dentro lo schermo, anche con i testi ingranditi.
 	var area := get_viewport().get_visible_rect().size
 	_pannello.custom_minimum_size.x = minf(1180.0, area.x - 30.0)
-	_scorri.custom_minimum_size = Vector2(maxf(420.0, _pannello.custom_minimum_size.x - 360.0), maxf(260.0, area.y - 190.0))
+	_scorri.custom_minimum_size = Vector2(maxf(420.0, _pannello.custom_minimum_size.x - 360.0), maxf(260.0, area.y - 190.0 - Occhio.FREGIO_IN_PIU))
 
 
 func _aggiorna_opzioni_dispositivo() -> void:

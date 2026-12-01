@@ -124,6 +124,42 @@
 		"derubato": "Prendile. Tanto, dove vado io, le monete non servono.",
 		"paura": "No! Sei tu, quello che deruba i viandanti. Lasciami, ti prego, lasciami andare."
 	},
+	"frasi_npc": {
+		"velata": {
+			"saluti": ["Ah, la leggenda senza fine.", "Vieni avanti. Non mordo, io.", "Ti aspettavo, o quasi.",
+				"Il sogno ti ha risputato qui.", "Benvenuto fra le mie candele.", "Ancora in piedi? Bene. Avvicinati."],
+			"saluti_amici": ["Il mio cliente migliore.", "Eccoti. Ti ho tenuto da parte qualcosa.", "Bentornato. Il sogno ti dona.",
+				"Tu, finalmente. Siediti un poco.", "Vecchio amico. Le ossa parlavano di te.", "Ogni volta torni un po' diverso."],
+			"comuni": ["Le candele tremano quando lui si gira.", "Ho venduto un nome, una volta. Mai più.",
+				"Senti? Le ossa contano i tuoi passi.", "Chi dorme sotto non sogna da solo.", "Ogni moneta ricorda una mano morta.",
+				"Il velo non è per me. È per chi guarda.", "Qui sotto il tempo si annoda.", "Le leggende finiscono. Tu no. Strano."],
+			"missione": ["Tre Sepolti. Non uno di meno.", "Sento ancora le loro ossa sulla veste.", "Riportali a dormire, e sarò libera."],
+			"salvata": ["Respiro meglio, da quando sono libera.", "Quando verrà la Penitenza, io ci sarò.", "Ti devo un favore. Lo ricordo."],
+			"fredde": ["Sta' lontano. Ricordo il tuo colpo.", "Le mie candele non ti fanno luce.", "Hai le mani sporche. Si sente.",
+				"Paga il doppio, o vattene.", "Non voltarmi le spalle. Non io a te.", "C'è puzza di crudeltà, qui."]
+		},
+		"ospiti": {
+			"saluti": ["Sei tu. Il cuore mi torna al suo posto.", "Una faccia che non vuole mangiarmi.",
+				"Avvicinati, la candela basta per due.", "Ah, il Non Narrato. Ti ho sentito.", "Passi leggeri, finalmente.",
+				"Eccoti. Temevo il peggio."],
+			"nel_sogno": ["Le catene cantano più forte di me.", "Ho dimenticato l'ultima strofa.", "Il buio qui ha le dita fredde.",
+				"Qualcuno mi porti via da questo sogno.", "L'acqua non lava più niente.", "Ogni notte il Dormiente si avvicina."],
+			"sereni": ["Stanotte ho dormito senza incubi.", "Il fuoco qui ha un buon odore.", "Ho ripreso a canticchiare, sai?",
+				"Grazie per la luce. È poca, ma è nostra.", "Il rifugio regge. E reggo anche io.", "Racconterò di te, quando sarà finita."],
+			"inquieti": ["Ho sentito graffiare la porta.", "Manca qualcosa. Forse coraggio.", "Il sogno bussa ogni notte di più.",
+				"Le mani non vogliono stare ferme.", "Torni sempre più tardi.", "Le pareti respirano. Le senti?"],
+			"tristi": ["Mi avete lasciato qui a marcire.", "Non c'è più canzone in me.", "Il freddo mi è entrato nelle ossa.",
+				"Perché salvarmi, se poi taci?", "Me ne andrò, una di queste notti.", "Nessuno mi ascolta più."]
+		},
+		"viandante": {
+			"saluti": ["Ehi... tu. Non sei uno di loro?", "Aiuto... da questa parte.", "Fermati un momento, ti prego.",
+				"Sei vero? Ho visto troppe ombre.", "Una candela, un ferito. Nient'altro."],
+			"comuni": ["La gamba non regge più.", "Ho camminato in sogni non miei.", "Mia madre diceva di non dormire qui.",
+				"Ho sete. Sempre sete.", "Le pietre qui hanno occhi.", "Se muoio, chi mi racconterà?"],
+			"paura": ["Stai lontano! So chi sei.", "Non ho più niente. Davvero niente.", "Il ladro di viandanti... è qui.",
+				"Non toccarmi, ti prego.", "Ho visto le tue mani. Sono rosse.", "Lasciami andare. Lasciami."]
+		}
+	},
 	"risvegli": [
 		"",
 		"Ti svegli con le mani pulite. Ma non ti sembrano tue.",
