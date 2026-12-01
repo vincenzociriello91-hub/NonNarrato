@@ -523,9 +523,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     misura la spada vera nelle due mani. Revisione: due Opus (17 difetti gravi distinti su armi e nemici) e due giri di controllo, tutti corretti. Restano
     (minori, alla riga 57 animazioni): armi che toccano il cappuccio arrampicandosi, scudi visti di taglio da fermi,
     bacchetta piccola, pugno del gigante davanti al viso camminando, scudo chiodato e tondo un po' trasparenti nel foglio.
-50. [ ] Dardi e frecce a misura vera (issue #25 punto 2: "sembrano missili lanciati da un carro armato"): dardo 35-40 cm,
+50. [x] Dardi e frecce a misura vera (issue #25 punto 2: "sembrano missili lanciati da un carro armato"): dardo 35-40 cm,
     freccia 70-80 cm, sottili; stesso controllo per sfere magiche, ascia da lancio, colpi dei nemici e scie; prova delle
     misure dei proiettili rispetto all'altezza del personaggio.
+    Fatta nella 0.1.110: freccia 72 cm, dardo 44 cm (anche balestre murate e Balestriere, prima un foglio da 1,3 m), ascia
+    da lancio 46 cm, piuma dell'arpia 42 cm, faretra 80 cm, fascio di dardi 40 cm; sfere magiche già giuste (32-64 cm).
+    Colpi larghi com'erano. Prova `_prova_misure_proiettili` (misura disegnata di ogni tiro rispetto a chi gioca).
 51. [ ] Tiri solo con l'arma giusta in mano (issue #25 punto 3): bastone e bacchetta = magie, balestra = dardi, arco =
     frecce, ascia da lancio solo impugnando un'ascia; arco e balestra diventano armi da impugnare con le loro animazioni
     (e colpi da vicino se servono); "Tira" e "Arma" seguono l'arma in mano; HUD con le sole munizioni dell'arma impugnata;
