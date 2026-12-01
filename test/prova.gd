@@ -6866,6 +6866,14 @@ func _prova_riposo() -> void:
 	# Riga 41: la fiasca cura e si consuma (un colpo mentre si beve la fa perdere), l'altare del riposo la ricarica e
 	# segna il punto da cui riprendere, la catena della torre si cala solo da sopra e poi resta: da sotto si sale.
 	var crescita_vera := Crescita.stato()
+	# Riga 46: dopo i finali il personaggio restava nel salone e un boia sveglio lo uccideva a metà di questa prova (il
+	# cambio di stanza dopo la morte rompeva anche la prova del portale): si parte da una stanza nuova, nemici in tregua.
+	while _principale._in_transizione:
+		await _fotogrammi(1)
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		(n as Nemico).tregua(true)
 	var g := _g()
 	var st: Stanza = _principale.stanza
 	g.position = Vector2(470, Stanza.PAVIMENTO)

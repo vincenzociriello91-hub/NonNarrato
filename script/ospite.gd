@@ -25,7 +25,7 @@ func _ready() -> void:
 	Ombra.aggiungi(self, sprite, 16.0)
 	var candela := SpriteAnimato.new()   # revisione: una candela accesa accanto = chi non attacca (i nemici non ne hanno)
 	candela.carica("candele")
-	candela.position = Vector2(18, 0)
+	candela.position = Vector2(10 if id == "lavandaia" else 18, 0)   # la Lavandaia: fra la catena a terra e l'acqua
 	candela.scale = Vector2.ONE * candela.scala_base * 0.7
 	candela.light_mask = Effetti.L_DAVANTI
 	add_child(candela)

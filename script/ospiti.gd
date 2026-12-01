@@ -11,7 +11,7 @@ const ELENCO := {
 	# Pose pacifiche (da fermi in piedi con l'arma sembravano nemici): il Cantore seduto contro il muro (a metà del
 	# risveglio del Sepolto), la Lavandaia inginocchiata come a lavare (il mago accucciato del passo d'ombra).
 	"cantore": ["Il Cantore", "scheletro", Color(0.86, 0.8, 0.72), Vector2(360, 1040), "il Dormiente si agita più piano", ["risveglio", 0.6]],
-	"lavandaia": ["La Lavandaia", "mago", Color(0.72, 0.86, 1.08), Vector2(548, 1040), "un cuore in più", ["svanisce", 0.55]],
+	"lavandaia": ["La Lavandaia", "mago", Color(0.72, 0.86, 1.08), Vector2(538, 1040), "un cuore in più", ["svanisce", 0.55]],
 }
 const UMORE_INIZIO := 60
 const CONTENTA := 60
