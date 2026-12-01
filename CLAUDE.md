@@ -1943,5 +1943,8 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (morti da `Memoria.sogni`, pietà e sigilli da `Crescita`, crudeltà da `Scelte.livello()`, assenza da
   `Partita.dati["quando"]`), segue il dito in `_input`, `ingombro()`. Avvio: `avvio.gd` ne crea uno grande (`sguardo` e
   `palpebra` restano leggibili). Menu e titolo: `Occhio.nel_fregio(fregio)` (fregio alzato di 30 px); `Menu.apri()` e
-  `Titolo.mostra()` rileggono lo stato. Colori in `Stile` (`ORO_SIGILLO`, `VERDE_DORMIENTE`, sclera). Prova `_prova_occhio`.
+  `Titolo.mostra()` rileggono lo stato. Colori in `Stile` (`ORO_SIGILLO`, `VERDE_DORMIENTE`, sclera).
+  Disegnato in pixel in un SubViewport a livelli (carne, sclera, vene, iride, seconda palpebra, palpebre, riflesso): sclera,
+  palpebre, alone e seconda palpebra sono shader a gradiente continuo con dithering (revisione: a dischi e strati si
+  vedevano bande). Prova `_prova_occhio` (con lo schermo vero anche "senza gradini": salto massimo 3/255).
 
