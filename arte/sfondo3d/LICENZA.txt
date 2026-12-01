@@ -1,0 +1,8 @@
+Modelli dello sfondo 3D lontano (riga 56b, issue #27). Copie di file già in sorgenti3d/ambienti (vedi lì la licenza
+completa); qui entrano nell'APK perché il gioco li disegna in tempo reale. Tutti CC0 1.0 (pubblico dominio):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+- colonna, pavimento_pietra, pavimento_mattoni, cornice_porta: Quaternius, "Medieval Village MegaKit [Standard]",
+  https://quaternius.itch.io/medieval-village-megakit (CC0)
+- statua (gothic_statue): Poly Haven, https://polyhaven.com (CC0)
+- sarcofago: "Stone coffin", https://opengameart.org/content/stone-coffin (CC0)

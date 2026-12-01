@@ -164,6 +164,7 @@ var _nebbie: Array = []
 const COLORI_ZONA := {"cripta": Color(0.30, 0.36, 0.58), "galleria": Color(0.66, 0.36, 0.17), "sotterraneo": Color(0.22, 0.52, 0.30)}
 var zona_tinta := ""
 var _colore_strati: Color = COLORI_ZONA["cripta"]
+var sfondo_3d: Sfondo3D   # riga 56b: lo sfondo lontano in 3D (se c'è, niente strati 2D)
 var _dove_tinta := Vector2.ZERO
 var _cenere: CPUParticles2D
 var _pulviscolo: CPUParticles2D
@@ -293,7 +294,9 @@ func _tinta_per_zona(subito: bool = false) -> void:
 		else:
 			var tw := velo.create_tween()
 			tw.tween_method(func(x: Color) -> void: m.set_shader_parameter("colore", x), da, c, 1.6)
-	# Riga 55: anche gli strati lontani prendono il colore della zona.
+	# Riga 55: anche gli strati lontani prendono il colore della zona (56b: e la nebbia dello sfondo 3D).
+	if is_instance_valid(sfondo_3d):
+		sfondo_3d.colora(c)
 	if subito:
 		Profondita.colora(strati_lontani, c)
 	elif not strati_lontani.is_empty():
@@ -630,6 +633,13 @@ func _nuova_ondata() -> void:
 func _lontano() -> void:
 	# Riga 55: quel che si vede dai varchi del muro sono più strati lontani (cielo, rovine, colonnati, archi), ognuno con
 	# la sua velocità, più sbiaditi e sfocati quanto più sono lontani (Profondita). Prima: un solo abisso con colonne.
+	# Riga 56b: con Forward+ (o Mobile) e il profilo che lo permette, una vera scena 3D; altrimenti gli strati 2D.
+	if Sfondo3D.disponibile() and bool(Dispositivo.profilo.get("sfondo_3d", false)):
+		sfondo_3d = Sfondo3D.new()
+		var pavimenti: Array = [PAVIMENTO, PAVIMENTO_SOTTO] if livello.is_empty() else [estensione().end.y]
+		add_child(sfondo_3d)
+		sfondo_3d.costruisci(estensione(), pavimenti, COLORI_ZONA["cripta"], Dispositivo.livello == "ultra")
+		return
 	strati_lontani = Profondita.costruisci(self, estensione(), COLORI_ZONA["cripta"])
 
 

@@ -10,7 +10,7 @@ Fatti di partenza, verificati sul motore (Godot 4.7.2, Vulkan con lavapipe):
   SSR: solo Forward+) e, nel 2D, l'HDR (`use_hdr_2d`) che serve al bagliore del motore.
 - Bagliore del motore nel 2D: funziona solo con `use_hdr_2d` (provato: senza HDR non fa niente). Con l'HDR il canvas si
   somma in spazio lineare: nebbia, raggi, foschie, luci e particelle additive cambiano tutte di forza (provato sulla
-  galleria: macchie di nebbia arancione enormi). Va ricalibrato tutto insieme: riga 56b.
+  galleria: macchie di nebbia arancione enormi). Va ricalibrato tutto insieme: riga 56c.
 
 Legenda: **Fatto** = cambiato ora per sfruttare Forward+; **Va bene** = controllato, non c'è niente di Forward+ che lo
 migliori; **Riga N** = si fa lì (scritto nella roadmap).
@@ -24,34 +24,34 @@ migliori; **Riga N** = si fa lì (scritto nella roadmap).
 | Armi sopra al corpo | `figura_viva.gd` `_shader_colore_sopra` | Controllato: con la luce nuova restano senza prova di profondità | — |
 | Fogli di nemici, oggetti, muri, arredi | `strumenti/render_sprite.gd` `SHADER_COLORE`, `ambiente_forward` | **Fatto**: stessa luce ambiente e SSAO; i fogli si rendono con Vulkan Forward+ (con opengl3 l'SSAO non c'è) | SSAO |
 | Ombre e luci dirette nel 3D | manichino e fogli | Va bene: la luce la danno le luci 2D del gioco tramite le normali; una luce 3D fissa nei fogli litigherebbe con le torce | — |
-| Illuminazione globale (SDFGI, VoxelGI, SSIL) | manichino e fogli | Valutata: su una figura sola senza ambiente intorno non porta niente (non c'è luce da rimbalzare) | SDFGI, SSIL solo negli sfondi 3D: riga 56b |
-| Sfondi come scene 3D vere | `script/profondita.gd` oggi 2D | Riga 56b: sala lontana in 3D (colonnati, volte) in un SubViewport, con nebbia volumetrica e SDFGI, telecamera legata a quella 2D (parallasse vera) | Nebbia volumetrica, SDFGI, SSAO, glow |
+| Illuminazione globale (SDFGI, VoxelGI, SSIL) | manichino e fogli | Valutata: su una figura sola senza ambiente intorno non porta niente (non c'è luce da rimbalzare) | SDFGI nello sfondo 3D (riga 56b, in "ultra") |
+| Sfondi come scene 3D vere | `script/sfondo_3d.gd` (riga 56b) | **Fatto**: sala di colonne in prospettiva su gallerie sovrapposte, nebbia volumetrica accesa dalle torce lontane, telecamera legata a quella 2D (parallasse vera); in "alta" e "ultra"; gli strati 2D restano per Compatibility e per chi lo spegne | Nebbia volumetrica, SSAO, glow, SDFGI (ultra) |
 
 ## Luci e ombre 2D
 
 | Voce | Dove | Stato | Forward+ |
 |---|---|---|---|
-| Luci (torce, bracieri, occhi, magie, oggetti: circa 42 punti) | `Effetti.luce`, `script/effetti.gd` | Va bene: PointLight2D come in Mobile; con l'HDR potranno superare il bianco | HDR 2D: riga 56b |
+| Luci (torce, bracieri, occhi, magie, oggetti: circa 42 punti) | `Effetti.luce`, `script/effetti.gd` | Va bene: PointLight2D come in Mobile; con l'HDR potranno superare il bianco | HDR 2D: riga 56c |
 | Ombre dei muri (SDF) | `Effetti.materiale_muro` | Rifatte morbide nella riga 56 | campo di distanze del canvas (RenderingDevice) |
 | Ombre dei corpi | `script/ombra.gd` | Va bene | — |
 | Occlusori | `Effetti.occlusore`, `nemico.gd`, `struttura.gd` | Va bene | — |
-| Penombra della stanza | `stanza.gd` CanvasModulate | Va bene oggi; con l'HDR da ricalibrare | riga 56b |
+| Penombra della stanza | `stanza.gd` CanvasModulate | Va bene oggi; con l'HDR da ricalibrare | riga 56c |
 | Luce di taglio | `SpriteAnimato.luce_di_taglio` | Nemici dalla riga 12a, protagonista dalla riga 56 | — |
 
 ## Shader ed effetti 2D
 
 | Voce | Dove | Stato | Forward+ |
 |---|---|---|---|
-| Vista finale (filtri, SGSR, gamma, daltonismo, toni, carboncino) | `shader/vista.gdshader` | Va bene oggi; con l'HDR deve convertire da lineare a sRGB (provato, pronto) | HDR 2D: riga 56b |
-| Bagliore fatto a mano | `shader/bagliore.gdshader`, `principale.gd` | Va bene oggi (funziona con tutti i renderer); diventa il ripiego di Compatibility quando arriva il bagliore del motore | glow dell'Environment: riga 56b |
-| Palette fissa | `shader/palette.gdshader` | Va bene oggi; con l'HDR legge lo schermo lineare (conversione provata) | riga 56b |
+| Vista finale (filtri, SGSR, gamma, daltonismo, toni, carboncino) | `shader/vista.gdshader` | Va bene oggi; con l'HDR deve convertire da lineare a sRGB (provato, pronto) | HDR 2D: riga 56c |
+| Bagliore fatto a mano | `shader/bagliore.gdshader`, `principale.gd` | Va bene oggi (funziona con tutti i renderer); diventa il ripiego di Compatibility quando arriva il bagliore del motore | glow dell'Environment: riga 56c |
+| Palette fissa | `shader/palette.gdshader` | Va bene oggi; con l'HDR legge lo schermo lineare (conversione provata) | riga 56c |
 | Acqua | `script/acqua.gd` | Rifatta nella riga 56 (rifrazione, caustiche, creste, riflesso) | screen texture |
-| Nebbia | `shader/nebbia.gdshader` | Va bene oggi; con l'HDR da ricalibrare (è la prima che cambia) | riga 56b |
-| Foschia attorno ai fuochi | `shader/foschia.gdshader` | Nuova nella riga 56 | riga 56b (con l'HDR) |
-| Strati lontani | `script/profondita.gd` | Riga 55 (mappe a gradiente, sfocatura, raggi) | 3D vero: riga 56b |
+| Nebbia | `shader/nebbia.gdshader` | Va bene oggi; con l'HDR da ricalibrare (è la prima che cambia) | riga 56c |
+| Foschia attorno ai fuochi | `shader/foschia.gdshader` | Nuova nella riga 56 | riga 56c (con l'HDR) |
+| Strati lontani | `script/profondita.gd` | Riga 55 (mappe a gradiente, sfocatura, raggi); ripiego dello sfondo 3D | 3D vero: riga 56b, fatto |
 | Contorno, ombre, luce di taglio, figura | `Effetti.materiale_contorno`, `ombra.gd`, `sprite_animato.gd`, `figura_viva.gd` `SHADER_SPRITE` | Va bene: disegno di pixel, nessuna funzione di Forward+ li migliora | — |
 | Particelle (tutte CPUParticles2D) | `stanza.gd`, `effetti.gd`, `bracieri.gd`, `giocatore.gd`, `nemico.gd`, `proiettile.gd`, `ospite.gd` | Valutate: oggi una ventina di emettitori da circa 50 particelle, il processore le regge senza fatica e GPUParticles2D non cambierebbe niente che si veda. Diventano GPUParticles2D (le muove la scheda video) nella **riga 58**, dove il mondo vivo ne aggiunge molte (gocce, polvere, braci nei menu) | GPUParticles2D: riga 58 |
-| Raggi delle finestre | `stanza.gd` `_raggi` | Va bene oggi; con l'HDR da ricalibrare | riga 56b |
+| Raggi delle finestre | `stanza.gd` `_raggi` | Va bene oggi; con l'HDR da ricalibrare | riga 56c |
 
 ## Sfondi, menu, HUD
 

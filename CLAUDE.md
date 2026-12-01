@@ -1899,3 +1899,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   sostituzione (altrimenti le armi tornano dietro al corpo). Prova `_prova_forward_plus`.
 - Elenco voce per voce di tutto ciò che si disegna: `docs/forward_plus.md`.
 
+## Sfondo lontano in 3D (0.1.119, riga 56b, issue #27)
+
+- `Sfondo3D` (`script/sfondo_3d.gd`, CanvasLayer -20 sotto il mondo): SubViewport 3D alla risoluzione del gioco, sala di
+  colonne (`MultiMesh`) su gallerie ogni `PIANO` metri, statue, sarcofagi, muro in fondo, torce `OmniLight3D` che
+  accendono la nebbia volumetrica. `segui(centro_px, schermo)` ogni fotogramma; `colora(nebbia)` dal colore della zona.
+- Lo crea `Stanza._lontano` se `Sfondo3D.disponibile()` (renderer RenderingDevice) e profilo `sfondo_3d` (alta, ultra;
+  impostazione `grafica/sfondo_3d`); altrimenti `Profondita`. Cambiare il profilo vale dalla stanza dopo.
+- Modelli in `arte/sfondo3d/` (copie CC0 di `sorgenti3d/ambienti`, che è fuori dall'APK). Foto: Vulkan Forward+
+  (lavapipe), con opengl3 si vedono gli strati 2D. Prova `_prova_sfondo_3d`.
+
