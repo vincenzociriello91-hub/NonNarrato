@@ -377,6 +377,11 @@ func avvia_bot(fasi: Array = [], origine: String = "menu") -> Bot:
 		create_tween().tween_property(_velo, "color:a", 0.0, 0.4)
 	bot = Bot.new()
 	bot.solo_fasi = fasi
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--durata-partita="):
+			bot.durata_partita = float(a.trim_prefix("--durata-partita="))
+		elif a.begins_with("--seme="):
+			bot.seme = int(a.trim_prefix("--seme="))
 	add_child(bot)
 	if not Dispositivo.in_prova:
 		bot.avvia()

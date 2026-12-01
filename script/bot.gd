@@ -28,6 +28,7 @@ var _sul_posto := {}              # nemici che camminano senza spostarsi: second
 var _sul_posto_massimo := 0.0
 var _sul_posto_chi := ""
 var _sovrapposti_chi := ""
+var durata_partita := DURATA_PARTITA   # `--durata-partita=N` (issue #27: confronto dei renderer sul computer, dove il disegno software è lento)
 var foto_ogni := 0               # solo nelle prove: una foto ogni N fotogrammi ("controllo da giocatore")
 var falliti := 0
 var controlli: Array = []
@@ -3642,7 +3643,7 @@ func _partita() -> void:
 	var stanza_ora: Node = _principale.stanza
 	while not _fermato:
 		var secondi := (Engine.get_physics_frames() - inizio) / 60.0
-		if secondi >= DURATA_PARTITA:
+		if secondi >= durata_partita:
 			_fine_partita = "tempo finito"
 			break
 		if _principale.stanza != stanza_ora and is_instance_valid(_principale.stanza):
