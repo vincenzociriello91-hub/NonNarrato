@@ -248,6 +248,7 @@ func _esegui() -> void:
 		await _prova_proiettili(_g())
 		await _prova_misure_proiettili(_g())
 		await _prova_tiri_con_arma(_g())
+		await _prova_scritte_brevi(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
@@ -2241,6 +2242,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_proiettili(g)
 	await _prova_misure_proiettili(g)
 	await _prova_tiri_con_arma(g)
+	await _prova_scritte_brevi(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
@@ -5619,6 +5621,30 @@ func _misura_tiro(colpo: Proiettile) -> Vector2:
 			q = b.size * (f as Polygon2D).scale.abs()
 		r = r.max(q)
 	return r / Stanza.PIXEL_PER_METRO
+
+
+func _prova_scritte_brevi(_g_: Giocatore) -> void:
+	# Riga 52 (issue #25): le scritte a comparsa sui nemici sono una riga breve; i dettagli si leggono nel bestiario.
+	var rec := {"id": "prova52", "nome": "Ossa", "titolo": "lo Sfregiato", "tipo": "scheletro", "esito": "sconfitta",
+			"incontri": 0, "lezione": "aspetta", "arma_nemica": "spada", "capacita": ["parata", "combo"], "potere": 2,
+			"vittorie": 1, "sconfitte": 1}
+	Memoria.nemesi.append(rec)
+	var testo := Memoria.incontro(rec)
+	var bestiario: String = _principale.menu.call("testo_bestiario")
+	Memoria.nemesi.erase(rec)
+	_verifica("scritte: l'incontro con una nemesi è una riga breve (nome, frase, cosa ha imparato in poche parole)",
+			not testo.contains("\n") and testo.length() <= 90 and testo.contains("colpisce due volte"), "%d: %s" % [testo.length(), testo])
+	_verifica("scritte: i dettagli della nemesi restano nel bestiario", bestiario.contains("Ha imparato a parare")
+			and bestiario.contains("difendersi da: spada"), bestiario.right(200))
+	var piu_lunga := 0
+	for tipo: String in Memoria.FRASI["vittoria"]:
+		for esito: String in ["vittoria", "sconfitta"]:
+			for f: String in Memoria.FRASI[esito].get(tipo, []):
+				piu_lunga = maxi(piu_lunga, f.length())
+	_verifica("scritte: le frasi delle nemesi sono corte (al massimo 50 lettere)", piu_lunga <= 50, str(piu_lunga))
+	var sussurri: Array = Dialogo.testi().get("sussurri", [])
+	_verifica("scritte: a ogni sogno nuovo un sussurro diverso del Dormiente (più storia)", sussurri.size() >= 10
+			and sussurri.all(func(x: String) -> bool: return x.length() <= 70), str(sussurri.size()))
 
 
 func _prova_tiri_con_arma(g: Giocatore) -> void:

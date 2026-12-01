@@ -1824,3 +1824,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Bot: `_tira_contro` e `_scegli_arma_col_tasto` premono Arma finché il tiro è quello giusto e ricordano `_arma_mischia`;
   `_torna_alla_mischia()` (nemico entro 80 px in `_combatti_contro`) riprende l'arma da mischia se in mano c'è una di
   `DEBOLI_DA_VICINO`. Prova `_prova_tiri_con_arma`.
+
+## Scritte dei nemici corte (0.1.111, riga 52, issue #25)
+
+- `Memoria.incontro(rec)` = "Nome: «frase» · imparato" su una riga (`IMPARATO_BREVE`, `imparato_breve(rec)`: la capacità più
+  nuova, altrimenti la lezione). Le frasi in `FRASI` al massimo 50 lettere (la prova lo controlla). Tutto il resto in
+  frasi intere: `dettagli_nemesi(rec)`, nel bestiario (`Menu.testo_bestiario`), nel diario (`Memoria._al_diario`, non col
+  bot né nelle prove) e in `Sogno.riassunto` (al massimo 6 righe).
+- Sussurri del Dormiente: `dati/testi.json` "sussurri", uno per sogno nuovo in `Principale._entra` (non al primissimo).
+- Prova `_prova_scritte_brevi`.

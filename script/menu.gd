@@ -306,8 +306,10 @@ func testo_bestiario() -> String:
 				["poco", "abbastanza", "bene", "a memoria"][clampi(Memoria.maestria(tipo), 0, 3)]])
 	for rec: Dictionary in Memoria.nemesi:
 		var ferite: Array = rec.get("ferite", [])
-		righe.append("Nemesi: %s, ti ha battuto %d volte%s" % [Memoria.nome_completo(rec), int(rec.get("vittorie", 0)),
-				(", ferite: " + ", ".join(ferite)) if not ferite.is_empty() else ""])
+		var sa := Memoria.dettagli_nemesi(rec)   # riga 52: i dettagli che non stanno più nelle scritte a comparsa
+		var volte := int(rec.get("vittorie", 0))
+		righe.append("Nemesi: %s, ti ha battuto %d %s%s%s" % [Memoria.nome_completo(rec), volte, "volta" if volte == 1 else "volte",
+				(", ferite: " + ", ".join(ferite)) if not ferite.is_empty() else "", (". " + sa) if sa != "" else ""])
 	return "\n".join(righe) if not righe.is_empty() else "Ancora nessun nemico battuto."
 
 

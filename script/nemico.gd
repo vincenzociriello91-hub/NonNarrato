@@ -542,14 +542,14 @@ func _ricompensa_boss() -> void:
 	if bool(r.get("oggetto", false)):
 		var id := Crescita.trova_oggetto(_caso)
 		if id != "":
-			testo += "\nTrovato: %s (resta per sempre)" % Equipaggiamento.nome(id)
+			testo += " · Trovato: %s" % Equipaggiamento.nome(id)
 	var mat := int(Crescita.MATERIALI_BOSS.get(String(d.get("grado", "mid")), 5))   # riga 30b: bottino per grado
 	Crescita.materiali += mat
 	Crescita.salva()
-	testo += "\n+%d materiali" % mat
+	testo += " · +%d materiali" % mat
 	if d.has("sigillo"):
 		Crescita.prendi_sigillo(String(d["sigillo"]))
-		testo += "\nUn sigillo si spezza."
+		testo += " · Un sigillo si spezza."
 	if testo.strip_edges() != "":
 		get_tree().call_group("hud", "messaggio", testo.strip_edges(), 4.0)
 	Rapporto.conta("boss_battuti")

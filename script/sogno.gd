@@ -46,4 +46,8 @@ static func riassunto(chi_ha_ucciso: String) -> String:
 		"anticipa": "che salti: ora anticipano", "arretra": "che attacchi per primo: ora arretrano", "schiva_tiri": "che tiri da lontano: ora schivano"}
 	if spiegazioni.has(lezione):
 		righe.append("I nemici hanno capito %s" % spiegazioni[lezione])
-	return "\n".join(righe)
+	for rec: Dictionary in Memoria.nemesi:   # riga 52: le nemesi e cosa sanno, in breve
+		var breve := Memoria.imparato_breve(rec)
+		if breve != "":
+			righe.append("%s: %s" % [Memoria.nome_completo(rec).strip_edges(), breve])
+	return "\n".join(righe.slice(0, 6))
