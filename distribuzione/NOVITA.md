@@ -6,6 +6,8 @@
   scalini).
 - **Ultra davvero al massimo**: in qualità "ultra" il gioco chiede allo schermo la frequenza più alta che regge (90 o
   120 Hz); si può sempre scegliere a mano in Schermo.
+- **Sfondo lontano in 3D solo in Ultra**: in "Alta" il gioco era più lento del dovuto; si riaccende a mano in Grafica.
+  Il bot ora misura quanto costa ogni effetto, per decidere coi numeri veri.
 
 ## 0.1 — L'occhio ti guarda
 
