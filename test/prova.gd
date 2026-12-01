@@ -250,6 +250,7 @@ func _esegui() -> void:
 		await _prova_tiri_con_arma(_g())
 		await _prova_scritte_brevi(_g())
 		await _prova_forward_plus(_g())
+		await _prova_occhio()
 		await _prova_profondita(_g())
 		await _prova_sfondo_3d(_g())
 		await _prova_luce_acqua(_g())
@@ -2249,6 +2250,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_tiri_con_arma(g)
 	await _prova_scritte_brevi(g)
 	await _prova_forward_plus(g)
+	await _prova_occhio()
 	await _prova_profondita(g)
 	await _prova_sfondo_3d(g)
 	await _prova_luce_acqua(g)
@@ -7992,6 +7994,116 @@ func _prova_avvio() -> void:
 	await _fotogrammi(70)
 	_verifica("avvio: l'occhio si apre e compare il nome; l'invito a toccare solo a gioco pronto; un tocco porta avanti",
 			presto and aperto and invito and finito[0] and not is_instance_valid(a), "presto %s aperto %s invito %s finito %s" % [presto, aperto, invito, finito[0]])
+
+
+func _prova_occhio() -> void:
+	# Riga 60: l'occhio dell'avvio. Simmetrico (bordo e vene uguali allo specchio), segue un tocco, col tempo la pupilla
+	# si fa fessura, la seconda palpebra passa, compaiono riflessi (anche di una nemesi viva); cambia con morti, scelte e
+	# tempo lontano dal gioco.
+	var memoria_vera := Memoria.stato()
+	var crescita_vera := Crescita.stato()
+	var partita_vera: Dictionary = Partita.dati.duplicate()
+	Crescita.ripristina_stato({})
+	Memoria.sogni = 0
+	Memoria.nemesi = [{"id": "nocchio", "tipo": "mago", "nome": "Lume Storto", "titolo": "", "potere": 1, "vittorie": 1,
+			"sconfitte": 0, "lezione": "", "capacita": []}]
+	Partita.dati = {}
+	var a := Avvio.new()
+	_principale.add_child(a)
+	await _fotogrammi(200)
+	# Simmetria: ogni punto del bordo e delle vene ha il suo gemello allo specchio rispetto al centro dell'occhio.
+	var c: Vector2 = a.get("_occhio_c")
+	var punti: Array = Array(a.forma_occhio(1.0, 0.0))
+	for linea: PackedVector2Array in a.vene():
+		punti.append_array(Array(linea))
+	var storti := 0
+	for p: Vector2 in punti:
+		var specchio := Vector2(2.0 * c.x - p.x, p.y)
+		var vicino := INF
+		for q: Vector2 in punti:
+			vicino = minf(vicino, q.distance_to(specchio))
+		if vicino > 0.5:
+			storti += 1
+	_verifica("occhio: simmetrico, né destro né sinistro", storti == 0 and punti.size() > 60, "punti %d storti %d" % [punti.size(), storti])
+	# Segue il dito: un trascinamento a destra, poi a sinistra.
+	var s: Vector2 = (a.get("_disegno") as Control).size
+	var dito := InputEventScreenDrag.new()
+	dito.position = Vector2(s.x * 0.98, c.y)
+	a._input(dito)
+	await _fotogrammi(40)
+	var a_destra: float = a.sguardo.x
+	dito.position = Vector2(s.x * 0.02, c.y + s.y * 0.3)
+	a._input(dito)
+	await _fotogrammi(40)
+	var a_sinistra: Vector2 = a.sguardo
+	_verifica("occhio: segue il dito", a_destra > 0.5 and a_sinistra.x < -0.5 and a_sinistra.y > 0.2, "%.2f %s" % [a_destra, a_sinistra])
+	# Col tempo: fessura, seconda palpebra, battiti, riflessi (fino a 16 secondi).
+	var max_fessura := 0.0
+	var max_membrana := 0.0
+	var max_palpebra := 0.0
+	var foto_fessura := false
+	for i in 960:
+		await _fotogrammi(1)
+		max_fessura = maxf(max_fessura, a.fessura)
+		max_membrana = maxf(max_membrana, a.membrana)
+		max_palpebra = maxf(max_palpebra, a.palpebra)
+		if a.fessura > 0.9 and not foto_fessura:
+			foto_fessura = true
+			await _scatta("occhio_fessura")
+	var visti: Array = a.riflessi_visti
+	var nemesi_vista := visti.has("nemesi:Lume Storto")
+	var cosa_vista := visti.has("figura") or visti.has("porta") or visti.has("candela")
+	_verifica("occhio: pupilla a fessura, seconda palpebra, battiti, riflessi di cose e di una nemesi",
+			max_fessura > 0.9 and max_membrana > 0.5 and max_palpebra > 0.5 and nemesi_vista and cosa_vista,
+			"fessura %.2f membrana %.2f palpebra %.2f riflessi %s" % [max_fessura, max_membrana, max_palpebra, visti])
+	# Chi gioca lascia il segno: si guardano colori e apertura, non le formule.
+	var luce := func(col: Color) -> float: return 0.3 * col.r + 0.59 * col.g + 0.11 * col.b
+	var sclera0: Color = a.colore_sclera()
+	var iride0: Color = a.colore_iride()
+	var aperto0: float = a.aperto()
+	var vene0: int = a.vene().size()
+	await _scatta("occhio_nuovo")
+	Memoria.sogni = 70
+	a.leggi_stato()
+	await _fotogrammi(2)
+	var sclera_m: Color = a.colore_sclera()
+	var morti_ok: bool = (sclera_m.r - sclera_m.g) > (sclera0.r - sclera0.g) + 0.1 and a.aperto() < aperto0 * 0.85 \
+			and a.vene().size() > vene0 and a.crepe() > 0
+	await _scatta("occhio_morti")
+	_verifica("occhio: tante morti = arrossato, stanco, crepato", morti_ok,
+			"sclera %s -> %s aperto %.2f -> %.2f vene %d -> %d crepe %d" % [sclera0, sclera_m, aperto0, a.aperto(), vene0, a.vene().size(), a.crepe()])
+	Memoria.sogni = 0
+	Crescita.crudelta = 12
+	a.leggi_stato()
+	await _fotogrammi(2)
+	var iride_c: Color = a.colore_iride()
+	var sclera_c: Color = a.colore_sclera()
+	await _scatta("occhio_crudele")
+	Crescita.crudelta = 0
+	Crescita.misericordia = 6
+	Crescita.sigilli = ["sigillo_cripta", "sigillo_sotto"]
+	a.leggi_stato()
+	await _fotogrammi(2)
+	var iride_p: Color = a.colore_iride()
+	var sclera_p: Color = a.colore_sclera()
+	await _scatta("occhio_pietoso")
+	var crudele_ok: bool = iride_c.g > iride_c.r and iride_c.g > iride_c.b and luce.call(sclera_c) < luce.call(sclera0)
+	var pietoso_ok: bool = iride_p.r > 0.6 and iride_p.g > 0.45 and iride_p.b < iride_p.g * 0.6 and luce.call(sclera_p) > luce.call(sclera0) + 0.1
+	_verifica("occhio: verde malato e scuro verso il Dormiente, oro e bianco verso il sigillo", crudele_ok and pietoso_ok,
+			"iride %s / crudele %s / pietoso %s; sclera %s / %s / %s" % [iride0, iride_c, iride_p, sclera0, sclera_c, sclera_p])
+	# Chi torna dopo tanto tempo trova l'occhio più aperto (ora dell'ultimo salvataggio della partita).
+	Crescita.ripristina_stato({})
+	Partita.dati = {"sogno": 3, "quando": Time.get_unix_time_from_system() - 40.0 * 86400.0}
+	a.leggi_stato()
+	var aperto_lontano: float = a.aperto()
+	Partita.dati = {"sogno": 3, "quando": Time.get_unix_time_from_system() - 600.0}
+	a.leggi_stato()
+	_verifica("occhio: più aperto se torni dopo tanto", aperto_lontano > a.aperto() * 1.2, "%.2f contro %.2f" % [aperto_lontano, a.aperto()])
+	a.queue_free()
+	Partita.dati = partita_vera
+	Memoria.ripristina_stato(memoria_vera)
+	Crescita.ripristina_stato(crescita_vera)
+	await _fotogrammi(4)
 
 
 func _prova_schermate() -> void:

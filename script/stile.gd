@@ -14,6 +14,12 @@ const FILO := Color(0.42, 0.39, 0.42, 0.7)       # bordi sottili
 const CREMISI := Color(0.66, 0.13, 0.16)
 const INCHIOSTRO := Color(0.03, 0.026, 0.038)    # fondo dei pannelli
 const CONTORNO := Color(0.02, 0.01, 0.02)
+# Riga 60: gli accenti dell'occhio d'avvio secondo chi gioca (uno per volta, mai insieme al cremisi pieno).
+const ORO_SIGILLO := Color(0.8, 0.64, 0.3)        # verso il sigillo: pietà e frammenti trovati
+const VERDE_DORMIENTE := Color(0.24, 0.36, 0.13)  # verso il Dormiente: crudeltà
+const SCLERA_SIGILLO := Color(0.78, 0.76, 0.7)
+const SCLERA_DORMIENTE := Color(0.4, 0.42, 0.25)
+const SCLERA_STANCA := Color(0.72, 0.36, 0.32)    # tante morti: arrossata
 
 static var _tema: Theme
 static var _titoli: Font
