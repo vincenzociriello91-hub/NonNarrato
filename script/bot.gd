@@ -3598,6 +3598,7 @@ func _partita() -> void:
 	# 11.3 (issue #3): partita reale completa, come chi gioca. Dalla schermata iniziale e da un sogno nuovo, senza
 	# scorciatoie (le armi si cambiano dal menu di pausa); tutti i nemici di tutte le ondate; esplora e usa tutto;
 	# finisce a sogno completato (o al tetto di tempo); se muore ricomincia dal sogno nuovo, come chi gioca.
+	await _misura_effetti()
 	_nuova_fase("partita")
 	_ondate_permesse = true
 	var entrato: bool = await _entra_dal_titolo()
@@ -5282,6 +5283,59 @@ func _meta_sicura(sup: Dictionary) -> Vector2:
 	return Vector2((float(sup["x0"]) + float(sup["x1"])) * 0.5, float(sup["y"]))
 
 
+# Issue #27 (Vincenzo, 01/12/2026, "Prima misuro"): prima della partita il bot misura quanto costa ogni effetto pesante,
+# con la stessa stanza appena rifatta e chi gioca fermo all'inizio. Sul Pixel la 0.1.121 giocava a circa 45 FPS invece
+# di 60: questi numeri dicono quale effetto pesa. Un caso con una chiave che non esiste si salta.
+const EFFETTI_DA_MISURARE := [
+	["consigliato", {}],
+	["con_sfondo_3d", {"grafica/sfondo_3d": 1}],   # dal 01/12/2026 sera di serie solo in ultra: qui si misura acceso
+	["con_hdr", {"grafica/hdr": 1}],
+	["senza_sfondo_3d", {"grafica/sfondo_3d": 0}],
+	["senza_hdr", {"grafica/hdr": 0}],
+	["senza_bagliore", {"grafica/bagliore": 0}],
+	["senza_nebbia", {"grafica/nebbia": 0}],
+	["meno_particelle", {"grafica/particelle": 0.4}],
+	["senza_figure_dettagliate", {"grafica/figure": 0}],
+]
+const SECONDI_PER_EFFETTO := 5.0
+var effetti_misurati := {}
+
+
+func _misura_effetti() -> void:
+	effetti_misurati = {}
+	for caso: Array in EFFETTI_DA_MISURARE:
+		var nome: String = caso[0]
+		var cambi: Dictionary = caso[1]
+		if cambi.keys().any(func(k: String) -> bool: return not Impostazioni.PREDEFINITE.has(k)):
+			continue
+		var prima := {}
+		for k: String in cambi:
+			prima[k] = Impostazioni.leggi(k)
+			Impostazioni.scrivi(k, cambi[k])
+		await _principale.ricomincia_con_velo("Misura: " + nome.replace("_", " "))   # lo sfondo 3D cambia solo con la stanza
+		await get_tree().create_timer(1.0).timeout
+		var inizio := Time.get_ticks_usec()
+		var ultimo := inizio
+		var n := 0
+		var peggiore := 0.0
+		while ultimo - inizio < int(SECONDI_PER_EFFETTO * 1000000.0):
+			await get_tree().process_frame
+			var ora := Time.get_ticks_usec()
+			peggiore = maxf(peggiore, (ora - ultimo) / 1000.0)
+			ultimo = ora
+			n += 1
+		var secondi := (ultimo - inizio) / 1000000.0
+		effetti_misurati[nome] = {"fps": snappedf(n / secondi, 0.1), "peggiore_ms": snappedf(peggiore, 0.1),
+				"qualita": String(Dispositivo.livello),
+				"stato_termico": Dispositivo.stato_termico}
+		for k: String in prima:
+			Impostazioni.scrivi(k, prima[k])
+	Rapporto.evento("effetti_misurati", effetti_misurati)
+	_verifica("misura degli effetti: ogni caso ha i suoi FPS", not effetti_misurati.is_empty()
+			and effetti_misurati.values().all(func(e: Dictionary) -> bool: return float(e["fps"]) > 0.0),
+			str(effetti_misurati))
+
+
 func _prestazioni() -> void:
 	# La stessa corsa con colpi per ogni qualità: dice quanto regge il telefono.
 	for q in ["bassa", "media", "alta", "ultra"]:   # ultra (0.1.36): per i telefoni più potenti del Pixel
@@ -5437,6 +5491,7 @@ func _esito(motivo: String) -> Dictionary:
 			"munizioni_raccolte": Rapporto.contatore("munizioni_raccolte"),
 			"alle_spalle_del_bestione": _alle_spalle,
 			"contro_mosse_nemici": _contro_mosse,
+			"effetti_misurati": effetti_misurati,
 			"parate_bestione": Rapporto.contatore("parate_bestione"),
 			"cariche_bestione": Rapporto.contatore("cariche_bestione"),
 			"picchiate_pipistrello": Rapporto.contatore("picchiate_pipistrello"),
