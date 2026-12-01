@@ -1766,3 +1766,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   stanza di prova, una coppia ogni due stanze nei livelli, mai nel rifugio), `posto_per_occhi` (lontano da torce, pietra,
   acqua e inizio). Suono `sussurro`. Tentacoli in primo piano: `Stanza._tentacolo_sagoma` (gruppo "tentacoli_sagoma").
   Prova `_prova_48d`.
+- Revisione della 0.1.107: chi è protetto dopo un colpo lampeggia chiaro (`Giocatore.LAMPO_PROTETTO`), mai trasparente
+  (sembrava un fantasma); consigli sui comandi in basso al centro (`anchor_top` 0,87) con testi che dicono il tasto e lo
+  scopo; pioggia del meteo spenta sotto terra (`Stanza._sagome_per_zona`); dialoghi fra la leva a schermo e i tasti
+  (`_riquadro` 0,27-0,76); menu con la colonna di sinistra che scorre (il bot usa `menu._scorri`, non "il primo
+  ScrollContainer": dalla 0.1.107 ce ne sono due e il primo dava 53 errori "Must be an ancestor"); caratteri con
+  `subpixel_positioning=2` (a 4, con lo schermo ingrandito, le lettere si staccavano). Bot invincibile
+  (`Bot.MORTI_PER_INVINCIBILE` 4, `META_SENZA_ONDATE` 0,35): da lì in `_decidi` combatti, caccia e aspetta valgono ×4
+  e il resto ×0,25 finché il sogno non è completato (con 8 morti e senza la spinta arrivava all'ultima ondata ma non
+  batteva la Penitenza nei 1500 s).
