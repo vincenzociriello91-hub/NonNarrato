@@ -538,9 +538,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Weapon Pack, nella sinistra) e balestra come armi con mosse loro (`M2M_Bow Pull Back`, `Pistol_Idle`, `Pistol_Shoot`),
     tasto Arma = cambia l'arma in mano, HUD e bottino secondo l'arma, bot che impugna l'arma per tirare e poi riprende
     quella da mischia. Bacchetta, balestra e arco sbloccati dall'inizio (scelta di Claude, che Vincenzo può cambiare).
-52. [ ] Scritte dei nemici corte (issue #25 punto 4): una riga breve (nome della nemesi, frase corta, cosa ha imparato in
+52. [x] Scritte dei nemici corte (issue #25 punto 4): una riga breve (nome della nemesi, frase corta, cosa ha imparato in
     poche parole) quando vinci o perdi; i dettagli nel diario, nel bestiario e nel riepilogo del sogno; niente si toglie
     ai nemici; più testo per storia e narrativa (dialoghi, incisioni, introduzione, diario).
+    Fatta nella 0.1.111: `Memoria.incontro` = una riga (nome, frase di al massimo 50 lettere, `imparato_breve`), "cade.
+    Tornerà." e "Vendetta: tornerà come..." brevi, `dettagli_nemesi` nel bestiario, nel diario (`_al_diario`) e nel
+    riepilogo del sogno; bottino dei boss su una riga; 12 sussurri del Dormiente a ogni sogno nuovo (`dati/testi.json`).
 53. [ ] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
     materiale, effetto, shader, sfondo, menu e HUD ricontrollato e, se serve, rifatto per Forward+; foto di tutte le zone
     e partita completa del bot dopo il passaggio. I numeri del Pixel restano nei rapporti ma non frenano niente.

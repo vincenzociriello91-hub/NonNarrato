@@ -356,7 +356,7 @@ func _ready() -> void:
 	_debug.add_theme_stylebox_override("normal", sfondo)
 	_radice.add_child(_debug)
 
-	_messaggio = _etichetta(26, TESTO)
+	_messaggio = _etichetta(GRANDEZZA_MESSAGGIO, TESTO)
 	_messaggio.add_theme_constant_override("outline_size", 7)
 	# Riga 48a (Vincenzo: niente sfondo nero sotto le scritte): al posto della fascia scura, contorno più spesso e ombra
 	# morbida, così si legge anche sopra i mattoni chiari e i lampadari.
@@ -887,11 +887,22 @@ func _disegna_barra_boss() -> void:
 				Color(TESTO, 0.7))
 
 
+const GRANDEZZA_MESSAGGIO := 26
+const GRANDEZZA_MESSAGGIO_MINIMA := 20
+
+
 func messaggio(testo: String, durata: float, storia: bool = false) -> void:
 	if storia and not Impostazioni.leggi("gioco/messaggi"):
 		return  # frasi delle nemesi spente; restano i messaggi che servono per giocare
 	_messaggio.text = testo
 	_scosta_messaggio()
+	# Riga 52: le frasi delle nemesi stanno su una riga: se serve il carattere si stringe un poco (fino a 20 su 26).
+	var grandezza := GRANDEZZA_MESSAGGIO
+	if storia:
+		var font := _messaggio.get_theme_font("font")
+		while grandezza > GRANDEZZA_MESSAGGIO_MINIMA and font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, grandezza).x > _messaggio.size.x - 12.0:
+			grandezza -= 1
+	_messaggio.add_theme_font_size_override("font_size", grandezza)
 	_messaggio.size.y = 0.0   # la fascia si adatta alle righe del messaggio nuovo
 	if _avviso_messaggio != null and _avviso_messaggio.is_valid():
 		_avviso_messaggio.kill()

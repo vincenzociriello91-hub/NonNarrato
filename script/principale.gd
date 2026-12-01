@@ -236,6 +236,9 @@ func _entra(riprendi: bool) -> void:
 		else:
 			sogno = 1
 		_nuova_stanza()
+		var sussurri: Array = Dialogo.testi().get("sussurri", [])
+		if not sussurri.is_empty() and not prima_volta:
+			frase = String(sussurri[sogno % sussurri.size()])   # riga 52: più storia, una frase diversa a ogni sogno
 	if prima_volta:
 		await dialogo.introduzione()
 	Rapporto.evento("partita", {"riprende": riprendi, "sogno": sogno, "ondata": stanza.ondata})

@@ -103,7 +103,7 @@ func _vai() -> void:
 				g.call("emit_signal", "armi_cambiate")
 			"messaggi":
 				await _vai_a(Vector2(250, 480))
-				hud.call("messaggio", "Il Boia Sfregiato ti riconosce: \"Ricordo la tua lama. Stavolta non ti volterò le spalle.\"", 5.0)
+				hud.call("messaggio", "Silenzio d'Altri Tempi: «Ho imparato ad atterrarti addosso.» — ha la pelle più dura", 5.0, true)   # il caso più lungo
 				hud.call("didascalia", "Passi alle tue spalle")
 				hud.call("didascalia", "Dardo in arrivo")
 				hud.call("didascalia_oggetto", "Forziere: pozione di salute media, dardi ×4, frecce ×3")
