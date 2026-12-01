@@ -601,20 +601,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     con le due manopole globali degli shader (`forza_additiva` per nebbia e foschie, `forza_luminosa` per fiamme e raggi)
     la nebbia torna giusta, ma le pozze calde delle torce sul muro spariscono e il muro diventa grigio: va ridisegnata la
     luce 2D (texture delle luci, colori, penombra) con foto e revisione dedicate. Elenco in `docs/forward_plus.md`.
-    Fatta (01/12/2026): con Forward+ e il profilo nuovo `hdr` (bassa e media no, alta e ultra sì, il caldo lo spegne,
-    `grafica/hdr` nel menu Grafica) il mondo si disegna con `use_hdr_2d` e il bagliore lo fa il motore
-    (`Principale._applica_hdr`: mondo 3D vuoto con una Camera3D, Environment con sfondo "canvas" e glow; senza camera il
-    glow del 2D non c'è). Con Compatibility, Mobile o hdr spento tutto resta com'era (bagliore a mano). Ridisegnata la
-    luce 2D invece delle manopole globali: sonde sul motore (le luci non si convertono e la loro texture sta in un
-    atlante a 8 bit) → ogni luce prende sfumatura e colore per l'HDR (`Effetti.texture_luce_hdr`, `colore_luce_hdr`,
-    calcolati da penombra ed energia), il muro toglie rilievo e ombra in valori di schermo, vista e palette tornano allo
-    schermo con la curva 2,2 (con la sRGB a tratti muro × penombra usciva fino al 60% più scuro), nebbia, foschie,
-    alone, scintille, raggi e magie sommano come prima leggendo lo schermo (`shader/somma_hdr.gdshaderinc`, copie dello
-    schermo prima e dopo le fiamme e prima dell'acqua), veli, sagome e ombre con l'alfa corretta
-    (`shader/alfa_hdr.gdshaderinc`), acqua coi conti in valori di schermo. Foto di tutte le zone a 1496x672 con hdr
-    spento e acceso nello stesso istante: luminosità media per zona da -0,6% a +9,9% (media +2,7%), pozze delle torce
-    uguali, fiamme e magie oltre il bianco col glow. Prova `_prova_hdr`. Resta (minore): il rilievo degli oggetti
-    davanti con la luce di serie esce appena più chiaro di sbieco; le fiammelle piccole (candele) un po' meno brillanti.
+    Fatta (01/12/2026), con un'altra strada dopo la revisione esterna: il primo tentativo (tutto il mondo in `use_hdr_2d`,
+    luci, nebbie, veli e acqua ricalibrati) veniva peggiore in 17 zone su 18 (neri alzati, fiamme meno calde, luci dei
+    pilastri e tavoletta spente, aloni a disco). Ora il mondo si disegna come sempre e l'HDR è un passaggio dopo
+    (`Principale._applica_hdr`, `shader/luce_hdr.gdshader`): solo i pixel quasi bianchi (fuochi, magie, scintille) vanno
+    oltre il bianco e il motore ci fa il glow (mondo 3D vuoto con una Camera3D, sfondo "canvas"); la vista torna allo
+    schermo con la codifica sRGB esatta. Profilo `hdr` (alta e ultra, il caldo lo spegne), `grafica/hdr` nel menu
+    Grafica; il bagliore a mano resta (l'alone arancio di sempre), il glow si aggiunge sopra. Foto di tutte le zone nello
+    stesso fotogramma: differenza sotto il bianco 0,19-0,47/255, pixel cambiati 0-3,7% (gli aloni dei fuochi), saturazione
+    e neri uguali entro 0,4/255. Prova `_prova_hdr` (con lo schermo vero confronta i pixel con un conto suo).
 57. [x] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
     secondo, tempi di gioco invariati (`SpriteAnimato.densita`); memoria e peso dei fogli misurati (anche ×2).
     Fatta nella 0.1.118: `fps_minimo` 30 per tutti i nemici, i boss, le creature e il corvo in `strumenti/render_sprite.json`

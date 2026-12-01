@@ -1746,12 +1746,7 @@ func _prova_atmosfera() -> void:
 	Impostazioni.scegli_qualita("alta")
 	await _fotogrammi(6)
 	var vista := _principale.get("_vista") as TextureRect
-	# Riga 56c: col mondo in HDR il bagliore lo fa il motore (glow), quello a mano resta fermo.
-	var mondo_hdr: SubViewport = _principale.mondo
-	var bagliore_ok: bool = (mondo_hdr.world_3d != null and mondo_hdr.world_3d.environment != null and mondo_hdr.world_3d.environment.glow_enabled
-			and _principale.bagliore.render_target_update_mode == SubViewport.UPDATE_DISABLED) if _principale.hdr_attivo \
-			else _principale.bagliore.render_target_update_mode == SubViewport.UPDATE_ALWAYS
-	var accesi: bool = bagliore_ok and vista.material != null \
+	var accesi: bool = _principale.bagliore.render_target_update_mode == SubViewport.UPDATE_ALWAYS and vista.material != null \
 			and bool((vista.material as ShaderMaterial).get_shader_parameter("toni")) and stanza.raggi.size() >= 6 \
 			and stanza.raggi.all(func(r: Node2D) -> bool: return r.visible)
 	_verifica("atmosfera: con la qualità alta bagliore, colori del film e raggi", accesi,
@@ -5880,8 +5875,9 @@ func _prova_fluidita(g: Giocatore) -> void:
 			and diverse.is_empty(), str(diverse))
 
 
-func _prova_hdr(_g_: Giocatore) -> void:
-	# Riga 56c: col Forward+ e il profilo "hdr" il mondo si disegna in HDR col bagliore del motore; altrimenti come prima.
+func _prova_hdr(g: Giocatore) -> void:
+	# Riga 56c: con Forward+ e il profilo "hdr" l'immagine del mondo passa da un viewport HDR (Principale.luce): sotto il
+	# bianco identica, sopra (fuochi, magie) oltre il bianco col glow del motore. Altrimenti come prima.
 	var profili_ok := not bool(Dispositivo.PROFILI["bassa"]["hdr"]) and not bool(Dispositivo.PROFILI["media"]["hdr"]) \
 			and bool(Dispositivo.PROFILI["alta"]["hdr"]) and bool(Dispositivo.PROFILI["ultra"]["hdr"])
 	_verifica("hdr: spento in bassa e media, acceso in alta e ultra", profili_ok)
@@ -5899,53 +5895,69 @@ func _prova_hdr(_g_: Giocatore) -> void:
 	_verifica("hdr: il caldo lo spegne", not col_caldo)
 	var possibile := RenderingServer.get_current_rendering_method() == "forward_plus"
 	var mondo: SubViewport = _principale.mondo
-	var luci := get_tree().get_nodes_in_group(Effetti.GRUPPO_LUCI)
-	var nebbia := Effetti.shader_mondo("nebbia")
-	var nebbia_menu := load("res://shader/nebbia.gdshader") as Shader
-	# Acceso a mano.
 	Impostazioni.scrivi("grafica/hdr", 1)
 	await _fotogrammi(3)
-	var amb: Environment = mondo.world_3d.environment if mondo.world_3d != null else null
-	var acceso_ok: bool = mondo.use_hdr_2d == possibile and mondo.disable_3d == (not possibile) and Effetti.hdr == possibile \
-			and bool(_principale._materiale_vista.get_shader_parameter("hdr")) == possibile \
-			and (not possibile or (_principale._vista.material != null and amb != null and amb.glow_enabled
-				and amb.background_mode == Environment.BG_CANVAS and amb.background_canvas_max_layer >= 0 and amb.background_canvas_max_layer < 100))
-	_verifica("hdr: acceso a mano = mondo HDR, glow del motore e vista che torna allo schermo (solo con Forward+)", acceso_ok,
-			"Forward+ %s, hdr %s, 3D spento %s" % [possibile, mondo.use_hdr_2d, mondo.disable_3d])
-	var luce_hdr := luci.size() > 0
-	for l: PointLight2D in luci:
-		luce_hdr = luce_hdr and (l.texture != Effetti.texture_luce()) == possibile
-	_verifica("hdr: luci con la loro sfumatura per l'HDR (atlante delle luci a 8 bit: texture fra 0 e 1, il resto nel colore)",
-			luce_hdr, "%d luci" % luci.size())
-	var lum := (Effetti.materiale_luminoso().shader as Shader).code
-	_verifica("hdr: luminoso, nebbia e foschia sommano come prima (leggono lo schermo) solo in HDR; la nebbia dei menu no",
-			lum.contains("somma_come_prima") == possibile and nebbia.code.contains("somma_come_prima") == possibile
-			and Effetti.shader_mondo("foschia").code.contains("somma_come_prima") == possibile
-			and not nebbia_menu.code.contains("hint_screen_texture"))
-	# Conto indipendente (decodifica sRGB vera di Color, non la curva 2,2 del codice): una luce bianca di energia 1 al
-	# centro su un muro grigio 0,4 nella penombra deve dare a schermo circa quello che dava senza HDR: 0,4 × (0,27 + 1).
-	var base := Color(0.4, 0.4, 0.4).srgb_to_linear().r
-	var pen := Effetti.PENOMBRA.srgb_to_linear().r
-	var x := Effetti.colore_luce_hdr(Color.WHITE, 1.0).r * 1.0
-	var a_schermo := pow(base * (pen + x), 1.0 / 2.2)
-	var atteso := 0.4 * (0.27 + 1.0)
-	_verifica("hdr: una luce bianca piena sul muro a schermo come prima (entro il 6%)", absf(a_schermo - atteso) / atteso < 0.06,
-			"%.3f invece di %.3f" % [a_schermo, atteso])
-	# Spento a mano: tutto come prima.
+	var luce: SubViewport = _principale.luce_hdr
+	var amb: Environment = luce.world_3d.environment if luce != null and luce.world_3d != null else null
+	var acceso_ok: bool = _principale.hdr_attivo == possibile and not mondo.use_hdr_2d \
+			and (not possibile or (luce.use_hdr_2d and luce.render_target_update_mode == SubViewport.UPDATE_ALWAYS
+				and luce.size == mondo.size and amb != null and amb.glow_enabled and amb.glow_hdr_threshold >= 1.0
+				and amb.background_mode == Environment.BG_CANVAS and luce.find_children("*", "Camera3D", true, false).size() == 1
+				and bool(_principale._materiale_vista.get_shader_parameter("hdr"))
+				and _principale._materiale_vista.get_shader_parameter("sorgente") == luce.get_texture()))
+	_verifica("hdr: acceso = passaggio HDR dopo il mondo (il mondo resta com'è), glow del motore solo sopra il bianco",
+			acceso_ok, "Forward+ %s" % possibile)
+	# Con lo schermo vero, nello stesso fotogramma (niente differenze di animazione): l'immagine del mondo (com'era prima)
+	# contro quella del passaggio HDR riportata allo schermo con Color.linear_to_srgb (non con lo shader della vista).
+	# Sotto il bianco deve restare uguale; vicino ai fuochi il glow aggiunge, e qualche pixel deve superare il bianco.
+	if possibile and DisplayServer.get_name() != "headless":
+		g.global_position = Vector2(1600, Stanza.PAVIMENTO - 1.0)   # galleria, fra le torce
+		await _fotogrammi(40)
+		await RenderingServer.frame_post_draw
+		var a := mondo.get_texture().get_image()
+		var b := luce.get_texture().get_image()
+		var n := 0
+		var diversi := 0
+		var differenza := 0.0
+		var sat_a := 0.0
+		var sat_b := 0.0
+		var neri := 0.0
+		var nn := 0
+		var oltre := 0
+		for y in range(0, mini(a.get_height(), b.get_height()), 2):
+			for x in range(0, mini(a.get_width(), b.get_width()), 2):
+				var ca := a.get_pixel(x, y)
+				var lb := b.get_pixel(x, y)
+				if maxf(lb.r, maxf(lb.g, lb.b)) > 1.0:
+					oltre += 1
+				if maxf(ca.r, maxf(ca.g, ca.b)) > 0.84:
+					continue
+				var cb := Color(lb.r, lb.g, lb.b).linear_to_srgb()
+				var d := maxf(absf(ca.r - cb.r), maxf(absf(ca.g - cb.g), absf(ca.b - cb.b))) * 255.0
+				n += 1
+				differenza += d
+				if d > 2.0:
+					diversi += 1
+				sat_a += ca.s
+				sat_b += cb.s
+				if ca.get_luminance() < 0.08:
+					nn += 1
+					neri += (cb.get_luminance() - ca.get_luminance()) * 255.0
+		var media := differenza / maxf(n, 1)
+		var parte := float(diversi) / maxf(n, 1)
+		var sat := absf(sat_b - sat_a) / maxf(n, 1) * 255.0
+		var neri_medi := absf(neri) / maxf(nn, 1)
+		_verifica("hdr: con lo schermo vero, sotto il bianco l'immagine è quella di prima (glow solo attorno ai fuochi)",
+				n > 5000 and media < 1.0 and parte < 0.06 and sat < 2.0 and neri_medi < 2.0,
+				"differenza media %.2f/255, pixel cambiati %.1f%%, saturazione %.2f/255, neri %.2f/255" % [media, parte * 100.0, sat, neri_medi])
+		_verifica("hdr: con le torce in vista qualche pixel va oltre il bianco (è lì che nasce il glow)", oltre > 0, "%d pixel" % oltre)
 	Impostazioni.scrivi("grafica/hdr", 0)
 	await _fotogrammi(3)
-	var luci_ldr := true
-	for l: PointLight2D in luci:
-		if is_instance_valid(l):
-			luci_ldr = luci_ldr and l.texture == Effetti.texture_luce() and l.color == (l.get_meta("colore_luce") as Color)
-	var copie_spente := true
-	for b: CanvasItem in get_tree().get_nodes_in_group(Effetti.GRUPPO_COPIE):
-		copie_spente = copie_spente and not b.visible
-	var spento_ok: bool = not mondo.use_hdr_2d and mondo.disable_3d and not Effetti.hdr and luci_ldr and copie_spente \
+	var spento_ok: bool = not _principale.hdr_attivo and not mondo.use_hdr_2d \
+			and (luce == null or luce.render_target_update_mode == SubViewport.UPDATE_DISABLED) \
 			and not bool(_principale._materiale_vista.get_shader_parameter("hdr")) \
-			and not (Effetti.materiale_luminoso().shader as Shader).code.contains("hint_screen_texture") \
-			and not nebbia.code.contains("hint_screen_texture") and (mondo.world_3d == null or mondo.world_3d.environment == null)
-	_verifica("hdr: spento = mondo, luci, shader e vista esattamente come prima (bagliore a mano)", spento_ok)
+			and _principale._materiale_vista.get_shader_parameter("sorgente") == mondo.get_texture()
+	_verifica("hdr: spento = vista sul mondo come prima, passaggio HDR fermo (non costa)", spento_ok)
 	Impostazioni.scrivi("grafica/hdr", -1)
 	Impostazioni.scegli_qualita(livello_prima)
 	await _fotogrammi(3)
