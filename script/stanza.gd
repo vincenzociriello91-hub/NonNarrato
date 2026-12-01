@@ -139,6 +139,7 @@ const MISURE_VERE := {
 	"torcia": [0.4, 0.8], "candele": [0.5, 1.0], "statua": [2.0, 3.5], "piedistallo": [0.3, 0.8], "sarcofago": [0.8, 1.5], "leva": [0.8, 1.8],
 	"tavoletta": [0.8, 1.5], "libri": [0.2, 0.6], "pozione_salute": [0.25, 0.5], "pilastro": [3.5, 4.5],
 	"grata_bassa": [2.2, 3.0], "stendardo": [1.8, 2.6], "ossa": [0.2, 0.6], "rocce": [0.4, 1.0],
+	"munizioni_frecce": [0.5, 0.9], "munizioni_dardi": [0.3, 0.55],   # riga 50: faretra e fascio di dardi a misura vera
 }
 const GRUPPO_SAGOME := "sagome_primo_piano"
 const ALFA_SAGOME := 0.94

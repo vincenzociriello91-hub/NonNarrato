@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Frecce e dardi a misura vera
+
+- **Frecce, dardi e asce della misura giusta**: la freccia è lunga circa 75 cm e il dardo 40 cm, sottili (prima sembravano
+  missili). Anche le balestre nei muri e il Balestriere tirano dardi veri, l'ascia da lancio è più piccola, la piuma
+  dell'arpia è una piuma.
+- **Munizioni a terra**: la faretra e il fascio di dardi hanno la loro grandezza vera.
+- I colpi colpiscono come prima: cambia solo quello che si vede.
+
 ## 0.1 — Armi dalla parte giusta
 
 - **Armi impugnate bene**: camminando, correndo, nuotando, saltando, rotolando o da fermi la lama punta sempre in avanti.

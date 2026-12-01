@@ -1793,3 +1793,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   tiro con lo scudo `KK_Spellcast_Shoot` (con OverhandThrow e KK_Throw lo scudo andava dietro la schiena), Balestriere che
   cammina `M2M_Pistol Walk`, Boia colpito `Hit_Chest` come gli altri (Hit_Knockback era una caduta intera). Tempi uguali.
 - `foglio_armi.gd`: `--voci=arma:spada_viandante,mano_sinistra:scudo_tondo` (posto:oggetto separati da virgole).
+
+## Tiri a misura vera (0.1.110, riga 50, issue #25)
+
+- Fogli `freccia` (asta 0,62, punta 0,12: 72 cm) e `dardo` (asta 0,29, punta 0,08: 44 cm) fatti di forme in
+  `strumenti/render_sprite.json`; `Proiettile._aspetto_freccia` (balestre murate e Balestriere) usa `dardo` senza
+  rimpicciolire (il mirato solo più spesso). `ascia_lancio` scala 0,29, piuma dell'arpia ×0,55 (il colpo resta 12×4),
+  faretra 0,48, `munizioni_dardi` = tre dardi legati. `MISURE_VERE` ha faretra e fascio.
+- Prova `_prova_misure_proiettili` con `_misura_tiro` (sprite e poligoni figli diretti, in metri): una cosa nuova che si
+  tira = una riga nei casi, con lunghezza minima e massima e spessore massimo.
