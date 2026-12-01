@@ -102,6 +102,21 @@ static func costruisci(genitore: Node, e: Rect2, nebbia: Color, strati: Array = 
 			strato.add_child(s)
 			x += float(d["passo"]) * (0.8 + 0.4 * float((k * 7) % 5) / 4.0)
 			k += 1
+		# Riga 58 (vita lontana): negli strati di mezzo un corvo attraversa la tessera ogni tanto, sbiadito come lo strato.
+		if i == 1 or i == 2:
+			var corvo := SpriteAnimato.new()
+			corvo.carica("corvo")
+			corvo.material = materiale
+			corvo.light_mask = 0
+			corvo.scale = corvo.scala_base * (0.8 if i == 1 else 1.0)
+			corvo.position = Vector2(-30.0, giro.y * (0.35 + 0.15 * float(i)))
+			strato.add_child(corvo)
+			corvo.riproduci("vola")
+			corvo.add_to_group("vita_lontana")
+			var volo := corvo.create_tween().set_loops()
+			volo.tween_property(corvo, "position:x", giro.x + 30.0, 16.0 + 6.0 * float(i))
+			volo.tween_property(corvo, "position:x", -30.0, 0.0)
+			volo.tween_interval(4.0 + 3.0 * float(i))
 		# Raggi di luce fredda che passano fra uno strato e l'altro (uno per tessera, negli strati pari): additivi, tenui.
 		if i % 2 == 0:
 			var raggio := Polygon2D.new()

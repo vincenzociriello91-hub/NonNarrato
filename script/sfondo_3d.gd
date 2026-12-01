@@ -22,6 +22,7 @@ var telecamera: Camera3D
 var ambiente: Environment
 var _quadro: TextureRect
 var _piani: Array[float] = []          # quote dei pavimenti delle sale (metri, y verso l'alto)
+var _lanterne: Array = []              # riga 58: [luce, fiamma, velocità, da, a] figure con la lanterna che camminano lontano
 
 
 static func disponibile() -> bool:
@@ -82,7 +83,15 @@ func segui(centro_px: Vector2, schermo: Vector2) -> void:
 		vista.size = dimensione
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# Riga 58 (vita lontana): qualcuno con una lanterna attraversa le gallerie, anche quando chi gioca non guarda.
+	for l: Array in _lanterne:
+		var luce := l[0] as OmniLight3D
+		luce.position.x += float(l[2]) * delta
+		if luce.position.x > float(l[4]) or luce.position.x < float(l[3]):
+			l[2] = -float(l[2])
+		luce.light_energy = 0.9 + 0.15 * sin(Time.get_ticks_msec() * 0.006 + luce.position.y)
+		(l[1] as Node3D).position = luce.position + Vector3(0.0, sin(Time.get_ticks_msec() * 0.008) * 0.05, 0.0)
 	var v := get_viewport()
 	if v == null:
 		return
@@ -213,6 +222,26 @@ func _sala(da: float, a: float, y: float) -> void:
 		fiamma.position = luce.position
 		vista.add_child(fiamma)
 		xl += LUCE_OGNI
+	# Due lanterne che camminano per galleria, a velocità di passo (1-1,5 m/s), in fondo fra le colonne.
+	for k in 2:
+		var lanterna := OmniLight3D.new()
+		lanterna.light_color = Color(1.0, 0.75, 0.45)
+		lanterna.light_energy = 1.0
+		lanterna.omni_range = 4.0
+		lanterna.light_volumetric_fog_energy = 1.4
+		lanterna.position = Vector3(lerpf(da, a, 0.3 + 0.4 * float(k)), y + 1.4, -20.0 - 3.0 * float(k))
+		vista.add_child(lanterna)
+		var luccichio := MeshInstance3D.new()
+		var palla := SphereMesh.new()
+		palla.radius = 0.1
+		palla.height = 0.2
+		var m2 := StandardMaterial3D.new()
+		m2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m2.albedo_color = Color(1.0, 0.75, 0.45) * 3.0
+		palla.material = m2
+		luccichio.mesh = palla
+		vista.add_child(luccichio)
+		_lanterne.append([lanterna, luccichio, (1.0 + 0.5 * float(k)) * (1.0 if k == 0 else -1.0), da, a])
 
 
 func _ripeti(nodo: MeshInstance3D, quante: Vector3) -> void:

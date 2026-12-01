@@ -73,6 +73,51 @@ static func texture_luce() -> Texture2D:
 	return _luce
 
 
+static var _vento: Shader
+
+
+static func materiale_vento(cima: float, alto: float, fase: float, forza: float = 1.0) -> ShaderMaterial:
+	# Riga 58: drappi, edera, gabbie e lampadari mossi dall'aria. La cima resta ferma, il fondo oscilla piano (due onde
+	# lente sommate, mai uguali fra un oggetto e l'altro). Le luci e le normali del foglio restano come prima.
+	if _vento == null:
+		_vento = Shader.new()
+		_vento.code = """shader_type canvas_item;
+uniform float cima = 0.0;
+uniform float alto = 32.0;
+uniform float fase = 0.0;
+uniform float forza = 1.0;
+void vertex() {
+	float giu = clamp((VERTEX.y - cima) / max(alto, 1.0), 0.0, 1.0);
+	float onda = sin(TIME * 1.1 + fase) * 0.7 + sin(TIME * 2.3 + fase * 1.7) * 0.3;
+	VERTEX.x += onda * forza * 2.2 * giu * giu;
+}"""
+	var m := ShaderMaterial.new()
+	m.shader = _vento
+	m.set_shader_parameter("cima", cima)
+	m.set_shader_parameter("alto", alto)
+	m.set_shader_parameter("fase", fase)
+	m.set_shader_parameter("forza", forza)
+	return m
+
+
+static func su_scheda_video(cpu: CPUParticles2D) -> GPUParticles2D:
+	# Riga 58 (issue #27): le particelle d'ambiente che restano sempre accese le muove la scheda video. Si configurano come
+	# prima su un CPUParticles2D (più comodo) e il motore le traduce (convert_from_particles: quantità, vita, direzione,
+	# colori, scale, texture); qui si portano anche posto, nome, materiale e strati di luce. Le esplosioni brevi restano
+	# sul processore (poche particelle per pochi istanti).
+	var g := GPUParticles2D.new()
+	g.convert_from_particles(cpu)
+	if not String(cpu.name).is_empty():
+		g.name = cpu.name
+	g.position = cpu.position
+	g.z_index = cpu.z_index
+	g.material = cpu.material
+	g.light_mask = cpu.light_mask
+	g.emitting = cpu.emitting
+	cpu.free()
+	return g
+
+
 static func materiale_luminoso() -> CanvasItemMaterial:
 	# Per ciò che brilla al buio (fiamme, scintille, magie): non risente dell'oscurità.
 	if _luminoso == null:

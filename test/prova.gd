@@ -252,6 +252,7 @@ func _esegui() -> void:
 		await _prova_forward_plus(_g())
 		await _prova_profondita(_g())
 		await _prova_sfondo_3d(_g())
+		await _prova_mondo_vivo(_g())
 		await _prova_luce_acqua(_g())
 		await _prova_fluidita(_g())
 		await _prova_eventi(_g())
@@ -2251,6 +2252,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_forward_plus(g)
 	await _prova_profondita(g)
 	await _prova_sfondo_3d(g)
+	await _prova_mondo_vivo(g)
 	await _prova_luce_acqua(g)
 	await _prova_fluidita(g)
 	await _prova_eventi(g)
@@ -5195,7 +5197,7 @@ func _prova_atmosfera_zone(g: Giocatore) -> void:
 	_verifica("atmosfera: la nebbia prende la tinta della zona (cripta blu, galleria brace)",
 			cripta == "cripta" and galleria == "galleria" and colore.r > colore.b,
 			"%s -> %s, colore %s" % [cripta, galleria, colore])
-	var cenere := st.get_node_or_null("Cenere") as CPUParticles2D
+	var cenere := st.get_node_or_null("Cenere") as GPUParticles2D   # riga 58: sulla scheda video
 	_verifica("atmosfera: cade la cenere", cenere != null and cenere.amount > 0 and cenere.emitting, str(cenere != null))
 	var corvi := get_tree().get_nodes_in_group("corvi")
 	var c := Corvo.new()
@@ -5833,6 +5835,44 @@ func _prova_sfondo_3d(_g_: Giocatore) -> void:
 	_verifica("sfondo 3D: nebbia volumetrica, SSAO e bagliore (Forward+), illuminazione globale solo se chiesta",
 			s.ambiente.volumetric_fog_enabled and s.ambiente.ssao_enabled and s.ambiente.glow_enabled and not s.ambiente.sdfgi_enabled, "")
 	s.queue_free()
+
+
+func _prova_mondo_vivo(g: Giocatore) -> void:
+	# Riga 58 (issue #25 punto 10): niente di fermo nel mondo. Drappi, edera, gabbie e lampadari si muovono col vento;
+	# topi che zampettano e scappano da chi gioca; gocce dai soffitti; vita lontana negli sfondi; particelle d'ambiente
+	# sulla scheda video.
+	var st: Stanza = _principale.stanza
+	var mossi := get_tree().get_nodes_in_group("mossi_dal_vento")
+	var col_vento := mossi.filter(func(n: Node) -> bool: return (n as CanvasItem).material is ShaderMaterial \
+			and ((n as CanvasItem).material as ShaderMaterial).shader.code.contains("VERTEX.x +="))
+	_verifica("mondo vivo: drappi, edera, gabbie e lampadari mossi dal vento", mossi.size() >= 6 and col_vento.size() == mossi.size(),
+			"%d mossi" % mossi.size())
+	var topi := get_tree().get_nodes_in_group("topi")
+	var topo: Topo = null
+	for t: Node in topi:
+		if st.is_ancestor_of(t):
+			topo = t
+			break
+	var scappa := false
+	if topo != null:
+		var x0 := topo.position.x
+		await _fotogrammi(60)
+		var si_muove: bool = absf(topo.position.x - x0) > 0.5 or float(topo.get("_pausa")) > 0.0
+		g.global_position = topo.global_position + Vector2(-40.0, 0.0)
+		await _fotogrammi(10)
+		scappa = topo.in_fuga and si_muove
+	_verifica("mondo vivo: ci sono topi e scappano quando arrivi", topi.size() >= 2 and scappa, "%d topi" % topi.size())
+	var gocce := get_tree().get_nodes_in_group("gocce")
+	_verifica("mondo vivo: gocce che cadono dai soffitti (scheda video)", gocce.size() >= 3
+			and gocce.all(func(n: Node) -> bool: return n is GPUParticles2D and (n as GPUParticles2D).emitting), "%d" % gocce.size())
+	var lontana := get_tree().get_nodes_in_group("vita_lontana").size()
+	var lanterne := 0
+	if is_instance_valid(st.sfondo_3d):
+		lanterne = (st.sfondo_3d.get("_lanterne") as Array).size()
+	_verifica("mondo vivo: vita lontana negli sfondi (corvi negli strati 2D o lanterne nella sala 3D)", lontana >= 2 or lanterne >= 2,
+			"%d corvi, %d lanterne" % [lontana, lanterne])
+	var cenere := st.get_node_or_null("Cenere")
+	_verifica("mondo vivo: cenere e pulviscolo sulla scheda video", cenere is GPUParticles2D and st.get("_pulviscolo") is GPUParticles2D, "")
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:
