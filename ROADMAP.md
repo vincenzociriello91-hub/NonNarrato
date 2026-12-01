@@ -504,6 +504,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     scura con occhi e 11 tentacoli lunghi, `OcchiNelBuio` (si aprono lontano dalle torce, si chiudono se ti avvicini,
     sussurro), tentacoli scuri in primo piano (`Stanza._tentacolo_sagoma`). Riferimenti studiati (solo ispirazione):
     menu di Blasphemous, Hollow Knight e Darkest Dungeon (voci di testo, titoli incisi, un solo accento).
+    Revisione da critico (due Opus, poi un Sonnet): 25 gravi e 28 minori; corretti i gravi di questa versione (lampo
+    chiaro al posto della trasparenza di chi è protetto, avvio con palpebre, tentacoli arricciati e occhietti, medusa
+    senza "faccina" e con l'orlo sfrangiato, mappa dei sogni scura con la linea che segue la scelta, menu che sta nello
+    schermo del Pixel, lettere non più staccate, lapidi e schegge di sigillo incise, occhio della Soglia con la pupilla,
+    pioggia del meteo solo sopra terra, consigli in basso con testi veri, tentacoli in primo piano più bassi). Restano,
+    da rifare con le stanze del Mondo 1 (13.2): simboli della porta segreta a forme lisce, ombra della statua troppo
+    lunga, corvi pallidi, stemma dello stendardo, scala senza pioli, coppe dei bracieri lilla e bianche, corpi stesi
+    col contorno chiaro, NPC inginocchiata troppo scura, vuoto nell'HUD fra la vita e le risorse, voci del bot nel
+    titolo, il pesce abissale resta uno squalo con un grappolo d'occhi (scelta di Claude, che Vincenzo può cambiare).
 49. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
