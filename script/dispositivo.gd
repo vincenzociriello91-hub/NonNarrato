@@ -384,7 +384,7 @@ func applica() -> void:
 	profilo["palette"] = Impostazioni.leggi("grafica/palette")
 	RenderingServer.canvas_set_shadow_texture_size(int(profilo["atlante_ombre"]))
 	var limite: int = Impostazioni.leggi("grafica/limite_fps")
-	fps_obiettivo = limite if limite > 0 else 60
+	fps_obiettivo = limite if limite > 0 else fps_consigliati()
 	if limite <= 0 and riduzione_energia > 0:
 		fps_obiettivo = 30   # risparmio energetico: il telefono va trattato con riguardo
 	if riduzione_caldo >= 2:
@@ -420,6 +420,18 @@ func _applica_schermo() -> void:
 		plugin.call("chiediModo", modo, hz)
 		_modo_chiesto = modo
 		_evento("modo_schermo", {"modo": modo, "hz": hz})
+
+
+func fps_consigliati() -> int:
+	# Riga 61: in "ultra" tutto al massimo, anche la frequenza (la più alta che lo schermo regge, fino a 120); negli altri
+	# livelli 60. Il risparmio energetico e il caldo la abbassano comunque (vedi applica).
+	if livello != "ultra":
+		return 60
+	var migliore := 60
+	for f: int in fps_possibili():
+		if f <= 120:
+			migliore = maxi(migliore, f)
+	return migliore
 
 
 func fps_possibili() -> Array[int]:
