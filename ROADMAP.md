@@ -533,7 +533,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     frecce, ascia da lancio solo impugnando un'ascia; arco e balestra diventano armi da impugnare con le loro animazioni
     (e colpi da vicino se servono); "Tira" e "Arma" seguono l'arma in mano; HUD con le sole munizioni dell'arma impugnata;
     cambio d'arma dal menu e dal tasto; bottino delle munizioni secondo l'arma; bot e prove aggiornati.
-    Fatta nella 0.1.110: `Giocatore.arma_distanza` segue la famiglia dell'arma in mano (`Armi.TIRO_DI`; l'ascia da lancio
+    Fatta nella 0.1.111: `Giocatore.arma_distanza` segue la famiglia dell'arma in mano (`Armi.TIRO_DI`; l'ascia da lancio
     solo con l'ascia a una mano, con la bipenne servono le due mani: scelta di Claude), arco (modello CC0 del Medieval
     Weapon Pack, nella sinistra) e balestra come armi con mosse loro (`M2M_Bow Pull Back`, `Pistol_Idle`, `Pistol_Shoot`),
     tasto Arma = cambia l'arma in mano, HUD e bottino secondo l'arma, bot che impugna l'arma per tirare e poi riprende

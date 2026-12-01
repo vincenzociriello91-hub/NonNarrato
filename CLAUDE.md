@@ -1803,7 +1803,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Prova `_prova_misure_proiettili` con `_misura_tiro` (sprite e poligoni figli diretti, in metri): una cosa nuova che si
   tira = una riga nei casi, con lunghezza minima e massima e spessore massimo.
 
-## Tiri solo con l'arma giusta (0.1.110, riga 51, issue #25)
+## Tiri solo con l'arma giusta (0.1.111, riga 51, issue #25)
 
 - `Giocatore.arma_distanza` è una proprietà: legge `Armi.TIRO_DI[famiglia_arma()]` ("" = non si tira); impostarla (bot,
   prove) impugna `Armi.ARMA_PER_TIRO[tiro]`. I salvataggi non rimettono più il tiro: conta l'arma di `Equipaggiamento`.
