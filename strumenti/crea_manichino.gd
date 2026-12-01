@@ -740,6 +740,12 @@ func _avvia() -> void:
 				libreria.add_animation(clip, _adatta(a_kk, sk_kk, scheletro, dita))
 		elif lettore_ual.has_animation(clip):
 			libreria.add_animation(clip, _rinomina_tracce(lettore_ual.get_animation(clip)))
+	# Riga 49 (issue #25): le clip a mani vuote (camminata, corsa, nuoto, attese) girano il polso come se la mano fosse
+	# libera, e l'arma impugnata finiva all'indietro o in giù. Una correzione sola, per il personaggio e per tutti i nemici
+	# fatti col manichino: in quelle clip la lama resta rivolta in avanti (mai indietro, mai a picco verso terra).
+	for clip: String in libreria.get_animation_list():
+		if _clip_a_mani_vuote(clip):
+			_impugna(libreria.get_animation(clip), scheletro)
 	lettore.add_animation_library("", libreria)
 	if m2m != null:
 		m2m.free()
@@ -1094,6 +1100,89 @@ func _proprietario(nodo: Node, radice: Node) -> void:
 	for figlio in nodo.get_children():
 		figlio.owner = radice
 		_proprietario(figlio, radice)
+
+
+const CLIP_ARMATE := ["Sword", "Spell", "Pistol", "Shoot", "Throw", "Melee", "Punch", "Attack", "Hook", "Scratch", "Death",
+		"Lay", "Kneel", "Interact", "Push", "Climb", "Ledge"]
+const LAMA_AVANTI_MIN := 0.6    # quanto la lama deve puntare in avanti (+Z del modello) nelle clip a mani vuote
+const LAMA_GIU_MAX := 0.3       # quanto al massimo può scendere verso terra
+
+
+static func _clip_a_mani_vuote(clip: String) -> bool:
+	# Le composte e adattate (KK_) mirano già la lama a mano; le clip d'attacco e di lancio hanno il polso giusto.
+	if clip.begins_with(PREFISSO_KK):
+		return false
+	for parola: String in CLIP_ARMATE:
+		if clip.containsn(parola):
+			return false
+	return true
+
+
+static func verso_lama(sk: Skeleton3D, g_mano: Transform3D) -> Vector3:
+	# Verso della lama impugnata nella mano destra, nello spazio del modello (a riposo è LAMA_RIPOSO).
+	var mano := sk.find_bone("hand_r")
+	var locale := sk.get_bone_global_rest(mano).basis.orthonormalized().inverse() * LAMA_RIPOSO
+	return (g_mano.basis.orthonormalized() * locale).normalized()
+
+
+static func lama_ammessa(b: Vector3) -> Vector3:
+	# La direzione più vicina a b che punta abbastanza in avanti (non di lato, non indietro) e non troppo in giù: si
+	# avvicina b al davanti (+Z, appena alzato) solo quanto basta.
+	var avanti := Vector3(0, 0.2, 1).normalized()
+	var ok := func(v: Vector3) -> bool: return v.z >= LAMA_AVANTI_MIN and v.y >= -LAMA_GIU_MAX
+	if ok.call(b):
+		return b
+	var basso := 0.0
+	var alto := 1.0
+	for i in 20:
+		var m := (basso + alto) * 0.5
+		if ok.call(b.slerp(avanti, m)):
+			alto = m
+		else:
+			basso = m
+	return b.slerp(avanti, alto).normalized()
+
+
+const PASSI_IMPUGNA := 120.0   # campioni al secondo del polso corretto (a 30 nei colpi ricevuti la lama girava fra due chiavi)
+func _impugna(a: Animation, sk: Skeleton3D) -> void:
+	# Il polso si corregge PASSI_IMPUGNA volte al secondo (più gli istanti delle chiavi), non solo sulle chiavi della mano: fra due chiavi
+	# della mano le braccia si muovono lo stesso e la lama girava (Hit_Knockback); le clip senza traccia della mano la ricevono.
+	var prefisso := "Rig/Skeleton3D:"
+	var tr := a.find_track(NodePath(prefisso + "hand_r"), Animation.TYPE_ROTATION_3D)
+	var mano := sk.find_bone("hand_r")
+	var padre := sk.get_bone_parent(mano)
+	var ordine := _ordine(sk)
+	var tempi := {}
+	for i in int(ceil(a.length * PASSI_IMPUGNA)) + 1:
+		tempi[minf(i / PASSI_IMPUGNA, a.length)] = true
+	if tr >= 0:
+		for k in a.track_get_key_count(tr):
+			tempi[a.track_get_key_time(tr, k)] = true
+	var nuove: Array = []
+	var cambiata := false
+	var elenco: Array = tempi.keys()
+	elenco.sort()
+	for t: float in elenco:
+		var lp := _locali(a, sk, prefisso, t)
+		var g: Array = _globali(sk, lp[0], lp[1], ordine)
+		var g_mano: Transform3D = g[mano]
+		var b := verso_lama(sk, g_mano)
+		var d := lama_ammessa(b)
+		var base := g_mano.basis.orthonormalized()
+		if b.dot(d) <= 0.9999:
+			base = Basis(Quaternion(b, d)) * base
+			cambiata = true
+		var g_padre: Transform3D = g[padre]
+		nuove.append([t, (g_padre.basis.orthonormalized().inverse() * base).get_rotation_quaternion()])
+	if not cambiata:
+		return
+	if tr < 0:
+		tr = a.add_track(Animation.TYPE_ROTATION_3D)
+		a.track_set_path(tr, NodePath(prefisso + "hand_r"))
+	while a.track_get_key_count(tr) > 0:
+		a.track_remove_key(tr, 0)
+	for c: Array in nuove:
+		a.rotation_track_insert_key(tr, c[0], c[1])
 
 
 func _solo_ossa_note(a: Animation, scheletro: Skeleton3D) -> Animation:

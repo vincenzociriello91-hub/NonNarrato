@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Armi dalla parte giusta
+
+- **Armi impugnate bene**: camminando, correndo, nuotando, saltando, rotolando o da fermi la lama punta sempre in avanti.
+  Prima, in alcune animazioni, il polso girava e spada, ascia o bastone finivano rivolti all'indietro o verso terra. Vale
+  per il personaggio e per tutti i nemici armati (Sepolto, Eremita, Balestriere, Boia, ghoul, gigante, Penitenza, Custode).
+
 ## 0.1 — Un occhio nel buio
 
 - **Schermata d'avvio**: nel buio un grande occhio si apre piano, fra tentacoli che ondeggiano. Tocca (o premi un tasto)

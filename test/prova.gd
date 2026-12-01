@@ -3891,6 +3891,54 @@ const LUNGHEZZE_ARMI := {"spada": [0.7, 1.25], "stocco": [0.7, 1.3], "spada_bron
 		"bacchetta": [0.25, 0.7]}
 
 
+func _prova_lama_avanti(m: Node, sk: Skeleton3D) -> void:
+	# Riga 49 (issue #25): nelle clip a mani vuote (camminata, corsa, nuoto, attese) l'arma in mano punta in avanti, mai
+	# indietro né a picco verso terra. Si misura la spada vera (punta e manico del modello) sullo scheletro in posa, non il
+	# verso calcolato dal generatore: se una clip la rovescia, la prova fallisce.
+	var crea: GDScript = load("res://strumenti/crea_manichino.gd")
+	var spada := m.find_child("Cavaliere__1H_Sword", true, false) as MeshInstance3D
+	var lettore := m.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var mano := sk.find_bone("hand_r")
+	var rovesciate: Array = []
+	var clip_viste := 0
+	var punta: Vector3 = spada.get_meta("punta")
+	var asse := 0 if absf(punta.x) > 0.5 else (1 if absf(punta.y) > 0.5 else 2)
+	var aabb := spada.mesh.get_aabb()
+	var cima_l := aabb.get_center() + punta * aabb.size[asse] * 0.5
+	var fondo_l := aabb.get_center() - punta * aabb.size[asse] * 0.5
+	for clip: String in lettore.get_animation_list():
+		if not crea.call("_clip_a_mani_vuote", clip):
+			continue
+		clip_viste += 1
+		var a := lettore.get_animation(clip)
+		for passo in 8:
+			var t := a.length * passo / 8.0
+			sk.reset_bone_poses()
+			for tr in a.get_track_count():
+				if a.track_get_type(tr) != Animation.TYPE_ROTATION_3D:
+					continue
+				var osso := sk.find_bone(String(a.track_get_path(tr)).get_slice(":", 1))
+				if osso >= 0:
+					sk.set_bone_pose_rotation(osso, a.rotation_track_interpolate(tr, t))
+			var in_mano := _posa_globale(sk, mano) * spada.transform
+			var verso := (in_mano * cima_l - in_mano * fondo_l).normalized()
+			if verso.z < 0.5 or verso.y < -0.4:
+				rovesciate.append("%s@%.2f %s" % [clip, t, verso.snapped(Vector3.ONE * 0.01)])
+				break
+	sk.reset_bone_poses()
+	_verifica("armi: nelle clip a mani vuote la lama punta in avanti (mai indietro né a terra)", clip_viste >= 10 and rovesciate.is_empty(),
+			"%d clip, rovesciate %s" % [clip_viste, rovesciate.slice(0, 6)])
+
+
+static func _posa_globale(sk: Skeleton3D, osso: int) -> Transform3D:
+	# Posa di un osso calcolata a mano risalendo i genitori (fuori dall'albero lo scheletro non si aggiorna da solo).
+	var t := Transform3D.IDENTITY
+	while osso >= 0:
+		t = Transform3D(Basis(sk.get_bone_pose_rotation(osso)).scaled(sk.get_bone_pose_scale(osso)), sk.get_bone_pose_position(osso)) * t
+		osso = sk.get_bone_parent(osso)
+	return t
+
+
 func _prova_impugnature(sk: Skeleton3D) -> void:
 	# Issue #1 (Vincenzo, 0.1.40 sul Pixel): la spada era tenuta dalla punta. Ogni arma: manico in mano, punta verso
 	# fuori; la forma lo conferma (guardia delle lame vicino alla mano, testa di asce e bastoni dalla parte della punta).
@@ -4055,6 +4103,7 @@ func _prova_quaternius() -> void:
 	_verifica("ambienti e arredi nello stile nuovo", vecchi.is_empty() and arredi_mancanti.is_empty() and Stanza.ARREDI.size() >= 15,
 			"vecchi %s, arredi mancanti %s" % [vecchi, arredi_mancanti])
 	_prova_impugnature(sk)
+	_prova_lama_avanti(m, sk)
 	m.free()
 	# Nel gioco: un materiale per superficie, con rilievo (normali) e pieghe (occlusione) sulla giubba.
 	var fv := _g().sprite as FiguraViva
