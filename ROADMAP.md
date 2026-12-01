@@ -470,18 +470,27 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    `shader/vista.gdshader`: un ospite che se ne va, un gradino di crudeltà). Bot: un tiratore che lo ha appena colpito
    da un altro piano lo manda al riparo prima degli enigmi (la partita completa moriva 28-33 volte sotto le sfere del
    mago durante l'enigma dell'alcova).
-47. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
+47. [ ] Viaggio fra i mondi e rifugio come in This War of Mine (Vincenzo, 01/12/2026: "metti tutto"). Ibrido (scelta di
+    Claude, che Vincenzo può cambiare): la strada principale resta quella decisa (6 mondi in ordine, livelli e boss). A tappe:
+    47a ritorno volontario al rifugio da un altare del riposo (lo zaino arriva a casa), conto dei sogni come i giorni,
+    il rifugio vive mentre sei via (al ritorno può essere successo qualcosa: incubi in visita, materiali spariti, un
+    ospite ferito), una riparazione in più (porta sbarrata) e gli ospiti contenti lo proteggono; 47b mappa dei sogni al
+    portale (luoghi disegnati con cosa si trova, pericolo e lunghezza), spedizioni brevi (luoghi di una o due stanze per
+    raccogliere, salvare leggende, trovare ricordi) accanto alla strada principale, luoghi che si consumano (svuotati danno
+    meno) e cambiano col passare dei sogni (nuovi luoghi, più veterani, Dormiente più agitato). Niente squadra (si gioca
+    solo il Non Narrato) e niente fame né sonno.
+48. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
-48. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-49. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-50. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-51. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-52. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-53. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
+49. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+50. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+51. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+52. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+53. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+54. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
     mid boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi, sulle basi già
     pronte.
-54. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
+55. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
 
 ---
 
