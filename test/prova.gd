@@ -8422,6 +8422,7 @@ func _prova_occhio() -> void:
 	var max_membrana := 0.0
 	var min_palpebra := 1.0
 	var foto_fessura := false
+	var foto_membrana := false
 	for i in 960:
 		await _fotogrammi(1)
 		max_fessura = maxf(max_fessura, o.fessura)
@@ -8430,6 +8431,9 @@ func _prova_occhio() -> void:
 		if o.fessura > 0.9 and not foto_fessura:
 			foto_fessura = true
 			await _scatta("occhio_fessura")
+		if o.membrana > 0.8 and not foto_membrana:
+			foto_membrana = true
+			await _scatta("occhio_membrana")
 	var visti: Array = o.riflessi_visti
 	var nemesi_vista := visti.has("nemesi:Lume Storto")
 	var cosa_vista := visti.has("figura") or visti.has("porta") or visti.has("candela")
@@ -8442,6 +8446,10 @@ func _prova_occhio() -> void:
 	var iride0: Color = o.colore_iride()
 	var aperto0: float = o.aperto()
 	var vene0: int = o.vene().size()
+	# Le foto degli stati a occhio aperto: niente battiti per un po' (erano capitate tutte dentro un battito lento).
+	(o.get("_battiti") as Array).clear()
+	o.set("_t_battito", o.tempo + 6.0)
+	await _fotogrammi(20)
 	await _scatta("occhio_nuovo")
 	Memoria.sogni = 70
 	o.leggi_stato()
@@ -8479,6 +8487,68 @@ func _prova_occhio() -> void:
 	Partita.dati = {"sogno": 3, "quando": Time.get_unix_time_from_system() - 600.0}
 	o.leggi_stato()
 	_verifica("occhio: più aperto se torni dopo tanto", aperto_lontano > o.aperto() * 1.2, "%.2f contro %.2f" % [aperto_lontano, o.aperto()])
+	# Revisione della riga 60: la seconda palpebra è una lente col bordo curvo (mai una striscia dritta); la pupilla è
+	# storta (ovale e fuori centro) e più grande verso il Dormiente; con le morti la palpebra di sopra cala.
+	Partita.dati = {}
+	Crescita.ripristina_stato({})
+	Memoria.sogni = 0
+	o.leggi_stato()
+	await _fotogrammi(2)
+	var bordo := o.velo_bordo(1.0)
+	var corda: Vector2 = bordo[bordo.size() - 1] - bordo[0]
+	var gobba := 0.0
+	for q: Vector2 in bordo:
+		gobba = maxf(gobba, absf((q - bordo[0]).cross(corda.normalized())))
+	var pu0: Dictionary = o.pupilla()
+	var ovale := absf((pu0["semiassi"] as Vector2).x - (pu0["semiassi"] as Vector2).y) > 0.01 and (pu0["centro"] as Vector2).y > 0.02
+	var alto_largo := func() -> float:   # quanto sale la palpebra di sopra rispetto a quanto scende quella di sotto
+		var r := Rect2(o.get("_occhio_c"), Vector2.ZERO)
+		for q: Vector2 in o.forma_occhio(1.0, 0.0):
+			r = r.expand(q)
+		var cc: Vector2 = o.get("_occhio_c")
+		return (cc.y - r.position.y) / maxf(0.001, r.end.y - cc.y)
+	var su_giu0: float = alto_largo.call()
+	Memoria.sogni = 70
+	o.leggi_stato()
+	var su_giu_m: float = alto_largo.call()
+	Memoria.sogni = 0
+	Crescita.crudelta = 12
+	o.leggi_stato()
+	var pu_c: Dictionary = o.pupilla()
+	var pupilla_grande := (pu_c["semiassi"] as Vector2).x > (pu0["semiassi"] as Vector2).x * 1.25
+	_verifica("occhio: seconda palpebra curva, pupilla storta e più grande col Dormiente, palpebra calata con le morti",
+			gobba > o.call("_largo") * 0.1 and ovale and pupilla_grande and su_giu_m < su_giu0 * 0.88,
+			"gobba %.1f pupilla %s / %s su-giù %.2f -> %.2f" % [gobba, pu0, pu_c, su_giu0, su_giu_m])
+	Crescita.ripristina_stato({})
+	o.leggi_stato()
+	# Con lo schermo vero: l'alone cala in modo continuo lungo un raggio (niente bande di dischi sovrapposti).
+	if DisplayServer.get_name() != "headless":
+		a.get("_polvere").clear()
+		await _fotogrammi(3)
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		var fattore := float(img.get_height()) / get_viewport().get_visible_rect().size.y
+		var cima := o.ingombro().position.y * fattore
+		var cx := int(o.centro_sullo_schermo().x * fattore)
+		var medie: Array = []   # luminosità media a blocchi di 8 righe (9 colonne), dalla cima dell'occhio in su
+		var y := int(cima) - 6
+		while y - 8 > int(cima - 230.0 * float(o.scala) * fattore) and y > 10:
+			var somma := 0.0
+			for yy in 8:
+				for xx in range(-4, 5):
+					somma += img.get_pixel(cx + xx, y - yy).get_luminance()
+			medie.append(somma / 72.0 * 255.0)
+			y -= 8
+		var salti := 0
+		var piatti := 0
+		for i in range(1, medie.size()):
+			var d: float = float(medie[i - 1]) - float(medie[i])
+			if d > 1.6:
+				salti += 1
+			elif d < 0.02:
+				piatti += 1
+		_verifica("occhio: l'alone cala senza bande", medie.size() > 8 and float(medie[0]) > float(medie[medie.size() - 1]) + 2.0
+				and salti == 0 and piatti <= medie.size() / 4, "medie %s" % [medie])
 	a.queue_free()
 	# Menu e titolo: lo stesso occhio, piccolo, dentro il fregio (anche spalancato e stanco), che segue il dito e prende lo
 	# stato di adesso quando la schermata si apre.
@@ -8509,7 +8579,9 @@ func _prova_occhio() -> void:
 			titolo.nascondi()
 			titolo.mostra()
 		await _fotogrammi(4)
-		var stanco := mo.rossore > 0.9 and Rect2(Vector2.ZERO, mo.size).encloses(mo.ingombro())
+		# Piccolo: uno stato solo, il più forte (qui morti e crudeltà insieme: mai vene e iride verde mescolate).
+		var stanco := mo.rossore > 0.9 and Rect2(Vector2.ZERO, mo.size).encloses(mo.ingombro()) \
+				and (float(mo.call("_r")) == 0.0 or float(mo.call("_p")) == 0.0)
 		dito.position = mo.centro_sullo_schermo() + Vector2(600, 0)
 		mo._input(dito)
 		await _fotogrammi(40)

@@ -68,7 +68,7 @@ func _costruisci() -> void:
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Stile.titolo(nome, 68, Stile.OSSO)
 	_colonna.add_child(nome)
-	var fregio := Stile.ornamento(380.0)
+	var fregio := Stile.ornamento(260.0)   # riga 60: fili più corti, non arrivano al lampadario dello sfondo
 	fregio.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_colonna.add_child(fregio)
 	occhio = Occhio.nel_fregio(fregio)   # riga 60: lo stesso occhio dell'avvio, piccolo, al centro del fregio

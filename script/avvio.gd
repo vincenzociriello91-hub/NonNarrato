@@ -11,7 +11,11 @@ const APRE := 2.6              # secondi per aprire l'occhio
 const NOME_DA := 2.0           # il nome compare da qui
 const INVITO_DA := 3.4         # l'invito a toccare compare da qui (e solo a gioco pronto)
 const CHIUDE := 0.7
-const OCCHIETTI := [[0.2, 0.22, 3.0, 17.0], [0.83, 0.3, 3.6, 13.0], [0.12, 0.5, 4.4, 11.0], [0.9, 0.12, 5.0, 10.0], [0.3, 0.06, 5.6, 9.0]]
+# Occhi piccoli nel buio: [x, y, da quando, grandezza, apertura massima, inclinazione in gradi, ogni quanto sbatte, fase].
+# Diversi fra loro: grandezze, aperture (alcuni solo una fessura), inclinazioni e ritmi.
+const OCCHIETTI := [[0.2, 0.22, 3.0, 17.0, 1.0, -8.0, 5.3, 0.0], [0.83, 0.3, 3.6, 12.0, 0.35, 14.0, 3.1, 1.1],
+		[0.12, 0.5, 4.4, 9.0, 0.7, 25.0, 7.4, 2.3], [0.9, 0.12, 5.0, 14.0, 0.18, -4.0, 4.2, 0.6],
+		[0.3, 0.06, 5.6, 7.0, 0.55, -20.0, 2.6, 1.9], [0.72, 0.08, 6.2, 10.0, 0.25, 6.0, 6.1, 3.0]]
 
 var pronto := false            # lo mette Principale quando la preparazione dietro il velo è finita
 var chiuso := false
@@ -51,6 +55,7 @@ func _ready() -> void:
 	occhio.set_anchors_preset(Control.PRESET_FULL_RECT)
 	occhio.centro_rel = Vector2(0.5, 0.36)
 	occhio.apertura = 0.0
+	occhio.alone = true   # alone continuo dell'occhio (riga 60): niente più dischi sovrapposti a bande
 	_fondo.add_child(occhio)   # sopra tentacoli e polvere, sotto il nome
 	_nome = Label.new()
 	_nome.text = "NON NARRATO"
@@ -107,6 +112,7 @@ func _process(delta: float) -> void:
 			_invito.modulate.a = 0.72 + 0.26 * sin((tempo - INVITO_DA) * 2.4)   # mai quasi invisibile
 	occhio.apertura = apertura
 	occhio.scala = _disegno.size.y / 720.0
+	occhio.raggio_alone = Vector2(330.0, 270.0) * occhio.scala
 	for p: Array in _polvere:
 		var v: Vector2 = p[0]
 		v.y -= float(p[1]) * delta
@@ -141,12 +147,6 @@ func _disegna() -> void:
 	var s := _disegno.size
 	var c := Vector2(s.x * 0.5, s.y * 0.36)
 	var k := s.y / 720.0
-	# Bagliore dietro l'occhio, che respira: cremisi, oppure oro o verde malato secondo chi gioca (riga 60).
-	var respiro := 0.85 + 0.15 * sin(tempo * 1.3)
-	var alone := occhio.colore_iride().darkened(0.1)
-	for i in 6:
-		var r := (260.0 - i * 38.0) * k
-		_disegno.draw_circle(c, r, Color(alone, 0.035 * apertura * respiro))
 	# Tentacoli ai bordi (mai dietro il nome): lunghezze e posti diversi, si arricciano in punta.
 	var posti := [[0.02, 250.0, 1.0], [0.1, 170.0, 1.0], [0.19, 120.0, 1.0], [0.8, 140.0, -1.0], [0.9, 230.0, -1.0], [0.985, 175.0, -1.0]]
 	for i in posti.size():
@@ -155,10 +155,13 @@ func _disegna() -> void:
 	# Altri occhi, piccoli, che si aprono nel buio dopo il grande.
 	for i in OCCHIETTI.size():
 		var o: Array = OCCHIETTI[i]
-		var ap := clampf((tempo - float(o[2])) / 1.4, 0.0, 1.0) * apertura
-		if _chiude < 0.0 and fmod(tempo + float(i) * 1.7, 5.3) < 0.14:
-			ap *= 0.1   # ogni tanto sbattono
-		_occhietto(Vector2(s.x * float(o[0]), s.y * float(o[1])), float(o[3]) * k, ap)
+		var ap := clampf((tempo - float(o[2])) / 1.4, 0.0, 1.0) * apertura * float(o[4])
+		if _chiude < 0.0 and fmod(tempo + float(o[7]), float(o[6])) < 0.14:
+			ap *= 0.1   # ogni tanto sbattono, ognuno col suo ritmo
+		var dove := Vector2(s.x * float(o[0]), s.y * float(o[1]))
+		_disegno.draw_set_transform(dove, deg_to_rad(float(o[5])))
+		_occhietto(Vector2.ZERO, float(o[3]) * k, ap)
+		_disegno.draw_set_transform(Vector2.ZERO)
 	# Polvere sospesa: si vede solo vicino alla luce dell'occhio.
 	for p: Array in _polvere:
 		var q := Vector2((p[0] as Vector2).x * s.x, (p[0] as Vector2).y * s.y)
