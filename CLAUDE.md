@@ -118,12 +118,13 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   sono, ma non si aspettano). Ci si ferma comunque prima della riga 45 (Mondo 1) e per i motivi già scritti (dominio
   bloccato, fonti non sicure, correzione che toglierebbe qualcosa che funziona, scelta di Vincenzo non scritta).
   Con l'issue #13 (Vincenzo: "prossimo punto") inserita come riga 7, le righe dopo sono scese di uno: la coda va fino
-  alla riga 45 e il Mondo 1 è la riga 46.
+  alla riga 45 e il Mondo 1 è la riga 46. Con gli spunti da This War of Mine (Vincenzo, 01/12/2026) inseriti come riga 46,
+  il Mondo 1 è la riga 47.
 - Regola di Vincenzo (29/11/2026): ogni volta che una riga della roadmap è finita, nel messaggio a Vincenzo si mette
   l'elenco delle righe che restano da fare (numero e titolo breve, in ordine), per rinfrescare la memoria.
   Precisazione (Vincenzo, 29/11/2026): dopo ogni versione pubblicata l'elenco è sempre completo, riga per riga, fino al
   Mondo 1 compreso; mai riassunto con "il resto della coda".
-- Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 46 della roadmap dal 29/11/2026, prima 45) Claude si
+- Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 47 della roadmap dal 01/12/2026, prima 46 e 45) Claude si
   ferma, lo avvisa e aspetta il suo ok. Il "via per tutta la coda" non vale per quella riga.
 
 ## Procedura
@@ -1685,3 +1686,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `Giocatore._colpisci` col resto della maestria), `EVOLUZIONE_MAGIA` (`registra_uso("magia")` in `_spara`: costo × 0,85
   al primo livello, raggio × 1,25 al secondo), `MATERIALI_BOSS` (in `Nemico._ricompensa_boss`). `Raccoglibile` "materiale"
   (le lasciano i forti; col bot non contano). Menu, Crescita: "Migliora l'arma in mano". Prova `_prova_materiali`.
+
+## Rifugio in sezione, zaino, veglia (0.1.105, riga 46a, spunti da This War of Mine)
+
+- `Rifugio` (`script/rifugio.gd`, statica): `RIPARAZIONI` (id: nome, costo, cosa dà), `RICHIEDE` (la dispensa vuole la
+  scala), `ripara(id)`, `riparata(id)`, `fiasche_in_piu()` (in `Giocatore.fiasche_massime`); zaino `capacita_zaino()`,
+  `metti_nello_zaino(n)` (in `Raccoglibile` "materiale": pieno = resta a terra), `deposita()` (altare, `passa_livello`),
+  `perdi_zaino()` (`Principale._su_morte`); `VEGLIE`, `scegli_veglia(id)` (dal portale, dopo il mondo),
+  `moltiplicatore_danno()` (in `Crescita.moltiplicatore_danno`), `essenza(n)` (in `essenza_con_reliquia`).
+- `Rifugio.definizione()`: `livelli/rifugio.json` con le `riparazioni` della stanza (parti che entrano da riparate,
+  `macerie` = postazione "ripara:<id>" altrimenti). `Principale.rifai_rifugio()` lo ricostruisce tenendo chi gioca dov'era.
+- `Crescita`: `riparate`, `zaino`, `veglia` (sciolta in `nuovo_sogno`). Postazioni nuove: "ripara:<id>", "focolare",
+  "dispensa". `Dialogo.scegli`: pulsanti a capo (`autowrap_mode`). Prova `_prova_rifugio_riparato`.

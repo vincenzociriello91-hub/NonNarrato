@@ -49,7 +49,11 @@ func interagisci(g: Node) -> void:
 			Partita.salva(p)
 	Effetti.scoppio(get_parent(), global_position + Vector2(0, -30), COLORE, 14, 40.0, 0.8, -40.0)
 	Suoni.suona("cura", global_position)
-	get_tree().call_group("hud", "messaggio", "Riposi. La fiasca si riempie; da qui riprenderai.", 2.5)
+	var al_sicuro := Rifugio.deposita() if not Dispositivo.bot_attivo else 0   # riga 46a: lo zaino si svuota qui
+	var testo := "Riposi. La fiasca si riempie; da qui riprenderai."
+	if al_sicuro > 0:
+		testo += " %d materiali al sicuro." % al_sicuro
+	get_tree().call_group("hud", "messaggio", testo, 2.5)
 	Rapporto.conta("riposi")
 
 

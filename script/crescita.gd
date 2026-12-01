@@ -51,6 +51,9 @@ static var morti_passate: Array = []  # dove si è morti nelle partite passate (
 static var abilita: Array = []        # riga 29: abilità sbloccate
 static var materiali := 0            # riga 30b: ossa e ceneri dei nemici forti (restano)
 static var migliorie := {}           # riga 30b: famiglia d'arma -> livello di miglioria (0-3)
+static var riparate: Array = []      # riga 46a: stanze del rifugio riparate (per sempre)
+static var zaino := 0                # riga 46a: materiali raccolti in questo sogno, non ancora al sicuro
+static var veglia := ""              # riga 46a: la preparazione scelta al portale (vale un sogno)
 static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (le armi si evolvono con l'uso)
 static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati (restano per sempre)
 static var reliquia := ""             # riga 30: la reliquia di questo sogno
@@ -106,7 +109,8 @@ static func stato() -> Dictionary:
 			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true), "abilita": abilita.duplicate(),
 			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno,
 			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
-			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate()}
+			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate(),
+			"riparate": riparate.duplicate(), "zaino": zaino, "veglia": veglia}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -134,6 +138,9 @@ static func ripristina_stato(s: Dictionary) -> void:
 	scorciatoie = (s.get("scorciatoie", []) as Array).duplicate()
 	materiali = int(s.get("materiali", 0))
 	migliorie = (s.get("migliorie", {}) as Dictionary).duplicate()
+	riparate = (s.get("riparate", []) as Array).duplicate()
+	zaino = int(s.get("zaino", 0))
+	veglia = String(s.get("veglia", ""))
 
 
 static func raccogli_essenza(n: int) -> int:
@@ -202,7 +209,7 @@ static func bonus_vita() -> int:
 
 static func moltiplicatore_danno() -> float:
 	carica()
-	return 1.0 + 0.1 * int(stat["forza"])
+	return (1.0 + 0.1 * int(stat["forza"])) * Rifugio.moltiplicatore_danno()
 
 
 static func moltiplicatore_velocita() -> float:
@@ -309,11 +316,12 @@ static func nuovo_sogno() -> void:
 	carica()
 	reliquia = ""
 	patti_sogno = 0
+	veglia = ""
 	salva()
 
 
 static func essenza_con_reliquia(n: int) -> int:
-	return roundi(n * 1.5) if reliquia == "moneta_sogno" else n
+	return Rifugio.essenza(roundi(n * 1.5) if reliquia == "moneta_sogno" else n)
 
 
 # ------------------------------------------------------------------ segreti (riga 33)

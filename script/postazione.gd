@@ -3,7 +3,9 @@ extends Node2D
 # Riga 42 (fase 14.4): le postazioni del rifugio.
 # - "tavolo": il tavolo della crescita: apre il menu (scheda Gioco) dove si assegnano punti e abilità;
 # - "leggio": il diario del Non Narrato (le ultime pagine);
-# - "portale": si sceglie da quale mondo ripartire (i mondi del Percorso).
+# - "portale": si sceglie da quale mondo ripartire (i mondi del Percorso), poi la veglia (riga 46a);
+# - "ripara:<id>": macerie di una stanza crollata, si riparano coi materiali (Rifugio.RIPARAZIONI, riga 46a);
+# - "focolare", "dispensa": le stanze riparate (fuoco acceso; casse e botti).
 
 var tipo := "tavolo"
 var _luce: PointLight2D
@@ -13,7 +15,26 @@ func _ready() -> void:
 	add_to_group("interagibili")
 	add_to_group("postazioni")
 	var s := SpriteAnimato.new()
+	if tipo.begins_with("ripara:"):
+		s.carica("rocce")   # un mucchio di pietre crollate, con qualche asse spezzata sopra
+		var assi := SpriteAnimato.new()
+		assi.carica("ossa_mucchio")
+		assi.position = Vector2(14, 0)
+		assi.light_mask = Effetti.L_DAVANTI
+		add_child(assi)
 	match tipo:
+		"focolare":
+			s.carica("braciere")
+			_luce = Effetti.luce(Color(1.0, 0.55, 0.25), 110.0, 1.0, 26.0)
+			_luce.position = Vector2(0, -24)
+			add_child(_luce)
+		"dispensa":
+			s.carica("barile_grande")
+			var cassa := SpriteAnimato.new()
+			cassa.carica("cassa")
+			cassa.position = Vector2(30, 0)
+			cassa.light_mask = Effetti.L_DAVANTI
+			add_child(cassa)
 		"tavolo":
 			s.carica("braciere")   # il calderone della crescita (la tavoletta era un rettangolo scuro)
 			_luce = Effetti.luce(Color(1.0, 0.6, 0.3), 70.0, 0.8, 24.0)
@@ -46,11 +67,19 @@ func _ready() -> void:
 
 
 func puo_interagire() -> bool:
-	return true
+	return tipo != "dispensa"   # la dispensa si vede e basta: ingrandisce lo zaino
+
+
+func id_riparazione() -> String:
+	return tipo.trim_prefix("ripara:") if tipo.begins_with("ripara:") else ""
 
 
 func etichetta() -> String:
+	if id_riparazione() != "":
+		return "Ripara (%d)" % Rifugio.costo(id_riparazione())
 	match tipo:
+		"focolare":
+			return "Scaldati"
 		"tavolo":
 			return "Cresci"
 		"leggio":
@@ -63,7 +92,14 @@ func etichetta() -> String:
 func interagisci(_g: Node) -> void:
 	var p := get_tree().current_scene
 	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	if id_riparazione() != "":
+		await _ripara(d)
+		return
 	match tipo:
+		"focolare":
+			if d != null:
+				await d.mostra([{"chi": "Il focolare", "verso": "verso_incisione",
+						"testo": "Il fuoco scoppietta. Finché arde, porti con te una fiasca in più."}])
 		"tavolo":
 			if p != null and "menu" in p and not Dispositivo.in_prova and not Dispositivo.bot_attivo:
 				(p.get("menu") as Node).call("apri")
@@ -84,7 +120,46 @@ func interagisci(_g: Node) -> void:
 			opzioni.append("Resta ancora")
 			var scelta := await d.scegli({"chi": "Il portale", "verso": "verso_voce", "testo": "Da quale sogno vuoi ripartire?"}, opzioni)
 			if scelta < Percorso.mondi().size() and p != null and p.has_method("parti_dal_rifugio"):
+				await _veglia(d)
 				p.call_deferred("parti_dal_rifugio", scelta)
+
+
+func _ripara(d: Dialogo) -> void:
+	# Riga 46a: una stanza crollata. Costa materiali; riparata resta per sempre e il rifugio si rifà subito.
+	var id := id_riparazione()
+	var r: Array = Rifugio.RIPARAZIONI[id]
+	var c := Rifugio.costo(id)
+	var riga := {"chi": String(r[0]), "verso": "verso_incisione",
+			"testo": "Riparata, %s. Servono %d materiali: ne hai %d." % [String(r[2]), c, Crescita.materiali]}
+	if d == null:
+		return
+	if Crescita.materiali < c:
+		await d.mostra([riga])
+		return
+	var scelta := await d.scegli(riga, ["Ripara", "Non ora"])
+	if scelta != 0 or not Rifugio.ripara(id):
+		return
+	Suoni.suona("colpo_pesante", global_position)
+	Effetti.scoppio(get_parent(), global_position + Vector2(0, -10), Color(0.75, 0.7, 0.62), 18, 70.0, 0.7, -60.0)
+	Crescita.scrivi_diario("Ho rimesso in piedi %s, pietra su pietra." % String(r[0]).to_lower())
+	var p := get_tree().current_scene
+	if p != null and p.has_method("rifai_rifugio"):
+		p.call_deferred("rifai_rifugio")
+
+
+func _veglia(d: Dialogo) -> void:
+	# Riga 46a: prima di partire, una preparazione per il sogno (vale fino alla prossima morte).
+	var possibili := Rifugio.veglie_possibili()
+	var opzioni: Array = []
+	for id: String in possibili:
+		var v: Array = Rifugio.VEGLIE[id]
+		var costo := int(v[2])
+		opzioni.append("%s: %s%s" % [v[0], v[1], " (%d materiali)" % costo if costo > 0 else ""])
+	opzioni.append("Parti subito")
+	var scelta := await d.scegli({"chi": "La veglia", "verso": "verso_voce",
+			"testo": "Prima di scendere, la notte è lunga. Come la passi?"}, opzioni)
+	if scelta < possibili.size():
+		Rifugio.scegli_veglia(String(possibili[scelta]))
 
 
 func _process(_delta: float) -> void:

@@ -2257,6 +2257,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_finali()
 	await _prova_riposo()
 	await _prova_rifugio()
+	await _prova_rifugio_riparato()
 	await _prova_schermate()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
@@ -6978,6 +6979,85 @@ func _prova_rifugio() -> void:
 	await _fotogrammi(10)
 
 
+func _prova_rifugio_riparato() -> void:
+	# Riga 46a: il rifugio su due piani, le stanze crollate che si riparano coi materiali (e restano), lo zaino con pochi
+	# posti (pieno non raccoglie; al sicuro all'altare, perso morendo), la veglia che vale un sogno.
+	var crescita_vera := Crescita.stato()
+	Crescita.ripristina_stato({"materiali": 30})
+	var def := Rifugio.definizione()
+	var post: Array = (def["stanze"][0]["postazioni"] as Array).map(func(v: Array) -> String: return String(v[0]))
+	var all_inizio := post.has("ripara:focolare") and post.has("ripara:scala") and not post.has("ripara:dispensa") \
+			and (def["stanze"][0]["piattaforme"] as Array).is_empty() and not post.has("focolare")
+	_principale.vai_al_rifugio()
+	await _fotogrammi(20)
+	await _scatta("rifugio_crollato")
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var focolare: Postazione = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "ripara:focolare":
+			focolare = p
+	var f0 := _g().fiasche_massime()
+	d.prossime_scelte = [0]
+	if focolare != null:
+		await focolare.interagisci(_g())
+	await _fotogrammi(10)
+	var riparato := Rifugio.riparata("focolare") and Crescita.materiali == 24 and _g().fiasche_massime() == f0 + 1
+	var acceso := false
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		acceso = acceso or (p as Postazione).tipo == "focolare"
+	Rifugio.ripara("scala")
+	var def2 := Rifugio.definizione()
+	var post2: Array = (def2["stanze"][0]["postazioni"] as Array).map(func(v: Array) -> String: return String(v[0]))
+	var scala := (def2["stanze"][0]["piattaforme"] as Array).size() == 4 and post2.has("ripara:dispensa") and post2.has("focolare")
+	_principale.rifai_rifugio()
+	await _fotogrammi(20)
+	_g().global_position = Vector2(400, 216)
+	await _fotogrammi(20)
+	await _scatta("rifugio_piano_sopra")
+	var sopra := _g().is_on_floor() and _g().global_position.y < 224.0
+	_verifica("rifugio: le stanze crollate si riparano coi materiali e restano; il focolare dà una fiasca, la scala porta di sopra",
+			all_inizio and riparato and acceso and scala and sopra, "inizio %s, focolare %s acceso %s, scala %s, sopra %s" % [all_inizio, riparato, acceso, scala, sopra])
+	# Zaino.
+	Crescita.zaino = 0
+	var entrati := Rifugio.metti_nello_zaino(7)
+	var m := Raccoglibile.new()
+	m.cosa = "materiale"
+	m.quante = 2
+	m.position = _g().global_position + Vector2(0, -2)
+	_principale.stanza.add_child(m)
+	await _fotogrammi(30)
+	var resta_a_terra := is_instance_valid(m) and Crescita.zaino == Rifugio.ZAINO_BASE
+	if is_instance_valid(m):
+		m.queue_free()
+	var prima := Crescita.materiali
+	var al_sicuro := Rifugio.deposita() == Rifugio.ZAINO_BASE and Crescita.materiali == prima + Rifugio.ZAINO_BASE and Crescita.zaino == 0
+	Rifugio.metti_nello_zaino(3)
+	var perso := Rifugio.perdi_zaino() == 3 and Crescita.zaino == 0 and Crescita.materiali == prima + Rifugio.ZAINO_BASE
+	Rifugio.ripara("dispensa")
+	var dispensa := Rifugio.capacita_zaino() == Rifugio.ZAINO_BASE + Rifugio.ZAINO_DISPENSA
+	_verifica("rifugio: lo zaino ha pochi posti (pieno non raccoglie), si mette al sicuro all'altare, morendo si perde; la dispensa lo raddoppia",
+			entrati == Rifugio.ZAINO_BASE and resta_a_terra and al_sicuro and perso and dispensa,
+			"entrati %d, a terra %s, al sicuro %s, perso %s, dispensa %s" % [entrati, resta_a_terra, al_sicuro, perso, dispensa])
+	# Veglia.
+	Crescita.materiali = 5
+	var d0 := Crescita.moltiplicatore_danno()
+	var lama := Rifugio.scegli_veglia("lama") and Crescita.materiali == 3 and is_equal_approx(Crescita.moltiplicatore_danno(), d0 * 1.1)
+	Crescita.nuovo_sogno()
+	var sciolta := Crescita.veglia == "" and is_equal_approx(Crescita.moltiplicatore_danno(), d0)
+	Rifugio.scegli_veglia("preghiera")
+	var preghiera := Rifugio.fiasche_in_piu() == 2
+	Crescita.materiali = 0
+	var senza := not Rifugio.veglie_possibili().has("lama") and not Rifugio.scegli_veglia("lama")
+	_verifica("rifugio: la veglia prima di partire vale un sogno (lama più forte, una fiasca in più), costa materiali",
+			lama and sciolta and preghiera and senza, "lama %s, sciolta %s, preghiera %s, senza %s" % [lama, sciolta, preghiera, senza])
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	_principale.in_rifugio = false
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
 func _prova_schermate() -> void:
 	# Riga 43: la pagina "Mappa e diario" del menu: mappa, inventario (con la reliquia), bestiario (con le nemesi e le loro
 	# ferite), diario.
@@ -7144,7 +7224,7 @@ func _prova_materiali() -> void:
 	m.position = g.global_position + Vector2(0, -2)
 	_principale.stanza.add_child(m)
 	await _fotogrammi(40)
-	var raccolti := Crescita.materiali == 3
+	var raccolti := Crescita.zaino == 3 and Crescita.materiali == 0 and Rifugio.deposita() == 3 and Crescita.materiali == 3   # riga 46a: prima nello zaino
 	Crescita.materiali = 40
 	var l1 := Crescita.migliora("spada") and Crescita.livello_miglioria("spada") == 1 and Crescita.materiali == 35
 	Crescita.migliora("spada")

@@ -1,13 +1,19 @@
 {
 	"nome": "rifugio",
 	"tema": "cripta",
-	"nota": "Riga 42 (fase 14.4): il rifugio fra un sogno e l'altro. Una stanza sola: altare del riposo, la Velata se salvata, il tavolo della crescita (statistiche e abilità), il leggio col diario, il portale dei mondi.",
+	"nota": "Riga 42 (fase 14.4) e riga 46a: il rifugio fra un sogno e l'altro, in sezione su due piani. Sotto: altare del riposo, il focolare (da riparare), il tavolo della crescita, il leggio col diario, la Velata se salvata, il portale dei mondi. La scala crollata (da riparare) porta al piano di sopra: la dispensa (da riparare) e le stanze degli ospiti. 'riparazioni' le legge Rifugio.definizione(): con la riparazione fatta le sue parti entrano nella stanza, altrimenti al posto di 'macerie' c'è il mucchio da riparare.",
 	"traccia": ["rifugio"],
 	"stanze": [
-		{"nome": "rifugio_cripta", "tipo": "rifugio", "largo": 960, "alto": 480, "uscite": {},
-		 "blocchi": [[0, 432, 960, 96]], "piattaforme": [], "torce": [[140, 340], [480, 300], [820, 340]],
-		 "arredi": [["libreria", 300, 432], ["candele", 60, 432], ["ossa", 900, 432]],
+		{"nome": "rifugio_cripta", "tipo": "rifugio", "largo": 1152, "alto": 480, "uscite": {},
+		 "blocchi": [[0, 432, 1152, 96], [0, 216, 672, 24]], "piattaforme": [],
+		 "torce": [[160, 372], [560, 372], [1000, 372], [80, 150], [600, 150]],
+		 "arredi": [["libri_fila", 330, 216], ["ossa", 580, 216], ["candele", 1010, 432]],
 		 "nemici": [], "forzieri": [], "inizio": [200, 432],
-		 "postazioni": [["altare", 120, 432], ["tavolo", 400, 432], ["leggio", 540, 432], ["velata", 680, 432], ["portale", 860, 432]]}
+		 "postazioni": [["altare", 100, 432], ["tavolo", 340, 432], ["leggio", 470, 432], ["velata", 610, 432], ["portale", 1090, 432]],
+		 "riparazioni": {
+			"focolare": {"macerie": [230, 432], "postazioni": [["focolare", 230, 432]]},
+			"scala": {"macerie": [840, 432], "piattaforme": [[928, 389, 64], [848, 346, 64], [768, 303, 64], [688, 260, 64]]},
+			"dispensa": {"macerie": [160, 216], "postazioni": [["dispensa", 160, 216]]}
+		 }}
 	]
 }

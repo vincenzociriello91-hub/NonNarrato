@@ -252,6 +252,7 @@ func _ready() -> void:
 	collision_mask = Effetti.S_MONDO | Effetti.S_PIATTAFORME | Effetti.S_OGGETTI
 	floor_snap_length = 4.0
 	z_index = Z_NORMALE
+	fiasche = fiasche_massime()   # riga 46a: il focolare e la veglia ne danno una in più
 
 	_rett = RectangleShape2D.new()
 	_forma = CollisionShape2D.new()
@@ -2349,7 +2350,7 @@ func _fendente() -> void:
 # ------------------------------------------------------------------ fiasca (riga 41)
 
 func fiasche_massime() -> int:
-	return FIASCHE
+	return FIASCHE + Rifugio.fiasche_in_piu()   # riga 46a: focolare riparato, veglia di preghiera
 
 
 func bevi_fiasca() -> bool:

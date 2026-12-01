@@ -371,9 +371,27 @@ func vai_al_rifugio() -> void:
 	in_rifugio = true
 	in_area_segreta = false
 	_ritorno = {}
-	livello_attivo = Livello.costruisci(Livello.carica("rifugio"), 0)
+	livello_attivo = Livello.costruisci(Rifugio.definizione(), 0)   # riga 46a: com'è adesso (riparazioni)
 	_nuova_stanza()
 	stanza.ondate_attive = false
+
+
+func rifai_rifugio() -> void:
+	# Riga 46a: una stanza riparata: il rifugio si rifà com'è adesso, chi gioca resta dov'era (con quello che aveva).
+	if not in_rifugio or not is_instance_valid(stanza) or not is_instance_valid(stanza.giocatore):
+		return
+	var g := stanza.giocatore
+	var dove := g.global_position
+	var porta := {"vita": g.vita, "monete": g.monete, "verso": g.verso}
+	livello_attivo = Livello.costruisci(Rifugio.definizione(), 0)
+	_nuova_stanza()
+	stanza.ondate_attive = false
+	var nuovo := stanza.giocatore
+	nuovo.global_position = dove
+	nuovo.vita = int(porta["vita"])
+	nuovo.monete = int(porta["monete"])
+	nuovo.verso = int(porta["verso"])
+	nuovo.armi_cambiate.emit()
 
 
 func parti_dal_rifugio(mondo: int) -> void:
@@ -408,6 +426,7 @@ func passa_livello() -> void:
 	var g := stanza.giocatore
 	var porta := {"vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(), "arma": g.arma_distanza}
 	var dopo := Percorso.prossimo(mondo_attuale, livello_attuale)
+	Rifugio.deposita()   # riga 46a: superato un livello, i materiali dello zaino sono al sicuro
 	var tw := create_tween()
 	tw.tween_property(_velo, "color:a", 1.0, 0.5)
 	await tw.finished
@@ -875,6 +894,9 @@ func _su_morte() -> void:
 	await tw.finished
 	_scritta_velo.text = riassunto + "\n\nIl Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
+	var persi := Rifugio.perdi_zaino()   # riga 46a: morendo, i materiali dello zaino restano nel sogno
+	if persi > 0:
+		_scritta_velo.text += "\nNello zaino avevi %d materiali: sono rimasti laggiù." % persi
 	var al_rifugio := not Dispositivo.bot_attivo and not Dispositivo.in_prova   # riga 42: chi gioca si risveglia nel rifugio
 	punto_riposo = null   # riga 41: morendo si rinasce all'inizio del mondo, non all'altare
 	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:

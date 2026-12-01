@@ -19,6 +19,7 @@ var _t := 0.0
 var _t_attesa := 0.0
 var _sprite: SpriteAnimato
 var _preso := false
+var _avviso_pieno := -100000   # riga 46a: "zaino pieno" al massimo ogni 4 s
 
 
 func _ready() -> void:
@@ -128,11 +129,21 @@ func _su_corpo(corpo: Node2D) -> void:
 		queue_free()
 		return
 	if cosa == "materiale":
-		_preso = true
 		if not Dispositivo.bot_attivo:   # la crescita è di chi gioca (il bot la rimette com'era)
-			Crescita.materiali += quante
-			Crescita.salva()
-		Rapporto.conta("materiali_raccolti", quante)
+			# Riga 46a: nello zaino, finché non si mettono al sicuro (altare, livello superato). Pieno: restano a terra.
+			var dentro := Rifugio.metti_nello_zaino(quante)
+			if dentro <= 0:
+				if Time.get_ticks_msec() - _avviso_pieno > 4000:
+					_avviso_pieno = Time.get_ticks_msec()
+					get_tree().call_group("hud", "messaggio", "Lo zaino è pieno: metti al sicuro i materiali all'altare.", 2.5)
+				return
+			quante -= dentro
+			Rapporto.conta("materiali_raccolti", dentro)
+			if quante > 0:
+				return   # il resto non entra: resta a terra
+		else:
+			Rapporto.conta("materiali_raccolti", quante)
+		_preso = true
 		Suoni.suona("raccogli", global_position, -2.0, 0.8)
 		queue_free()
 		return

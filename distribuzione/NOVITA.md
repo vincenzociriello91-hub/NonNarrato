@@ -1,5 +1,14 @@
 # Novità di NonNarrato
 
+## 0.1 — Il rifugio si ricostruisce
+
+- **Il rifugio è su due piani**, visto in sezione. Alcune stanze sono crollate: si riparano coi materiali e restano.
+  Il focolare dà una fiasca in più, la scala porta al piano di sopra, la dispensa raddoppia lo zaino.
+- **Lo zaino ha pochi posti**: i materiali raccolti vanno messi al sicuro all'altare del riposo (o superando un
+  livello). Morendo restano laggiù. Pieno, non raccoglie più: torni indietro o vai avanti?
+- **La veglia**: al portale, prima di partire, scegli come passare la notte (una fiasca in più, l'arma affilata o più
+  essenza). Vale fino alla prossima morte.
+
 ## 0.1 — Materiali e magie che crescono
 
 - **I nemici forti lasciano materiali** (ossa e cenere): nel menu, scheda Gioco, migliorano l'arma in mano (tre

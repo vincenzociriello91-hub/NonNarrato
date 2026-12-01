@@ -439,18 +439,34 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    nella schermata iniziale: sogno e crescita per posto; la memoria dei nemici resta una sola), lingua inglese
    (`dati/lingue/en.json`: menu, titolo, tasti, introduzione; il motore traduce da solo le scritte uguali; i testi
    composti restano in italiano finché non si aggiungono al file).
-46. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
+46. [ ] Spunti da This War of Mine (Vincenzo, 01/12/2026: "di tutti i punti quello che puoi integrare integra, quello
+    che puoi migliorare migliora"). Solo ispirazione, niente copie. A tappe (scelta di Claude, che Vincenzo può cambiare):
+    46a rifugio in sezione su due piani, stanze crollate che si riparano coi materiali (ognuna dà qualcosa), zaino con
+    pochi posti (i materiali si mettono al sicuro all'altare o tornando al rifugio, morendo si perdono), veglia prima di
+    partire (una preparazione a scelta per il sogno); 46b ospiti del rifugio: oltre alla Velata due leggende da salvare
+    nel sogno, ognuna con storia, bisogni, umore che sale o scende (anche col tempo passato nel sogno e con le scelte
+    crudeli), un dono se è contenta, se ne va per sempre se è trascurata, epilogo scritto per ognuna nel finale; 46c scelte
+    morali senza punti: risparmiare un nemico che scappa o finirlo, viandanti feriti da aiutare, ignorare o derubare (la
+    memoria li ricorda), la crudeltà lascia il segno (frasi del risveglio, diario, finale, umore degli ospiti); 46d
+    racconto: ricordi da trovare (lettere e oggetti con la loro storia, leggibili al leggio), diario scritto come un
+    racconto in prima persona, momenti a carboncino (immagine spenta per qualche secondo quando succede qualcosa di grave).
+   46a fatta nella 0.1.105: rifugio su due piani in sezione (`livelli/rifugio.json`, `Rifugio.definizione()`); stanze
+   crollate (focolare 6 materiali = una fiasca in più, scala 10 = piano di sopra, dispensa 8 = zaino doppio) che si
+   riparano dalle macerie e restano (`Crescita.riparate`); zaino di 5 posti (`Crescita.zaino`): pieno non raccoglie, al
+   sicuro all'altare o passando un livello, perso morendo; i materiali dei boss vanno subito al sicuro; veglia al portale
+   (preghiera = una fiasca, lama = +10% per 2 materiali, studio = +20% di essenza), sciolta a ogni sogno nuovo.
+47. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
-47. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-48. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-49. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-50. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-51. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-52. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
+48. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+49. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+50. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+51. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+52. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+53. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
     mid boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi, sulle basi già
     pronte.
-53. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
+54. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
 
 ---
 

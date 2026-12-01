@@ -214,6 +214,7 @@ func scegli(riga: Dictionary, opzioni: Array) -> int:
 	for i in opzioni.size():
 		var b := Button.new()
 		b.text = String(opzioni[i])
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # riga 46a: le veglie hanno risposte lunghe
 		b.add_theme_font_size_override("font_size", int(20 * k))
 		b.pressed.connect(func() -> void: scelto.emit(i))
 		_scelte.add_child(b)
