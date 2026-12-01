@@ -620,9 +620,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     ossa); menu e titolo con braci e nebbia (`Stile.atmosfera`), occhio dell'avvio che guarda intorno, sbatte e respira;
     HUD con piccole fiamme sulle icone e barra della vita che batte in pericolo. Due aiutanti in copie separate (menu,
     avvio, HUD; abitudini dei nemici). Prove `_prova_mondo_vivo`, `_prova_ui_viva`, `_prova_routine_nemici`.
-59. [ ] NPC vivi (issue #25 punto 11): animazioni d'attesa proprie, si girano e reagiscono a chi arriva (saluto, sguardo,
+59. [x] NPC vivi (issue #25 punto 11): animazioni d'attesa proprie, si girano e reagiscono a chi arriva (saluto, sguardo,
     passo indietro se armato o ferito), routine (si spostano, lavorano, siedono, dormono), frasi d'ambiente brevi secondo
     umore e memoria, atteggiamento secondo umore e scelte morali; animazioni pronte migliorate o fatte a mano.
+    Fatta nella 0.1.121: `Npc.Vita` (una sola per tutti: respiro, pose dai fogli che già usano, routine attesa/lavoro/
+    seduti/sonno con pochi passi vicino a casa, sonno secondo il sogno o le notti del rifugio, si girano e salutano entro
+    120 px, passo indietro da chi arriva armato e ferito o da una lotta, frasi brevi sopra la testa ogni 12-25 s da
+    `dati/testi.json` "frasi_npc"); la Velata saluta con un inchino ed è fredda se tradita o con crudeltà alta; ospiti
+    seduti o chini secondo l'umore; il viandante ha paura se sei un ladro. Prova `_prova_npc_vivi`.
 60. [ ] L'occhio (issue #25 punto 12) in avvio e menu: ambiguo (simmetrico, né destro né sinistro, né maschile né
     femminile), quasi umano (pupilla che si restringe male o diventa a fessura, iride che si muove come acqua o fumo,
     palpebre a ritmo strano e seconda palpebra trasparente, segue il dito, riflessi di cose che non ci sono); cambia con

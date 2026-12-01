@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Chi incontri è vivo
+
+- **La Velata, gli ospiti e i viandanti non stanno più fermi**: respirano, lavorano, si siedono, dormono quando il sogno
+  è tardi, si girano verso di te e ti salutano.
+- **Ricordano chi sei**: se sei armato e ferito fanno un passo indietro; se li hai traditi o sei stato crudele restano
+  freddi. Ogni tanto dicono una frase breve secondo l'umore e quello che hai fatto.
+
 ## 0.1 — Il mondo vive senza di te
 
 - **Niente di fermo**: stendardi, edera, gabbie e lampadari si muovono con l'aria; gocce cadono dai soffitti; topi

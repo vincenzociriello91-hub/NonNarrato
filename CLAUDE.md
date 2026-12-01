@@ -1923,3 +1923,17 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   (`Hud.tremolio`, `Barre.pulsa`, contorno scuro delle icone delle risorse). `--solo-prova` passa la stanza alle prove che
   la chiedono.
 
+## NPC vivi (0.1.121, riga 59)
+
+- `Npc.Vita` (classe interna di `script/npc.gd`, un nodo figlio per ogni NPC): `pose` {attesa, lavora, siede, dorme,
+  gesto: {anim, da, a, periodo, chino}}, `cammina`, `saluto` (Callable -> frase, "" = niente), `freddo` (Callable ->
+  vero = passo indietro sempre), frasi d'ambiente da `dati/testi.json` "frasi_npc" (massimo 45 lettere; scritta senza
+  luci, nascosta durante il dialogo). Niente corpi fisici: il pavimento si controlla con un raggio. Un NPC nuovo = una
+  `Vita` con le sue pose (Velata in `Npc._ready`, ospiti in `Ospite._prepara_vita`, viandante in `viandante.gd`).
+- Rapporti del Pixel letti per la 0.1.121 (01/12/2026, quattro: 0.1.106, 0.1.116, 0.1.117): Forward+ su Mali-G715 senza
+  errori del motore, nessun controllo fallito, stato termico 0; con batteria all'11% la riduzione energia porta a 30 FPS
+  (giusto: limite FPS automatico); scatti di 100-280 ms soprattutto a velo chiuso e all'avvio del bot (circa 126 shader
+  compilati quando il bot rimette le impostazioni consigliate); nella partita lunga 149 nemici incastrati fermati da
+  `_controlla_incastro` e due morti (mago, scheletro di livello 7) senza finire il sogno.
+- Prova `_prova_npc_vivi`.
+
