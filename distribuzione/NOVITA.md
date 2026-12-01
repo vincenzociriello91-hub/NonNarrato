@@ -1,5 +1,23 @@
 # Novità di NonNarrato
 
+## 0.1 — Un occhio nel buio
+
+- **Schermata d'avvio**: nel buio un grande occhio si apre piano, fra tentacoli che ondeggiano. Tocca (o premi un tasto)
+  per svegliarti.
+- **Nuovo aspetto di titolo, menu, impostazioni, dialoghi e mappa**: caratteri incisi, voci di solo testo con un segno
+  cremisi su quella scelta, un solo colore d'accento. Le scritte sopra il gioco non hanno più il riquadro nero: si
+  leggono dal contorno e da un'ombra che sfuma.
+- **Niente sfondo nero sotto l'HUD**.
+- **Il bottino viene da te**: monete, pozioni, munizioni, essenza e materiali entro due metri volano verso il personaggio
+  (non se sono munizioni già piene).
+- **Creature dell'acqua rifatte**: l'occhio dell'abisso (un pesce scuro con un grappolo di occhi che si accendono prima
+  dello scatto), il velo che punge (una medusa nera con occhi pallidi e tentacoli lunghi) e, sulla riva, una tessitrice a
+  otto zampe al posto del granchio.
+- **Qualcosa ti guarda**: nelle zone buie si aprono occhi che ti seguono e si chiudono se ti avvicini o se arriva la luce;
+  a volte un sussurro. In primo piano, tra le rocce, salgono tentacoli scuri.
+- **Il bot non resta bloccato**: se muore troppe volte o non riesce ad andare avanti, solo il bot diventa invincibile
+  per finire la partita di prova. Per chi gioca non cambia niente.
+
 ## 0.1 — La mappa dei sogni
 
 - **Mappa dei sogni al portale**: la strada principale e le spedizioni brevi (l'ossario crollato, il pozzo secco, la

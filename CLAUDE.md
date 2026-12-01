@@ -1742,3 +1742,27 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   0 = il primo mondo, come il vecchio elenco del portale). Ricordi nei livelli: chiave `"ricordi": [[id, x, y]]` della
   stanza (`Livello`, `Stanza._costruisci_livello`); i ricordi senza `posto` in `dati/testi.json` stanno nelle spedizioni.
 - Prove `_prova_notti`, `_prova_luoghi`.
+
+## Restyling, avvio, creature lovecraftiane (0.1.107, riga 48)
+
+- `Stile` (`script/stile.gd`, statica): colori (`TESTO`, `OSSO`, `ARGENTO`, `FILO`, `CREMISI`, `INCHIOSTRO`), `tema()` (un
+  solo Theme per menu, titolo, dialoghi, mappa: pulsanti di testo con filo sotto, scelto = filo cremisi a sinistra),
+  `titolo(label, grandezza)` (Cinzel inciso), `testo_su_scena(label)` (contorno e ombra al posto dei riquadri neri),
+  `pannello()`, `velo_basso()` (ombra ovale dei dialoghi), `ornamento()`. Una schermata nuova usa questo, mai colori suoi.
+- Caratteri: `arte/font/` (OFL, `LICENZA.txt`): Alegreya per tutto (`testo.tres`, peso 520, numeri allineati `lnum`:
+  senza, lo zero sembrava una "o"; `hinting=0` nell'import: con l'hinting le lettere piccole si staccavano) impostato in
+  `project.godot` (`gui/theme/custom_font`); Cinzel per i titoli (`titoli.tres`). Dopo aver aggiunto un .ttf rifare
+  l'import due volte (la prima volta il progetto cerca il carattere prima di averlo importato).
+- `Avvio` (`script/avvio.gd`, CanvasLayer 21): da `Principale._titolo_dopo_il_riscaldo`, solo per chi gioca. `pronto`
+  (lo mette Principale a preparazione finita, e mette in pausa la stanza), `premi()`, segnale `finito`. Indietro sull'avvio
+  = tocco; niente pausa. Prova `_prova_avvio`.
+- `Hud._scosta_messaggio()`: il messaggio comincia dopo la fila delle risorse (la sua larghezza dipende dal carattere).
+- Creature: `pesce` = squalo Mesh2Motion (`shark.glb`) con occhi su `head` (pezzi con `"osso"`: posizione nello spazio
+  dell'osso, avanti = +Y, su = -Z, misurata dai vertici del modello: dentro la testa non si vedono); `LANTERNA` = occhi;
+  `granchio` = ragno Mesh2Motion (nome per chi gioca in `Nemico.NOMI_TIPI` / `nome_tipo`); `medusa` generata da uno
+  script (voce di soli pezzi, 11 tentacoli a tre segmenti, occhi). Attenzione: le voci di `render_sprite.json` hanno
+  `"nome": "x"` con lo spazio; uno script che cerca `"nome":"x"` non trova niente e non dice nulla.
+- `OcchiNelBuio` (`script/occhi_nel_buio.gd`, gruppo "occhi_nel_buio"): `Stanza._occhi_nel_buio()` (`OCCHI_BUIO` nella
+  stanza di prova, una coppia ogni due stanze nei livelli, mai nel rifugio), `posto_per_occhi` (lontano da torce, pietra,
+  acqua e inizio). Suono `sussurro`. Tentacoli in primo piano: `Stanza._tentacolo_sagoma` (gruppo "tentacoli_sagoma").
+  Prova `_prova_48d`.

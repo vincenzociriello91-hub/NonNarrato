@@ -494,7 +494,16 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     libere se servono); oggetti di forzieri e nemici attirati al personaggio entro 2 metri; modalità invincibile solo per il
     bot se non riesce a finire la partita (come nel gioco dei Varchi). A tappe (scelta di Claude): 48a sfondi neri, oggetti
     attirati, invincibile del bot; 48b schermata d'avvio; 48c restyling di menu, impostazioni, HUD e interfaccia; 48d mostri
-    marini e atmosfera lovecraftiana.
+    marini e atmosfera lovecraftiana. Fatta nella 0.1.107: 48a `Hud._velo` spento e messaggio senza fascia (contorno e
+    ombra), `Raccoglibile` attirato entro 50 px (2 m) se `puo_essere_preso`, `Dispositivo.bot_invincibile` (dopo 8 morti
+    o a metà tempo senza un'ondata, solo col bot); 48b `Avvio` (occhio che si apre, nome, invito a toccare solo a gioco
+    pronto, la stanza dietro in pausa); 48c `Stile` (tema unico per menu, titolo, dialoghi e mappa: voci di solo testo,
+    filo cremisi sulla voce scelta, pannelli scuri col filo sottile, dialoghi su un'ombra ovale che sfuma) e caratteri
+    OFL Cinzel (titoli) e Alegreya (testi, numeri allineati) in `arte/font/`; 48d squalo di Mesh2Motion con grappolo di
+    occhi (`pesce`, "Occhio dell'abisso"), ragno di Mesh2Motion al posto del granchio ("Tessitrice"), medusa rifatta
+    scura con occhi e 11 tentacoli lunghi, `OcchiNelBuio` (si aprono lontano dalle torce, si chiudono se ti avvicini,
+    sussurro), tentacoli scuri in primo piano (`Stanza._tentacolo_sagoma`). Riferimenti studiati (solo ispirazione):
+    menu di Blasphemous, Hollow Knight e Darkest Dungeon (voci di testo, titoli incisi, un solo accento).
 49. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.

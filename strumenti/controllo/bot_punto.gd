@@ -36,6 +36,9 @@ func _vai() -> void:
 	root.add_child(p)
 	await _attendi(60)
 	while not p.get("titolo").visible:   # il titolo arriva dopo il giro delle zone (0.1.52)
+		var avvio: Variant = p.get("avvio")
+		if avvio != null and is_instance_valid(avvio) and avvio.get("pronto"):
+			avvio.call("premi")   # riga 48: la schermata d'avvio aspetta un tocco
 		await process_frame
 	p.call("_entra", false)
 	await _attendi(90)

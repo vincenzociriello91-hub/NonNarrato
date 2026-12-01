@@ -136,6 +136,9 @@ func _vai() -> void:
 	for i in 60:
 		await physics_frame
 	while not p.get("titolo").visible:
+		var avvio: Variant = p.get("avvio")
+		if avvio != null and is_instance_valid(avvio) and avvio.get("pronto"):
+			avvio.call("premi")   # riga 48: la schermata d'avvio aspetta un tocco
 		await process_frame
 	p.call("_entra", false)
 	for i in 150:
