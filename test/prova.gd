@@ -606,7 +606,7 @@ func _prova_nemesi_e_veterani() -> void:
 	Memoria.nemico_sconfitto(finto, "ascia")
 	rec = Memoria.nemesi_per("scheletro")
 	_verifica("battuta, la nemesi ricorda l'arma e impara ancora", rec[0]["arma_nemica"] == "ascia"
-			and (rec[0]["capacita"] as Array).size() == 2 and String(Memoria.incontro(rec[0])).contains("ascia"), str(rec[0]))
+			and (rec[0]["capacita"] as Array).size() == 2 and Memoria.dettagli_nemesi(rec[0]).contains("ascia"), str(rec[0]))   # riga 52: nei dettagli
 	# La nemesi in stanza: più vita del normale, e para spesso l'arma che l'ha battuta.
 	var forte := Nemico.new()
 	forte.tipo = "scheletro"
@@ -1375,10 +1375,10 @@ func _prova_da_giocatore() -> void:
 		finto.tipo = "scheletro"
 		frase = Memoria.nemico_sconfitto(finto, "spada")
 		finto.free()
-		if frase.begins_with("Qualcosa giura vendetta"):
+		if frase.begins_with("Vendetta"):
 			break
-	_verifica("da giocatore: la vendetta dice il nome", frase.begins_with("Qualcosa giura vendetta. Tornerà come ")
-			and frase.length() > 40, frase)
+	_verifica("da giocatore: la vendetta dice il nome", frase.begins_with("Vendetta: tornerà come ")
+			and frase.length() > 28, frase)
 	Memoria.ripristina_stato(prima_memoria)
 	# Sotto terra le sagome della stanza spariscono (cadevano in mezzo al sotterraneo).
 	_g().global_position = Vector2(600, Stanza.PAVIMENTO_SOTTO - 2)
