@@ -301,15 +301,23 @@ func testo_bestiario() -> String:
 	var tipi: Array = Memoria.battuti_per_tipo.keys()
 	tipi.sort_custom(func(a: String, b: String) -> bool: return int(Memoria.battuti_per_tipo[a]) > int(Memoria.battuti_per_tipo[b]))
 	for tipo: String in tipi:
-		var nome := Nemico.nome_tipo(tipo)
-		righe.append("%s: battuti %d, li conosci %s" % [nome, int(Memoria.battuti_per_tipo[tipo]),
+		righe.append("%s · battuti: %d · li conosci %s" % [Nemico.nome_tipo(tipo), int(Memoria.battuti_per_tipo[tipo]),
 				["poco", "abbastanza", "bene", "a memoria"][clampi(Memoria.maestria(tipo), 0, 3)]])
+	var parole_ferite := {"braccio": "braccio ferito", "occhio": "un occhio cieco", "ustione": "ustionato"}
 	for rec: Dictionary in Memoria.nemesi:
-		var ferite: Array = rec.get("ferite", [])
-		var sa := Memoria.dettagli_nemesi(rec)   # riga 52: i dettagli che non stanno più nelle scritte a comparsa
-		var volte := int(rec.get("vittorie", 0))
-		righe.append("Nemesi: %s, ti ha battuto %d %s%s%s" % [Memoria.nome_completo(rec), volte, "volta" if volte == 1 else "volte",
-				(", ferite: " + ", ".join(ferite)) if not ferite.is_empty() else "", (". " + sa) if sa != "" else ""])
+		# Riga 52: qui i dettagli che non stanno più nelle scritte a comparsa.
+		var parti: Array = ["Nemesi: %s (%s)" % [Memoria.nome_completo(rec).strip_edges(), Nemico.nome_tipo(String(rec.get("tipo", "")))]]
+		var vinte := int(rec.get("vittorie", 0))
+		var perse := int(rec.get("sconfitte", 0))
+		if vinte > 0:
+			parti.append("ti ha battuto %d %s" % [vinte, "volta" if vinte == 1 else "volte"])
+		if perse > 0:
+			parti.append("l'hai battuto %d %s" % [perse, "volta" if perse == 1 else "volte"])
+		var ferite: Array = (rec.get("ferite", []) as Array).map(func(f: String) -> String: return String(parole_ferite.get(f, f)))
+		if not ferite.is_empty():
+			parti.append(", ".join(ferite))
+		var sa := Memoria.dettagli_nemesi(rec)
+		righe.append(", ".join(parti) + ((". " + sa) if sa != "" else "."))
 	return "\n".join(righe) if not righe.is_empty() else "Ancora nessun nemico battuto."
 
 

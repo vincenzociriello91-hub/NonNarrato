@@ -34,14 +34,14 @@ const SPIEGA_CAPACITA := {
 }
 const LEZIONI_ARMA := {"lente": "punisce_lente", "rapide": "para_rapide"}
 const SPIEGA_LEZIONE_ARMA := {
-	"punisce_lente": "Conosce le armi pesanti: arretra quando carichi e risponde subito.",
-	"para_rapide": "Conosce le armi rapide: para più spesso.",
+	"punisce_lente": "I nemici conoscono le armi pesanti: arretrano quando carichi e rispondono subito.",
+	"para_rapide": "I nemici conoscono le armi rapide: parano più spesso.",
 }
 
 const TITOLI_VINCITORE := ["il Trionfante", "il Tiranno", "l'Invitto", "il Flagello"]
 const TITOLI_VINTO := ["lo Sfregiato", "il Redivivo", "il Rancoroso", "l'Implacabile"]
 const NOMI_A := ["Ossa", "Cenere", "Lume", "Sale", "Ruggine", "Silenzio", "Brace", "Polvere", "Vespro", "Calce"]
-const NOMI_B := ["di Fossa", "Spenta", "del Pozzo", "senza Nome", "di Cripta", "Muta", "del Sonno", "Antica"]
+const NOMI_B := ["di Fossa", "senza Luce", "del Pozzo", "senza Nome", "di Cripta", "senza Voce", "del Sonno", "d'Altri Tempi"]   # niente aggettivi: "Lume Spenta" non si accordava
 
 const TATTICHE := {
 	"scheletro": ["diretto", "attesa", "affondo", "finta"],
@@ -72,45 +72,46 @@ const LEZIONE_TATTICA := {
 	"arpia": {"aspetta": "attesa", "affondo": "picchiata", "anticipa": "aggira", "arretra": "aggira", "schiva_tiri": "aggira"},
 }
 const SPIEGA_LEZIONE := {
-	"aspetta": "Ha imparato che rotoli spesso: aspetterà che tu finisca.",
-	"affondo": "Ha imparato che scatti all'indietro: ti raggiungerà più lontano.",
-	"anticipa": "Ha imparato che salti spesso: mirerà dove atterrerai.",
-	"arretra": "Ha imparato che attacchi per primo: farà un passo indietro e risponderà.",
-	"schiva_tiri": "Ha imparato che colpisci da lontano: schiverà i tuoi tiri.",
+	"aspetta": "Sa che rotoli spesso: aspetta che tu finisca.",
+	"affondo": "Sa che scatti all'indietro: ti raggiunge anche più lontano.",
+	"anticipa": "Sa che salti spesso: mira dove atterrerai.",
+	"arretra": "Sa che attacchi per primo: fa un passo indietro e risponde.",
+	"schiva_tiri": "Sa che colpisci da lontano: schiva i tuoi tiri.",
 }
 # Pesi: gli attacchi sono sempre tanti, contano meno nel capire "che tipo di giocatore sei".
 # Le esecuzioni si contano (storico) ma non decidono la lezione: peso 0.
 const PESI := {"attacchi": 0.3, "rotolate": 1.0, "scatti_indietro": 1.2, "scatti_avanti": 0.8, "salti": 0.5, "tiri": 0.7,
 		"colpi_caricati": 1.0, "esecuzioni": 0.0}
 
+# Riga 52: brevi (al massimo 36 lettere, la prova lo controlla), in prima persona, cinque per tipo e per esito.
 const FRASI := {
 	"vittoria": {
-		"scheletro": ["Ancora tu? Eri già nella polvere.",
-			"Ti ho già spezzato una volta. Il sogno lo ricorda.", "Torni a cadere, Non Narrato?"],
-		"mago": ["La mia luce ti ha già spento una volta.", "Il Dormiente sogna la tua fine, e io la scrivo.",
-			"Sei tornato a farti bruciare."],
-		"arciere": ["Il mio dardo ti ha già trovato una volta.", "Da lontano, come sempre. Come l'ultima volta.",
-			"Ti vedo anche nel buio, Non Narrato."],
-		"pipistrello": ["Squittii nel buio: si ricorda del tuo sangue.", "Ali sopra di te, come quando sei caduto.",
-			"Torna dall'alto, e ti ricorda."],
-		"bestione": ["Ti ho già schiacciato. Ancora.", "Il ferro non dimentica.",
-			"Pesante come la tua ultima caduta."],
-		"saltatore": ["Ricordi il mio balzo? L'ultima cosa vista.", "Più in alto di te, più veloce di te.",
-			"Ti sono già piombato addosso."],
+		"scheletro": ["Ancora tu? Eri già nella polvere.", "Ti ho già spezzato.", "Torni a cadere?", "Le mie ossa ricordano le tue.",
+			"La polvere ti aspetta."],
+		"mago": ["La mia luce ti ha già spento.", "Scrivo io la tua fine.", "Torni a farti bruciare.", "Ti ho già visto cenere.",
+			"Il buio è mio. Anche stavolta."],
+		"arciere": ["Il mio dardo ti ha già trovato.", "Da lontano, come l'ultima volta.", "Ti vedo anche nel buio.",
+			"Un dardo basta. Lo sai.", "Ho ancora la tua mira addosso."],
+		"pipistrello": ["Ho già bevuto il tuo sangue.", "Ero sopra di te, quando cadesti.", "Scendo dall'alto. Come allora.",
+			"Ho fame di te, ancora.", "Le mie ali ricordano."],
+		"bestione": ["Ti ho già schiacciato. Ancora.", "Il ferro non dimentica.", "Pesante come la tua caduta.",
+			"La mia scure ricorda il tuo collo.", "Inginocchiati. Come allora."],
+		"saltatore": ["Ricordi il mio balzo?", "Più in alto di te. Più veloce.", "Ti sono già piombato addosso.",
+			"Sento ancora il tuo odore.", "Un balzo, e sei mio."],
 	},
 	"sconfitta": {
-		"scheletro": ["Mi hai crepato le ossa. Oggi ricambio.",
-			"Dalla polvere si torna. Io sono tornato per te.", "Il sogno mi ha ricomposto per la vendetta."],
-		"mago": ["Mi hai spento una volta. Il buio mi ha insegnato.", "Ricordo la tua lama. Ricordo tutto.",
-			"Sono tornato dal fondo del sogno, per te."],
-		"arciere": ["Mi hai spezzato l'arco. Ne ho trovato un altro.", "Questa volta non mancherò.",
-			"Il sogno mi ha ridato la mira."],
-		"pipistrello": ["Ali strappate, ricucite dal sogno.", "Torna a cercarti, più affamato.",
-			"Il buio l'ha rimandato indietro."],
-		"bestione": ["Mi hai aperto la corazza. Ora è rancore.", "Ricordo dove mi hai colpito.",
-			"Il ferro torna, più spesso."],
-		"saltatore": ["Mi hai fermato a metà balzo. Non succederà più.", "Ho imparato ad atterrarti addosso.",
-			"Il sogno mi ha dato gambe nuove."],
+		"scheletro": ["Mi hai crepato le ossa. Ricambio.", "Dalla polvere sono tornato.", "Il sogno mi ha ricomposto.",
+			"Ho contato le tue mosse.", "Stavolta resto in piedi."],
+		"mago": ["Mi hai spento. Il buio insegna.", "Ricordo il tuo colpo. Tutto.", "Torno dal fondo del sogno.",
+			"La mia luce è più nera, ora.", "Non brucerò due volte."],
+		"arciere": ["Mi hai spezzato la balestra.", "Stavolta non mancherò.", "Il sogno mi ha ridato la mira.",
+			"Ho una balestra nuova. E rancore.", "Ti seguo da lontano."],
+		"pipistrello": ["Mi hai strappato le ali. Ricucite.", "Torno più affamato.", "Il buio mi ha rimandato da te.",
+			"Le mie ali ora tagliano.", "Non cadrò di nuovo."],
+		"bestione": ["Mi hai aperto la corazza. Rancore.", "Ricordo dove mi hai colpito.", "Il ferro torna, più duro.",
+			"La mia scure è più pesante, ora.", "Non mi fermerai due volte."],
+		"saltatore": ["Mi hai fermato a metà balzo.", "Ho imparato ad atterrarti addosso.", "Il sogno mi ha dato gambe nuove.",
+			"Salto più lontano, adesso.", "Stavolta non sbaglio il balzo."],
 	},
 }
 
@@ -397,7 +398,7 @@ func nemico_sconfitto(n: Node, famiglia_arma: String = "") -> String:
 		Rapporto.evento("nemesi_sconfitta", {"nome": nome_completo(rec), "capacita": rec.get("capacita", []),
 				"resiste_a": rec.get("arma_nemica", "")})
 		_salva()
-		_al_diario("%s battuto, tornerà: %s" % [nome_completo(rec).strip_edges(), dettagli_nemesi(rec)])
+		_al_diario("%s è caduto, ma tornerà. %s" % [nome_completo(rec).strip_edges(), dettagli_nemesi(rec)])
 		return "%s cade. Tornerà." % nome_completo(rec).strip_edges()
 	if _caso.randf() < PROBABILITA_VENDETTA:
 		var nuova := _nuova_nemesi(n.get("tipo"))
@@ -419,9 +420,9 @@ func nemico_sconfitto(n: Node, famiglia_arma: String = "") -> String:
 # Riga 52 (issue #25): le scritte sui nemici sono una riga breve ("sembrano dei temini"); i dettagli restano nel bestiario,
 # nel diario e nel riepilogo del sogno (dettagli_nemesi).
 const IMPARATO_BREVE := {
-	"aspetta": "aspetta le tue rotolate", "affondo": "ti segue negli scatti", "anticipa": "mira dove atterri",
-	"arretra": "risponde al primo colpo", "schiva_tiri": "schiva i tiri",
-	"parata": "ora para", "combo": "colpisce due volte", "rinforzi": "porta rinforzi", "pelle_dura": "pelle più dura",
+	"aspetta": "aspetta le rotolate", "affondo": "ti segue se arretri", "anticipa": "mira dove atterri",
+	"arretra": "arretra e risponde", "schiva_tiri": "schiva i tiri",
+	"parata": "para i colpi", "combo": "colpisce due volte", "rinforzi": "porta rinforzi", "pelle_dura": "ha la pelle più dura",
 	"furia": "ferito, s'infuria",
 }
 
@@ -442,7 +443,7 @@ func dettagli_nemesi(rec: Dictionary) -> String:
 		righe.append(SPIEGA_LEZIONE[lezione])
 	var arma_nemica: String = rec.get("arma_nemica", "")
 	if Armi.FAMIGLIE.has(arma_nemica):
-		righe.append("Ha imparato a difendersi da: %s." % String(Armi.FAMIGLIE[arma_nemica]["nome"]).to_lower())
+		righe.append("Si difende meglio da: %s." % String(Armi.FAMIGLIE[arma_nemica]["nome"]).to_lower())
 	for c: String in rec.get("capacita", []):
 		righe.append(String(SPIEGA_CAPACITA.get(c, "")))
 	return " ".join(righe.filter(func(r: String) -> bool: return r != ""))
@@ -456,10 +457,10 @@ func incontro(rec: Dictionary) -> String:
 	rec["incontri"] = int(rec["incontri"]) + 1
 	var frasi: Array = (FRASI.get(rec["esito"], FRASI["vittoria"]) as Dictionary).get(rec["tipo"], ["..."])
 	var frase: String = frasi[(int(rec["incontri"]) - 1) % frasi.size()]
-	var testo := "%s: «%s»" % [nome_completo(rec).strip_edges(), frase]
+	var testo := "%s: «%s»" % [String(rec.get("nome", "?")), frase]   # il titolo è nel bestiario
 	var breve := imparato_breve(rec)
 	if breve != "":
-		testo += " · " + breve
+		testo += " — " + breve
 	Rapporto.evento("nemesi_incontro", {"nome": nome_completo(rec)})
 	_salva()
 	return testo

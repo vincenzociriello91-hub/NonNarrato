@@ -1827,9 +1827,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 
 ## Scritte dei nemici corte (0.1.111, riga 52, issue #25)
 
-- `Memoria.incontro(rec)` = "Nome: «frase» · imparato" su una riga (`IMPARATO_BREVE`, `imparato_breve(rec)`: la capacità più
-  nuova, altrimenti la lezione). Le frasi in `FRASI` al massimo 50 lettere (la prova lo controlla). Tutto il resto in
+- `Memoria.incontro(rec)` = "Nome: «frase» — imparato" su una riga (senza titolo; `IMPARATO_BREVE`, `imparato_breve(rec)`:
+  la capacità più nuova, altrimenti la lezione). `FRASI`: cinque per tipo e per esito, al massimo 36 lettere, in prima
+  persona; caso peggiore (nome più lungo, frase, imparato) al massimo 85 lettere: la prova lo calcola. `NOMI_B` senza
+  aggettivi (si accordano male). `Hud.messaggio(..., storia = true)` stringe il carattere fino a 20 su 26 per stare su una
+  riga. Tutto il resto in
   frasi intere: `dettagli_nemesi(rec)`, nel bestiario (`Menu.testo_bestiario`), nel diario (`Memoria._al_diario`, non col
   bot né nelle prove) e in `Sogno.riassunto` (al massimo 6 righe).
-- Sussurri del Dormiente: `dati/testi.json` "sussurri", uno per sogno nuovo in `Principale._entra` (non al primissimo).
+- Sussurri del Dormiente: `dati/testi.json` "sussurri" (30), uno per sogno nuovo in `Principale._entra` (non al primissimo).
 - Prova `_prova_scritte_brevi`.

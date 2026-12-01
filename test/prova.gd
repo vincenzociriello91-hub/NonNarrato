@@ -5635,15 +5635,28 @@ func _prova_scritte_brevi(_g_: Giocatore) -> void:
 	_verifica("scritte: l'incontro con una nemesi è una riga breve (nome, frase, cosa ha imparato in poche parole)",
 			not testo.contains("\n") and testo.length() <= 90 and testo.contains("colpisce due volte"), "%d: %s" % [testo.length(), testo])
 	_verifica("scritte: i dettagli della nemesi restano nel bestiario", bestiario.contains("Ha imparato a parare")
-			and bestiario.contains("difendersi da: spada"), bestiario.right(200))
+			and bestiario.contains("difende meglio da: spada"), bestiario.right(200))
 	var piu_lunga := 0
 	for tipo: String in Memoria.FRASI["vittoria"]:
 		for esito: String in ["vittoria", "sconfitta"]:
 			for f: String in Memoria.FRASI[esito].get(tipo, []):
 				piu_lunga = maxi(piu_lunga, f.length())
-	_verifica("scritte: le frasi delle nemesi sono corte (al massimo 50 lettere)", piu_lunga <= 50, str(piu_lunga))
+	_verifica("scritte: le frasi delle nemesi sono corte (al massimo 36 lettere)", piu_lunga <= 36, str(piu_lunga))
+	# Il caso peggiore: il nome più lungo, il titolo più lungo, la frase più lunga e l'"imparato" più lungo in una riga.
+	var nome_max := 0
+	for a: String in Memoria.NOMI_A:
+		for b: String in Memoria.NOMI_B:
+			nome_max = maxi(nome_max, ("%s %s" % [a, b]).length())
+	var titolo_max := 0
+	for t: String in Memoria.TITOLI_VINCITORE + Memoria.TITOLI_VINTO:
+		titolo_max = maxi(titolo_max, t.length())
+	var imparato_max := 0
+	for v: String in Memoria.IMPARATO_BREVE.values():
+		imparato_max = maxi(imparato_max, v.length())
+	var peggiore := nome_max + 3 + piu_lunga + 4 + imparato_max
+	_verifica("scritte: anche col nome più lungo la scritta della nemesi resta corta (al massimo 85 lettere)", peggiore <= 85, str(peggiore))
 	var sussurri: Array = Dialogo.testi().get("sussurri", [])
-	_verifica("scritte: a ogni sogno nuovo un sussurro diverso del Dormiente (più storia)", sussurri.size() >= 10
+	_verifica("scritte: a ogni sogno nuovo un sussurro diverso del Dormiente (più storia)", sussurri.size() >= 30
 			and sussurri.all(func(x: String) -> bool: return x.length() <= 70), str(sussurri.size()))
 
 

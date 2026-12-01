@@ -38,14 +38,19 @@ static func agitazione(sec: float = -1.0) -> int:
 static func riassunto(chi_ha_ucciso: String) -> String:
 	# Le statistiche di fine sogno: quanto è durato, chi ti ha preso, cosa hanno imparato i nemici.
 	var minuti := int(secondi() / 60.0)
-	var righe: Array = ["Sogno %d · %d min · nemici caduti: %d" % [numero, minuti, uccisi()]]
+	var durata := "meno di un minuto" if minuti < 1 else "%d min" % minuti
+	var righe: Array = ["Sogno %d · %s · nemici caduti: %d" % [numero, durata, uccisi()]]
 	if chi_ha_ucciso != "":
-		righe.append("Ti ha preso: %s" % chi_ha_ucciso)
+		righe.append("Caduto per mano di: %s" % chi_ha_ucciso)
 	var lezione := Memoria.lezione_attuale()
-	var spiegazioni := {"aspetta": "che rotoli spesso: ora ti aspettano", "affondo": "che ti allontani: ora affondano",
-		"anticipa": "che salti: ora anticipano", "arretra": "che attacchi per primo: ora arretrano", "schiva_tiri": "che tiri da lontano: ora schivano"}
+	var spiegazioni := {"aspetta": "che rotoli spesso: ora ti aspettano", "affondo": "che ti allontani: ora ti raggiungono",
+		"anticipa": "che salti: ora mirano dove atterri", "arretra": "che attacchi per primo: ora arretrano e rispondono",
+		"schiva_tiri": "che tiri da lontano: ora schivano i tuoi tiri"}
 	if spiegazioni.has(lezione):
 		righe.append("I nemici hanno capito %s" % spiegazioni[lezione])
+	var lezione_arma := Memoria.lezione_arma()
+	if Memoria.SPIEGA_LEZIONE_ARMA.has(lezione_arma):
+		righe.append(String(Memoria.SPIEGA_LEZIONE_ARMA[lezione_arma]))
 	for rec: Dictionary in Memoria.nemesi:   # riga 52: le nemesi e cosa sanno, in breve
 		var breve := Memoria.imparato_breve(rec)
 		if breve != "":

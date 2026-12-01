@@ -3,10 +3,11 @@
 ## 0.1 — Poche parole, più storia
 
 - **Scritte dei nemici corte**: quando una nemesi ti riconosce compare una riga sola, col suo nome, una frase breve e cosa
-  ha imparato in poche parole (per esempio "ora para"). Anche "cade, tornerà" e la vendetta stanno in una riga.
+  ha imparato in poche parole (per esempio "para i colpi"). Anche "cade, tornerà" e la vendetta stanno in una riga.
+  Frasi nuove, più corte e più varie (cinque per nemico).
 - **I dettagli non si perdono**: tutto quello che una nemesi sa di te si legge nel bestiario (menu, Mappa e diario), nel
   diario e nel riepilogo di fine sogno. Ai nemici non si toglie niente.
-- **Più storia**: a ogni sogno nuovo il Dormiente ti accoglie con una frase diversa.
+- **Più storia**: a ogni sogno nuovo il Dormiente ti accoglie con una frase diversa (trenta in tutto).
 - Il bottino dei boss sta in una riga sola.
 
 ## 0.1 — Arco e balestra in mano
