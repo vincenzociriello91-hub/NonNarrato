@@ -587,9 +587,16 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     caustiche a reticolo, creste sulle onde a tre scale, riflesso più tenue e scuro che sfuma senza scalini. Raggi,
     bagliore, colori per zona (`COLORI_ZONA`, toni del film) e schiuma c'erano già. Restano (riga 58): porta del sigillo,
     lapidi e tavolette troppo piatte, figura della Velata ancora un arco viola.
+56b. [ ] Luce HDR e sfondi 3D con Forward+ (issue #27, scritto qui perché tocca le luci): mondo con `use_hdr_2d` e bagliore
+    del motore (glow dell'Environment, solo con HDR: provato), vista e palette che convertono da lineare a sRGB (provato),
+    ricalibrate tutte le cose additive e la penombra (nebbia, raggi, foschie, particelle, luci: in HDR si sommano in spazio
+    lineare e cambiano forza); il bagliore fatto a mano resta il ripiego con Compatibility. Sfondi lontani come scena 3D
+    vera in un SubViewport (colonnati e volte dai modelli già usati, nebbia volumetrica, SDFGI, SSAO), telecamera legata a
+    quella 2D per una parallasse vera, legata al profilo (`Dispositivo.profilo`). Elenco in `docs/forward_plus.md`.
 57. [ ] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
     secondo, tempi di gioco invariati (`SpriteAnimato.densita`); memoria e peso dei fogli misurati (anche ×2).
-58. [ ] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10): niente di fermo (torce, stendardi al vento, gocce,
+58. [ ] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10; dalla issue #27: le particelle diventano
+    GPUParticles2D, mosse dalla scheda video, perché qui crescono di molto): niente di fermo (torce, stendardi al vento, gocce,
     polvere, catene, corvi e topi), vita negli strati lontani, routine dei nemici prima di vedere chi gioca (dormono,
     ronda, parlano, mangiano), menu e avvio vivi (vento, braci, nebbia, il Non Narrato che respira, l'occhio che si
     muove), HUD che respira (fiamme e luci sulle icone, barre che pulsano nel pericolo).
