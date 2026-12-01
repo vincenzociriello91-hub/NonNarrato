@@ -1722,4 +1722,8 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - La prova "un nemico sotto un tasto lo rende trasparente, poi torna pieno" (solo con lo schermo vero) nasconde per un
   attimo le cose della stanza sotto quel tasto: falliva per il barile della cripta, non per il tasto.
 - Prove `_prova_ospiti`, `_prova_scelte`, `_prova_racconto`.
-
+- Rapporti del Pixel 0.1.104 (01/12/2026, quattro, letti da un aiutante): 61 FPS, nessun errore del motore, nessun controllo
+  fallito; scatti di 100-150 ms con circa 95 effetti nuovi all'avvio e alla fine del bot, a schermo visibile: il bot
+  rimetteva le impostazioni consigliate all'inizio e quelle di chi gioca alla fine. Ora lo fa dietro il velo nero
+  (`Principale.chiudi_velo`/`apri_velo`, solo fuori dalle prove). Errore Vulkan "swap_chain_resize" una volta, alla chiusura
+  per installare l'aggiornamento: la superficie sparisce, innocuo.

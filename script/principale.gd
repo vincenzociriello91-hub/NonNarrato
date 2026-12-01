@@ -264,6 +264,22 @@ func torna_al_titolo() -> void:
 	mostra_titolo()
 
 
+func chiudi_velo(secondi: float = 0.3) -> void:
+	# Riga 46 (rapporti del Pixel 0.1.104): il bot cambia le impostazioni grafiche all'inizio e le rimette alla fine;
+	# il telefono prepara gli effetti nuovi (circa 95 alla volta, scatti di 100-150 ms): si fa dietro il velo nero.
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(_velo, "color:a", 1.0, secondi)
+	await tw.finished
+
+
+func apri_velo(secondi: float = 0.4) -> void:
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(_velo, "color:a", 0.0, secondi)
+	await tw.finished
+
+
 func dopo_il_bot() -> void:
 	# Il bot ha finito (o è stato fermato): stanza pulita e di nuovo il titolo, da cui si riprende il proprio sogno.
 	if _in_transizione:

@@ -2213,6 +2213,9 @@ func _esegui() -> void:
 	# Si parte sempre dalla stessa stanza e dagli stessi valori: i risultati sono confrontabili.
 	if _principale.menu.aperto:
 		_principale.menu.chiudi()
+	var dietro_il_velo := not Dispositivo.in_prova   # rapporti del Pixel 0.1.104: le impostazioni cambiano dietro il velo
+	if dietro_il_velo:
+		await _principale.chiudi_velo()
 	Impostazioni.ripristina()
 	Equipaggiamento.ripristina()
 	Equipaggiamento.azzera_tesori()   # senza tesori i forzieri danno sempre qualcosa (alla fine tornano quelli di chi gioca)
@@ -2221,6 +2224,9 @@ func _esegui() -> void:
 	Impostazioni.scrivi("controlli/vibrazione", false)
 	_principale.ricomincia_stanza()
 	_nuova_fase("avvio")
+	if dietro_il_velo:
+		await _fotogrammi_in_pausa(30)   # il telefono prepara qui gli effetti nuovi, a velo chiuso
+		_principale.apri_velo()
 	await _fotogrammi(60)
 	var g := _g()
 	_verifica("avvio: giocatore a terra", g.is_on_floor() and absf(g.position.y - Stanza.PAVIMENTO) < 2.0, str(g.position))
@@ -5288,7 +5294,9 @@ func _concludi(motivo: String) -> void:
 	_tesori_bot = {"colori": Equipaggiamento.trovati.duplicate(), "frammenti": Equipaggiamento.frammenti.size()}
 	if get_tree().paused and _principale.menu.aperto:
 		_principale.menu.chiudi()
-	# Impostazioni e aspetto tornano come li aveva chi gioca.
+	# Impostazioni e aspetto tornano come li aveva chi gioca (dietro il velo: rapporti del Pixel 0.1.104).
+	if not Dispositivo.in_prova and is_instance_valid(_principale.stanza):
+		await _principale.chiudi_velo()
 	if not _stato_utente.is_empty():
 		_rimetti(_stato_utente)
 	_lascia_la_stanza_a_chi_gioca()
