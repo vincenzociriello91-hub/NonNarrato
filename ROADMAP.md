@@ -533,7 +533,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     frecce, ascia da lancio solo impugnando un'ascia; arco e balestra diventano armi da impugnare con le loro animazioni
     (e colpi da vicino se servono); "Tira" e "Arma" seguono l'arma in mano; HUD con le sole munizioni dell'arma impugnata;
     cambio d'arma dal menu e dal tasto; bottino delle munizioni secondo l'arma; bot e prove aggiornati.
-    Fatta nella 0.1.111: `Giocatore.arma_distanza` segue la famiglia dell'arma in mano (`Armi.TIRO_DI`; l'ascia da lancio
+    Fatta nella 0.1.112: `Giocatore.arma_distanza` segue la famiglia dell'arma in mano (`Armi.TIRO_DI`; l'ascia da lancio
     solo con l'ascia a una mano, con la bipenne servono le due mani: scelta di Claude), arco (modello CC0 del Medieval
     Weapon Pack, nella sinistra) e balestra come armi con mosse loro (`M2M_Bow Pull Back`, `Pistol_Idle`, `Pistol_Shoot`),
     tasto Arma = cambia l'arma in mano, HUD e bottino secondo l'arma, bot che impugna l'arma per tirare e poi riprende
@@ -541,7 +541,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 52. [x] Scritte dei nemici corte (issue #25 punto 4): una riga breve (nome della nemesi, frase corta, cosa ha imparato in
     poche parole) quando vinci o perdi; i dettagli nel diario, nel bestiario e nel riepilogo del sogno; niente si toglie
     ai nemici; più testo per storia e narrativa (dialoghi, incisioni, introduzione, diario).
-    Fatta nella 0.1.112: `Memoria.incontro` = una riga (nome, frase di al massimo 36 lettere, `imparato_breve`), "cade.
+    Fatta nella 0.1.113: `Memoria.incontro` = una riga (nome, frase di al massimo 36 lettere, `imparato_breve`), "cade.
     Tornerà." e "Vendetta: tornerà come..." brevi, `dettagli_nemesi` nel bestiario, nel diario (`_al_diario`) e nel
     riepilogo del sogno; bottino dei boss su una riga; 30 sussurri del Dormiente a ogni sogno nuovo (`dati/testi.json`).
 53. [ ] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
