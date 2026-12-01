@@ -6,6 +6,7 @@ extends Node2D
 
 var sprite: SpriteAnimato
 var _in_corso := false
+var vita: Npc.Vita   # riga 59
 
 
 func _ready() -> void:
@@ -28,6 +29,26 @@ func _ready() -> void:
 	var luce := Effetti.luce(Color(1.0, 0.75, 0.45), 56.0, 0.7, 20.0)
 	luce.position = Vector2(14, -14)
 	add_child(luce)
+	# Riga 59: vivo e ferito. Il foglio in ginocchio ha una posa sola: il resto lo fanno respiro e inclinazione
+	# (si stringe la ferita, si accascia, crolla nel sonno, alza la testa per chiamare).
+	vita = Npc.Vita.new(self, sprite)
+	vita.pose = {
+		"attesa": {"anim": "inginocchio", "da": 0.7, "periodo": 3.0, "inclina": 0.03},
+		"lavora": {"anim": "inginocchio", "da": 0.7, "periodo": 1.3, "chino": 0.08, "inclina": 0.06},
+		"siede": {"anim": "inginocchio", "da": 0.7, "periodo": 4.0, "chino": 0.18},
+		"dorme": {"anim": "inginocchio", "da": 1.0, "periodo": 4.6, "chino": 0.4},
+	}
+	vita.frasi = func() -> Array: return _frasi("paura" if Scelte.viandanti_hanno_paura() else "comuni")
+	vita.saluto = func() -> String:
+		var e := _frasi("saluti")
+		return String(e[randi() % e.size()]) if not e.is_empty() else ""
+	vita.freddo = func() -> bool: return Scelte.viandanti_hanno_paura()   # chi deruba i viandanti lo spaventa
+	vita.occupato = func() -> bool: return _in_corso
+	add_child(vita)
+
+
+static func _frasi(chiave: String) -> Array:
+	return ((Dialogo.testi().get("frasi_npc", {}) as Dictionary).get("viandante", {}) as Dictionary).get(chiave, [])
 
 
 func puo_interagire() -> bool:
