@@ -1480,7 +1480,7 @@ func _verso_comandi() -> float:
 
 
 func vita_massima() -> int:
-	return VITA_MASSIMA + Crescita.bonus_vita()   # riga 28: la statistica "vita"
+	return VITA_MASSIMA + Crescita.bonus_vita() + Ospiti.vita_in_piu()   # riga 28: la statistica "vita"; riga 46b: la Lavandaia
 
 
 func chiama_fantasma() -> bool:

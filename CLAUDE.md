@@ -1698,3 +1698,28 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `macerie` = postazione "ripara:<id>" altrimenti). `Principale.rifai_rifugio()` lo ricostruisce tenendo chi gioca dov'era.
 - `Crescita`: `riparate`, `zaino`, `veglia` (sciolta in `nuovo_sogno`). Postazioni nuove: "ripara:<id>", "focolare",
   "dispensa". `Dialogo.scegli`: pulsanti a capo (`autowrap_mode`). Prova `_prova_rifugio_riparato`.
+
+## Ospiti, scelte morali, racconto (0.1.105, righe 46b-46d)
+
+- `Ospiti` (statica, stato in `Crescita.ospiti`): `ELENCO` (id: nome, foglio, tinta, posto nella stanza di prova, dono,
+  posa ferma), `salva_ospite`, `cambia_umore` (a zero "andato" e `Crescita.momento_cupo`), `nuovo_sogno(agitazione)`
+  (da `Crescita.nuovo_sogno`, non col bot), `bisogno`/`dai`, doni `rallenta_agitazione()` (in `Sogno.agitazione`) e
+  `vita_in_piu()` (in `Giocatore.vita_massima`), `epiloghi()` (in `Finale.pagine`). `Ospite` (nodo, "Parla"): nel sogno
+  porta via / deruba / lascia (l'ultima opzione è sempre la più innocua: col bot e nelle prove si sceglie quella), nel
+  rifugio umore, bisogno, storia. Nel rifugio le postazioni "ospite:<id>" le mette `Rifugio.definizione()`.
+- `Scelte` (statica): `crudele(quanto, perché)`, `pietosa(perché)`, `livello()` 0-3 (`CRUDELTA_SOGLIE`),
+  `frase_del_risveglio()` (`Principale._su_morte`), `pagina_del_finale()`; `Nemico._muori` con `_t_fuga > 0` e
+  `_colpito_da_chi_gioca()` = crudeltà, fine della fuga in `_fuggi` = pietà. `Viandante` (nodo; nella stanza di prova
+  solo fuori dalle prove e senza bot, un sogno su due: `viandante_in_questo_sogno`), quaderno `Memoria.quaderno("viandanti")`,
+  `Crescita.dono_in_arrivo` ritirato in `vai_al_rifugio`. Testi: `ospiti`, `viandante`, `risvegli`, `finale_crudelta`,
+  `epiloghi`, `ricordi`, `diario_coda` in `dati/testi.json`.
+- `Ricordo` (nodo, "Leggi", gruppo "ricordi"): posti e testi da `dati/testi.json` "ricordi"; `Crescita.ricordi`; il leggio
+  del rifugio chiede diario o ricordo. `Crescita.voce_diario(testo, indice)`.
+- `Principale.momento_cupo(secondi)` (tween anche in pausa) → `_imposta_carboncino` (uniform `carboncino` della vista;
+  accende il materiale se serve). `Principale._process` lo chiama quando `Crescita.momento_cupo` (non col bot né nelle prove).
+- Bot: `_sotto_tiro` (ultimo colpo da un tiratore, da `_osserva_ferite`), `_tiratore_che_colpisce()`: in `_decidi` se un
+  tiratore su un altro piano ti ha colpito da meno di 5 s e ti vede, "ritirata" (al riparo) prima degli enigmi.
+- La prova "un nemico sotto un tasto lo rende trasparente, poi torna pieno" (solo con lo schermo vero) nasconde per un
+  attimo le cose della stanza sotto quel tasto: falliva per il barile della cripta, non per il tasto.
+- Prove `_prova_ospiti`, `_prova_scelte`, `_prova_racconto`.
+

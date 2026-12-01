@@ -114,6 +114,7 @@ var _bersaglio_ora := ""          # il nemico che si sta combattendo adesso (per
 var _vita_vista := 0
 var _colpi_visti := 0             # colpi subiti già registrati in _ferite (dal contatore del rapporto, a ogni fotogramma)
 var _ferite: Array = []           # per ogni colpo subito nella partita: obiettivo, bersaglio, chi ha colpito
+var _sotto_tiro: Array = []       # riga 46: [tiratore, fotogramma] dell'ultimo colpo da lontano (per mettersi al riparo)
 var _tempo_inizio_partita := 0.0
 # Prove tecniche: l'ordine cambia a ogni giro (ordine_prove), il bot non ripete mai la stessa sequenza.
 const PROVE := ["movimento", "oggetti", "tasti_a_schermo", "qualita", "menu_e_aspetto", "mosse_in_partita",
@@ -1072,6 +1073,16 @@ func _minaccia_in_partita() -> Nemico:
 		if all_attacco and absf(d.x) < 240.0 and absf(d.y) < (120.0 if n.tipo in Nemico.SALTANO else 80.0) and _visibile(n):
 			return n
 	return null
+
+
+func _tiratore_che_colpisce() -> Nemico:
+	# Un mago o un balestriere che ha colpito il bot da meno di 5 s, è vivo e lo vede ancora (riga 46: alcova sotto tiro).
+	if _sotto_tiro.size() < 2 or not is_instance_valid(_sotto_tiro[0]):
+		return null
+	var n := _sotto_tiro[0] as Nemico
+	if n.stato == Nemico.Stato.MORTO or Engine.get_physics_frames() - int(_sotto_tiro[1]) > 300 or not _visibile(n):
+		return null
+	return n
 
 
 func _ignorato(n: Nemico) -> bool:
@@ -3940,6 +3951,8 @@ func _osserva_ferite() -> void:
 	_colpi_visti += maxi(0, nuovi)
 	for k in nuovi:
 		var chi: Variant = g.get("_colpito_da")
+		if is_instance_valid(chi) and chi is Nemico and (chi as Nemico).tipo in Nemico.TIRATORI:
+			_sotto_tiro = [chi, Engine.get_physics_frames()]   # riga 46: chi ti tira addosso da lontano, e quando
 		_ferite.append({"obiettivo": _obiettivo_ora, "bersaglio": _bersaglio_ora,
 				"da": (chi as Nemico).tipo if is_instance_valid(chi) and chi is Nemico else "trappola",
 				"vicini": _nemici_vivi().filter(func(n: Nemico) -> bool:
@@ -4099,6 +4112,13 @@ func _decidi(ultimi: Array) -> Dictionary:
 		calma = 0.25
 	elif not insidie.is_empty():
 		calma = 0.6
+	# Prova completa della 0.1.105 (e della 0.1.104 una volta su due): il bot faceva l'enigma dell'alcova sotto le sfere
+	# del mago della terrazza (un altro piano, quindi né minaccia né affrontabile): 126-154 colpi dal mago, 28-33 morti,
+	# veterani sempre più forti a ogni morte. Chi ti ha appena colpito da lontano e ti vede ancora: prima al riparo.
+	var tiratore := _tiratore_che_colpisce()
+	if tiratore != null and minaccia == null and affrontabili.is_empty():
+		candidati.append({"nome": "ritirata", "punti": 150.0 * _umore["prudenza"], "nemico": tiratore})
+		calma = 0.15
 	if affrontabili.size() >= 2 and vita <= 5:
 		candidati.append({"nome": "ritirata", "punti": 115.0 * _umore["prudenza"], "nemico": affrontabili[0]})
 	elif not affrontabili.is_empty() and minaccia == null:

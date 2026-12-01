@@ -21,6 +21,7 @@ uniform int daltonismo = 0;
 uniform sampler2D bagliore_tex : filter_linear, repeat_disable;
 uniform float bagliore = 0.0;
 uniform bool toni = false;
+uniform float carboncino = 0.0;   // riga 46d: momenti gravi a carboncino (0 = niente, 1 = tutto disegnato a matita)
 
 float luma(ivec2 p, ivec2 massimo, sampler2D tex) {
 	// Come il modo "RGBA" di SGSR: il verde fa da luminosità.
@@ -158,5 +159,16 @@ void fragment() {
 	}
 	c = pow(max(c, vec3(0.0)), vec3(1.0 / gamma_scelta));
 	c = clamp((c - 0.5) * contrasto + 0.5, 0.0, 1.0);
+	if (carboncino > 0.0) {
+		// Carta grezza e carboncino: luminosità a toni di grafite, tratteggio obliquo nelle ombre, grana, bordi scuri.
+		float l = dot(c, vec3(0.3, 0.59, 0.11));
+		vec2 px = floor(FRAGCOORD.xy * 0.5);
+		float grana = fract(sin(dot(px, vec2(12.9898, 78.233))) * 43758.5453);
+		float tratto = step(mod(px.x + px.y, 3.0), 0.5) * (1.0 - smoothstep(0.12, 0.45, l));   // passo intero: niente bande larghe
+		float v = clamp(l * 1.25 + 0.04 - 0.1 * tratto + (grana - 0.5) * 0.09, 0.0, 1.0);
+		vec3 carta = mix(vec3(0.07, 0.065, 0.06), vec3(0.8, 0.76, 0.68), v);
+		carta *= 1.0 - 0.55 * smoothstep(0.3, 0.75, length(UV - 0.5) * 1.3);
+		c = mix(c, carta, clamp(carboncino, 0.0, 1.0));
+	}
 	COLOR = vec4(c, 1.0);
 }

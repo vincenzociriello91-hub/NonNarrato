@@ -455,6 +455,21 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    riparano dalle macerie e restano (`Crescita.riparate`); zaino di 5 posti (`Crescita.zaino`): pieno non raccoglie, al
    sicuro all'altare o passando un livello, perso morendo; i materiali dei boss vanno subito al sicuro; veglia al portale
    (preghiera = una fiasca, lama = +10% per 2 materiali, studio = +20% di essenza), sciolta a ogni sogno nuovo.
+   46b fatta nella 0.1.105: `Ospiti` e `Ospite` (Il Cantore seduto contro il muro del sotterraneo, La Lavandaia
+   inginocchiata sulla riva della vasca; scelte di Claude, che Vincenzo può cambiare): nel sogno si portano al rifugio
+   (di sopra con la scala riparata, accanto alla scala senza); a ogni sogno un bisogno (monete, materiali o essenza);
+   umore 0-100 (+25 se aiutati, -15 per sogno trascurato, -5 tornando da un sogno agitato, -8 per scelta crudele);
+   contenti un dono (il Cantore rallenta l'agitazione del Dormiente, la Lavandaia un cuore in più); a zero se ne vanno
+   per sempre; epilogo di ognuno (e della Velata) nel finale. 46c fatta nella 0.1.105: `Scelte` (crudeltà e
+   misericordia senza numeri a schermo): finire chi scappa ferito o lasciarlo andare (torna coi compagni), viandante
+   ferito in un sogno su due (`Viandante`: un sorso della fiasca = materiali lasciati al rifugio il sogno dopo, derubarlo
+   = 8 monete; chi deruba più di quanti aiuta li trova spaventati), leggende derubabili; la crudeltà cambia le frasi del
+   risveglio, il diario, l'umore degli ospiti e una pagina del finale. 46d fatta nella 0.1.105: `Ricordo` (tre ricordi
+   nella stanza di prova, testi in `dati/testi.json`, rileggibili al leggio), diario raccontato (`Crescita.voce_diario`,
+   pagina della morte col meteo), momenti a carboncino (`Principale.momento_cupo`, uniform `carboncino` in
+   `shader/vista.gdshader`: un ospite che se ne va, un gradino di crudeltà). Bot: un tiratore che lo ha appena colpito
+   da un altro piano lo manda al riparo prima degli enigmi (la partita completa moriva 28-33 volte sotto le sfere del
+   mago durante l'enigma dell'alcova).
 47. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.

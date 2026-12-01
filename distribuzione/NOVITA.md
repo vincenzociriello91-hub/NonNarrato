@@ -1,6 +1,17 @@
 # Novità di NonNarrato
 
-## 0.1 — Il rifugio si ricostruisce
+## 0.1 — Il rifugio si ricostruisce, le scelte pesano
+
+- **Leggende da salvare**: nel sotterraneo ci sono Il Cantore e La Lavandaia. Portali al rifugio: ognuno ha la sua
+  storia, a ogni sogno ti chiede qualcosa (monete, materiali, essenza) e il suo umore sale o scende. Contento ti fa un
+  dono (il Dormiente si agita più piano, un cuore in più); trascurato, o se sei crudele, se ne va per sempre.
+- **Scelte senza punti**: un nemico ferito che scappa puoi lasciarlo andare (tornerà coi compagni) o finirlo. In certi
+  sogni un viandante ferito ti chiede un sorso: aiutalo, ignoralo o derubalo. Anche le leggende si possono derubare.
+  Il sogno se lo ricorda: le frasi del risveglio, il diario, gli ospiti e il finale cambiano.
+- **Ricordi**: lettere e quaderni di chi c'era prima, sparsi nella cripta. Si rileggono al leggio del rifugio.
+- **Il diario racconta**, in prima persona. Quando succede qualcosa di grave, per qualche secondo tutto diventa un
+  disegno a carboncino.
+- **Ogni leggenda ha il suo epilogo** nel finale, secondo come è andata.
 
 - **Il rifugio è su due piani**, visto in sezione. Alcune stanze sono crollate: si riparano coi materiali e restano.
   Il focolare dà una fiasca in più, la scala porta al piano di sopra, la dispensa raddoppia lo zaino.

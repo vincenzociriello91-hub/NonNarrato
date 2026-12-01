@@ -1926,6 +1926,23 @@ func _segreti_della_cripta() -> void:
 	var velata := Npc.new()   # riga 39: la Velata, sulla terrazza della cripta
 	velata.position = POSTO_VELATA
 	add_child(velata)
+	for id: String in Ospiti.ELENCO:   # riga 46b: le leggende da salvare, finché non si è deciso che fare di loro
+		if Ospiti.da_incontrare(id):
+			var o := Ospite.new()
+			o.id = id
+			o.position = Ospiti.ELENCO[id][3]
+			add_child(o)
+	for chi: String in Ricordo.tutti():   # riga 46d: i ricordi di chi c'era prima, finché non si leggono
+		var posto: Array = Ricordo.dati(chi).get("posto", [])
+		if posto.size() == 2 and not Crescita.ricordi.has(chi):
+			var r := Ricordo.new()
+			r.id = chi
+			r.position = Vector2(posto[0], posto[1])
+			add_child(r)
+	if Scelte.attive() and not Dispositivo.in_prova and Scelte.viandante_in_questo_sogno(Sogno.numero):
+		var v := Viandante.new()   # riga 46c: in certi sogni un viandante ferito (le prove lo mettono da sé)
+		v.position = Scelte.posto_viandante(Sogno.numero)
+		add_child(v)
 	var porta := Segreto.new()
 	porta.tipo = "porta"
 	porta.position = Vector2(2030, PAVIMENTO)
@@ -2576,6 +2593,12 @@ func _postazione(tipo: String, dove: Vector2) -> void:
 				var v := Npc.new()
 				v.position = dove
 				add_child(v)
+		_ when tipo.begins_with("ospite:"):   # riga 46b: una leggenda salvata, ospite del rifugio
+			var o := Ospite.new()
+			o.id = tipo.trim_prefix("ospite:")
+			o.nel_rifugio = true
+			o.position = dove
+			add_child(o)
 		_:
 			var p := Postazione.new()
 			p.tipo = tipo

@@ -656,6 +656,7 @@ func _fuggi(g: Giocatore, delta: float) -> void:
 		sprite.riproduci("cammina", false, 1.6)
 	if _t_fuga <= 0.0:
 		_t_fuga = 0.0
+		Scelte.risparmiato()   # riga 46c: l'hai lasciato andare (torna coi compagni: la pietà ha un prezzo)
 		var portati := 0
 		for altro: Nemico in _compagni_vicini(RINFORZI_RAGGIO):
 			if altro.abbandonato_da.has(get_instance_id()):
@@ -3158,6 +3159,11 @@ func esposto() -> bool:
 
 var _ultimo_colpo := ""   # riga 26: con che colpo è stato battuto (la ferita che resta alla nemesi)
 
+func _colpito_da_chi_gioca() -> bool:
+	# Riga 46c: l'ultimo colpo era di chi gioca (non una trappola o l'ambiente da sé).
+	return _ultimo_colpo in ["mischia", "tiro", "magia"] or _t_spinto > 0.0
+
+
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
 	_ultimo_colpo = tipo_colpo
 	if has_meta("solo_arco") and String(dettagli.get("munizione", "")) != "frecce" and stato != Stato.MORTO:
@@ -3291,6 +3297,8 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 
 
 func _muori(lato: float) -> void:
+	if _t_fuga > 0.0 and _colpito_da_chi_gioca():
+		Scelte.ucciso_chi_scappava()   # riga 46c: scappava ferito, e l'hai finito
 	Suoni.suona("morte_nemico", global_position, 0.0, 0.7 if tipo == "bestione" else (1.5 if tipo == "pipistrello" else 1.0))
 	# L'ultimo colpo pesa più degli altri: fermo un po' più lungo (vince su quello del colpo).
 	Effetti.fermo_immagine(self, 0.1 if tipo in ["bestione", "mimic"] or not nemesi.is_empty() else 0.07)

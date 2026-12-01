@@ -34,7 +34,10 @@ static func disponibili() -> Array:
 
 static func pagine(nome: String) -> Array:
 	var t := Dialogo.testi()
-	return ((t.get("finali", {}) as Dictionary).get(nome, []) as Array) + (t.get("titoli_di_coda", []) as Array)
+	# Riga 46b: prima dei titoli di coda, una pagina per ogni leggenda incontrata (come è andata a finire).
+	# Riga 46c: una pagina su quello che sei stato (la crudeltà, senza numeri).
+	var tu: Array = [Scelte.pagina_del_finale()] if Scelte.pagina_del_finale() != "" else []
+	return ((t.get("finali", {}) as Dictionary).get(nome, []) as Array) + tu + Ospiti.epiloghi() + (t.get("titoli_di_coda", []) as Array)
 
 
 static func conclude(nome: String) -> void:

@@ -32,7 +32,7 @@ static func uccisi() -> int:
 static func agitazione(sec: float = -1.0) -> int:
 	# 0-3: ogni MINUTI_PER_AGITAZIONE minuti il Dormiente si agita di più.
 	var s := secondi() if sec < 0.0 else sec
-	return clampi(int(s / (MINUTI_PER_AGITAZIONE * 60.0)), 0, 3)
+	return clampi(int(s / (MINUTI_PER_AGITAZIONE * 60.0 * Ospiti.rallenta_agitazione())), 0, 3)   # riga 46b: il Cantore
 
 
 static func riassunto(chi_ha_ucciso: String) -> String:

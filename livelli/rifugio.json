@@ -6,8 +6,8 @@
 	"stanze": [
 		{"nome": "rifugio_cripta", "tipo": "rifugio", "largo": 1152, "alto": 480, "uscite": {},
 		 "blocchi": [[0, 432, 1152, 96], [0, 216, 672, 24]], "piattaforme": [],
-		 "torce": [[160, 372], [560, 372], [1000, 372], [80, 150], [600, 150]],
-		 "arredi": [["libri_fila", 330, 216], ["ossa", 580, 216], ["candele", 1010, 432]],
+		 "torce": [[160, 372], [560, 372], [1000, 372], [80, 150], [340, 150], [600, 150]],
+		 "arredi": [["libreria", 560, 216], ["ossa", 636, 216], ["candele", 380, 216], ["candele", 1010, 432], ["libreria", 740, 432], ["barile", 60, 216]],
 		 "nemici": [], "forzieri": [], "inizio": [200, 432],
 		 "postazioni": [["altare", 100, 432], ["tavolo", 340, 432], ["leggio", 470, 432], ["velata", 610, 432], ["portale", 1090, 432]],
 		 "riparazioni": {

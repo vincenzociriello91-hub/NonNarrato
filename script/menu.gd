@@ -276,6 +276,7 @@ func testo_inventario() -> String:
 	if g != null:
 		righe.append("Fiasche: %d di %d · Monete: %d · Essenza: %d" % [g.fiasche, g.fiasche_massime(), g.monete, Crescita.essenza])
 	righe.append("Zaino: %d materiali di %d · al sicuro: %d" % [Crescita.zaino, Rifugio.capacita_zaino(), Crescita.materiali])   # riga 46a
+	righe.append("Ricordi trovati: %d di %d" % [Crescita.ricordi.size(), Ricordo.tutti().size()])   # riga 46d
 	if Crescita.veglia != "":
 		righe.append("Veglia: %s (%s)" % [String(Rifugio.VEGLIE[Crescita.veglia][0]), String(Rifugio.VEGLIE[Crescita.veglia][1])])
 	righe.append("Sigilli: %d%s" % [Crescita.sigilli.size(), (" (" + ", ".join(Crescita.sigilli) + ")") if not Crescita.sigilli.is_empty() else ""])

@@ -54,6 +54,12 @@ static var migliorie := {}           # riga 30b: famiglia d'arma -> livello di m
 static var riparate: Array = []      # riga 46a: stanze del rifugio riparate (per sempre)
 static var zaino := 0                # riga 46a: materiali raccolti in questo sogno, non ancora al sicuro
 static var veglia := ""              # riga 46a: la preparazione scelta al portale (vale un sogno)
+static var ospiti := {}              # riga 46b: le leggende del rifugio (Ospiti: stato, umore, bisogno)
+static var momento_cupo := false     # riga 46d: qualcosa di grave da mostrare a carboncino (non si salva)
+static var crudelta := 0             # riga 46c: le scelte crudeli (non si mostrano: si vedono le conseguenze)
+static var misericordia := 0         # riga 46c: chi si è lasciato andare, chi si è aiutato
+static var dono_in_arrivo := 0       # riga 46c: materiali che i viandanti aiutati lasciano al rifugio
+static var ricordi: Array = []        # riga 46d: i ricordi trovati nel sogno (si rileggono al leggio)
 static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (le armi si evolvono con l'uso)
 static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati (restano per sempre)
 static var reliquia := ""             # riga 30: la reliquia di questo sogno
@@ -110,7 +116,8 @@ static func stato() -> Dictionary:
 			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno,
 			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
 			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate(),
-			"riparate": riparate.duplicate(), "zaino": zaino, "veglia": veglia}
+			"riparate": riparate.duplicate(), "zaino": zaino, "veglia": veglia, "ospiti": ospiti.duplicate(true),
+			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate()}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -141,6 +148,11 @@ static func ripristina_stato(s: Dictionary) -> void:
 	riparate = (s.get("riparate", []) as Array).duplicate()
 	zaino = int(s.get("zaino", 0))
 	veglia = String(s.get("veglia", ""))
+	ospiti = (s.get("ospiti", {}) as Dictionary).duplicate(true)
+	crudelta = int(s.get("crudelta", 0))
+	misericordia = int(s.get("misericordia", 0))
+	dono_in_arrivo = int(s.get("dono_in_arrivo", 0))
+	ricordi = (s.get("ricordi", []) as Array).duplicate()
 
 
 static func raccogli_essenza(n: int) -> int:
@@ -317,6 +329,8 @@ static func nuovo_sogno() -> void:
 	reliquia = ""
 	patti_sogno = 0
 	veglia = ""
+	if not Dispositivo.bot_attivo:
+		Ospiti.nuovo_sogno(Sogno.agitazione())   # riga 46b: bisogni nuovi, umore che cala se trascurati o spaventati
 	salva()
 
 
@@ -359,10 +373,20 @@ static func scrivi_diario(testo: String) -> void:
 	if Dispositivo.bot_attivo or Dispositivo.in_prova:
 		return
 	carica()
-	diario.append("Sogno %d. %s" % [Sogno.numero, testo])
+	diario.append("Sogno %d. %s" % [Sogno.numero, voce_diario(testo, diario.size())])
 	while diario.size() > DIARIO_MASSIMO:
 		diario.pop_front()
 	salva()
+
+
+static func voce_diario(testo: String, indice: int) -> String:
+	# Riga 46d: il diario è un racconto in prima persona; una pagina su tre il Non Narrato aggiunge cosa sta diventando
+	# (secondo la crudeltà, riga 46c).
+	var coda: Array = Dialogo.testi().get("diario_coda", [])
+	var l := Scelte.livello()
+	if l > 0 and l < coda.size() and indice % 3 == 0:
+		return testo + " " + String(coda[l])
+	return testo
 
 
 static func insegna(id: String) -> bool:

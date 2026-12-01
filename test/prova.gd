@@ -2258,6 +2258,9 @@ func _prova_mosse_nemici() -> void:
 	await _prova_riposo()
 	await _prova_rifugio()
 	await _prova_rifugio_riparato()
+	await _prova_ospiti()
+	await _prova_scelte()
+	await _prova_racconto()
 	await _prova_schermate()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
@@ -3544,18 +3547,31 @@ func _prova_disposizione() -> void:
 		hud.call("_aggiorna_touch")
 		var nascosto := _bersaglio_colpi("scheletro", 1.0)
 		await _fotogrammi(1)
+
 		for giro in 20:   # la telecamera si muove ancora: si corregge il posto del nemico finché il suo centro è sotto il tasto
 			var scarto: Vector2 = centro - _principale.schermo_da_mondo(nascosto.centro())
 			var in_gioco: Vector2 = scarto * (_principale._filtro.size / _principale._vista.size)
 			nascosto.global_position += _principale.mondo.get_canvas_transform().basis_xform_inv(in_gioco)
 			await _fotogrammi(4)
 		var sbiadito := hud.tasto_trasparenza("salta") < 0.5 and hud.qualcuno_sotto_i_tasti() >= 1
+		# Le cose vere della stanza sotto quel tasto (un barile della cripta) lo terrebbero trasparente anche dopo: per
+		# questo controllo si nascondono e poi si rimettono (riga 46: falliva per il barile, non per il tasto).
+		var tolti: Array = []
+		for gruppo: String in ["rompibili", "casse", "porte", "interagibili"]:
+			for n: Node in get_tree().get_nodes_in_group(gruppo):
+				if n is Node2D and (n as Node2D).visible and n != nascosto \
+						and hud.tasto_sopra("salta", _principale.schermo_da_mondo((n as Node2D).global_position + Vector2(0, -12))):
+					(n as Node2D).visible = false
+					tolti.append(n)
 		var dove: Vector2 = _principale.schermo_da_mondo(nascosto.centro())
 		nascosto.global_position += Vector2(4000, 0)
 		await _fotogrammi(20)
 		var tornato := is_equal_approx(hud.tasto_trasparenza("salta"), 1.0)
 		_verifica("tasti a schermo: un nemico sotto un tasto lo rende trasparente, poi torna pieno", sbiadito and tornato,
 				"tasto %s, nemico %s, sbiadito %s, tornato %s" % [centro, dove, sbiadito, tornato])
+		for n: Node in tolti:
+			if is_instance_valid(n):
+				(n as Node2D).visible = true
 		nascosto.queue_free()
 		# Lo stesso con un forziere ancora chiuso (revisione 0.1.56: «Colpo» copriva il forziere del salone).
 		var chiuso: Forziere = null
@@ -7050,6 +7066,215 @@ func _prova_rifugio_riparato() -> void:
 	var senza := not Rifugio.veglie_possibili().has("lama") and not Rifugio.scegli_veglia("lama")
 	_verifica("rifugio: la veglia prima di partire vale un sogno (lama più forte, una fiasca in più), costa materiali",
 			lama and sciolta and preghiera and senza, "lama %s, sciolta %s, preghiera %s, senza %s" % [lama, sciolta, preghiera, senza])
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	_principale.in_rifugio = false
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_ospiti() -> void:
+	# Riga 46b: le leggende da salvare nel sogno, ospiti del rifugio con bisogni e umore; contente danno un dono,
+	# trascurate se ne vanno; l'epilogo di ognuna nel finale.
+	var crescita_vera := Crescita.stato()
+	Crescita.ripristina_stato({"materiali": 20})
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	var trovati := {}
+	for o: Node in get_tree().get_nodes_in_group("ospiti"):
+		trovati[(o as Ospite).id] = o
+	var nel_sogno := trovati.has("cantore") and trovati.has("lavandaia")
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var cantore: Ospite = trovati.get("cantore")
+	if cantore != null:
+		_g().global_position = cantore.global_position + Vector2(-30, 0)
+		await _fotogrammi(60)
+		await _scatta("ospite_cantore")
+		d.prossime_scelte = [0]
+		await cantore.interagisci(_g())
+	var lavandaia: Ospite = trovati.get("lavandaia")
+	if lavandaia != null:
+		_g().global_position = lavandaia.global_position + Vector2(-30, 0)
+		await _fotogrammi(60)
+		await _scatta("ospite_lavandaia")
+		d.prossime_scelte = [2]   # "Resta qui": resta nel sogno
+		await lavandaia.interagisci(_g())
+	await _fotogrammi(60)
+	var salvato := Ospiti.salvato("cantore") and not is_instance_valid(cantore) and Ospiti.da_incontrare("lavandaia") and is_instance_valid(lavandaia)
+	_verifica("ospiti: nel sogno si parla con le leggende e si portano al rifugio (o si lasciano lì)", nel_sogno and salvato,
+			"nel sogno %s, salvato %s" % [nel_sogno, salvato])
+	# Rifugio: c'è, ha un bisogno, dandoglielo l'umore sale; contento, il dono.
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 3
+	Ospiti.nuovo_sogno(0, caso)
+	var b := Ospiti.bisogno("cantore")
+	_principale.vai_al_rifugio()
+	await _fotogrammi(20)
+	var ospite: Ospite = null
+	for o: Node in get_tree().get_nodes_in_group("ospiti"):
+		if (o as Ospite).nel_rifugio:
+			ospite = o
+	await _scatta("ospite_rifugio")
+	var g := _g()
+	g.monete = 20
+	Crescita.essenza = 20
+	var u0 := int(Ospiti.stato("cantore")["umore"])
+	d.prossime_scelte = [0]
+	if ospite != null:
+		await ospite.interagisci(g)
+	var aiutato := b != "" and Ospiti.bisogno("cantore") == "" and int(Ospiti.stato("cantore")["umore"]) == u0 + Ospiti.AIUTO
+	var dono := Ospiti.contento("cantore") and is_equal_approx(Ospiti.rallenta_agitazione(), 1.5) and Sogno.agitazione(Sogno.MINUTI_PER_AGITAZIONE * 60.0 * 1.2) == 0
+	_verifica("ospiti: nel rifugio chiedono qualcosa; dandoglielo l'umore sale e, contenti, danno il loro dono",
+			ospite != null and aiutato and dono, "ospite %s, bisogno %s, aiutato %s, dono %s" % [ospite != null, b, aiutato, dono])
+	# Trascurato: a ogni sogno col bisogno lasciato lì e dopo i sogni agitati l'umore cala; a zero se ne va.
+	var giri := 0
+	while Ospiti.salvato("cantore") and giri < 20:
+		Ospiti.nuovo_sogno(2, caso)
+		giri += 1
+	var andato := String(Ospiti.stato("cantore")["stato"]) == "andato" and giri > 3 and Crescita.momento_cupo
+	Crescita.momento_cupo = false
+	var pag := Finale.pagine("sogno")
+	var epiloghi := Ospiti.epiloghi()
+	var con_epiloghi := epiloghi.size() == 3 and pag.has(epiloghi[0]) and String(epiloghi[0]).contains("Cantore")
+	_verifica("ospiti: trascurati se ne vanno per sempre; ognuno (e la Velata) ha il suo epilogo nel finale",
+			andato and con_epiloghi, "andato %s dopo %d sogni, epiloghi %d" % [andato, giri, epiloghi.size()])
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	_principale.in_rifugio = false
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_scelte() -> void:
+	# Riga 46c: scelte morali senza punti. Chi scappa si lascia andare o si finisce; il viandante si aiuta (lascia un
+	# dono al rifugio), si ignora o si deruba (e i viandanti dopo hanno paura); la crudeltà cambia il risveglio, l'umore
+	# degli ospiti e una pagina del finale.
+	var crescita_vera := Crescita.stato()
+	var memoria_vera := Memoria.stato()
+	Crescita.ripristina_stato({})
+	Memoria.quaderno("viandanti").clear()
+	var g := _g()
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	# Chi scappa.
+	var finito := _bersaglio_colpi("scheletro", 40.0)
+	finito.set("_t_fuga", 1.0)
+	finito.subisci(99, g.global_position, 0.0, "mischia", {})
+	await _fotogrammi(5)
+	var crudele := Crescita.crudelta == 1
+	var lasciato := _bersaglio_colpi("scheletro", 80.0)
+	lasciato.set("_t_fuga", 0.5)
+	lasciato.call("_fuggi", g, 1.0)
+	var pieta := Crescita.misericordia == 1
+	for n: Nemico in [finito, lasciato]:
+		if is_instance_valid(n):
+			n.remove_from_group("nemici")
+			n.queue_free()
+	_verifica("scelte: chi scappa ferito, finito è una crudeltà, lasciato andare una pietà", crudele and pieta,
+			"crudelta %d, misericordia %d" % [Crescita.crudelta, Crescita.misericordia])
+	# Il viandante aiutato.
+	var v := Viandante.new()
+	v.position = g.global_position + Vector2(30, 0)
+	_principale.stanza.add_child(v)
+	await _fotogrammi(5)
+	await _scatta("viandante")
+	g.fiasche = 2
+	d.prossime_scelte = [0]
+	await v.interagisci(g)
+	var aiutato := g.fiasche == 1 and Crescita.dono_in_arrivo == Scelte.DONO_VIANDANTE and int(Scelte.quaderno_viandanti().get("aiutati", 0)) == 1
+	# Il viandante derubato (due volte: poi i viandanti hanno paura).
+	var monete0 := g.monete
+	for i in 2:
+		var v2 := Viandante.new()
+		v2.position = g.global_position + Vector2(30, 0)
+		_principale.stanza.add_child(v2)
+		await _fotogrammi(2)
+		d.prossime_scelte = [1]
+		await v2.interagisci(g)
+	var derubato := g.monete == monete0 + 2 * Scelte.MONETE_RUBATE and Crescita.crudelta == 5 and Scelte.viandanti_hanno_paura()
+	var v3 := Viandante.new()
+	v3.position = g.global_position + Vector2(30, 0)
+	_principale.stanza.add_child(v3)
+	await _fotogrammi(2)
+	var scelte0 := d.scelte_fatte
+	await v3.interagisci(g)
+	var paura := d.scelte_fatte == scelte0 and Rapporto.contatore("viandanti_spaventati") >= 1
+	_verifica("scelte: il viandante si aiuta con un sorso (dono in arrivo) o si deruba; i ladri li spaventano",
+			aiutato and derubato and paura, "aiutato %s, derubato %s, paura %s" % [aiutato, derubato, paura])
+	# Il segno: risveglio, finale, ospiti, dono al rifugio.
+	var frase := Scelte.livello() == 2 and Scelte.frase_del_risveglio() != "" and Finale.pagine("sogno").has(Scelte.pagina_del_finale())
+	Ospiti.salva_ospite("cantore")
+	Scelte.crudele(1, "prova")
+	var umore := int(Ospiti.stato("cantore")["umore"]) == Ospiti.UMORE_INIZIO + Scelte.UMORE_PER_CRUDELTA
+	var mat0 := Crescita.materiali
+	_principale.vai_al_rifugio()
+	await _fotogrammi(20)
+	var dono := Crescita.materiali == mat0 + Scelte.DONO_VIANDANTE and Crescita.dono_in_arrivo == 0
+	_verifica("scelte: la crudeltà cambia il risveglio, l'umore degli ospiti e il finale; il dono del viandante arriva al rifugio",
+			frase and umore and dono, "frase %s, umore %s, dono %s" % [frase, umore, dono])
+	Crescita.momento_cupo = false
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	Memoria.ripristina_stato(memoria_vera)
+	_principale.in_rifugio = false
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_racconto() -> void:
+	# Riga 46d: i ricordi si trovano nel sogno e si rileggono al leggio; il diario racconta (e cambia con la crudeltà);
+	# i momenti gravi si vedono a carboncino per qualche secondo.
+	var crescita_vera := Crescita.stato()
+	Crescita.ripristina_stato({})
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	var ricordi := get_tree().get_nodes_in_group("ricordi")
+	var tutti := ricordi.size() == Ricordo.tutti().size() and ricordi.size() >= 3
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var r0 := d.righe_mostrate
+	var primo: Ricordo = ricordi[0] if not ricordi.is_empty() else null
+	var id_primo := primo.id if primo != null else ""
+	if primo != null:
+		_g().global_position = primo.global_position + Vector2(-24, 0)
+		await _fotogrammi(60)
+		await _scatta("ricordo")
+		await primo.interagisci(_g())
+	await _fotogrammi(50)
+	var letto := d.righe_mostrate >= r0 + 3 and Crescita.ricordi.has(id_primo) and not is_instance_valid(primo)
+	_principale.vai_al_rifugio()
+	await _fotogrammi(20)
+	var leggio: Postazione = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "leggio":
+			leggio = p
+	var r1 := d.righe_mostrate
+	d.prossime_scelte = [1]
+	if leggio != null:
+		await leggio.interagisci(_g())
+	var riletto := d.righe_mostrate >= r1 + 3
+	_verifica("racconto: i ricordi si trovano nel sogno, si leggono e si rileggono al leggio del rifugio",
+			tutti and letto and riletto, "tutti %s (%d), letto %s, riletto %s" % [tutti, ricordi.size(), letto, riletto])
+	# Diario.
+	var semplice := Crescita.voce_diario("Ho battuto un Sepolto.", 0) == "Ho battuto un Sepolto."
+	Crescita.crudelta = 5
+	var cupo := Crescita.voce_diario("Ho battuto un Sepolto.", 0).length() > "Ho battuto un Sepolto.".length() \
+			and Crescita.voce_diario("Ho battuto un Sepolto.", 1) == "Ho battuto un Sepolto."
+	_verifica("racconto: il diario cambia voce con la crudeltà (una pagina su tre)", semplice and cupo)
+	# Carboncino.
+	var mat0: Material = _principale._vista.material
+	var fermo := get_tree().paused
+	_principale.momento_cupo(2.4)
+	await get_tree().create_timer(0.9).timeout
+	await _scatta("carboncino")
+	var valore: float = _principale.carboncino
+	var acceso: bool = valore > 0.9 and float(_principale._materiale_vista.get_shader_parameter("carboncino")) > 0.9 \
+			and (_principale._vista.material != null or DisplayServer.get_name() == "headless")
+	await get_tree().create_timer(2.2).timeout
+	var spento: bool = is_zero_approx(_principale.carboncino) and _principale._vista.material == mat0
+	_verifica("racconto: un momento grave si vede a carboncino per qualche secondo, poi il mondo torna com'era",
+			acceso and spento, "acceso %s (%s, in pausa %s), spento %s" % [acceso, valore, fermo, spento])
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
 	_principale.in_rifugio = false

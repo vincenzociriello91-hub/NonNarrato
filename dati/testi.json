@@ -49,5 +49,135 @@
 		"NonNarrato",
 		"Modelli e animazioni liberi (CC0): Quaternius, KayKit, Poly Haven, OpenGameArt, Mesh2Motion, ambientCG. Suoni: Kenney (CC0) e suoni generati.",
 		"Grazie per aver sognato fin qui. Il sogno ricomincia, più duro."
+	],
+	"ospiti": {
+		"cantore": {
+			"incontro": [
+				"Fermo. Non colpire: non ho più ossa per difendermi, solo voce.",
+				"Ero io che cantavo la ninna nanna, quando le storie erano giovani. Poi la voce mi si è spezzata e il sogno mi ha sepolto qui."
+			],
+			"domanda": "Dicono che tu abbia un rifugio. Ci sarebbe posto per un cantore senza canzoni?",
+			"grazie": "Allora ci vediamo lassù, vicino al fuoco. Magari la voce torna.",
+			"chiede": "Se potessi avere %s, forse ritroverei una strofa.",
+			"non_chiede": "Oggi non mi serve nulla. Ascolto il fuoco.",
+			"grazie_dono": "Senti? Una nota. Piccola, ma è tornata.",
+			"umori": {
+				"sereno": "Stanotte ho cantato. Piano, ma ho cantato.",
+				"contento": "Si sta bene qui. Il Dormiente laggiù respira più piano, lo sento.",
+				"inquieto": "Le notti sono lunghe. Torni sempre più tardi.",
+				"disperato": "Non canto più. Non c'è niente da cantare."
+			},
+			"storia": [
+				"Ogni leggenda ha una strofa nella ninna nanna. Io le conoscevo tutte.",
+				"Le ho dimenticate una a una, come si dimenticano i nomi dei morti. Ne ricordo solo una: la tua. Ed è senza fine."
+			],
+			"derubato": "Prendi pure. Non avevo niente che valesse una strofa, e ora nemmeno tu."
+		},
+		"lavandaia": {
+			"incontro": [
+				"Non guardarmi le mani. Sono rosse da secoli.",
+				"Lavo i panni di chi sta per morire, al fiume, di notte. Nel sogno il fiume si è seccato e io sono rimasta qui a strofinare la pietra."
+			],
+			"domanda": "Hai acqua, dove vai? Portami dove c'è acqua, e ti laverò il mantello.",
+			"grazie": "Vengo. E non temere: il tuo mantello non l'ho ancora lavato.",
+			"chiede": "Mi serve %s. Non chiedere per cosa.",
+			"non_chiede": "Niente, oggi. I panni sono stesi.",
+			"grazie_dono": "Brava gente, quella che dà senza chiedere perché.",
+			"umori": {
+				"sereno": "Il tuo mantello è pulito. Va' tranquillo, ti tiene più caldo.",
+				"contento": "C'è acqua, c'è fuoco. Non chiedo altro.",
+				"inquieto": "Ho visto del sangue sui tuoi panni. Non tutto era tuo.",
+				"disperato": "Se continui così, il prossimo mantello che laverò sarà il tuo."
+			},
+			"storia": [
+				"Al fiume, chi mi vedeva lavare sapeva che presto sarebbe toccato a lui.",
+				"Nessuno mi ha mai chiesto il nome. Mi chiamavano per quello che facevo. Come te, d'altronde."
+			],
+			"derubato": "Le monete dei morti. Le hai prese tu: ricorda che ho visto la tua faccia."
+		}
+	},
+	"epiloghi": {
+		"cantore": {
+			"contento": "Il Cantore ritrovò la voce. Da allora, in qualche rifugio, una strofa nuova parla di te.",
+			"triste": "Il Cantore restò accanto al fuoco, muto. Le strofe non tornarono.",
+			"andato": "Il Cantore se ne andò una notte. Qualcuno giura di sentirlo ancora, lontano, stonato.",
+			"derubato": "Il Cantore non perdonò. La sua ultima strofa fu per maledirti.",
+			"mai": "Nessuno trovò mai il Cantore. La sua voce resta sepolta sotto la cripta."
+		},
+		"lavandaia": {
+			"contento": "La Lavandaia tornò al fiume, che ricominciò a scorrere. Non lavò mai il tuo mantello.",
+			"triste": "La Lavandaia smise di lavare. I panni restarono sporchi, e nessuno seppe più chi doveva morire.",
+			"andato": "La Lavandaia se ne andò portandosi il secchio. Qualcuno, quella notte, morì senza preavviso.",
+			"derubato": "La Lavandaia lavò un mantello, l'ultimo. Era il tuo.",
+			"mai": "La Lavandaia strofina ancora la pietra secca, da qualche parte nel sogno."
+		},
+		"velata": {
+			"salvata": "La Velata riaprì la sua bottega altrove. Ai clienti nuovi racconta di un debitore che pagava sempre.",
+			"tradita": "La Velata non dimenticò il tradimento. Il suo prezzo, per te, resterà doppio per sempre.",
+			"mai": "La Velata aspettò un aiuto che non venne. Il suo velo si confuse con la nebbia."
+		}
+	},
+	"viandante": {
+		"chiede": "Non sono uno di loro. Sono solo caduto nel sogno sbagliato, e la gamba non regge.",
+		"domanda": "Hai un sorso? Uno solo. Poi me ne vado.",
+		"grazie": "Che le pietre ti siano leggere. Ti lascerò qualcosa, se trovo la strada del tuo rifugio.",
+		"derubato": "Prendile. Tanto, dove vado io, le monete non servono.",
+		"paura": "No! Sei tu, quello che deruba i viandanti. Lasciami, ti prego, lasciami andare."
+	},
+	"risvegli": [
+		"",
+		"Ti svegli con le mani pulite. Ma non ti sembrano tue.",
+		"Ti svegli e ricordi le facce. Il sogno ti guarda in un altro modo.",
+		"Ti svegli. Qualcosa nel sogno ha imparato a temerti, e qualcosa in te ha smesso di tremare."
+	],
+	"finale_crudelta": [
+		"Nella storia del Non Narrato non c'è una sola crudeltà inutile. Chi la racconterà potrà farlo a voce alta.",
+		"Nella storia del Non Narrato c'è qualche pagina strappata. Chi la racconta la salta, senza dire perché.",
+		"Il Non Narrato ha preso più di quanto ha dato. La sua storia si racconta sottovoce, ai bambini cattivi.",
+		"Il Non Narrato è diventato la leggenda di cui gli altri hanno paura. Forse era questo, il male più grande."
+	],
+	"ricordi": {
+		"lettera_scavatore": {
+			"titolo": "Lettera di uno scavatore",
+			"posto": [
+				190,
+				392
+			],
+			"testo": [
+				"Moglie mia, scaviamo da tre lune. Il capomastro dice che sotto la cripta c'è un'altra cripta, e sotto quella un'altra ancora.",
+				"Stanotte ho sentito qualcosa respirare sotto la pietra. Il capomastro dice che è il vento. Non c'è vento, qui sotto.",
+				"Se non torno, non venire a cercarmi. Racconta ai bambini la storia del lupo, quella che finisce bene. Raccontala ogni sera."
+			]
+		},
+		"quaderno_bambina": {
+			"titolo": "Il quaderno di una bambina",
+			"posto": [
+				2700,
+				120
+			],
+			"testo": [
+				"Oggi la nonna mi ha insegnato la ninna nanna delle sette leggende. Dice che se la canto bene il gigante non si sveglia.",
+				"Ho sbagliato una strofa. La nonna è diventata bianca e mi ha fatto ricominciare da capo, tre volte.",
+				"Adesso la so tutta. Tranne l'ultima strofa: la nonna dice che nessuno la sa, e che chi la scopre deve stare zitto."
+			]
+		},
+		"tavoletta_guardiano": {
+			"titolo": "Tavoletta di un guardiano",
+			"posto": [
+				1520,
+				480
+			],
+			"testo": [
+				"Ordine del Collegio: le leggende che smettono di essere raccontate vanno sepolte qui, coi loro nomi incisi al contrario.",
+				"Un nome detto al contrario non si può ripetere. Una storia che nessuno ripete smette di cullare. Così deve essere.",
+				"Ne ho sepolta una senza nome. Non aveva un inizio da incidere. Continua a muoversi sotto la lastra."
+			]
+		}
+	},
+	"diario_coda": [
+		"",
+		"Le mani non mi tremano più. Non so se è un bene.",
+		"Ho smesso di contare le facce.",
+		"Il sogno mi guarda come io guardavo i mostri."
 	]
 }

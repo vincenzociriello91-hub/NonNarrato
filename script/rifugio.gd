@@ -139,4 +139,13 @@ static func definizione() -> Dictionary:
 			var m: Array = p["macerie"]
 			(st["postazioni"] as Array).append(["ripara:" + id, m[0], m[1]])
 	st.erase("riparazioni")
+	# Riga 46b: gli ospiti salvati. Di sopra, nelle loro stanze, se la scala è riparata; altrimenti accanto alla scala.
+	var posti: Array = st.get("posti_ospiti", [[300, 216], [440, 216]]) if riparata("scala") else st.get("posti_ospiti_sotto", [[700, 432], [770, 432]])
+	var n := 0
+	for id: String in Ospiti.ELENCO:
+		if Ospiti.salvato(id) and n < posti.size():
+			(st["postazioni"] as Array).append(["ospite:" + id, posti[n][0], posti[n][1]])
+			n += 1
+	st.erase("posti_ospiti")
+	st.erase("posti_ospiti_sotto")
 	return def

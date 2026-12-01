@@ -22,6 +22,9 @@ func _ready() -> void:
 		assi.position = Vector2(14, 0)
 		assi.light_mask = Effetti.L_DAVANTI
 		add_child(assi)
+		_luce = Effetti.luce(Color(1.0, 0.8, 0.55), 46.0, 0.45, 14.0)   # revisione: si capisce che lì c'è qualcosa da fare
+		_luce.position = Vector2(4, -10)
+		add_child(_luce)
 	match tipo:
 		"focolare":
 			s.carica("braciere")
@@ -105,6 +108,20 @@ func interagisci(_g: Node) -> void:
 				(p.get("menu") as Node).call("apri")
 			Rapporto.conta("rifugio_tavolo")
 		"leggio":
+			# Riga 46d: il diario, oppure i ricordi trovati nel sogno (una lettera alla volta).
+			var scelta := 0
+			if d != null and not Crescita.ricordi.is_empty():
+				var opzioni: Array = ["Il diario"]
+				for chi: Variant in Crescita.ricordi:
+					opzioni.append(String(Ricordo.dati(String(chi)).get("titolo", "Un ricordo")))
+				opzioni.append("Niente")
+				scelta = await d.scegli({"chi": "Il leggio", "verso": "pagina", "testo": "Cosa vuoi rileggere?"}, opzioni)
+				if scelta == opzioni.size() - 1:
+					return
+			if scelta > 0:
+				await d.mostra(Ricordo.pagine(String(Crescita.ricordi[scelta - 1])))
+				Rapporto.conta("rifugio_ricordi")
+				return
 			var pagine: Array = Crescita.diario.slice(maxi(0, Crescita.diario.size() - 5))
 			if pagine.is_empty():
 				pagine = ["Il diario è ancora bianco. Ogni sogno ci scriverà sopra."]

@@ -164,6 +164,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if Crescita.momento_cupo and not _in_transizione and not Dispositivo.bot_attivo:
+		Crescita.momento_cupo = false
+		if not Dispositivo.in_prova:
+			momento_cupo()   # riga 46d: qualcosa di grave è appena successo (le prove lo chiamano da sé)
 	# A ogni nuova ondata la partita si salva (Continua riparte da lì).
 	if Partita.attiva and Engine.get_process_frames() % 180 == 0:
 		for nome_traguardo: String in Traguardi.controlla():   # riga 45
@@ -374,6 +378,34 @@ func vai_al_rifugio() -> void:
 	livello_attivo = Livello.costruisci(Rifugio.definizione(), 0)   # riga 46a: com'è adesso (riparazioni)
 	_nuova_stanza()
 	stanza.ondate_attive = false
+	var dono := Scelte.ritira_dono()   # riga 46c: i viandanti aiutati lasciano qualcosa davanti alla porta
+	if dono > 0:
+		get_tree().call_group("hud", "messaggio", "Davanti alla porta qualcuno ha lasciato %d materiali. Un viandante ricorda." % dono, 3.5)
+
+
+var carboncino := 0.0   # riga 46d: quanto il mondo è disegnato a carboncino adesso (0-1)
+var momenti_cupi := 0   # per le prove
+
+
+func momento_cupo(secondi: float = 3.5) -> void:
+	# Riga 46d (spunti da This War of Mine): quando succede qualcosa di grave (un ospite se ne va, un gradino di crudeltà)
+	# il mondo per qualche secondo si spegne in un disegno a carboncino, poi torna.
+	momenti_cupi += 1
+	Rapporto.conta("momenti_cupi")
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)   # anche mentre un dialogo tiene fermo il gioco
+	tw.tween_method(_imposta_carboncino, carboncino, 1.0, 0.6)
+	tw.tween_interval(maxf(0.0, secondi - 1.8))
+	tw.tween_method(_imposta_carboncino, 1.0, 0.0, 1.2)
+
+
+func _imposta_carboncino(v: float) -> void:
+	var prima := carboncino
+	carboncino = v
+	if _materiale_vista != null:
+		_materiale_vista.set_shader_parameter("carboncino", v)
+	if (prima <= 0.0) != (v <= 0.0):
+		_applica_vista()   # senza materiale il carboncino non si vedrebbe (e a zero si torna senza, se non serve)
 
 
 func rifai_rifugio() -> void:
@@ -684,7 +716,7 @@ func _applica_vista() -> void:
 	var forza_bagliore: int = int(Dispositivo.profilo.get("bagliore", 0))
 	var toni: bool = Dispositivo.profilo.get("toni", false)
 	var serve := filtro > 0 or daltonismo > 0 or not is_equal_approx(luce, 1.0) or not is_equal_approx(contrasto, 1.0) \
-			or forza_bagliore > 0 or toni
+			or forza_bagliore > 0 or toni or carboncino > 0.0
 	_vista.material = _materiale_vista if serve else null
 	bagliore.render_target_update_mode = SubViewport.UPDATE_ALWAYS if forza_bagliore > 0 else SubViewport.UPDATE_DISABLED
 	(_bagliore_quadro.material as ShaderMaterial).set_shader_parameter("raggio", 1.6 if forza_bagliore >= 2 else 1.0)
@@ -886,7 +918,11 @@ func _su_morte() -> void:
 		if c is Nemico and is_instance_valid(c):
 			chi = (c as Nemico).nome_da_mostrare()
 	var riassunto := Sogno.riassunto(chi)   # riga 34: le statistiche di fine sogno
-	Crescita.scrivi_diario("Sono caduto%s, dopo %d minuti." % [" per mano di " + chi if chi != "" else "", int(Sogno.secondi() / 60.0)])
+	# Riga 46d: la pagina della morte raccontata (chi, quanto, com'era il sogno).
+	var com_era := {"nebbia": " C'era una nebbia che non lasciava vedere le mani.", "pioggia": " Pioveva, dentro la pietra.",
+		"sangue": " Il cielo sanguinava.", "silenzio": " Non si sentiva niente, nemmeno il mio cuore."}
+	Crescita.scrivi_diario("Sono caduto%s, dopo %d minuti.%s" % [" per mano di " + chi if chi != "" else "", int(Sogno.secondi() / 60.0),
+			String(com_era.get(Sogno.meteo, ""))])
 	sogno += 1
 	Rapporto.evento("nuovo_sogno", {"sogno": sogno})
 	var tw := create_tween()
@@ -894,6 +930,9 @@ func _su_morte() -> void:
 	await tw.finished
 	_scritta_velo.text = riassunto + "\n\nIl Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
+	var frase := Scelte.frase_del_risveglio() if Scelte.attive() else ""   # riga 46c: il Non Narrato ricorda quello che ha fatto
+	if frase != "":
+		_scritta_velo.text += "\n" + frase
 	var persi := Rifugio.perdi_zaino()   # riga 46a: morendo, i materiali dello zaino restano nel sogno
 	if persi > 0:
 		_scritta_velo.text += "\nNello zaino avevi %d materiali: sono rimasti laggiù." % persi
