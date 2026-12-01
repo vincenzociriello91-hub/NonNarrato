@@ -590,10 +590,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 56b. [x] Sfondi 3D con Forward+ (issue #27). Fatta nella 0.1.119: `Sfondo3D` (`script/sfondo_3d.gd`), sala di colonne in
     prospettiva su gallerie sovrapposte ogni 9 m (dal pavimento più basso alla cima della stanza), nebbia volumetrica accesa
     da torce lontane, SSAO, bagliore, SDFGI solo in "ultra"; telecamera 3D legata a quella 2D (parallasse vera); su un
-    CanvasLayer sotto il mondo, visto da archi, grate e brecce. Profilo `sfondo_3d` (alta e ultra; il caldo lo spegne),
+    CanvasLayer sotto il mondo, visto da archi, grate e brecce. Profilo `sfondo_3d` (dal 01/12/2026 sera di serie solo in ultra, issue #27; il caldo lo spegne),
     impostazione "Sfondo lontano in 3D"; con Compatibility o "no" restano gli strati 2D della riga 55. Modelli CC0 in
     `arte/sfondo3d/` (2,5 MB). Prova `_prova_sfondo_3d`.
-56c. [ ] Luce HDR con Forward+ (issue #27, tocca le luci; scelta di Claude, che Vincenzo può cambiare: si fa dopo la
+56c. [x] Luce HDR con Forward+ (issue #27, tocca le luci; scelta di Claude, che Vincenzo può cambiare: si fa dopo la
     riga 61 e prima della fermata della 62, perché è un lavoro lungo di sola luce e non deve bloccare le righe 58-61): mondo con `use_hdr_2d` e bagliore
     del motore (glow dell'Environment, solo con HDR: provato), vista e palette che convertono da lineare a sRGB (provato),
     ricalibrate tutte le cose additive e la penombra (nebbia, raggi, foschie, particelle, luci: in HDR si sommano in spazio
@@ -601,6 +601,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     con le due manopole globali degli shader (`forza_additiva` per nebbia e foschie, `forza_luminosa` per fiamme e raggi)
     la nebbia torna giusta, ma le pozze calde delle torce sul muro spariscono e il muro diventa grigio: va ridisegnata la
     luce 2D (texture delle luci, colori, penombra) con foto e revisione dedicate. Elenco in `docs/forward_plus.md`.
+    Fatta (01/12/2026), con un'altra strada dopo la revisione esterna: il primo tentativo (tutto il mondo in `use_hdr_2d`,
+    luci, nebbie, veli e acqua ricalibrati) veniva peggiore in 17 zone su 18 (neri alzati, fiamme meno calde, luci dei
+    pilastri e tavoletta spente, aloni a disco). Ora il mondo si disegna come sempre e l'HDR è un passaggio dopo
+    (`Principale._applica_hdr`, `shader/luce_hdr.gdshader`): solo i pixel quasi bianchi (fuochi, magie, scintille) vanno
+    oltre il bianco e il motore ci fa il glow (mondo 3D vuoto con una Camera3D, sfondo "canvas"); la vista torna allo
+    schermo con la codifica sRGB esatta. Profilo `hdr` (di serie solo in ultra finché la misura del bot sul Pixel non decide, issue #27; il caldo lo spegne), `grafica/hdr` nel menu
+    Grafica; il bagliore a mano resta (l'alone arancio di sempre), il glow si aggiunge sopra. Foto di tutte le zone nello
+    stesso fotogramma: differenza sotto il bianco 0,19-0,47/255, pixel cambiati 0-3,7% (gli aloni dei fuochi), saturazione
+    e neri uguali entro 0,4/255. Prova `_prova_hdr` (con lo schermo vero confronta i pixel con un conto suo).
 57. [x] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
     secondo, tempi di gioco invariati (`SpriteAnimato.densita`); memoria e peso dei fogli misurati (anche ×2).
     Fatta nella 0.1.118: `fps_minimo` 30 per tutti i nemici, i boss, le creature e il corvo in `strumenti/render_sprite.json`

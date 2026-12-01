@@ -1949,3 +1949,18 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   "consigliato"; risparmio e caldo lo abbassano come prima.
 - Filtro 3 "fsr" in `shader/vista.gdshader` (`fsr`, `_fsr_set`, `_fsr_tap`, `fsr_rcas_sorgente`): EASU di ffx_fsr1.h con
   texelFetch; la nitidezza del menu regola RCAS. A scala intera il filtro è sempre "nitido". Prova `_prova_schermo_veloce`.
+
+## Luce HDR (0.1.124, riga 56c, issue #27)
+
+- Il mondo resta disegnato come prima (LDR): `Principale._applica_hdr` crea `luce_hdr`, un SubViewport con `use_hdr_2d`
+  che riceve l'immagine del mondo (`shader/luce_hdr.gdshader`: solo i pixel col canale più forte sopra 0,85 vanno oltre il
+  bianco, i canali forti di più) e un mondo 3D vuoto con Camera3D ed Environment a sfondo "canvas" col glow (soglia 1).
+  `vista.gdshader` torna allo schermo con la codifica sRGB esatta (`hdr`). Il bagliore fatto a mano resta acceso sotto.
+- Primo tentativo scartato dalla revisione (17 zone su 18 peggiori): tutto il mondo in `use_hdr_2d` mescola in lineare
+  ogni cosa trasparente o sommata e le luci non si convertono (neri alzati, fiamme pallide, pilastri spenti, copie dello
+  schermo che lasciavano un fantasma). Il glow nel 2D vuole anche il disegno 3D (Camera3D + sfondo "canvas").
+- Profilo `hdr` di serie solo in ultra (come `sfondo_3d`): sul Pixel la 0.1.121 giocava a 45 FPS invece di 60;
+  `Bot.EFFETTI_DA_MISURARE` (prima della partita del bot, rapporto `bot.effetti_misurati`) dice quanto costa ogni effetto.
+  `grafica/hdr` nel menu Grafica; il caldo lo spegne. Prova `_prova_hdr` (con lo schermo vero: immagine uguale sotto il
+  bianco, controllata con `Color.linear_to_srgb`).
+

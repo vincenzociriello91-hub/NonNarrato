@@ -23,6 +23,16 @@ uniform sampler2D bagliore_tex : filter_linear, repeat_disable;
 uniform float bagliore = 0.0;
 uniform bool toni = false;
 uniform float carboncino = 0.0;   // riga 46d: momenti gravi a carboncino (0 = niente, 1 = tutto disegnato a matita)
+uniform bool hdr = false;   // riga 56c: "sorgente" è il viewport HDR della luce (lineare, oltre il bianco)
+
+vec3 da_lineare(vec3 c) {
+	// Codifica sRGB esatta (l'inverso della decodifica che il motore fa entrando nel viewport HDR): sotto il bianco ogni
+	// pixel torna identico a prima. Oltre il bianco (fuochi, magie) si tiene la tinta: il canale più forte va a 1.
+	c = max(c, vec3(0.0));
+	c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+	float m = max(max(c.r, c.g), c.b);
+	return m > 1.0 ? c / m : c;
+}
 
 float luma(ivec2 p, ivec2 massimo, sampler2D tex) {
 	// Come il modo "RGBA" di SGSR: il verde fa da luminosità.
@@ -279,6 +289,9 @@ void fragment() {
 		c = liscio(sorgente, UV);
 	} else {
 		c = nitido(sorgente, UV);
+	}
+	if (hdr) {
+		c = da_lineare(c);
 	}
 	if (bagliore > 0.0) {
 		c += texture(bagliore_tex, UV).rgb * bagliore;

@@ -262,6 +262,7 @@ func _esegui() -> void:
 		await _prova_sfondo_3d(_g())
 		await _prova_mondo_vivo(_g())
 		await _prova_luce_acqua(_g())
+		await _prova_hdr(_g())
 		await _prova_fluidita(_g())
 		await _prova_schermo_veloce(_g())
 		await _prova_eventi(_g())
@@ -2267,6 +2268,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_sfondo_3d(g)
 	await _prova_mondo_vivo(g)
 	await _prova_luce_acqua(g)
+	await _prova_hdr(g)
 	await _prova_fluidita(g)
 	await _prova_schermo_veloce(g)
 	await _prova_eventi(g)
@@ -6034,6 +6036,95 @@ func _prova_fluidita(g: Giocatore) -> void:
 				diverse.append("%s/%s %.2f invece di %.2f" % [nome, a["nome"], nel_foglio, scritta])
 	_verifica("animazioni: le durate nei fogli sono quelle delle voci (tempi di gioco invariati)", voci_json.size() > 10
 			and diverse.is_empty(), str(diverse))
+
+
+func _prova_hdr(g: Giocatore) -> void:
+	# Riga 56c: con Forward+ e il profilo "hdr" l'immagine del mondo passa da un viewport HDR (Principale.luce): sotto il
+	# bianco identica, sopra (fuochi, magie) oltre il bianco col glow del motore. Altrimenti come prima.
+	var profili_ok := not bool(Dispositivo.PROFILI["bassa"]["hdr"]) and not bool(Dispositivo.PROFILI["media"]["hdr"]) \
+			and not bool(Dispositivo.PROFILI["alta"]["hdr"]) and bool(Dispositivo.PROFILI["ultra"]["hdr"])
+	# Issue #27 (Vincenzo, 01/12/2026, "Prima misuro"): di serie solo in ultra finché la misura del bot sul Pixel non decide.
+	_verifica("hdr: acceso di serie solo in ultra", profili_ok)
+	_verifica("hdr: impostazione a mano nella scheda Grafica, fra i dettagli, col suo controllo",
+			Impostazioni.PREDEFINITE.get("grafica/hdr", 0) == -1 and Impostazioni.scheda_di("grafica/hdr") == "grafica"
+			and "grafica/hdr" in Impostazioni.DETTAGLI_GRAFICA and (_principale.menu.get("_controlli") as Dictionary).has("grafica/hdr"))
+	var livello_prima: String = Impostazioni.leggi("grafica/qualita")
+	var caldo_prima := Dispositivo.riduzione_caldo
+	Impostazioni.scegli_qualita("ultra")
+	Dispositivo.riduzione_caldo = 1
+	Dispositivo.applica()
+	var col_caldo: bool = Dispositivo.profilo.get("hdr", true)
+	Dispositivo.riduzione_caldo = caldo_prima
+	Dispositivo.applica()
+	_verifica("hdr: il caldo lo spegne", not col_caldo)
+	var possibile := RenderingServer.get_current_rendering_method() == "forward_plus"
+	var mondo: SubViewport = _principale.mondo
+	Impostazioni.scrivi("grafica/hdr", 1)
+	await _fotogrammi(3)
+	var luce: SubViewport = _principale.luce_hdr
+	var amb: Environment = luce.world_3d.environment if luce != null and luce.world_3d != null else null
+	var acceso_ok: bool = _principale.hdr_attivo == possibile and not mondo.use_hdr_2d \
+			and (not possibile or (luce.use_hdr_2d and luce.render_target_update_mode == SubViewport.UPDATE_ALWAYS
+				and luce.size == mondo.size and amb != null and amb.glow_enabled and amb.glow_hdr_threshold >= 1.0
+				and amb.background_mode == Environment.BG_CANVAS and luce.find_children("*", "Camera3D", true, false).size() == 1
+				and bool(_principale._materiale_vista.get_shader_parameter("hdr"))
+				and _principale._materiale_vista.get_shader_parameter("sorgente") == luce.get_texture()))
+	_verifica("hdr: acceso = passaggio HDR dopo il mondo (il mondo resta com'è), glow del motore solo sopra il bianco",
+			acceso_ok, "Forward+ %s" % possibile)
+	# Con lo schermo vero, nello stesso fotogramma (niente differenze di animazione): l'immagine del mondo (com'era prima)
+	# contro quella del passaggio HDR riportata allo schermo con Color.linear_to_srgb (non con lo shader della vista).
+	# Sotto il bianco deve restare uguale; vicino ai fuochi il glow aggiunge, e qualche pixel deve superare il bianco.
+	if possibile and DisplayServer.get_name() != "headless":
+		g.global_position = Vector2(1600, Stanza.PAVIMENTO - 1.0)   # galleria, fra le torce
+		await _fotogrammi(40)
+		await RenderingServer.frame_post_draw
+		var a := mondo.get_texture().get_image()
+		var b := luce.get_texture().get_image()
+		var n := 0
+		var diversi := 0
+		var differenza := 0.0
+		var sat_a := 0.0
+		var sat_b := 0.0
+		var neri := 0.0
+		var nn := 0
+		var oltre := 0
+		for y in range(0, mini(a.get_height(), b.get_height()), 2):
+			for x in range(0, mini(a.get_width(), b.get_width()), 2):
+				var ca := a.get_pixel(x, y)
+				var lb := b.get_pixel(x, y)
+				if maxf(lb.r, maxf(lb.g, lb.b)) > 1.0:
+					oltre += 1
+				if maxf(ca.r, maxf(ca.g, ca.b)) > 0.84:
+					continue
+				var cb := Color(lb.r, lb.g, lb.b).linear_to_srgb()
+				var d := maxf(absf(ca.r - cb.r), maxf(absf(ca.g - cb.g), absf(ca.b - cb.b))) * 255.0
+				n += 1
+				differenza += d
+				if d > 2.0:
+					diversi += 1
+				sat_a += ca.s
+				sat_b += cb.s
+				if ca.get_luminance() < 0.08:
+					nn += 1
+					neri += (cb.get_luminance() - ca.get_luminance()) * 255.0
+		var media := differenza / maxf(n, 1)
+		var parte := float(diversi) / maxf(n, 1)
+		var sat := absf(sat_b - sat_a) / maxf(n, 1) * 255.0
+		var neri_medi := absf(neri) / maxf(nn, 1)
+		_verifica("hdr: con lo schermo vero, sotto il bianco l'immagine è quella di prima (glow solo attorno ai fuochi)",
+				n > 5000 and media < 1.0 and parte < 0.06 and sat < 2.0 and neri_medi < 2.0,
+				"differenza media %.2f/255, pixel cambiati %.1f%%, saturazione %.2f/255, neri %.2f/255" % [media, parte * 100.0, sat, neri_medi])
+		_verifica("hdr: con le torce in vista qualche pixel va oltre il bianco (è lì che nasce il glow)", oltre > 0, "%d pixel" % oltre)
+	Impostazioni.scrivi("grafica/hdr", 0)
+	await _fotogrammi(3)
+	var spento_ok: bool = not _principale.hdr_attivo and not mondo.use_hdr_2d \
+			and (luce == null or luce.render_target_update_mode == SubViewport.UPDATE_DISABLED) \
+			and not bool(_principale._materiale_vista.get_shader_parameter("hdr")) \
+			and _principale._materiale_vista.get_shader_parameter("sorgente") == mondo.get_texture()
+	_verifica("hdr: spento = vista sul mondo come prima, passaggio HDR fermo (non costa)", spento_ok)
+	Impostazioni.scrivi("grafica/hdr", -1)
+	Impostazioni.scegli_qualita(livello_prima)
+	await _fotogrammi(3)
 
 
 func _prova_sfondo_3d(_g_: Giocatore) -> void:

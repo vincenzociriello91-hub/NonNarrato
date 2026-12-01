@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — Fuochi che brillano
+
+- **Luce HDR**: in qualità Ultra fuochi, magie e scintille brillano oltre il bianco col bagliore vero della scheda video;
+  tutto il resto resta com'era. In Alta si accende a mano in Grafica ("Luce HDR").
+
 ## 0.1 — Più fluido, più nitido
 
 - **FSR 1 di AMD**: nuovo filtro di ingrandimento in Grafica, per chi abbassa la risoluzione interna (bordi netti senza

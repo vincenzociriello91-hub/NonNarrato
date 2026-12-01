@@ -10,7 +10,8 @@ Fatti di partenza, verificati sul motore (Godot 4.7.2, Vulkan con lavapipe):
   SSR: solo Forward+) e, nel 2D, l'HDR (`use_hdr_2d`) che serve al bagliore del motore.
 - Bagliore del motore nel 2D: funziona solo con `use_hdr_2d` (provato: senza HDR non fa niente). Con l'HDR il canvas si
   somma in spazio lineare: nebbia, raggi, foschie, luci e particelle additive cambiano tutte di forza (provato sulla
-  galleria: macchie di nebbia arancione enormi). Va ricalibrato tutto insieme: riga 56c.
+  galleria: macchie di nebbia arancione enormi). Nella riga 56c il mondo resta disegnato come prima e l'HDR sta in un
+  passaggio dopo (vedi sotto, "Luce HDR"): così nulla cambia sotto il bianco.
 
 Legenda: **Fatto** = cambiato ora per sfruttare Forward+; **Va bene** = controllato, non c'è niente di Forward+ che lo
 migliori; **Riga N** = si fa lì (scritto nella roadmap).
@@ -31,27 +32,27 @@ migliori; **Riga N** = si fa lì (scritto nella roadmap).
 
 | Voce | Dove | Stato | Forward+ |
 |---|---|---|---|
-| Luci (torce, bracieri, occhi, magie, oggetti: circa 42 punti) | `Effetti.luce`, `script/effetti.gd` | Va bene: PointLight2D come in Mobile; con l'HDR potranno superare il bianco | HDR 2D: riga 56c |
+| Luci (torce, bracieri, occhi, magie, oggetti: circa 42 punti) | `Effetti.luce`, `script/effetti.gd` | Va bene: PointLight2D come in Mobile, identiche anche con l'HDR acceso (riga 56c: il passaggio HDR è dopo il mondo) | HDR 2D: riga 56c, fatto |
 | Ombre dei muri (SDF) | `Effetti.materiale_muro` | Rifatte morbide nella riga 56 | campo di distanze del canvas (RenderingDevice) |
 | Ombre dei corpi | `script/ombra.gd` | Va bene | — |
 | Occlusori | `Effetti.occlusore`, `nemico.gd`, `struttura.gd` | Va bene | — |
-| Penombra della stanza | `stanza.gd` CanvasModulate | Va bene oggi; con l'HDR da ricalibrare | riga 56c |
+| Penombra della stanza | `stanza.gd` CanvasModulate | Va bene: identica anche con l'HDR acceso (riga 56c) | — |
 | Luce di taglio | `SpriteAnimato.luce_di_taglio` | Nemici dalla riga 12a, protagonista dalla riga 56 | — |
 
 ## Shader ed effetti 2D
 
 | Voce | Dove | Stato | Forward+ |
 |---|---|---|---|
-| Vista finale (filtri, SGSR, gamma, daltonismo, toni, carboncino) | `shader/vista.gdshader` | Va bene oggi; con l'HDR deve convertire da lineare a sRGB (provato, pronto) | HDR 2D: riga 56c |
-| Bagliore fatto a mano | `shader/bagliore.gdshader`, `principale.gd` | Va bene oggi (funziona con tutti i renderer); diventa il ripiego di Compatibility quando arriva il bagliore del motore | glow dell'Environment: riga 56c |
-| Palette fissa | `shader/palette.gdshader` | Va bene oggi; con l'HDR legge lo schermo lineare (conversione provata) | riga 56c |
+| Vista finale (filtri, SGSR, gamma, daltonismo, toni, carboncino) | `shader/vista.gdshader` | **Fatto** (riga 56c): con `hdr` legge il passaggio HDR e torna allo schermo con la codifica sRGB esatta (sotto il bianco identico); oltre il bianco tiene la tinta | HDR 2D |
+| Bagliore fatto a mano | `shader/bagliore.gdshader`, `principale.gd` | Resta acceso anche con l'HDR (è l'alone arancio di sempre, da 0,5 di luminosità); il glow del motore si aggiunge solo sopra il bianco (riga 56c) | glow dell'Environment: fatto |
+| Palette fissa | `shader/palette.gdshader` | Va bene: lavora nel mondo, che resta com'era anche con l'HDR (riga 56c) | — |
 | Acqua | `script/acqua.gd` | Rifatta nella riga 56 (rifrazione, caustiche, creste, riflesso) | screen texture |
-| Nebbia | `shader/nebbia.gdshader` | Va bene oggi; con l'HDR da ricalibrare (è la prima che cambia) | riga 56c |
-| Foschia attorno ai fuochi | `shader/foschia.gdshader` | Nuova nella riga 56 | riga 56c (con l'HDR) |
+| Nebbia | `shader/nebbia.gdshader` | Va bene: identica anche con l'HDR acceso (riga 56c) | — |
+| Foschia attorno ai fuochi | `shader/foschia.gdshader` | Nuova nella riga 56; identica anche con l'HDR acceso (riga 56c) | — |
 | Strati lontani | `script/profondita.gd` | Riga 55 (mappe a gradiente, sfocatura, raggi); ripiego dello sfondo 3D | 3D vero: riga 56b, fatto |
 | Contorno, ombre, luce di taglio, figura | `Effetti.materiale_contorno`, `ombra.gd`, `sprite_animato.gd`, `figura_viva.gd` `SHADER_SPRITE` | Va bene: disegno di pixel, nessuna funzione di Forward+ li migliora | — |
 | Particelle (tutte CPUParticles2D) | `stanza.gd`, `effetti.gd`, `bracieri.gd`, `giocatore.gd`, `nemico.gd`, `proiettile.gd`, `ospite.gd` | Valutate: oggi una ventina di emettitori da circa 50 particelle, il processore le regge senza fatica e GPUParticles2D non cambierebbe niente che si veda. Diventano GPUParticles2D (le muove la scheda video) nella **riga 58**, dove il mondo vivo ne aggiunge molte (gocce, polvere, braci nei menu) | GPUParticles2D: riga 58 |
-| Raggi delle finestre | `stanza.gd` `_raggi` | Va bene oggi; con l'HDR da ricalibrare | riga 56c |
+| Raggi delle finestre | `stanza.gd` `_raggi` | Va bene: identici anche con l'HDR acceso (riga 56c) | — |
 
 ## Sfondi, menu, HUD
 
@@ -63,8 +64,25 @@ migliori; **Riga N** = si fa lì (scritto nella roadmap).
 | Schermata d'avvio | `avvio.gd` | Come sopra: riga 58 | GPUParticles2D: riga 58 |
 | HUD | `hud.gd` | Va bene; "HUD che respira" nella riga 58 | — |
 
+## Luce HDR (riga 56c)
+
+| Voce | Dove | Stato | Forward+ |
+|---|---|---|---|
+| Passaggio HDR dopo il mondo | `principale.gd` `_applica_hdr` (`luce_hdr`), `shader/luce_hdr.gdshader`, profilo `hdr` (di serie solo in ultra, issue #27; il caldo lo spegne), `grafica/hdr` | **Fatto**: l'immagine del mondo entra in un viewport con `use_hdr_2d` (il motore la porta in lineare); solo i pixel quasi bianchi (fuochi, magie, scintille) vanno oltre il bianco, coi canali forti spinti di più (il glow di una fiamma resta arancio); mondo 3D vuoto con una Camera3D ed Environment a sfondo "canvas" col glow (soglia 1, livelli piccoli). La vista torna allo schermo con la codifica sRGB esatta: sotto il bianco identico (provato: 0/255 su una sfumatura, 0,2-0,5/255 nelle zone, solo gli aloni dei fuochi cambiano) | HDR 2D, glow |
+
+Fatti verificati con sonde sul motore (Godot 4.7.2, Vulkan con lavapipe), utili per chi tocca la luce:
+- Disegnare tutto il mondo con `use_hdr_2d` (primo tentativo della riga 56c) cambia ogni cosa mezza trasparente o
+  sommata: il canvas mescola in lineare, converte texture, modulate, CanvasModulate e uniform `source_color`, ma NON colore,
+  energia e texture delle luci (che stanno in un atlante a 8 bit) né i sampler senza `source_color`. Anche con tutto
+  ricalibrato le foto restavano diverse (neri alzati, fiamme meno calde): per questo il passaggio HDR sta dopo il mondo.
+- Il glow dell'Environment nel 2D c'è solo col disegno 3D del motore: mondo 3D suo, una Camera3D e sfondo "canvas"
+  (senza camera nessun glow; sulla finestra principale lo sfondo "canvas" senza camera cancellava il 2D).
+
 ## Prove
 
+- `_prova_hdr` (riga 56c): profilo, impostazione, caldo, passaggio HDR solo con Forward+ e fermo da spento; con lo schermo
+  vero, nello stesso fotogramma, il mondo contro il passaggio HDR riportato allo schermo con `Color.linear_to_srgb` (non con
+  lo shader): sotto il bianco uguale, e qualche pixel dei fuochi oltre il bianco.
 - `_prova_forward_plus`: Forward+ su computer e telefoni; manichino con luce ambiente e SSAO secondo il profilo, armi sopra;
   fogli resi con SSAO.
 - Partita completa del bot con Forward+ e con Mobile: numeri qui sotto e nel commento della issue #27.
