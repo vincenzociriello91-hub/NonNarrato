@@ -1,0 +1,168 @@
+{
+	"nome": "spedizione_pozzo",
+	"tema": "cripta",
+	"nota": "Riga 47b: spedizione breve, il pozzo secco (compare dopo due notti).",
+	"traccia": [
+		"ingresso",
+		"uscita"
+	],
+	"stanze": [
+		{
+			"nome": "pozzo_discesa",
+			"tipo": "ingresso",
+			"largo": 768,
+			"alto": 624,
+			"uscite": {
+				"dx": 528
+			},
+			"blocchi": [
+				[
+					0,
+					528,
+					768,
+					96
+				],
+				[
+					0,
+					408,
+					200,
+					24
+				],
+				[
+					528,
+					348,
+					240,
+					24
+				]
+			],
+			"piattaforme": [
+				[
+					280,
+					468,
+					96
+				],
+				[
+					400,
+					408,
+					96
+				]
+			],
+			"torce": [
+				[
+					100,
+					340
+				],
+				[
+					640,
+					260
+				],
+				[
+					440,
+					500
+				]
+			],
+			"arredi": [
+				[
+					"rocce",
+					600,
+					528
+				],
+				[
+					"catena",
+					160,
+					528
+				]
+			],
+			"nemici": [
+				[
+					"saltatore",
+					450,
+					528,
+					false
+				],
+				[
+					"arciere",
+					620,
+					348,
+					false
+				]
+			],
+			"forzieri": [
+				[
+					120,
+					408
+				]
+			],
+			"ricordi": [
+				[
+					"diario_pozzaro",
+					720,
+					348
+				]
+			],
+			"inizio": [
+				60,
+				528
+			]
+		},
+		{
+			"nome": "pozzo_fondo",
+			"tipo": "uscita",
+			"largo": 768,
+			"alto": 480,
+			"uscite": {
+				"sx": 432
+			},
+			"blocchi": [
+				[
+					0,
+					432,
+					768,
+					96
+				]
+			],
+			"piattaforme": [],
+			"torce": [
+				[
+					160,
+					360
+				],
+				[
+					600,
+					360
+				]
+			],
+			"arredi": [
+				[
+					"ossa_mucchio",
+					420,
+					432
+				]
+			],
+			"nemici": [
+				[
+					"mago",
+					600,
+					432,
+					false
+				],
+				[
+					"saltatore",
+					300,
+					432,
+					false
+				]
+			],
+			"forzieri": [
+				[
+					480,
+					432
+				]
+			],
+			"uscita": [
+				700,
+				432
+			]
+		}
+	]
+}

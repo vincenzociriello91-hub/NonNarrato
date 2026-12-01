@@ -38,6 +38,18 @@ func interagisci(g: Node) -> void:
 	var gio := g as Giocatore
 	if gio == null:
 		return
+	var p0 := get_tree().current_scene
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	if d != null and p0 != null and p0.has_method("torna_al_rifugio") and not bool(p0.get("in_rifugio")):
+		# Riga 47a: riposare qui o tornare al rifugio portando a casa lo zaino. L'ultima opzione è riposare: col bot e
+		# nelle prove si sceglie quella (come prima).
+		var testo := "Riposi qui, o torni al rifugio con quello che porti?"
+		if Crescita.zaino > 0:
+			testo = "Nello zaino hai %d materiali. Riposi qui, o li porti al rifugio?" % Crescita.zaino
+		var scelta := await d.scegli({"chi": "L'altare", "verso": "verso_incisione", "testo": testo}, ["Torna al rifugio", "Riposa qui"])
+		if scelta == 0:
+			p0.call("torna_al_rifugio")
+			return
 	gio.vita = gio.vita_massima()
 	gio.fiasche = gio.fiasche_massime()
 	gio.armi_cambiate.emit()

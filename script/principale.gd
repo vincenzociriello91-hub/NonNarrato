@@ -394,9 +394,79 @@ func vai_al_rifugio() -> void:
 	livello_attivo = Livello.costruisci(Rifugio.definizione(), 0)   # riga 46a: com'è adesso (riparazioni)
 	_nuova_stanza()
 	stanza.ondate_attive = false
+	var notizie: Array = []
+	if not Dispositivo.in_prova:   # le prove chiamano Rifugio.notte_passata da sé (a caso cambierebbe i materiali)
+		var notte := Rifugio.notte_passata()   # riga 47a: passa una notte; a volte qualcosa visita il rifugio
+		notizie.append("Notte %d al rifugio." % int(notte["notte"]))
+		if String(notte["testo"]) != "":
+			notizie.append(String(notte["testo"]))
 	var dono := Scelte.ritira_dono()   # riga 46c: i viandanti aiutati lasciano qualcosa davanti alla porta
 	if dono > 0:
-		get_tree().call_group("hud", "messaggio", "Davanti alla porta qualcuno ha lasciato %d materiali. Un viandante ricorda." % dono, 3.5)
+		notizie.append("Davanti alla porta qualcuno ha lasciato %d materiali. Un viandante ricorda." % dono)
+	if not notizie.is_empty():
+		get_tree().call_group("hud", "messaggio", " ".join(notizie), 4.0)
+
+
+func parti_in_spedizione(id: String) -> void:
+	# Riga 47b: una spedizione breve dalla mappa dei sogni. L'uscita in fondo riporta al rifugio (torna_al_rifugio).
+	if _in_transizione or not in_rifugio:
+		return
+	var l := Luoghi.costruisci(id, sogno * 100 + 7)
+	if l.is_empty():
+		return
+	_in_transizione = true
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, 0.5)
+	await tw.finished
+	in_rifugio = false
+	Luoghi.visita(id)
+	livello_attivo = l
+	_scritta_velo.text = String(Luoghi.cerca(id).get("nome", ""))
+	_scritta_velo.modulate.a = 1.0
+	_nuova_stanza(Luoghi.ondata_iniziale())   # più notti sono passate, più forti partono i nemici
+	stanza.ondate_attive = false
+	Crescita.scrivi_diario("Sono sceso in %s." % String(Luoghi.cerca(id).get("nome", "")).to_lower())
+	var tw2 := create_tween()
+	tw2.tween_interval(1.0)
+	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
+	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
+	await tw2.finished
+	_in_transizione = false
+
+
+func torna_al_rifugio() -> void:
+	# Riga 47a: da un altare del riposo si torna al rifugio senza morire. Lo zaino arriva a casa, le monete restano;
+	# il sogno finisce (come una morte: bisogni nuovi degli ospiti, reliquia e patti sciolti, una notte che passa).
+	if _in_transizione or in_rifugio or not is_instance_valid(stanza) or not is_instance_valid(stanza.giocatore):
+		return
+	_in_transizione = true
+	var monete := stanza.giocatore.monete
+	Rifugio.deposita()
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, 0.6)
+	await tw.finished
+	Crescita.scrivi_diario("Sono tornato al rifugio con le mie gambe, prima che il sogno mi prendesse.")
+	sogno += 1
+	Memoria.nuovo_sogno()
+	punto_riposo = null
+	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:
+		in_area_segreta = false
+		_ritorno = {}
+		_al_primo_livello()
+	_scritta_velo.text = "Torni al rifugio prima dell'alba."
+	_scritta_velo.modulate.a = 1.0
+	vai_al_rifugio()
+	stanza.giocatore.monete = monete
+	stanza.giocatore.armi_cambiate.emit()
+	if Partita.attiva:
+		Partita.salva(self)
+	Rapporto.conta("ritorni_al_rifugio")
+	var tw2 := create_tween()
+	tw2.tween_interval(1.2)
+	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
+	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
+	await tw2.finished
+	_in_transizione = false
 
 
 var carboncino := 0.0   # riga 46d: quanto il mondo è disegnato a carboncino adesso (0-1)

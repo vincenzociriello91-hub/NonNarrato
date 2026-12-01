@@ -479,6 +479,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     raccogliere, salvare leggende, trovare ricordi) accanto alla strada principale, luoghi che si consumano (svuotati danno
     meno) e cambiano col passare dei sogni (nuovi luoghi, più veterani, Dormiente più agitato). Niente squadra (si gioca
     solo il Non Narrato) e niente fame né sonno.
+   47a fatta nella 0.1.106: all'altare del riposo "Torna al rifugio" (`Principale.torna_al_rifugio`: zaino al sicuro,
+   monete tenute, il sogno finisce come una morte); `Crescita.notti` (una a ogni ritorno); `Rifugio.notte_passata` = visita
+   con probabilità 30% + 2% a notte (massimo 60%), -20% con la porta sbarrata (riparazione nuova, 7 materiali), -10% per ogni
+   ospite contento: furto del 30% dei materiali o incubi (un ospite -15 di umore). 47b fatta nella 0.1.106: `Luoghi`
+   (`dati/luoghi.json`) e `MappaSogni` al portale: la strada principale (i mondi di `Percorso`) e tre spedizioni brevi
+   (`livelli/spedizione_*.json`: ossario dalla prima notte, pozzo secco dalla seconda, cappella muta dalla quinta) con
+   cosa si trova, pericolo e lunghezza; ogni visita toglie il 35% dei forzieri (minimo 25%), ogni 6 notti il pericolo
+   sale e i nemici partono da un'ondata più avanti (fino alla terza); l'uscita della spedizione riporta al rifugio; due
+   ricordi nuovi nelle spedizioni.
 48. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.

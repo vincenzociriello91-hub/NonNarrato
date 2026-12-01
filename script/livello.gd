@@ -63,7 +63,7 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
 			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
-			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": [], "altari": [], "postazioni": []}
+			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": [], "altari": [], "postazioni": [], "ricordi": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -152,6 +152,8 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 			l["altari"].append(o + Vector2(alt[0], alt[1]))
 		for po: Array in s.get("postazioni", []):
 			l["postazioni"].append([String(po[0]), o + Vector2(po[1], po[2])])   # riga 42
+		for ri: Array in s.get("ricordi", []):
+			l["ricordi"].append([String(ri[0]), o + Vector2(ri[1], ri[2])])   # riga 47b: ricordi nelle spedizioni
 		for vg: Array in s.get("veggenti", []):
 			l["veggenti"].append(o + Vector2(vg[0], vg[1]))
 		for sc: Array in s.get("sacche", []):

@@ -1727,3 +1727,18 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   rimetteva le impostazioni consigliate all'inizio e quelle di chi gioca alla fine. Ora lo fa dietro il velo nero
   (`Principale.chiudi_velo`/`apri_velo`, solo fuori dalle prove). Errore Vulkan "swap_chain_resize" una volta, alla chiusura
   per installare l'aggiornamento: la superficie sparisce, innocuo.
+
+## Viaggio fra i mondi alla This War of Mine (0.1.106, riga 47)
+
+- `Riposo.interagisci`: fuori dal rifugio chiede "Torna al rifugio" / "Riposa qui" (l'ultima è quella del bot e delle
+  prove: come prima). `Principale.torna_al_rifugio()` (zaino depositato, monete portate, `sogno += 1`, `Memoria.nuovo_sogno`).
+- `Crescita.notti`, `Rifugio.notte_passata(caso)` (in `vai_al_rifugio`, non nelle prove), `probabilita_visita()`
+  (`VISITA_*`, `PORTA_PROTEGGE`, `OSPITE_PROTEGGE`), riparazione "porta" (postazione "porta", non interagibile).
+- `Luoghi` (statica, `dati/luoghi.json`, `Crescita.luoghi`): `disponibili()` (prima i mondi di `Percorso` come "strada",
+  poi le spedizioni con `dopo` <= notti), `cerca`, `visite`, `resa`, `pericolo_ora`, `ondata_iniziale`, `descrivi`,
+  `visita`, `costruisci(id, seme)` (forzieri × resa; `spedizione` e `ritorno_al_rifugio` nel livello). `Uscita` con
+  `ritorno_al_rifugio` chiama `torna_al_rifugio`. `Principale.parti_in_spedizione(id)` (ondate ferme).
+- `MappaSogni` (CanvasLayer 19): `scegli_luogo(albero)` (col bot e nelle prove l'indice da `Dialogo.prossime_scelte`:
+  0 = il primo mondo, come il vecchio elenco del portale). Ricordi nei livelli: chiave `"ricordi": [[id, x, y]]` della
+  stanza (`Livello`, `Stanza._costruisci_livello`); i ricordi senza `posto` in `dati/testi.json` stanno nelle spedizioni.
+- Prove `_prova_notti`, `_prova_luoghi`.

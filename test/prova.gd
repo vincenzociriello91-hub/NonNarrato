@@ -2261,6 +2261,8 @@ func _prova_mosse_nemici() -> void:
 	await _prova_ospiti()
 	await _prova_scelte()
 	await _prova_racconto()
+	await _prova_notti()
+	await _prova_luoghi()
 	await _prova_schermate()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
@@ -7239,7 +7241,8 @@ func _prova_racconto() -> void:
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
 	var ricordi := get_tree().get_nodes_in_group("ricordi")
-	var tutti := ricordi.size() == Ricordo.tutti().size() and ricordi.size() >= 3
+	var nella_stanza := Ricordo.tutti().filter(func(c: String) -> bool: return (Ricordo.dati(c).get("posto", []) as Array).size() == 2).size()
+	var tutti := ricordi.size() == nella_stanza and ricordi.size() >= 3   # gli altri stanno nelle spedizioni (riga 47b)
 	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
 	var r0 := d.righe_mostrate
 	var primo: Ricordo = ricordi[0] if not ricordi.is_empty() else null
@@ -7285,6 +7288,157 @@ func _prova_racconto() -> void:
 			acceso and spento, "acceso %s (%s, in pausa %s), spento %s" % [acceso, valore, fermo, spento])
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
+	_principale.in_rifugio = false
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_notti() -> void:
+	# Riga 47a: dall'altare si torna al rifugio senza morire (zaino a casa, monete tenute, una notte che passa); di notte
+	# a volte qualcosa visita il rifugio (più spesso col passare delle notti, meno con la porta sbarrata e gli ospiti
+	# contenti): materiali spariti o un ospite ferito.
+	var crescita_vera := Crescita.stato()
+	var memoria_vera := Memoria.stato()
+	Crescita.ripristina_stato({})
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	var g := _g()
+	var altare := get_tree().get_first_node_in_group("riposi") as Riposo
+	g.monete = 9
+	Crescita.zaino = 3
+	var sogno0: int = _principale.sogno
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	d.prossime_scelte = [0]
+	if altare != null:
+		await altare.interagisci(g)
+	var attesa := 0
+	while (_principale._in_transizione or not _principale.in_rifugio) and attesa < 600:
+		await _fotogrammi(1)
+		attesa += 1
+	var tornato: bool = _principale.in_rifugio and _g().monete == 9 and Crescita.zaino == 0 and Crescita.materiali == 3 \
+			and _principale.sogno == sogno0 + 1
+	# Riposare (l'ultima scelta, quella del bot) non porta via.
+	_principale.in_rifugio = false
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	altare = get_tree().get_first_node_in_group("riposi") as Riposo
+	if altare != null:
+		await altare.interagisci(_g())
+	await _fotogrammi(30)
+	var resta: bool = not _principale.in_rifugio
+	_verifica("notti: dall'altare si torna al rifugio con lo zaino e le monete (e un sogno in più); riposare resta lì",
+			tornato and resta, "tornato %s (monete %d, zaino %d, materiali %d), resta %s" % [tornato, _g().monete, Crescita.zaino, Crescita.materiali, resta])
+	# Le notti e le visite.
+	Crescita.ripristina_stato({"materiali": 10})
+	var p0 := Rifugio.probabilita_visita()
+	Crescita.notti = 20
+	var p_tardi := Rifugio.probabilita_visita()
+	Crescita.riparate = ["porta"]
+	var p_porta := Rifugio.probabilita_visita()
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 11
+	var furti := 0
+	var notti0 := Crescita.notti
+	for i in 30:
+		var e := Rifugio.notte_passata(caso)
+		if String(e["tipo"]) == "furto":
+			furti += 1
+	var crescono := p_tardi > p0 and p_porta < p_tardi and Crescita.notti == notti0 + 30 and furti > 0 and Crescita.materiali < 10
+	Crescita.ripristina_stato({"riparate": [], "notti": 0})
+	Ospiti.salva_ospite("cantore")
+	var u0 := int(Ospiti.stato("cantore")["umore"])
+	var ferito := false
+	for i in 40:
+		var e := Rifugio.notte_passata(caso)
+		if String(e["tipo"]) == "incubi":
+			ferito = int(Ospiti.stato("cantore")["umore"]) < u0
+			break
+	_verifica("notti: più notti passano più spesso il rifugio ha visite; la porta sbarrata protegge; furti e ospiti feriti",
+			crescono and ferito, "p %.2f -> %.2f, con la porta %.2f, furti %d, ferito %s" % [p0, p_tardi, p_porta, furti, ferito])
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	Memoria.ripristina_stato(memoria_vera)
+	_principale.in_rifugio = false
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_luoghi() -> void:
+	# Riga 47b: la mappa dei sogni (strada principale e spedizioni), le spedizioni che compaiono col passare delle notti,
+	# si consumano e si fanno più pericolose; dalla spedizione si torna al rifugio dall'uscita.
+	var crescita_vera := Crescita.stato()
+	var memoria_vera := Memoria.stato()
+	Crescita.ripristina_stato({})
+	var ids := func() -> Array: return Luoghi.disponibili().map(func(l: Dictionary) -> String: return String(l["id"]))
+	var all_inizio: Array = ids.call()
+	Crescita.notti = 5
+	var dopo: Array = ids.call()
+	var compaiono := all_inizio.has("mondo:0") and all_inizio.has("ossario") and not all_inizio.has("pozzo_secco") \
+			and dopo.has("pozzo_secco") and dopo.has("cappella_muta") and String(all_inizio[0]) == "mondo:0"
+	var buoni := true
+	var difetti: Array = []
+	for id: String in ["ossario", "pozzo_secco", "cappella_muta"]:
+		var l := Luoghi.costruisci(id, 7)
+		var dif: Array = Livello.controlla(l)
+		if l.is_empty() or not dif.is_empty() or not l.has("uscita") or not bool(l.get("ritorno_al_rifugio", false)):
+			buoni = false
+			difetti.append([id, dif])
+	_verifica("luoghi: la strada principale e le spedizioni compaiono col passare delle notti; ogni spedizione è un livello sano con l'uscita verso casa",
+			compaiono and buoni, "prima %s, dopo %s, difetti %s" % [all_inizio, dopo, difetti])
+	var forzieri := func(id: String) -> int: return (Luoghi.costruisci(id, 7)["forzieri"] as Array).size()
+	var f0: int = forzieri.call("cappella_muta")
+	var p0 := Luoghi.pericolo_ora(Luoghi.cerca("cappella_muta"))
+	Luoghi.visita("cappella_muta")
+	Luoghi.visita("cappella_muta")
+	var f2: int = forzieri.call("cappella_muta")
+	Crescita.notti = 18
+	var consumati := f2 < f0 and Luoghi.pericolo_ora(Luoghi.cerca("cappella_muta")) > p0 and Luoghi.ondata_iniziale() == 3 \
+			and Luoghi.descrivi(Luoghi.cerca("cappella_muta")).contains("già stato")
+	_verifica("luoghi: le spedizioni si consumano (meno forzieri) e col tempo si fanno più pericolose", consumati,
+			"forzieri %d -> %d, pericolo %d -> %d, ondata %d" % [f0, f2, p0, Luoghi.pericolo_ora(Luoghi.cerca("cappella_muta")), Luoghi.ondata_iniziale()])
+	# Mappa (foto), poi andata e ritorno.
+	Crescita.ripristina_stato({"notti": 5})
+	_principale.vai_al_rifugio()
+	await _fotogrammi(20)
+	var mappa := MappaSogni.new()
+	mappa.luoghi = Luoghi.disponibili()
+	_principale.add_child(mappa)
+	await _fotogrammi(10)
+	await _scatta("mappa_sogni")
+	var pulsanti := mappa.find_children("*", "Button", false, false).size()
+	mappa.queue_free()
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var portale: Postazione = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "portale":
+			portale = p
+	d.prossime_scelte = [1]   # il primo luogo dopo la strada: l'ossario
+	if portale != null:
+		await portale.interagisci(_g())
+	var attesa := 0
+	while (_principale._in_transizione or _principale.in_rifugio) and attesa < 600:
+		await _fotogrammi(1)
+		attesa += 1
+	await _fotogrammi(10)
+	var in_spedizione: bool = String(_principale.stanza.livello.get("spedizione", "")) == "ossario" and Luoghi.visite("ossario") == 1
+	await _scatta("spedizione_ossario")
+	var uscita: Uscita = _principale.stanza.uscita
+	if uscita != null:
+		uscita.interagisci(_g())
+	attesa = 0
+	while (_principale._in_transizione or not _principale.in_rifugio) and attesa < 600:
+		await _fotogrammi(1)
+		attesa += 1
+	var a_casa: bool = _principale.in_rifugio
+	_verifica("luoghi: dalla mappa dei sogni si parte per una spedizione e dalla sua uscita si torna al rifugio",
+			pulsanti == Luoghi.disponibili().size() + 1 and in_spedizione and a_casa,
+			"pulsanti %d, in spedizione %s, a casa %s" % [pulsanti, in_spedizione, a_casa])
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	Memoria.ripristina_stato(memoria_vera)
 	_principale.in_rifugio = false
 	_principale.livello_attivo = {}
 	await _principale.ricomincia_con_velo("")

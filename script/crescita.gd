@@ -60,6 +60,8 @@ static var crudelta := 0             # riga 46c: le scelte crudeli (non si mostr
 static var misericordia := 0         # riga 46c: chi si è lasciato andare, chi si è aiutato
 static var dono_in_arrivo := 0       # riga 46c: materiali che i viandanti aiutati lasciano al rifugio
 static var ricordi: Array = []        # riga 46d: i ricordi trovati nel sogno (si rileggono al leggio)
+static var notti := 0                 # riga 47a: notti passate al rifugio (come i giorni di This War of Mine)
+static var luoghi := {}               # riga 47b: le spedizioni fatte ({id: {"visite": n}})
 static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (le armi si evolvono con l'uso)
 static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati (restano per sempre)
 static var reliquia := ""             # riga 30: la reliquia di questo sogno
@@ -117,7 +119,7 @@ static func stato() -> Dictionary:
 			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
 			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate(),
 			"riparate": riparate.duplicate(), "zaino": zaino, "veglia": veglia, "ospiti": ospiti.duplicate(true),
-			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate()}
+			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true)}
 
 
 static func ripristina_stato(s: Dictionary) -> void:
@@ -153,6 +155,8 @@ static func ripristina_stato(s: Dictionary) -> void:
 	misericordia = int(s.get("misericordia", 0))
 	dono_in_arrivo = int(s.get("dono_in_arrivo", 0))
 	ricordi = (s.get("ricordi", []) as Array).duplicate()
+	notti = int(s.get("notti", 0))
+	luoghi = (s.get("luoghi", {}) as Dictionary).duplicate(true)
 
 
 static func raccogli_essenza(n: int) -> int:

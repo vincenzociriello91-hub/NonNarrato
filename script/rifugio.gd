@@ -12,8 +12,9 @@ const RIPARAZIONI := {
 	"scala": ["La scala crollata", 10, "si sale al piano di sopra"],
 	"focolare": ["Il focolare spento", 6, "una fiasca in più"],
 	"dispensa": ["La dispensa", 8, "lo zaino tiene il doppio"],
+	"porta": ["La porta sbarrata", 7, "di notte il rifugio si difende meglio"],   # riga 47a
 }
-const ORDINE := ["focolare", "scala", "dispensa"]
+const ORDINE := ["focolare", "porta", "scala", "dispensa"]
 const RICHIEDE := {"dispensa": "scala"}   # la dispensa è al piano di sopra
 const ZAINO_BASE := 5
 const ZAINO_DISPENSA := 5
@@ -50,6 +51,59 @@ static func ripara(id: String) -> bool:
 
 static func fiasche_in_piu() -> int:
 	return (1 if riparata("focolare") else 0) + (1 if Crescita.veglia == "preghiera" else 0)
+
+
+# ------------------------------------------------------------------ le notti al rifugio (riga 47a)
+# Come i giorni di This War of Mine: a ogni ritorno al rifugio (morendo o di propria volontà) passa una notte. Mentre
+# sei via il rifugio vive: a volte qualcosa lo visita. Più notti passano, più spesso; la porta sbarrata e gli ospiti
+# contenti lo proteggono.
+
+const VISITA_BASE := 0.3
+const VISITA_PER_NOTTE := 0.02
+const VISITA_MASSIMA := 0.6
+const PORTA_PROTEGGE := 0.2
+const OSPITE_PROTEGGE := 0.1
+const FURTO := 0.3             # frazione dei materiali al sicuro che sparisce (almeno 1)
+const INCUBI_UMORE := -15
+
+
+static func probabilita_visita() -> float:
+	Crescita.carica()
+	var p := minf(VISITA_MASSIMA, VISITA_BASE + VISITA_PER_NOTTE * Crescita.notti)
+	if riparata("porta"):
+		p -= PORTA_PROTEGGE
+	for id: String in Ospiti.ELENCO:
+		if Ospiti.contento(id):
+			p -= OSPITE_PROTEGGE
+	return maxf(0.0, p)
+
+
+static func notte_passata(caso: RandomNumberGenerator = null) -> Dictionary:
+	# Una notte in più; se qualcosa è venuto a far visita, cosa ha fatto. {"notte", "tipo": ""|"furto"|"incubi", "testo"}
+	var c := caso if caso != null else RandomNumberGenerator.new()
+	if caso == null:
+		c.randomize()
+	Crescita.carica()
+	Crescita.notti += 1
+	var esito := {"notte": Crescita.notti, "tipo": "", "testo": ""}
+	if c.randf() < probabilita_visita():
+		var feribili: Array = Ospiti.ELENCO.keys().filter(func(id: String) -> bool: return Ospiti.salvato(id))
+		if Crescita.materiali > 0 and (feribili.is_empty() or c.randf() < 0.5):
+			var presi := maxi(1, roundi(Crescita.materiali * FURTO))
+			Crescita.materiali -= presi
+			esito["tipo"] = "furto"
+			esito["testo"] = "Mentre eri via qualcosa è entrato: mancano %d materiali." % presi
+			Crescita.scrivi_diario("Al ritorno la dispensa era stata frugata. Impronte che non erano di nessuno.")
+		elif not feribili.is_empty():
+			var chi: String = feribili[c.randi() % feribili.size()]
+			Ospiti.cambia_umore(chi, INCUBI_UMORE)
+			esito["tipo"] = "incubi"
+			esito["testo"] = "Stanotte gli incubi hanno fatto visita: %s è ferito e spaventato." % Ospiti.nome(chi)
+			Crescita.scrivi_diario("%s mi ha mostrato i graffi. Gli incubi sanno dove abitiamo." % Ospiti.nome(chi))
+		if esito["tipo"] != "":
+			Rapporto.conta("visite_notturne")
+	Crescita.salva()
+	return esito
 
 
 # ------------------------------------------------------------------ zaino

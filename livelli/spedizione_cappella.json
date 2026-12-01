@@ -1,0 +1,166 @@
+{
+	"nome": "spedizione_cappella",
+	"tema": "cripta",
+	"nota": "Riga 47b: spedizione breve, la cappella muta (compare dopo cinque notti, la più pericolosa).",
+	"traccia": [
+		"ingresso",
+		"uscita"
+	],
+	"stanze": [
+		{
+			"nome": "cappella_navata",
+			"tipo": "ingresso",
+			"largo": 864,
+			"alto": 480,
+			"uscite": {
+				"dx": 432
+			},
+			"blocchi": [
+				[
+					0,
+					432,
+					864,
+					96
+				]
+			],
+			"piattaforme": [
+				[
+					360,
+					350,
+					128
+				]
+			],
+			"torce": [
+				[
+					140,
+					360
+				],
+				[
+					430,
+					280
+				],
+				[
+					740,
+					360
+				]
+			],
+			"arredi": [
+				[
+					"piedistallo",
+					600,
+					432
+				],
+				[
+					"statua",
+					600,
+					420
+				],
+				[
+					"candele",
+					70,
+					432
+				]
+			],
+			"nemici": [
+				[
+					"bestione",
+					460,
+					432,
+					false
+				],
+				[
+					"mago",
+					420,
+					350,
+					false
+				]
+			],
+			"forzieri": [
+				[
+					770,
+					432
+				]
+			],
+			"ricordi": [
+				[
+					"preghiera_spezzata",
+					280,
+					432
+				]
+			],
+			"inizio": [
+				120,
+				432
+			]
+		},
+		{
+			"nome": "cappella_abside",
+			"tipo": "uscita",
+			"largo": 768,
+			"alto": 480,
+			"uscite": {
+				"sx": 432
+			},
+			"blocchi": [
+				[
+					0,
+					432,
+					768,
+					96
+				]
+			],
+			"piattaforme": [],
+			"torce": [
+				[
+					200,
+					360
+				],
+				[
+					560,
+					360
+				]
+			],
+			"arredi": [
+				[
+					"sarcofago",
+					380,
+					432
+				]
+			],
+			"nemici": [
+				[
+					"scheletro",
+					250,
+					432,
+					false
+				],
+				[
+					"arciere",
+					560,
+					432,
+					false
+				],
+				[
+					"scheletro",
+					650,
+					432,
+					false
+				]
+			],
+			"forzieri": [
+				[
+					480,
+					432
+				],
+				[
+					140,
+					432
+				]
+			],
+			"uscita": [
+				710,
+				432
+			]
+		}
+	]
+}

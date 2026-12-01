@@ -406,6 +406,12 @@ func _costruisci_livello() -> void:
 		aggiungi_altare(al)
 	for po: Array in livello.get("postazioni", []):
 		_postazione(String(po[0]), po[1])
+	for ri: Array in livello.get("ricordi", []):
+		if not Crescita.ricordi.has(String(ri[0])):
+			var r := Ricordo.new()   # riga 47b
+			r.id = String(ri[0])
+			r.position = ri[1]
+			add_child(r)
 	_crea_giocatore(livello["inizio"])
 	_atmosfera()
 	_primo_piano()

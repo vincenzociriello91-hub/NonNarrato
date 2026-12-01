@@ -1,5 +1,15 @@
 # Novità di NonNarrato
 
+## 0.1 — La mappa dei sogni
+
+- **Mappa dei sogni al portale**: la strada principale e le spedizioni brevi (l'ossario crollato, il pozzo secco, la
+  cappella muta), ognuna con cosa si trova, quanto è pericolosa e quanto è lunga. Le spedizioni compaiono col passare
+  delle notti, si svuotano a ogni visita e diventano più pericolose col tempo. In fondo a una spedizione si torna a casa.
+- **Tornare senza morire**: all'altare del riposo puoi scegliere di tornare al rifugio portando a casa lo zaino e le monete.
+- **Le notti al rifugio**: a ogni ritorno passa una notte. Mentre sei via qualcosa può far visita al rifugio (materiali
+  spariti, un ospite ferito): ripara la porta sbarrata e tieni contenti gli ospiti.
+- **Due ricordi nuovi** da trovare nelle spedizioni.
+
 ## 0.1 — Il rifugio si ricostruisce, le scelte pesano
 
 - **Leggende da salvare**: nel sotterraneo ci sono Il Cantore e La Lavandaia. Portali al rifugio: ognuno ha la sua

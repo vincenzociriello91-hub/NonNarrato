@@ -1,0 +1,14 @@
+{
+	"_nota": "Riga 47b (viaggio fra i mondi alla This War of Mine): i luoghi della mappa dei sogni, oltre alla strada principale (i mondi di dati/percorso.json, aggiunti da Luoghi.disponibili). 'livello' = file di res://livelli/; 'dopo' = notti al rifugio prima che il luogo compaia; 'mappa' = posto sulla mappa (0-1); 'pericolo' 1-3 (cresce col passare delle notti).",
+	"luoghi": [
+		{"id": "ossario", "nome": "L'ossario crollato", "livello": "spedizione_ossario", "dopo": 0, "mappa": [0.2, 0.62],
+		 "trova": ["materiali", "monete"], "pericolo": 1, "lunghezza": "breve",
+		 "testo": "Una galleria di ossa ammucchiate, a due passi dal rifugio. I Sepolti ci tornano a dormire."},
+		{"id": "pozzo_secco", "nome": "Il pozzo secco", "livello": "spedizione_pozzo", "dopo": 2, "mappa": [0.78, 0.66],
+		 "trova": ["materiali", "ricordi"], "pericolo": 2, "lunghezza": "breve",
+		 "testo": "Un pozzo senz'acqua da secoli. Sul fondo qualcuno ha lasciato le sue cose, e qualcos'altro le sorveglia."},
+		{"id": "cappella_muta", "nome": "La cappella muta", "livello": "spedizione_cappella", "dopo": 5, "mappa": [0.34, 0.36],
+		 "trova": ["materiali", "monete", "ricordi"], "pericolo": 3, "lunghezza": "breve",
+		 "testo": "Una cappella dove le preghiere non fanno eco. Ci si entra solo quando il sogno è già vecchio."}
+	]
+}

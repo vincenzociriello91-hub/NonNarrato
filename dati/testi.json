@@ -172,6 +172,22 @@
 				"Un nome detto al contrario non si può ripetere. Una storia che nessuno ripete smette di cullare. Così deve essere.",
 				"Ne ho sepolta una senza nome. Non aveva un inizio da incidere. Continua a muoversi sotto la lastra."
 			]
+		},
+		"diario_pozzaro": {
+			"titolo": "Il diario del pozzaro",
+			"testo": [
+				"Il pozzo dava acqua dolce fino al giorno in cui qualcuno ci calò dentro una storia, legata a una pietra.",
+				"Da allora il secchio torna su pieno di sabbia. E di notte, dal fondo, qualcuno racconta la stessa storia, sempre più piano.",
+				"Domani scendo a prendere la pietra. Se la storia smette di parlare, forse torna l'acqua."
+			]
+		},
+		"preghiera_spezzata": {
+			"titolo": "Una preghiera spezzata",
+			"testo": [
+				"Dormi, dormi, tu che stai sotto. Ti canto le sette leggende perché tu non ne cerchi un'ottava.",
+				"La prima è il lupo, la seconda la strega, la terza la nave...",
+				"Il resto della pergamena è strappato. Qualcuno ha scritto sopra, con un carbone: «Non era una preghiera. Era un ordine.»"
+			]
 		}
 	},
 	"diario_coda": [

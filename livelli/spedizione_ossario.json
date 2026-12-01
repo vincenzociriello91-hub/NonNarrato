@@ -1,0 +1,160 @@
+{
+	"nome": "spedizione_ossario",
+	"tema": "cripta",
+	"nota": "Riga 47b: spedizione breve, l'ossario crollato vicino al rifugio. L'uscita riporta al rifugio (Luoghi.costruisci).",
+	"traccia": [
+		"ingresso",
+		"uscita"
+	],
+	"stanze": [
+		{
+			"nome": "ossario_ingresso",
+			"tipo": "ingresso",
+			"largo": 896,
+			"alto": 480,
+			"uscite": {
+				"dx": 432
+			},
+			"blocchi": [
+				[
+					0,
+					432,
+					896,
+					96
+				],
+				[
+					520,
+					336,
+					200,
+					24
+				]
+			],
+			"piattaforme": [
+				[
+					300,
+					372,
+					96
+				]
+			],
+			"torce": [
+				[
+					150,
+					360
+				],
+				[
+					620,
+					260
+				],
+				[
+					820,
+					360
+				]
+			],
+			"arredi": [
+				[
+					"ossa_mucchio",
+					420,
+					432
+				],
+				[
+					"rocce",
+					70,
+					432
+				],
+				[
+					"ossa",
+					600,
+					336
+				]
+			],
+			"nemici": [
+				[
+					"scheletro",
+					500,
+					432,
+					false
+				],
+				[
+					"scheletro",
+					560,
+					336,
+					false
+				]
+			],
+			"forzieri": [
+				[
+					690,
+					336
+				]
+			],
+			"inizio": [
+				110,
+				432
+			]
+		},
+		{
+			"nome": "ossario_fondo",
+			"tipo": "uscita",
+			"largo": 768,
+			"alto": 480,
+			"uscite": {
+				"sx": 432
+			},
+			"blocchi": [
+				[
+					0,
+					432,
+					768,
+					96
+				]
+			],
+			"piattaforme": [],
+			"torce": [
+				[
+					200,
+					360
+				],
+				[
+					560,
+					360
+				]
+			],
+			"arredi": [
+				[
+					"sarcofago",
+					400,
+					432
+				],
+				[
+					"candele",
+					640,
+					432
+				]
+			],
+			"nemici": [
+				[
+					"scheletro",
+					300,
+					432,
+					false
+				],
+				[
+					"bestione",
+					520,
+					432,
+					false
+				]
+			],
+			"forzieri": [
+				[
+					180,
+					432
+				]
+			],
+			"uscita": [
+				700,
+				432
+			]
+		}
+	]
+}

@@ -31,6 +31,9 @@ func _ready() -> void:
 			_luce = Effetti.luce(Color(1.0, 0.55, 0.25), 110.0, 1.0, 26.0)
 			_luce.position = Vector2(0, -24)
 			add_child(_luce)
+		"porta":
+			s.carica("grata")   # riga 47a: la porta del rifugio, sbarrata
+			s.modulate = Color(0.85, 0.8, 0.75)
 		"dispensa":
 			s.carica("barile_grande")
 			var cassa := SpriteAnimato.new()
@@ -70,7 +73,7 @@ func _ready() -> void:
 
 
 func puo_interagire() -> bool:
-	return tipo != "dispensa"   # la dispensa si vede e basta: ingrandisce lo zaino
+	return tipo not in ["dispensa", "porta"]   # si vedono e basta: lo zaino più grande, il rifugio difeso
 
 
 func id_riparazione() -> String:
@@ -131,14 +134,15 @@ func interagisci(_g: Node) -> void:
 		"portale":
 			if d == null:
 				return
-			var opzioni: Array = []
-			for m: Dictionary in Percorso.mondi():
-				opzioni.append(String(m.get("nome", "")))
-			opzioni.append("Resta ancora")
-			var scelta := await d.scegli({"chi": "Il portale", "verso": "verso_voce", "testo": "Da quale sogno vuoi ripartire?"}, opzioni)
-			if scelta < Percorso.mondi().size() and p != null and p.has_method("parti_dal_rifugio"):
-				await _veglia(d)
-				p.call_deferred("parti_dal_rifugio", scelta)
+			# Riga 47b: la mappa dei sogni (strada principale e spedizioni brevi), poi la veglia.
+			var luogo := await MappaSogni.scegli_luogo(get_tree())
+			if luogo.is_empty() or p == null:
+				return
+			await _veglia(d)
+			if String(luogo["tipo"]) == "strada":
+				p.call_deferred("parti_dal_rifugio", int(luogo["mondo"]))
+			else:
+				p.call_deferred("parti_in_spedizione", String(luogo["id"]))
 
 
 func _ripara(d: Dialogo) -> void:
