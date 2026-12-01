@@ -3513,13 +3513,15 @@ func _armi_a_distanza() -> void:
 		await _fotogrammi(1)
 	energia = _g().energia
 	var esplosioni := Rapporto.contatore("esplosioni")
+	var carichi := Rapporto.contatore("tiri_carichi")
 	await _tieni_tiro(true)
 	dopo = _g().energia
 	for i in 140:
 		if Rapporto.contatore("esplosioni") > esplosioni:
 			break
 		await _fotogrammi(1)
-	_verifica("la magia caricata costa di più ed esplode", dopo < energia - _g().costo_magia(true) + 8.0
+	# Riga 51: col bastone (si tira solo con l'arma adatta) la magia costa meno e torna più in fretta: si conta il tiro carico.
+	_verifica("la magia caricata costa di più ed esplode", Rapporto.contatore("tiri_carichi") > carichi and dopo < energia - 10.0
 			and Rapporto.contatore("esplosioni") > esplosioni, "energia %.0f -> %.0f, tiri di magia %d, arma %s" % [energia, dopo,
 			Rapporto.contatore("tiri_magia"), Equipaggiamento.indossati.get("arma", "")])
 

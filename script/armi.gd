@@ -70,12 +70,14 @@ const FAMIGLIE := {
 		"nome": "Arco", "dote": "Tira frecce da caricare (Tira); da vicino colpisce col legno, debole.",
 		"colpi": [
 			{"d": 1, "t": 0.34, "da": 0.1, "a": 0.22, "p": 34.0, "h": 44.0, "passo": 40.0, "spinta": 160.0},
+			{"d": 1, "t": 0.34, "da": 0.1, "a": 0.22, "p": 34.0, "h": 44.0, "passo": 50.0, "spinta": 200.0},
 		],
 	},
 	"balestra": {
 		"nome": "Balestra", "dote": "Tira dardi a raffica (Tira); da vicino colpisce col calcio, debole.",
 		"colpi": [
 			{"d": 1, "t": 0.36, "da": 0.1, "a": 0.24, "p": 32.0, "h": 44.0, "passo": 40.0, "spinta": 200.0},
+			{"d": 1, "t": 0.36, "da": 0.1, "a": 0.24, "p": 32.0, "h": 44.0, "passo": 50.0, "spinta": 240.0},
 		],
 	},
 	"mani_nude": {
