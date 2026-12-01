@@ -253,6 +253,7 @@ func _esegui() -> void:
 		await _prova_misure_proiettili(_g())
 		await _prova_tiri_con_arma(_g())
 		await _prova_scritte_brevi(_g())
+		await _prova_npc_vivi(_g())
 		await _prova_forward_plus(_g())
 		await _prova_ui_viva(_g())
 		await _prova_routine_nemici(_g())
@@ -2256,6 +2257,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_misure_proiettili(g)
 	await _prova_tiri_con_arma(g)
 	await _prova_scritte_brevi(g)
+	await _prova_npc_vivi(g)
 	await _prova_forward_plus(g)
 	await _prova_ui_viva(g)
 	await _prova_routine_nemici(g)
@@ -5657,6 +5659,156 @@ func _misura_tiro(colpo: Proiettile) -> Vector2:
 			q = b.size * (f as Polygon2D).scale.abs()
 		r = r.max(q)
 	return r / Stanza.PIXEL_PER_METRO
+
+
+func _prova_npc_vivi(g: Giocatore) -> void:
+	# Riga 59 (issue #25 punto 11): gli NPC non sono statuine. Si guarda solo ciò che si vede: posa, scala, verso,
+	# posizione e scritta sopra la testa.
+	var npc := get_tree().get_first_node_in_group("npc") as Npc
+	_verifica("npc vivi: la Velata è nella cripta, viva", npc != null and npc.vita != null)
+	if npc == null or npc.vita == null:
+		return
+	var v := npc.vita
+	var quaderno_vero: Dictionary = Npc.quaderno().duplicate(true)
+	var crescita_vera := Crescita.stato()
+	var vita_vera := g.vita
+	Crescita.ripristina_stato({})
+	Memoria.quaderni[Npc.ID] = {"visite": 1}
+	var testi: Dictionary = Dialogo.testi().get("frasi_npc", {})
+	var vt: Dictionary = testi.get("velata", {})
+	var lontano := npc.global_position + Vector2(-320, -4)
+	g.position = lontano
+	g.velocity = Vector2.ZERO
+	g.vita = g.vita_massima()
+	await _fotogrammi(20)
+	# 1. Da sola cambia nel tempo: fotogrammi e respiro.
+	var fotogrammi := {}
+	var scala_min := 99.0
+	var scala_max := -99.0
+	for i in 180:
+		await _fotogrammi(1)
+		fotogrammi[npc.sprite.fotogramma] = true
+		scala_min = minf(scala_min, npc.sprite.scale.y / npc.sprite.scala_base.y)
+		scala_max = maxf(scala_max, npc.sprite.scale.y / npc.sprite.scala_base.y)
+	_verifica("npc vivi: la Velata da sola respira e si muove", fotogrammi.size() >= 4 and scala_max - scala_min > 0.02,
+			"fotogrammi diversi %d, respiro %.3f" % [fotogrammi.size(), scala_max - scala_min])
+	# 2. Routine (accelerata): cambia attività, resta vicina al suo posto.
+	v.velocita_routine = 40.0
+	var attivita := {}
+	var animazioni := {}
+	var piu_lontano := 0.0
+	for i in 600:
+		await _fotogrammi(1)
+		attivita[v.stato] = true
+		animazioni[npc.sprite.animazione] = true
+		piu_lontano = maxf(piu_lontano, absf(npc.position.x - v.casa.x))
+	v.velocita_routine = 1.0
+	_verifica("npc vivi: routine (cambia attività e posa) senza allontanarsi dal suo posto",
+			attivita.size() >= 3 and animazioni.size() >= 3 and piu_lontano <= Npc.Vita.LONTANO_DA_CASA + 1.0,
+			"attività %s, animazioni %s, lontano %.0f px" % [attivita.keys(), animazioni.keys(), piu_lontano])
+	# 3. Chi arriva: si gira verso di lui e lo saluta (la prima volta).
+	v._ultimo_saluto = -1000.0
+	var saluti0 := v.saluti
+	g.position = npc.global_position + Vector2(60, -4)
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(15)
+	var verso_destra := not npc.sprite.flip_h
+	var saluto := v.testo_visibile()
+	await _scatta("npc_vivi_saluto")
+	g.position = npc.global_position + Vector2(-40, -4)   # la terrazza finisce 60 px a sinistra della Velata
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(8)
+	var verso_sinistra := npc.sprite.flip_h
+	_verifica("npc vivi: si gira verso chi arriva e lo saluta con una frase", verso_destra and verso_sinistra
+			and v.saluti == saluti0 + 1 and (vt.get("saluti", []) as Array).has(saluto),
+			"destra %s sinistra %s saluti %d scritta «%s»" % [verso_destra, verso_sinistra, v.saluti - saluti0, saluto])
+	g.position = npc.global_position + Vector2(60, -4)
+	g.velocity = Vector2.ZERO
+	# 4. Restando vicino, una frase d'ambiente entro una finestra di tempo (prima frase fra 4 e 8 s).
+	var frasi0 := v.frasi_dette
+	var attesa := 0
+	while v.frasi_dette == frasi0 and attesa < 60 * 12:
+		await _fotogrammi(10)
+		attesa += 10
+	await _fotogrammi(20)   # la scritta compare in un quarto di secondo
+	var comuni: Array = vt.get("comuni", [])
+	_verifica("npc vivi: vicino dice una frase d'ambiente breve, presto ma non subito",
+			v.frasi_dette > frasi0 and attesa >= 60 * 3 and comuni.has(v.testo_visibile()) and v.testo_visibile().length() <= 45,
+			"dopo %.1f s: «%s»" % [attesa / 60.0, v.testo_visibile()])
+	# 5. Chi arriva armato e ferito: passo indietro, niente saluto.
+	g.position = lontano
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(10)
+	v._ultimo_saluto = -1000.0
+	saluti0 = v.saluti
+	var passi0 := v.passi_indietro
+	g.vita = 1
+	npc.position.x = v.casa.x   # dopo la routine può essere a uno dei suoi posti
+	var x0 := npc.position.x
+	var libero := v._pavimento(x0 - Npc.Vita.PASSO_INDIETRO)
+	g.position = npc.global_position + Vector2(50, -4)
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(40)
+	var spostata := npc.position.x - x0
+	_verifica("npc vivi: davanti a chi è armato e ferito fa un passo indietro", g.famiglia_arma() != "mani_nude"
+			and v.passi_indietro == passi0 + 1 and v.saluti == saluti0 and (spostata <= -10.0 if libero else absf(spostata) > 2.0),
+			"arma %s, spostata %.1f px (spazio dietro %s)" % [g.famiglia_arma(), spostata, libero])
+	# 6. Tradita: fredda (niente saluto, si scosta) e frasi fredde.
+	g.vita = g.vita_massima()
+	g.position = lontano
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(10)
+	npc.position.x = v.casa.x
+	Npc.quaderno()["tradito"] = true
+	v._ultimo_saluto = -1000.0
+	saluti0 = v.saluti
+	passi0 = v.passi_indietro
+	g.position = npc.global_position + Vector2(50, -4)
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(30)
+	v._t_frase = 0.0
+	await _fotogrammi(20)
+	await _scatta("npc_vivi_fredda")
+	_verifica("npc vivi: tradita non saluta, si scosta e parla fredda", v.saluti == saluti0 and v.passi_indietro == passi0 + 1
+			and (vt.get("fredde", []) as Array).has(v.testo_visibile()), "saluti %d passi %d «%s»" % [v.saluti - saluti0,
+			v.passi_indietro - passi0, v.testo_visibile()])
+	g.position = lontano
+	g.velocity = Vector2.ZERO
+	await _fotogrammi(10)
+	npc.position.x = v.casa.x
+	# 7. Ospite del rifugio: chi sta male resta seduto e chino; chi sta bene no.
+	var o := Ospite.new()
+	o.id = "cantore"
+	o.nel_rifugio = true
+	o.position = npc.position + Vector2(0, 0)
+	_principale.stanza.add_child(o)
+	await _fotogrammi(5)
+	var medie := []
+	for umore: int in [80, 10]:
+		Ospiti.stato("cantore")["umore"] = umore
+		o.vita.stato = "attesa"
+		o.vita._t_stato = 100.0
+		await _fotogrammi(60)
+		medie.append([o.sprite.animazione, o.sprite.fotogramma, absf(o.sprite.rotation)])
+	_verifica("npc vivi: l'ospite triste resta seduto e chino", medie[1][1] < medie[0][1] and medie[1][2] > medie[0][2] + 0.05,
+			"contento %s, triste %s" % [medie[0], medie[1]])
+	o.queue_free()
+	# 8. Il viandante ferito (una sola posa nel foglio): respira e si stringe la ferita.
+	var w := Viandante.new()
+	w.position = npc.position
+	_principale.stanza.add_child(w)
+	await _fotogrammi(5)
+	var rot := []
+	for i in 120:
+		await _fotogrammi(1)
+		rot.append(w.sprite.rotation)
+	_verifica("npc vivi: il viandante ferito non è una statua", (rot.max() as float) - (rot.min() as float) > 0.03,
+			"oscillazione %.3f rad" % [(rot.max() as float) - (rot.min() as float)])
+	w.queue_free()
+	Memoria.quaderni[Npc.ID] = quaderno_vero
+	Crescita.ripristina_stato(crescita_vera)
+	g.vita = vita_vera
+	await _fotogrammi(2)
 
 
 func _prova_forward_plus(_g_: Giocatore) -> void:   # issue #27: anche la parte 3D
