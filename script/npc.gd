@@ -29,11 +29,12 @@ func _ready() -> void:
 	add_to_group("interagibili")
 	add_to_group("npc")
 	sprite = SpriteAnimato.new()
-	sprite.carica("mago")
+	sprite.carica("velata")   # revisione della riga 59: col foglio del mago si confondeva con l'Eremita nemico
 	sprite.riproduci("fermo")
 	sprite.flip_h = true
-	sprite.modulate = Color(1.25, 0.92, 0.68)   # velata e calda: tinte calde sul mantello scuro
+	sprite.modulate = Color(1.08, 1.0, 0.92)   # i colori stanno nel foglio "velata" (cappuccio scuro, veste d'osso)
 	sprite.light_mask = Effetti.L_DAVANTI
+	sprite.luce_di_taglio(0.6)   # la sagoma si stacca dal muro anche lontano dalla torcia
 	add_child(sprite)
 	_luce = Effetti.luce(COLORE, 70.0, 0.9, 30.0)
 	_luce.position = Vector2(0, -30)
@@ -61,7 +62,8 @@ func _ready() -> void:
 		"lavora": {"anim": "evoca", "da": 0.2, "a": 0.6, "periodo": 2.6},
 		"siede": {"anim": "svanisce", "da": 0.7, "a": 0.8, "periodo": 4.0, "chino": 0.05},
 		"dorme": {"anim": "svanisce", "da": 1.0, "chino": 0.25},
-		"gesto": {"anim": "svanisce", "da": 0.0, "a": 0.3},   # un piccolo inchino (con "richiamo" puntava il bastone: sembrava una minaccia)
+		"gesto": {"anim": "svanisce", "da": 0.0, "a": 0.3},
+		"paura": {"anim": "svanisce", "da": 0.3, "a": 0.45, "periodo": 0.8},   # rannicchiata, bastone basso: mai il rito davanti a chi la spaventa   # un piccolo inchino (con "richiamo" puntava il bastone: sembrava una minaccia)
 	}
 	vita.cammina = "cammina"
 	vita.posti = [0.0, -22.0, 18.0]
@@ -294,10 +296,11 @@ class Vita extends Node:
 	const FRASE_OGNI := [12.0, 25.0]
 	const PRIMA_FRASE := [4.0, 8.0]
 	const FRASE_DURA := 3.5
-	const PASSO_INDIETRO := 16.0
+	const PASSO_INDIETRO := 36.0   # revisione: a 16-20 px il passo indietro non si vedeva
 	const LONTANO_DA_CASA := 40.0   # mai lontano da dove il gioco li aspetta
 	const LOTTA_RECENTE := 4.0
 	const GESTO := 0.9
+	const LAVORO_LONTANO := 150.0
 
 	var figura: Node2D
 	var sprite: SpriteAnimato
@@ -546,6 +549,12 @@ class Vita extends Node:
 		var nome := stato
 		if nome == "cammina" or not pose.has(nome):
 			nome = "attesa"
+		if _t_paura > 0.0 and pose.has("paura"):
+			return pose["paura"]
+		if nome == "lavora":
+			var g := _giocatore()
+			if g != null and g.global_position.distance_to(figura.global_position) < LAVORO_LONTANO:
+				nome = "attesa"   # revisione: il rito col bastone alzato vicino a chi gioca sembrava un attacco
 		if nome == "attesa" and triste.is_valid() and triste.call() and pose.has("siede"):
 			nome = "siede"   # chi sta male resta seduto e chino
 		return pose.get(nome, {})
@@ -583,6 +592,6 @@ class Vita extends Node:
 		var gesto := sin((1.0 - _t_gesto / GESTO) * PI) if _t_gesto > 0.0 else 0.0
 		chino -= 0.08 * gesto   # alza la testa per salutare
 		if _t_paura > 0.0:
-			chino += 0.02 * sin(_t * 40.0)   # trema
+			chino += -0.07 + 0.02 * sin(_t * 40.0)   # il busto si tira indietro e trema
 		sprite.rotation = chino * lato
 		sprite.position = Vector2(0.6 * sin(_t * 0.7), -1.5 * gesto)
