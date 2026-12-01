@@ -304,6 +304,12 @@
 		},
 		"arco": {
 			"animazioni": {
+				"fermo": {
+					"clip": "KK_Arco_Pronto"
+				},
+				"corsa": {
+					"clip": "KK_Corsa_Arco"
+				},
 				"attacco1": {
 					"clip": "KK_Unarmed_Melee_Attack_Kick",
 					"da": 0.1,

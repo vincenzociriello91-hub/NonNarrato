@@ -430,17 +430,17 @@ const COMPOSTE := {
 		{"t": 0.25, "ossa": {
 			"spine": [0, 1, -0.03], "chest": [0, 1, -0.05], "head": [0, 1, 0.12],
 			"upperarm.l": [0.08, 0.1, 1], "lowerarm.l": [0.0, 0.1, 1], "hand.l": {"lama": [-1, 0, 0]},
-			"upperarm.r": [-0.45, 0.15, -0.88], "lowerarm.r": [0.35, 0.1, 0.93],
+			"upperarm.r": [-0.85, 0.15, -0.5], "lowerarm.r": [0.83, 0.05, 0.55],
 			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
 		{"t": 0.36, "ossa": {
 			"spine": [0, 1, -0.03], "chest": [0, 1, -0.05], "head": [0, 1, 0.12],
 			"upperarm.l": [0.08, 0.1, 1], "lowerarm.l": [0.0, 0.1, 1], "hand.l": {"lama": [-1, 0, 0]},
-			"upperarm.r": [-0.45, 0.15, -0.88], "lowerarm.r": [0.35, 0.1, 0.93],
+			"upperarm.r": [-0.85, 0.15, -0.5], "lowerarm.r": [0.83, 0.05, 0.55],
 			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
 		{"t": 0.42, "ossa": {
 			"spine": [0, 1, -0.05], "chest": [0, 1, -0.08], "head": [0, 1, 0.1],
 			"upperarm.l": [0.08, 0.12, 1], "lowerarm.l": [0.0, 0.15, 1], "hand.l": {"lama": [-1, 0, 0]},
-			"upperarm.r": [-0.55, 0.2, -0.8], "lowerarm.r": [-0.4, 0.3, -0.86],
+			"upperarm.r": [-0.85, 0.2, -0.5], "lowerarm.r": [-0.3, 0.2, -0.93],
 			"upperleg.r": [-0.08, -1, 0.12], "lowerleg.r": [0, -1, 0], "upperleg.l": [0.08, -1, -0.12], "lowerleg.l": [0, -1, -0.05]}},
 		{"t": 0.5, "ossa": {
 			"spine": [0, 1, 0.0], "chest": [0, 1, 0.0], "head": [0, 1, 0.1],
@@ -533,6 +533,24 @@ const COMPOSTE := {
 		{"t": 0.3, "corpo": ["PickUp", 0.35], "anche": ["PickUp", 0.35], "braccio_l": ["PickUp", 0.35], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.35], "gamba_r": ["PickUp", 0.35]},
 		{"t": 0.45, "corpo": ["PickUp", 0.55], "anche": ["PickUp", 0.55], "braccio_l": ["PickUp", 0.55], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["PickUp", 0.55], "gamba_r": ["PickUp", 0.55]},
 		{"t": 0.8, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["2H_Ranged_Aiming", 0.3], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["2H_Ranged_Aiming", 0.3], "gamba_r": ["2H_Ranged_Aiming", 0.3]},
+	]},
+	# Riga 51 (revisione): con il braccio che pende l'arco in pugno resta per forza di traverso. Da fermo e correndo
+	# l'avambraccio sinistro sta in avanti (quello della parata di "Blocking") e l'arco in verticale davanti al corpo.
+	"Arco_Pronto": {"durata": 1.067, "ciclo": true, "chiavi": [
+		{"t": 0, "corpo": ["Idle", 0], "anche": ["Idle", 0], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Idle", 0], "gamba_l": ["Idle", 0], "gamba_r": ["Idle", 0]},
+		{"t": 0.53, "corpo": ["Idle", 0.53], "anche": ["Idle", 0.53], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Idle", 0.53], "gamba_l": ["Idle", 0.53], "gamba_r": ["Idle", 0.53]},
+		{"t": 1.067, "corpo": ["Idle", 1.067], "anche": ["Idle", 1.067], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Idle", 1.067], "gamba_l": ["Idle", 1.067], "gamba_r": ["Idle", 1.067]},
+	]},
+	"Corsa_Arco": {"durata": 0.8, "ciclo": true, "chiavi": [
+		{"t": 0, "corpo": ["Running_A", 0], "anche": ["Running_A", 0], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0], "gamba_l": ["Running_A", 0], "gamba_r": ["Running_A", 0]},
+		{"t": 0.1, "corpo": ["Running_A", 0.1], "anche": ["Running_A", 0.1], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.1], "gamba_l": ["Running_A", 0.1], "gamba_r": ["Running_A", 0.1]},
+		{"t": 0.2, "corpo": ["Running_A", 0.2], "anche": ["Running_A", 0.2], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.2], "gamba_l": ["Running_A", 0.2], "gamba_r": ["Running_A", 0.2]},
+		{"t": 0.3, "corpo": ["Running_A", 0.3], "anche": ["Running_A", 0.3], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.3], "gamba_l": ["Running_A", 0.3], "gamba_r": ["Running_A", 0.3]},
+		{"t": 0.4, "corpo": ["Running_A", 0.4], "anche": ["Running_A", 0.4], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.4], "gamba_l": ["Running_A", 0.4], "gamba_r": ["Running_A", 0.4]},
+		{"t": 0.5, "corpo": ["Running_A", 0.5], "anche": ["Running_A", 0.5], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.5], "gamba_l": ["Running_A", 0.5], "gamba_r": ["Running_A", 0.5]},
+		{"t": 0.6, "corpo": ["Running_A", 0.6], "anche": ["Running_A", 0.6], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.6], "gamba_l": ["Running_A", 0.6], "gamba_r": ["Running_A", 0.6]},
+		{"t": 0.7, "corpo": ["Running_A", 0.7], "anche": ["Running_A", 0.7], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.7], "gamba_l": ["Running_A", 0.7], "gamba_r": ["Running_A", 0.7]},
+		{"t": 0.8, "corpo": ["Running_A", 0.8], "anche": ["Running_A", 0.8], "braccio_l": ["Blocking", 0.5], "braccio_r": ["Running_A", 0.8], "gamba_l": ["Running_A", 0.8], "gamba_r": ["Running_A", 0.8]},
 	]},
 	"Mira_Bassa": {"durata": 1.3, "ciclo": false, "chiavi": [
 		{"t": 0.0, "corpo": ["2H_Ranged_Aiming", 0.3], "anche": ["2H_Ranged_Aiming", 0.3], "braccio_l": ["2H_Ranged_Aiming", 0.3], "braccio_r": ["2H_Ranged_Aiming", 0.3], "gamba_l": ["2H_Ranged_Aiming", 0.3], "gamba_r": ["2H_Ranged_Aiming", 0.3]},
@@ -787,7 +805,7 @@ func _avvia() -> void:
 			_impugna(libreria.get_animation(clip), scheletro, "hand_r")
 			if not "Shield" in clip:   # la mano dello scudo ha le sue pose: si raddrizza solo l'arma della mano sinistra
 				_impugna(libreria.get_animation(clip), scheletro, "hand_l")
-		if "Bow" in clip:
+		if "Bow" in clip or clip in ["KK_Arco_Pronto", "KK_Corsa_Arco"]:
 			_ruota_mano(libreria.get_animation(clip), "hand_l", GIRO_MANO_ARCO)
 	lettore.add_animation_library("", libreria)
 	if m2m != null:
