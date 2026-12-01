@@ -3549,7 +3549,7 @@ func _prova_disposizione() -> void:
 	Equipaggiamento.indossa("arma", arma_prima)
 	hud.call("_su_armi")
 	_verifica("tasti a schermo: nessuna scritta tagliata (anche \"Frecce\")", tagliati.is_empty()
-			and hud.testo_tasto("cambia_arma") == Armi.FAMIGLIE[Armi.famiglia(arma_prima)]["nome"], str(tagliati))
+			and hud.testo_tasto("cambia_arma") == Armi.NOMI_TASTO[Armi.famiglia(arma_prima)], str(tagliati))
 	var centro := hud.centro_tasto("salta")
 	_verifica("tasti a schermo: la regola del nemico sotto il tasto", hud.tasto_sopra("salta", centro)
 			and not hud.tasto_sopra("salta", centro + Vector2(400, 0)))
@@ -5644,6 +5644,14 @@ func _prova_tiri_con_arma(g: Giocatore) -> void:
 	Equipaggiamento.indossa("arma", "spada_viandante")
 	var prima: String = Equipaggiamento.indossati["arma"]
 	g.cambia_arma()
+	var piccoli: Array = []
+	for fam: String in Armi.FAMIGLIE:
+		hud.call("_scrivi_tasto", "cambia_arma", Armi.NOMI_TASTO[fam])
+		var scritta := ((hud.get("_pulsanti") as Dictionary)["cambia_arma"]["nodo"] as TouchScreenButton).get_child(0) as Label
+		if scritta.get_theme_font_size("font_size") < 26:
+			piccoli.append("%s %d" % [Armi.NOMI_TASTO[fam], scritta.get_theme_font_size("font_size")])
+	_verifica("tiri: ogni arma ha un nome corto sul tasto Arma, leggibile (carattere almeno 26)", piccoli.is_empty(), str(piccoli))
+	hud.call("_su_armi")
 	_verifica("tiri: il tasto Arma cambia l'arma in mano", Equipaggiamento.indossati["arma"] != prima
 			and g.armi_a_disposizione().has(Equipaggiamento.indossati["arma"]), "%s -> %s" % [prima, Equipaggiamento.indossati["arma"]])
 	g.arma_distanza = "frecce"

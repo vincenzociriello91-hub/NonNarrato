@@ -220,7 +220,7 @@ class Risorse extends Control:
 			var colore := TESTO if scelta else Color(ARGENTO, 0.85)
 			if scelta:
 				draw_rect(r, ARGENTO, false, 1.5)   # riga 48a: solo la cornice, senza il riquadro scuro
-				draw_line(r.position + Vector2(3, r.size.y - 1), r.position + Vector2(r.size.x - 3, r.size.y - 1), ACCENTO, 2.0 * k)
+				# Riga 51: una sola voce (l'arma in mano): niente riga cremisi, che sembrava un avviso.
 			var ci := r.position + Vector2(14, 11) * k
 			_icona(String(v[0]), ci + Vector2(0, k), Color(0, 0, 0, 0.55))
 			_icona(String(v[0]), ci, colore)
@@ -762,7 +762,7 @@ func collega(stanza: Stanza, sogno: int) -> void:
 	_sogno = sogno
 	var g := stanza.giocatore
 	g.vita_cambiata.connect(_su_vita)
-	_su_vita(g.vita, Giocatore.VITA_MASSIMA)
+	_su_vita(g.vita, g.vita_massima())   # la vita massima vera (crescita, ospiti, patti)
 	g.armi_cambiate.connect(_su_armi)
 	if not Equipaggiamento.cambiato.is_connected(_su_armi):
 		Equipaggiamento.cambiato.connect(_su_armi)   # riga 51: cambiando l'arma dal menu cambia anche il tiro
@@ -788,7 +788,7 @@ func _su_armi() -> void:
 	_risorse.ricalcola()
 	if _pulsanti.has("cambia_arma"):
 		# Il tasto Arma dice l'arma in mano; Tira c'è solo se quell'arma tira.
-		_scrivi_tasto("cambia_arma", String(Armi.FAMIGLIE[g.famiglia_arma()]["nome"]))
+		_scrivi_tasto("cambia_arma", String(Armi.NOMI_TASTO.get(g.famiglia_arma(), "Arma")))
 	if _pulsanti.has("tira"):
 		(_pulsanti["tira"]["nodo"] as TouchScreenButton).visible = arma != ""
 	if arma != "" and not g.puo_tirare():
