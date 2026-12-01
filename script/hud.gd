@@ -28,7 +28,10 @@ static func disegna_icona(c: CanvasItem, tipo: String, centro: Vector2, colore: 
 	if colore.get_luminance() > 0.12:   # non per le ombre nere sotto le icone
 		# Riga 58: un piccolo alone caldo che vibra come una fiamma e la luce dell'icona che sale e scende un poco.
 		var tr := tremolio(tipo, Time.get_ticks_msec() * 0.001)
-		c.draw_circle(centro, 8.5 + 1.2 * tr, Color(colore.lightened(0.2), colore.a * (0.08 + 0.04 * tr)))
+		# Alone caldo (non grigio: revisione), con un cuore più chiaro; la fiamma cambia il raggio, non solo la forza.
+		var caldo := colore.lerp(Color(1.0, 0.62, 0.3), 0.45)
+		c.draw_circle(centro, 9.0 + 1.6 * tr, Color(caldo, colore.a * (0.07 + 0.03 * tr)))
+		c.draw_circle(centro, 5.0 + 0.8 * tr, Color(caldo.lightened(0.2), colore.a * (0.08 + 0.04 * tr)))
 		colore = colore.lightened(0.07 * tr) if tr > 0.0 else colore.darkened(-0.05 * tr)
 	match tipo:
 		"vita":
@@ -199,7 +202,8 @@ class Barre extends Control:
 					draw_line(Vector2(x, dentro.position.y), Vector2(x, dentro.end.y), Color(FONDO, alfa), 2.0)
 			var allarme := critica or (nome == "stamina" and esausto)
 			var ritmo := 0.5 + 0.5 * sin(_tempo * 9.0) if nome == "stamina" else battito
-			var bordo := ACCENTO.lerp(Color(1, 0.4, 0.4), ritmo) if allarme else ARGENTO
+			# Il cremisi è solo della vita (un solo accento): la stamina sfinita lampeggia color osso.
+			var bordo := (OSSO.lerp(Color.WHITE, ritmo) if nome == "stamina" else ACCENTO.lerp(Color(1, 0.4, 0.4), ritmo)) if allarme else ARGENTO
 			draw_rect(cornice, Color(bordo, 0.9 * alfa), false, 1.5 if allarme else 1.0)
 
 
@@ -238,6 +242,11 @@ class Risorse extends Control:
 
 	func _icona(tipo: String, centro: Vector2, colore: Color) -> void:
 		draw_set_transform(centro, 0.0, Vector2(k, k))
+		# Contorno scuro tutto intorno (revisione della riga 58: davanti a una fiamma l'icona si perdeva). Niente velo
+		# sotto l'HUD (decisione di Vincenzo, riga 48a): solo l'icona ripetuta scura, spostata di un pixel per lato.
+		var scura := Color(0.0, 0.0, 0.0, 0.85 * colore.a)
+		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			Hud.disegna_icona(self, tipo, d, scura)
 		Hud.disegna_icona(self, tipo, Vector2.ZERO, colore)
 		draw_set_transform(Vector2.ZERO)
 

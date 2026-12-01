@@ -107,7 +107,7 @@ func _ambiente(nebbia: Color, globale: bool) -> Environment:
 	a.ambient_light_color = Color(0.4, 0.45, 0.6)
 	a.ambient_light_energy = 0.32
 	a.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	a.tonemap_exposure = 1.0
+	a.tonemap_exposure = 0.65   # più scura del muro: è lontana (revisione: le brecce sembravano più chiare della pietra)
 	a.ssao_enabled = true
 	a.ssao_radius = 1.2
 	a.ssao_intensity = 2.0

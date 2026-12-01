@@ -7,7 +7,7 @@ extends Node2D
 const VELOCITA := 70.0
 const FUGA := 170.0
 const VICINO := 95.0
-const COLORE := Color(0.26, 0.23, 0.24)
+const COLORE := Color(0.36, 0.27, 0.22)   # bruno caldo (revisione: grigio sembrava un dardo caduto)
 
 var da := 0.0               # tratto di pavimento (x) dove vive
 var a := 0.0
@@ -24,6 +24,7 @@ func _ready() -> void:
 	add_to_group("topi")
 	z_index = 3
 	_corpo = Node2D.new()
+	_corpo.scale = Vector2(1.5, 1.5)   # a 6 px non si capiva che fosse un topo
 	add_child(_corpo)
 	var dorso := Polygon2D.new()
 	dorso.polygon = PackedVector2Array([Vector2(-5, 0), Vector2(-4, -3), Vector2(0, -4), Vector2(4, -3), Vector2(6, -1), Vector2(5, 0)])
@@ -89,7 +90,7 @@ func _physics_process(delta: float) -> void:
 
 func _zampetta(corre: bool) -> void:
 	# Corpo che sobbalza correndo, muso che annusa da fermo, coda che ondeggia.
-	_corpo.scale.x = float(verso)
+	_corpo.scale.x = 1.5 * float(verso)
 	_corpo.position.y = -absf(sin(_t * 22.0)) * 1.2 if corre else 0.0
 	var muso := sin(_t * 9.0) * 0.6 if not corre else 0.0
 	_corpo.rotation = muso * 0.08
