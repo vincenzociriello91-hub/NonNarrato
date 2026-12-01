@@ -557,9 +557,20 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     schermo, Pixel 1496×672, Odin 960×540), 2 sui 720p (densità 1, 640×360); profilo "figure" acceso in tutte le qualità.
     I fogli a 48 px per unità c'erano già (`_x2` dalla 0.1.46): APK uguale; la memoria in più è quella del mondo al doppio
     in bassa e media (nel rapporto: `densita_figure`). Scritte e HUD erano già a risoluzione piena.
-55. [ ] Profondità del mondo (issue #25 punto 7): da 5 a 7 strati di sfondo con velocità proprie, prospettiva atmosferica
+55. [x] Profondità del mondo (issue #25 punto 7): da 5 a 7 strati di sfondo con velocità proprie, prospettiva atmosferica
     (lontano = sbiadito, nebbioso, verso il blu), sfondo lontano sfocato, sagome in primo piano, nebbia e raggi fra gli
     strati, sfondi da modelli 3D veri; nessun elemento "incollato" sopra un altro.
+    Fatta nella 0.1.116: `Profondita` (cielo più 4 strati, scorrimento 0,18-0,66, tessere ripetute da Parallax2D con
+    `repeat_size`: una cinquantina di nodi), mappa a gradiente per strato (metodo Dead Cells: luminosità del foglio da
+    "ombra" a "luce"; il lontano più chiaro, verso la nebbia e il blu, meno contrastato), sfocatura 2,4/1,5/0,8/0, pavimento
+    e velo ondulato di nebbia per ogni galleria lontana, raggi additivi fra gli strati, colore che segue la zona; aperture
+    dei muri bucate davvero (`"buco": true` in `render_sprite.json`, magenta = trasparente) e brecce nuove `muro_varco` e
+    `muro_varco2` (sigle "v" e "w") con lo spessore della pietra. Con le sagome in primo piano e il muro: 7 piani.
+    Riferimenti studiati (solo studio): Massé, "Dead Cells: what the F*n!?" (gamedeveloper.com: sfondi in scala di grigi
+    ricolorati, colori che sfumano senza stacchi), 80.lv su Hollow Knight: Silksong (strati su una vera profondità),
+    Wikipedia "Aerial perspective". Revisione: due Opus e un Sonnet. Restano per il Mondo 1 (composizione della stanza di
+    prova): muro di fondo ancora molto pieno, giunture della texture del muro; per la riga 56: riflesso dell'acqua che
+    finisce a rettangolo; per la riga 58: porta del sigillo, lapidi e tavolette troppo piatte.
 56. [ ] Luce, acqua e riflessi (issue #25 punto 8): ombre morbide, luce di taglio sui bordi di armature, armi e corpi,
     raggi e nebbia volumetrica, bagliore sulle fonti, colori calibrati per mondo; acqua vera con riflessi, rifrazione,
     onde e schiuma. Se Godot 4.8 stabile esce prima, il passaggio alla 4.8 si fa prima di questa riga.

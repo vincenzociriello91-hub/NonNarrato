@@ -24,26 +24,26 @@ const INIZIO := Vector2(250, 480)
 
 # Muro di fondo della cripta, un carattere per riquadro da 96 pixel (righe da y 0 a 480).
 const MURO: Array[String] = [
-	"mcmmomgmmomcmm",
-	"mmgmommrmomgmm",
-	"cmmmomammomkmm",
+	"mcvmomgmmomcmm",   # v = breccia verso gli strati lontani (riga 55)
+	"mmgmowmrmomgmm",
+	"cmvmomammomkmm",
 	"mmcmomgmcommmc",
 	"mmmmomcmmommmm",
 ]
 # Muro di fondo della galleria (da x 1344, righe da y -288 a 480).
 const MURO_GALLERIA: Array[String] = [
-	"mmomcmmomgmmocmm",
-	"cmomgmmomammommc",
-	"mmomcmgomcmmommm",
-	"mgommmcommmgomcm",
-	"mmocmamommcmommm",
-	"cmommmgomcmmomma",
-	"mmomrmcommmaommm",
+	"mwomvmmomgmmocwm",
+	"cmomgmvomammovmc",
+	"mmvmcmgomcvmommm",
+	"mgommmcovmmgomcm",
+	"mmocmamomvcmommm",
+	"cmomwmgomcvmomma",
+	"mmomrmcommmaomvm",
 	"mcommmmmopmmocmm",   # niente finestra dietro la scure del pendolo (revisione 0.1.48)
 ]
 const SIGLE := {
 	"m": "muro", "c": "muro_crepe", "a": "muro_arco", "g": "muro_grata",
-	"r": "muro_rotto", "k": "muro_cancello", "p": "muro_porta", "o": "muro_colonna",
+	"r": "muro_rotto", "k": "muro_cancello", "p": "muro_porta", "o": "muro_colonna", "v": "muro_varco", "w": "muro_varco2",
 }
 # Piattaforme attraversabili dal basso: x, y, larghezza.
 const PIATTAFORME := [[300, 412, 96], [430, 344, 96], [580, 290, 192], [840, 356, 96], [980, 432, 96]]
@@ -103,12 +103,12 @@ const MENSOLE := [Rect2(126, 760, 22, 10), Rect2(84, 700, 22, 10), Rect2(1236, 7
 # "immersione": [x da, x a, quota dei piedi] = tratto sotto l'arco di roccia, da fare con i piedi sotto quella quota.
 const ACQUE := [{"nome": "vasca", "rett": Rect2(560, 1056, 520, 184), "superficie": 1056.0, "immersione": [688.0, 992.0, 1168.0]}]
 const MURO_SOTTO: Array[String] = [
-	"mmcmmomgmmomcm",
-	"cmmgmommmomgmm",
+	"mmcvmomgmmomcm",
+	"cmmgmovmmomgmm",
 	"mmmmomammomkmc",
 	"mgmmomcmmommmm",
 	"mmcmomgmcommmm",
-	"cmmmommmmomgmm",
+	"cmmmommwmomgmm",
 	"mmgmomcmmommcm",
 	"mmmcommmmommmm",
 ]
@@ -163,11 +163,13 @@ var _nebbie: Array = []
 # galleria (le fiaccole, il tesoro) arancio di brace spenta, il sotterraneo (l'acqua ferma, il Dormiente vicino) verde malato.
 const COLORI_ZONA := {"cripta": Color(0.30, 0.36, 0.58), "galleria": Color(0.66, 0.36, 0.17), "sotterraneo": Color(0.22, 0.52, 0.30)}
 var zona_tinta := ""
+var _colore_strati: Color = COLORI_ZONA["cripta"]
 var _dove_tinta := Vector2.ZERO
 var _cenere: CPUParticles2D
 var _pulviscolo: CPUParticles2D
 var _rett_solidi: Array[Rect2] = []   # blocchi di pietra (i raggi non escono da una finestra coperta)
 var raggi: Array[Node2D] = []         # raggi di luce dalle finestre (0.1.36)
+var strati_lontani: Array[Parallax2D] = []   # riga 55: cielo e strati lontani (Profondita)
 var _tempo := 0.0
 var _t_luci := 0.0
 var _t_tensione := 0.0
@@ -291,6 +293,13 @@ func _tinta_per_zona(subito: bool = false) -> void:
 		else:
 			var tw := velo.create_tween()
 			tw.tween_method(func(x: Color) -> void: m.set_shader_parameter("colore", x), da, c, 1.6)
+	# Riga 55: anche gli strati lontani prendono il colore della zona.
+	if subito:
+		Profondita.colora(strati_lontani, c)
+	elif not strati_lontani.is_empty():
+		var tw_strati := create_tween()
+		tw_strati.tween_method(func(x: Color) -> void: Profondita.colora(strati_lontani, x), _colore_strati, c, 1.6)
+	_colore_strati = c
 	var luce := c.lerp(Color.WHITE, 0.55)
 	if is_instance_valid(_pulviscolo):
 		_pulviscolo.color = Color(luce, _pulviscolo.color.a)
@@ -619,28 +628,9 @@ func _nuova_ondata() -> void:
 # ------------------------------------------------------------------ costruzione
 
 func _lontano() -> void:
-	# Quel che si intravede dai varchi del muro: un abisso bluastro con colonne lontane.
-	var strato := Parallax2D.new()
-	strato.scroll_scale = Vector2(0.45, 0.7)
-	strato.z_index = -100
-	add_child(strato)
-	var abisso := Polygon2D.new()
-	var e := estensione()
-	abisso.polygon = PackedVector2Array([
-		Vector2(e.position.x - 400, e.position.y - 500), Vector2(e.end.x + 400, e.position.y - 500),
-		Vector2(e.end.x + 400, e.end.y + 300), Vector2(e.position.x - 400, e.end.y + 300),
-	])
-	var alto := Color(0.025, 0.025, 0.06)
-	var basso := Color(0.07, 0.11, 0.2)
-	abisso.vertex_colors = PackedColorArray([alto, alto, basso, basso])
-	abisso.material = Effetti.materiale_piatto()
-	abisso.light_mask = 0
-	strato.add_child(abisso)
-	for i in ceili(e.size.x / 150.0) + 1:
-		var colonna := _sprite("pilastro", Vector2(e.position.x + 40 + i * 150, e.end.y - 30 + (i % 3) * 14), 0, 0, strato)
-		colonna.material = Effetti.materiale_piatto()
-		colonna.modulate = Color(0.09, 0.12, 0.2)
-		colonna.scale = colonna.scala_base * Vector2(1.0, 1.25)
+	# Riga 55: quel che si vede dai varchi del muro sono più strati lontani (cielo, rovine, colonnati, archi), ognuno con
+	# la sua velocità, più sbiaditi e sfocati quanto più sono lontani (Profondita). Prima: un solo abisso con colonne.
+	strati_lontani = Profondita.costruisci(self, estensione(), COLORI_ZONA["cripta"])
 
 
 func _muro_di_fondo() -> void:

@@ -250,6 +250,7 @@ func _esegui() -> void:
 		await _prova_tiri_con_arma(_g())
 		await _prova_scritte_brevi(_g())
 		await _prova_forward_plus(_g())
+		await _prova_profondita(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
@@ -2245,6 +2246,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_tiri_con_arma(g)
 	await _prova_scritte_brevi(g)
 	await _prova_forward_plus(g)
+	await _prova_profondita(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
@@ -3390,7 +3392,8 @@ func _prova_disposizione() -> void:
 	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
 		var s := n as Sprite2D
 		var nome := str(s.get("_nome")) if s.get("_nome") != null else ""
-		if nome.begins_with("muro_") and nome != "muro_crepe" and s.is_visible_in_tree():
+		# Gli archi degli strati lontani (riga 55, figli di un Parallax2D) non stanno sul muro: non contano.
+		if nome.begins_with("muro_") and nome != "muro_crepe" and s.is_visible_in_tree() and not s.get_parent() is Parallax2D:
 			aperture.append([nome, _apertura(s)])
 	var davanti: Array = []
 	for n: Node in stanza.find_children("*", "Sprite2D", true, false):
@@ -5643,6 +5646,67 @@ func _prova_forward_plus(_g_: Giocatore) -> void:
 	var pc := String(ProjectSettings.get_setting("rendering/renderer/rendering_method"))
 	var telefono := String(ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile"))
 	_verifica("grafica: Forward+ su computer e telefoni", pc == "forward_plus" and telefono == "forward_plus", "%s / %s" % [pc, telefono])
+
+
+func _prova_profondita(_g_: Giocatore) -> void:
+	# Riga 55 (issue #25): da 5 a 7 strati con velocità proprie (cielo, quattro strati lontani, muro di fondo, sagome davanti),
+	# prospettiva atmosferica, lontano sfocato, nebbia e raggi fra gli strati, varchi del muro bucati davvero.
+	var st: Stanza = _principale.stanza
+	var strati := st.strati_lontani
+	var velocita_crescenti := strati.size() >= 5
+	for i in range(1, strati.size()):
+		velocita_crescenti = velocita_crescenti and strati[i].scroll_scale.x > strati[i - 1].scroll_scale.x \
+				and strati[i].z_index > strati[i - 1].z_index and strati[i].scroll_scale.x < 1.0
+	var sagome := get_tree().get_nodes_in_group(Stanza.GRUPPO_SAGOME).size()
+	_verifica("profondità: almeno 7 piani con velocità proprie (cielo, 4 strati lontani, muro, sagome davanti), dal lento al veloce",
+			velocita_crescenti and sagome > 0, "%d strati, %d sagome" % [strati.size(), sagome])
+	# Prospettiva atmosferica, misurata sui colori veri degli shader e non sulla formula: il lontano è più vicino al colore
+	# della nebbia, più chiaro e meno contrastato del vicino.
+	var nebbia: Color = Stanza.COLORI_ZONA[st.zona_tinta if st.zona_tinta != "" else "cripta"]
+	var misure: Array = []
+	var nodi := 0
+	var raggi := 0
+	var sfocati: Array = []
+	for strato: Parallax2D in strati.slice(1):
+		var m := strato.get_meta("materiale") as ShaderMaterial
+		var ombra: Color = m.get_shader_parameter("ombra")
+		var luce: Color = m.get_shader_parameter("luce")
+		var media := ombra.lerp(luce, 0.5)
+		misure.append([Vector3(media.r - nebbia.r, media.g - nebbia.g, media.b - nebbia.b).length(), luce.get_luminance() - ombra.get_luminance(), media.get_luminance()])
+		sfocati.append(float(m.get_shader_parameter("raggio")))
+		nodi += strato.get_child_count()
+		for n: Node in strato.get_children():
+			if n is Polygon2D and (n as Polygon2D).material is CanvasItemMaterial \
+					and ((n as Polygon2D).material as CanvasItemMaterial).blend_mode == CanvasItemMaterial.BLEND_MODE_ADD:
+				raggi += 1
+	var atmosfera := misure.size() >= 4
+	for i in range(1, misure.size()):
+		# misure[0] è il più lontano: avvicinandosi ci si allontana dalla nebbia, il contrasto cresce, la luce cala.
+		atmosfera = atmosfera and misure[i][0] > misure[i - 1][0] and misure[i][1] > misure[i - 1][1] and misure[i][2] < misure[i - 1][2]
+	_verifica("profondità: il lontano è più sbiadito, più chiaro e verso la nebbia, il vicino più scuro e contrastato", atmosfera, str(misure))
+	_verifica("profondità: lo strato più lontano è sfocato, il più vicino è nitido", sfocati.size() >= 4 and sfocati[0] > 0.0
+			and sfocati[sfocati.size() - 1] == 0.0 and sfocati[0] >= sfocati[1], str(sfocati))
+	_verifica("profondità: nebbia e raggi fra gli strati, con pochi nodi (tessere ripetute)", raggi >= 2 and nodi < 60
+			and strati.slice(1).all(func(x: Parallax2D) -> bool: return x.repeat_size.x > 0.0 and x.repeat_size.y > 0.0), "raggi %d, nodi %d" % [raggi, nodi])
+	# Archi, grate, cancelli e brecce del muro hanno il buco vero al centro (dietro si vedono gli strati), il muro pieno no.
+	var bucati: Array = []
+	for nome: String in ["muro_arco", "muro_grata", "muro_cancello", "muro_varco", "muro", "muro_varco2"]:
+		var img := ((SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["texture"] as CanvasTexture).diffuse_texture).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var trasparenti := 0
+		for y in range(img.get_height() / 4, img.get_height() * 3 / 4):
+			for x in range(img.get_width() / 4, img.get_width() * 3 / 4):
+				if img.get_pixel(x, y).a < 0.1:
+					trasparenti += 1
+		bucati.append(trasparenti)
+	_verifica("profondità: archi, grate, cancelli e brecce del muro sono bucati, il muro pieno no",
+			bucati[0] > 300 and bucati[1] > 300 and bucati[2] > 300 and bucati[3] > 1500 and bucati[4] == 0 and bucati[5] > 1500, str(bucati))
+	var brecce := 0
+	for n: Node in st.get_children():
+		if n is SpriteAnimato and str(n.get("_nome")).begins_with("muro_varco"):
+			brecce += 1
+	_verifica("profondità: nel muro di fondo ci sono brecce verso gli strati lontani", brecce >= 3, str(brecce))
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:

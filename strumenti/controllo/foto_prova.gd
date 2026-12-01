@@ -1,6 +1,6 @@
 extends SceneTree
 # Foto di zone con alcune cose spente, per trovare la causa di un difetto spegnendo una cosa per volta (0.1.49).
-# DISPLAY=:77 godot --rendering-driver opengl3 --resolution 1496x672 --path . -s res://strumenti/controllo/foto_prova.gd -- --cartella=DIR [--solo=zona,zona] [--spegni=nebbia,materiale,raggi,luci,fondamenta,sagome]
+# DISPLAY=:77 godot --rendering-driver opengl3 --resolution 1496x672 --path . -s res://strumenti/controllo/foto_prova.gd -- --cartella=DIR [--solo=zona,zona] [--spegni=nebbia,materiale,raggi,luci,fondamenta,sagome,muro]
 
 
 func _initialize() -> void:
@@ -72,5 +72,7 @@ func _spegni(st: Node) -> void:
 	if "fondamenta" in cosa:
 		for n in st.get_tree().get_nodes_in_group("tele_dense"):
 			if (n as Node).get_meta("tela")[0] == "fondamenta": (n as CanvasItem).visible = false
+	if "muro" in cosa:   # riga 55: per vedere gli strati lontani da soli
+		for n in st.get_tree().get_nodes_in_group("muro_fondo"): (n as CanvasItem).visible = false
 	if "sagome" in cosa:
 		for n in st.get_tree().get_nodes_in_group("sagome_primo_piano"): (n as CanvasItem).visible = false

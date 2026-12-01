@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Il mondo ha profondità
+
+- **Dietro i muri c'è un mondo**: da archi, grate, cancelli e brecce nel muro si vedono gallerie lontane, una dietro
+  l'altra, con colonnati, statue, sarcofagi e ossa. Ogni strato scorre alla sua velocità: i lontani lenti, i vicini veloci.
+- **Più lontano, più sbiadito**: gli strati lontani sono più chiari, nebbiosi, azzurrini e sfocati; fra uno strato e
+  l'altro passano nebbia e raggi di luce. Il colore degli strati segue la zona (cripta, galleria, sotterraneo).
+- **Brecce nel muro**: il muro di fondo ha squarci con lo spessore della pietra, da cui guardare il fondo.
+
 ## 0.1 — Il doppio dei dettagli
 
 - **Scala ×2 su tutti i dispositivi**: il mondo si disegna a metà della risoluzione dello schermo e si ingrandisce due

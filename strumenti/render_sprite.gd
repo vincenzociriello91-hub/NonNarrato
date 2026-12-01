@@ -331,6 +331,8 @@ func _render_voce(voce: Dictionary, uscita: String) -> bool:
 			else:
 				foglio_n.blit_rect(img, Rect2i(Vector2i.ZERO, cella), dove)
 
+	if voce.get("buco", false):
+		_taglia_buchi(foglio_c, foglio_n)
 	_rifinisci(foglio_c, foglio_n, cella, voce.get("contorno", true), int(voce.get("spessore_contorno", 1)))
 
 	var piedi := Vector2i(cella.x / 2, cella.y - piedi_da_sotto)
@@ -778,6 +780,17 @@ func _materiali(modello: Node3D, voce: Dictionary, normali: bool) -> void:
 									Image.load_from_file(ProjectSettings.globalize_path(r["texture"]))))
 							mat.set_shader_parameter("usa_tex", 1.0)
 			mi.set_surface_override_material(s, mat)
+
+
+func _taglia_buchi(colore: Image, normali: Image) -> void:
+	# Riga 55: i pezzi magenta (aperture di archi, grate e cancelli) diventano buchi trasparenti, così dietro si vedono gli
+	# strati lontani (Profondita) invece di un riempimento piatto. Si riconosce il magenta anche sotto le luci della scena.
+	for y in colore.get_height():
+		for x in colore.get_width():
+			var c := colore.get_pixel(x, y)
+			if c.a > 0.0 and c.r > 0.2 and c.b > 0.2 and c.g < 0.45 * minf(c.r, c.b):
+				colore.set_pixel(x, y, Color(0, 0, 0, 0))
+				normali.set_pixel(x, y, Color(0, 0, 0, 0))
 
 
 func _rifinisci(colore: Image, normali: Image, cella: Vector2i, contorno: bool, spessore: int = 1) -> void:
