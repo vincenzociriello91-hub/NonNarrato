@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — Movimenti più fluidi, tutto Forward+
+
+- **Nemici e boss a 30 fotogrammi al secondo** nelle loro mosse, **il Non Narrato a 60**: movimenti più morbidi, stessi
+  tempi di gioco (nessun colpo arriva prima o dopo).
+- **Ombre di contatto**: personaggi, nemici e oggetti hanno le ombre fra braccia e busto, nelle pieghe e dove l'arma tocca
+  la mano, calcolate dal motore Forward+.
+
 ## 0.1 — Luce e acqua
 
 - **Acqua vera**: sotto il pelo si vede quel che c'è dietro, mosso dalle onde; luci che danzano sul fondo, creste chiare

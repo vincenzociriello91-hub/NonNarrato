@@ -593,8 +593,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     lineare e cambiano forza); il bagliore fatto a mano resta il ripiego con Compatibility. Sfondi lontani come scena 3D
     vera in un SubViewport (colonnati e volte dai modelli già usati, nebbia volumetrica, SDFGI, SSAO), telecamera legata a
     quella 2D per una parallasse vera, legata al profilo (`Dispositivo.profilo`). Elenco in `docs/forward_plus.md`.
-57. [ ] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
+57. [x] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
     secondo, tempi di gioco invariati (`SpriteAnimato.densita`); memoria e peso dei fogli misurati (anche ×2).
+    Fatta nella 0.1.118: `fps_minimo` 30 per tutti i nemici, i boss, le creature e il corvo in `strumenti/render_sprite.json`
+    (le animazioni lente prendono più fotogrammi, stessa durata), 60 per il protagonista (`arte/figure/protagonista.json`: si
+    fotografa dal manichino in tempo reale). Fogli rifatti con Vulkan Forward+ (vedi riga 53, issue #27). Memoria dei fogli
+    (colore e normali, senza compressione, `compress/mode=0`): da 306 a 377 MB in tutto; PNG del colore da 16,6 a 20,0 MB.
+    Prova `_prova_fluidita` (almeno 30 fps nei fogli di nemici e boss, protagonista a 60, durate uguali alle voci).
 58. [ ] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10; dalla issue #27: le particelle diventano
     GPUParticles2D, mosse dalla scheda video, perché qui crescono di molto): niente di fermo (torce, stendardi al vento, gocce,
     polvere, catene, corvi e topi), vita negli strati lontani, routine dei nemici prima di vedere chi gioca (dormono,

@@ -1889,3 +1889,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Acqua.SHADER`: rifrazione (`piega`, solo con `riflessi`: legge `hint_screen_texture`), caustiche (`w1`, `w2`), creste,
   riflesso con `forza` al quadrato entro 110 px. Prova `_prova_luce_acqua`.
 
+## Animazioni a 30/60 fps e Forward+ nel 3D (0.1.118, righe 57 e 53, issue #25 e #27)
+
+- `fps_minimo` 30 nelle voci con figure animate di `strumenti/render_sprite.json`, 60 in `arte/figure/protagonista.json`.
+  `SpriteAnimato.densita` moltiplica fotogrammi e fps per lo stesso numero: la durata non cambia.
+- Manichino e fogli: luce ambiente bianca di forza 1 + SSAO (`FiguraViva.ambiente_forward`, `render_sprite.gd`
+  `ambiente_forward`). Gli shader del colore non sono più `unshaded` (`specular_disabled`, `ROUGHNESS` 1): le varianti
+  "sopra" delle armi sostituiscono `cull_disabled, specular_disabled;`. Se si cambia il render_mode, cambiare anche quella
+  sostituzione (altrimenti le armi tornano dietro al corpo). Prova `_prova_forward_plus`.
+- Elenco voce per voce di tutto ciò che si disegna: `docs/forward_plus.md`.
+
