@@ -295,6 +295,10 @@ func dopo_il_bot() -> void:
 
 func _notification(cosa: int) -> void:
 	if cosa == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if is_instance_valid(avvio):   # riga 48: sulla schermata d'avvio Indietro sveglia come un tocco
+			if avvio.pronto:
+				avvio.premi()
+			return
 		if is_node_ready() and titolo.visible and not menu.aperto:
 			if titolo.indietro():
 				get_tree().quit()
@@ -304,7 +308,7 @@ func _notification(cosa: int) -> void:
 		# Il gioco va in secondo piano: al ritorno lo si trova in pausa (e il bot si ferma).
 		if bot != null and bot.in_corso:
 			bot.ferma()
-		elif is_node_ready() and not menu.aperto and not titolo.visible and not Dispositivo.in_prova:
+		elif is_node_ready() and not menu.aperto and not titolo.visible and not Dispositivo.in_prova and not is_instance_valid(avvio):
 			_alterna_pausa()
 
 
@@ -318,6 +322,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 func _pausa_da_utente() -> void:
 	# Mentre gioca il bot, la pausa di chi tiene in mano il telefono lo ferma.
+	if is_instance_valid(avvio):
+		return   # riga 48: sulla schermata d'avvio niente pausa
 	if bot != null and bot.in_corso:
 		bot.ferma()
 		return
@@ -880,10 +886,19 @@ func _giro_delle_zone() -> void:
 
 func _titolo_dopo_il_riscaldo() -> void:
 	# La schermata iniziale arriva dopo mezzo secondo di gioco acceso dietro il velo e dopo il giro delle zone.
+	# Riga 48: intanto c'è la schermata d'avvio (Avvio); il titolo arriva quando chi gioca la tocca.
+	avvio = Avvio.new()
+	add_child(avvio)
 	await get_tree().create_timer(0.6).timeout
 	if not _riscaldo_finito:
 		await riscaldo_finito
+	get_tree().paused = true   # pronto: la stanza dietro si ferma (nessun nemico si muove mentre si guarda l'avvio)
+	avvio.pronto = true
+	await avvio.finito
 	mostra_titolo()
+
+
+var avvio: Avvio
 
 
 func _riscalda() -> void:

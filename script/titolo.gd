@@ -34,15 +34,13 @@ func _costruisci() -> void:
 	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fondo.mouse_filter = Control.MOUSE_FILTER_STOP   # sotto ci sono i tasti a schermo: non devono ricevere tocchi
 	add_child(_fondo)
-	var tema := Theme.new()
-	tema.default_font_size = 26
-	_fondo.theme = tema
+	_fondo.theme = Stile.tema()   # riga 48: stesso aspetto del menu e dei dialoghi
 
 	# Penombra più scura in basso e ai lati: il nome resta leggibile sopra la stanza.
 	var sfuma := TextureRect.new()
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	g.colors = PackedColorArray([Color(0.02, 0.015, 0.04, 0.15), Color(0.02, 0.015, 0.04, 0.55), Color(0.02, 0.015, 0.04, 0.92)])
+	g.colors = PackedColorArray([Color(0.015, 0.012, 0.02, 0.2), Color(0.015, 0.012, 0.02, 0.6), Color(0.01, 0.008, 0.012, 0.94)])
 	var tex := GradientTexture2D.new()
 	tex.gradient = g
 	tex.fill = GradientTexture2D.FILL_RADIAL
@@ -66,28 +64,28 @@ func _costruisci() -> void:
 	var nome := Label.new()
 	nome.text = "NON NARRATO"
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nome.add_theme_font_size_override("font_size", 76)
-	nome.add_theme_color_override("font_color", Color(0.86, 0.8, 0.97))
-	nome.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.1))
-	nome.add_theme_constant_override("outline_size", 10)
-	nome.add_theme_color_override("font_shadow_color", Color(0.45, 0.2, 0.75, 0.55))
-	nome.add_theme_constant_override("shadow_offset_y", 4)
+	Stile.titolo(nome, 68, Stile.OSSO)
 	_colonna.add_child(nome)
+	var fregio := Stile.ornamento(380.0)
+	fregio.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_colonna.add_child(fregio)
 	var motto := Label.new()
 	motto.text = "l'ultima leggenda mai finita"
 	motto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	motto.add_theme_font_size_override("font_size", 24)
-	motto.add_theme_color_override("font_color", Color(0.64, 0.6, 0.74))
+	motto.add_theme_color_override("font_color", Stile.ARGENTO)
+	Stile.testo_su_scena(motto)
 	_colonna.add_child(motto)
 	var spazio := Control.new()
-	spazio.custom_minimum_size = Vector2(0, 26)
+	spazio.custom_minimum_size = Vector2(0, 14)
 	_colonna.add_child(spazio)
 
 	tasti["continua"] = _tasto("Continua", continua)
 	_descrizione = Label.new()
 	_descrizione.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_descrizione.add_theme_font_size_override("font_size", 19)
-	_descrizione.add_theme_color_override("font_color", Color(0.7, 0.66, 0.8))
+	_descrizione.add_theme_color_override("font_color", Stile.ARGENTO)
+	Stile.testo_su_scena(_descrizione)
 	_colonna.add_child(_descrizione)
 	tasti["nuovo"] = _tasto("Nuovo sogno", _chiedi_nuovo)
 	tasti["posto"] = _tasto("", _cambia_posto)   # riga 45b: tre posti di salvataggio
@@ -99,7 +97,8 @@ func _costruisci() -> void:
 	_avviso = Label.new()
 	_avviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_avviso.add_theme_font_size_override("font_size", 20)
-	_avviso.add_theme_color_override("font_color", Color(0.95, 0.85, 0.6))
+	_avviso.add_theme_color_override("font_color", Stile.TESTO_SCELTO)
+	Stile.testo_su_scena(_avviso)
 	_avviso.modulate.a = 0.0
 	_colonna.add_child(_avviso)
 
@@ -113,7 +112,7 @@ func _costruisci() -> void:
 	_versione.offset_right = -22.0
 	_versione.offset_bottom = -14.0
 	_versione.add_theme_font_size_override("font_size", 16)
-	_versione.add_theme_color_override("font_color", Color(0.5, 0.47, 0.58))
+	_versione.add_theme_color_override("font_color", Stile.TESTO_SPENTO)
 	_fondo.add_child(_versione)
 
 	_costruisci_conferma()
@@ -122,24 +121,29 @@ func _costruisci() -> void:
 func _tasto(testo: String, azione: Variant) -> Button:
 	var b := Button.new()
 	b.text = testo
-	b.custom_minimum_size = Vector2(0, 66)
+	b.custom_minimum_size = Vector2(0, 54)
 	b.focus_mode = Control.FOCUS_ALL
-	var normale := StyleBoxFlat.new()
-	normale.bg_color = Color(0.08, 0.06, 0.13, 0.86)
-	normale.border_color = Color(0.32, 0.28, 0.44)
-	normale.set_border_width_all(2)
-	normale.set_corner_radius_all(14)
-	var acceso := normale.duplicate() as StyleBoxFlat
-	acceso.bg_color = Color(0.22, 0.16, 0.36, 0.95)
-	acceso.border_color = Color(0.82, 0.74, 1.0)
+	# Riga 48: voci di solo testo (come in Blasphemous e Hollow Knight); la voce scelta ha due fili cremisi ai lati e
+	# il fondo appena scaldato. Niente più scatole viola.
+	var normale := StyleBoxEmpty.new()
+	normale.content_margin_top = 8
+	normale.content_margin_bottom = 8
+	var acceso := StyleBoxFlat.new()
+	acceso.bg_color = Color(0.22, 0.05, 0.07, 0.42)
+	acceso.border_color = Stile.CREMISI
+	acceso.border_width_left = 2
+	acceso.border_width_right = 2
+	acceso.content_margin_top = 8
+	acceso.content_margin_bottom = 8
 	for stato: String in ["normal", "disabled"]:
 		b.add_theme_stylebox_override(stato, normale)
 	for stato: String in ["hover", "pressed", "focus", "hover_pressed"]:
 		b.add_theme_stylebox_override(stato, acceso)
-	b.add_theme_color_override("font_color", Color(0.86, 0.83, 0.94))
-	b.add_theme_color_override("font_focus_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
+	b.add_theme_font_override("font", Stile.carattere_titoli())
+	b.add_theme_font_size_override("font_size", 25)
+	b.add_theme_color_override("font_color", Stile.TESTO)
+	b.add_theme_color_override("font_outline_color", Stile.CONTORNO)
+	b.add_theme_constant_override("outline_size", 6)
 	b.pressed.connect(func() -> void: Suoni.suona("ui_tocco"))
 	if azione is Signal:
 		b.pressed.connect(func() -> void: (azione as Signal).emit())
@@ -151,13 +155,7 @@ func _tasto(testo: String, azione: Variant) -> Button:
 
 func _costruisci_conferma() -> void:
 	_conferma = PanelContainer.new()
-	var stile := StyleBoxFlat.new()
-	stile.bg_color = Color(0.06, 0.05, 0.1, 0.98)
-	stile.border_color = Color(0.6, 0.5, 0.85)
-	stile.set_border_width_all(2)
-	stile.set_corner_radius_all(16)
-	stile.set_content_margin_all(24)
-	_conferma.add_theme_stylebox_override("panel", stile)
+	_conferma.add_theme_stylebox_override("panel", Stile.pannello(0.97))
 	_conferma.set_anchors_preset(Control.PRESET_CENTER)
 	_conferma.visible = false
 	_fondo.add_child(_conferma)

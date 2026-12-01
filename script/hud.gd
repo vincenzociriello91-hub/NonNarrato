@@ -577,6 +577,8 @@ func _disponi() -> void:
 	_messaggio.position = Vector2(sinistra, alto)
 	_messaggio.size = Vector2(maxf(200.0, destra - sinistra), 0.0)   # alta quanto le sue righe
 	_messaggio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_destra_messaggio = destra
+	_scosta_messaggio()
 	_centri = posti
 	for azione: String in _pulsanti:
 		var voce: Dictionary = _pulsanti[azione]
@@ -884,6 +886,7 @@ func messaggio(testo: String, durata: float, storia: bool = false) -> void:
 	if storia and not Impostazioni.leggi("gioco/messaggi"):
 		return  # frasi delle nemesi spente; restano i messaggi che servono per giocare
 	_messaggio.text = testo
+	_scosta_messaggio()
 	_messaggio.size.y = 0.0   # la fascia si adatta alle righe del messaggio nuovo
 	if _avviso_messaggio != null and _avviso_messaggio.is_valid():
 		_avviso_messaggio.kill()
@@ -1034,6 +1037,20 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ controlli per le prove (issue #8)
+
+var _destra_messaggio := 0.0
+
+
+func _scosta_messaggio() -> void:
+	# Riga 48: la fila delle risorse dipende dal carattere e dai numeri; il messaggio comincia sempre dopo, se sono sulla
+	# stessa altezza (con Alegreya la fila era più larga di LARGO_ANGOLO e il messaggio la copriva).
+	var r := _risorse.get_global_rect()
+	if _destra_messaggio <= 0.0 or r.end.y < _messaggio.position.y:
+		return
+	var sinistra := maxf(_messaggio.position.x, r.end.x + 16.0)
+	_messaggio.position.x = sinistra
+	_messaggio.size.x = maxf(200.0, _destra_messaggio - sinistra)
+
 
 func rettangoli() -> Dictionary:
 	# Dove sta ogni parte visibile dell'HUD, in unità dell'interfaccia: barre, risorse, pozioni, scritta dell'oggetto,

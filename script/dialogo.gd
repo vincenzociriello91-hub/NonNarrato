@@ -16,7 +16,7 @@ const SVANISCE_PAGINA := 0.6
 const AUTO_PER_CARATTERE := 0.02      # righe che vanno da sole: tempo per carattere (minimo AUTO_MINIMO)
 const AUTO_MINIMO := 0.8
 const AUTO_PAGINA := 0.6
-const COLORE_PAGINA := Color(0.82, 0.78, 0.92)
+const COLORE_PAGINA := Color(0.84, 0.8, 0.7)   # riga 48: pergamena, non più lilla
 
 static var _testi: Dictionary = {}
 
@@ -96,29 +96,32 @@ func _ready() -> void:
 	_riquadro.anchor_top = 0.7
 	_riquadro.anchor_bottom = 0.95
 	_riquadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var stile := StyleBoxFlat.new()
-	stile.bg_color = Color(Hud.FONDO, 0.94)
-	stile.border_color = Hud.ARGENTO_SCURO
-	stile.set_border_width_all(2)
-	stile.set_corner_radius_all(2)
-	stile.shadow_color = Color(0, 0, 0, 0.5)
-	stile.shadow_size = 6
-	_riquadro.add_theme_stylebox_override("panel", stile)
+	# Riga 48: niente riquadro nero; una fascia che sfuma dal trasparente e un filo con un rombo sopra il nome.
+	_riquadro.add_theme_stylebox_override("panel", Stile.velo_basso())
+	_radice.theme = Stile.tema()   # anche i pulsanti delle scelte
 	_riquadro.visible = false
 	_radice.add_child(_riquadro)
 	_nome = Label.new()
-	_nome.position = Vector2(22, 10)
-	_nome.add_theme_color_override("font_color", Hud.ARGENTO)
+	_nome.position = Vector2(40, 18)
+	Stile.titolo(_nome, 20, Stile.OSSO)
 	_riquadro.add_child(_nome)
+	var fregio := Stile.ornamento(520.0)
+	fregio.anchor_left = 0.5
+	fregio.anchor_right = 0.5
+	fregio.offset_left = -260
+	fregio.offset_right = 260
+	fregio.offset_top = 2
+	_riquadro.add_child(fregio)
 	_testo = Label.new()
 	_testo.anchor_right = 1.0
 	_testo.anchor_bottom = 1.0
-	_testo.offset_left = 22
-	_testo.offset_right = -40
+	_testo.offset_left = 40
+	_testo.offset_right = -56
 	_testo.offset_top = 44
 	_testo.offset_bottom = -12
 	_testo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_testo.add_theme_color_override("font_color", Hud.TESTO)
+	_testo.add_theme_color_override("font_color", Stile.TESTO)
+	Stile.testo_su_scena(_testo)
 	_riquadro.add_child(_testo)
 	_segno = Label.new()
 	_segno.text = "▸"
@@ -139,7 +142,8 @@ func _grandezze() -> void:
 	_testo.add_theme_font_size_override("font_size", int(25 * k))
 	_segno.add_theme_font_size_override("font_size", int(22 * k))
 	_pagina.add_theme_font_size_override("font_size", int(32 * k))
-	_testo.offset_top = 16 + 28 * k
+	_testo.offset_top = 24 + 28 * k
+	Stile.titolo(_nome, int(20 * k), Stile.OSSO)
 
 
 func in_corso() -> bool:

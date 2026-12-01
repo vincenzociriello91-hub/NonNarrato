@@ -74,12 +74,11 @@ func _ready() -> void:
 
 func _costruisci() -> void:
 	_fondo = ColorRect.new()
-	_fondo.color = Color(0.01, 0.01, 0.03, 0.72)
+	_fondo.color = Color(0.01, 0.008, 0.015, 0.78)   # riga 48: la stanza resta appena visibile dietro
 	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_fondo)
 
-	var tema := Theme.new()
-	tema.default_font_size = 22
+	var tema := Stile.tema()   # riga 48: lo stesso aspetto di titolo, dialoghi e mappa
 	_icone_interruttori(tema)
 	_fondo.theme = tema
 
@@ -88,23 +87,20 @@ func _costruisci() -> void:
 	_fondo.add_child(centro)
 	_pannello = PanelContainer.new()
 	_pannello.custom_minimum_size = Vector2(1180, 0)
-	var stile := StyleBoxFlat.new()
-	stile.bg_color = Color(0.07, 0.06, 0.11, 0.97)
-	stile.border_color = Color(0.33, 0.3, 0.45)
-	stile.set_border_width_all(2)
-	stile.set_corner_radius_all(18)
-	stile.set_content_margin_all(20)
-	_pannello.add_theme_stylebox_override("panel", stile)
+	_pannello.add_theme_stylebox_override("panel", Stile.pannello(0.95))
 	centro.add_child(_pannello)
 
 	var corpo := VBoxContainer.new()
 	corpo.add_theme_constant_override("separation", 10)
 	_pannello.add_child(corpo)
 	_titolo_menu = Label.new()
-	_titolo_menu.text = "NonNarrato — pausa"
-	_titolo_menu.add_theme_font_size_override("font_size", 28)
+	_titolo_menu.text = "Non Narrato — pausa"
+	Stile.titolo(_titolo_menu, 30)
 	_titolo_menu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	corpo.add_child(_titolo_menu)
+	var fregio := Stile.ornamento(420.0)
+	fregio.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	corpo.add_child(fregio)
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 20)
 	corpo.add_child(riga)
@@ -126,11 +122,11 @@ func _costruisci() -> void:
 	barra.add_theme_constant_override("separation", 6)
 	destra.add_child(barra)
 	var gruppo := ButtonGroup.new()
-	var scelta := StyleBoxFlat.new()   # linguetta della scheda aperta: viola, con il bordo chiaro sotto
-	scelta.bg_color = Color(0.3, 0.24, 0.5)
-	scelta.border_color = Color(0.8, 0.74, 1.0)
+	var scelta := StyleBoxFlat.new()   # linguetta della scheda aperta: filo cremisi sotto, fondo appena scaldato
+	scelta.bg_color = Color(0.2, 0.05, 0.07, 0.55)
+	scelta.border_color = Stile.CREMISI
 	scelta.border_width_bottom = 3
-	scelta.set_corner_radius_all(8)
+	scelta.set_corner_radius_all(1)
 	for coppia: Array in SCHEDE:
 		var b := Button.new()
 		b.text = coppia[1]
@@ -478,7 +474,7 @@ func _costruisci_aspetto(sinistra: VBoxContainer, colonna: VBoxContainer) -> voi
 	_azione_in_prova = Label.new()
 	_azione_in_prova.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_azione_in_prova.add_theme_font_size_override("font_size", 17)
-	_azione_in_prova.add_theme_color_override("font_color", Color(0.7, 0.72, 0.8))
+	_azione_in_prova.add_theme_color_override("font_color", Stile.ARGENTO)
 	_azione_in_prova.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sinistra.add_child(_azione_in_prova)
 	_sezione(colonna, "Aspetto")
@@ -492,7 +488,7 @@ func _costruisci_aspetto(sinistra: VBoxContainer, colonna: VBoxContainer) -> voi
 		Equipaggiamento.scegli_mosse(String(_scelta_mosse.get_item_metadata(i))))
 	_riga(colonna, "Mosse", _scelta_mosse)
 	_dote_arma = _nota(colonna, "")
-	_dote_arma.add_theme_color_override("font_color", Color(0.86, 0.8, 0.62))
+	_dote_arma.add_theme_color_override("font_color", Stile.OSSO)
 	for posto in Equipaggiamento.POSTI:
 		var riga := HBoxContainer.new()
 		riga.add_theme_constant_override("separation", 8)
@@ -558,8 +554,7 @@ func _tasto_prova(azione: String, etichetta: String) -> void:
 func _sezione(dove: Node, testo: String) -> void:
 	var e := Label.new()
 	e.text = testo
-	e.add_theme_font_size_override("font_size", 19)
-	e.add_theme_color_override("font_color", Color(0.62, 0.56, 0.85))
+	Stile.titolo(e, 19)
 	dove.add_child(e)
 	dove.add_child(HSeparator.new())
 
@@ -568,8 +563,8 @@ func _nota(dove: Node, testo: String) -> Label:
 	var e := Label.new()
 	e.text = testo
 	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	e.add_theme_font_size_override("font_size", 16)
-	e.add_theme_color_override("font_color", Color(0.7, 0.72, 0.8))
+	e.add_theme_font_size_override("font_size", 17)
+	e.add_theme_color_override("font_color", Stile.ARGENTO)
 	e.custom_minimum_size = Vector2(200, 0)
 	dove.add_child(e)
 	return e
@@ -632,9 +627,9 @@ static func _disegna_interruttore(acceso: bool, spento_del_tutto: bool) -> Image
 	var w := 56
 	var h := 30
 	var im := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var binario := Color(0.42, 0.34, 0.72) if acceso else Color(0.24, 0.23, 0.3)
-	var bordo := Color(0.82, 0.76, 1.0) if acceso else Color(0.52, 0.5, 0.6)
-	var pallino := Color(0.97, 0.95, 1.0) if acceso else Color(0.62, 0.6, 0.68)
+	var binario := Color(0.52, 0.11, 0.14) if acceso else Color(0.2, 0.19, 0.22)   # riga 48: cremisi acceso
+	var bordo := Color(0.86, 0.78, 0.62) if acceso else Color(0.46, 0.44, 0.48)
+	var pallino := Color(0.98, 0.93, 0.8) if acceso else Color(0.58, 0.56, 0.6)
 	if spento_del_tutto:
 		binario.a = 0.45
 		bordo.a = 0.45
@@ -659,8 +654,8 @@ static func _disegna_interruttore(acceso: bool, spento_del_tutto: bool) -> Image
 static func _disegna_casella(spuntata: bool) -> ImageTexture:
 	var n := 28
 	var im := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	var fondo := Color(0.42, 0.34, 0.72) if spuntata else Color(0.16, 0.15, 0.22)
-	var bordo := Color(0.82, 0.76, 1.0) if spuntata else Color(0.55, 0.53, 0.63)
+	var fondo := Color(0.52, 0.11, 0.14) if spuntata else Color(0.14, 0.13, 0.16)
+	var bordo := Color(0.86, 0.78, 0.62) if spuntata else Color(0.5, 0.48, 0.52)
 	for y in n:
 		for x in n:
 			var c := bordo if (x < 2 or y < 2 or x >= n - 2 or y >= n - 2) else fondo
@@ -856,7 +851,7 @@ func _dopo_prova(azione: String) -> void:
 func apri(da_titolo: bool = false) -> void:
 	dal_titolo = da_titolo
 	_riprendi.text = "Indietro" if da_titolo else "Riprendi"
-	_titolo_menu.text = "NonNarrato — impostazioni" if da_titolo else "NonNarrato — pausa"
+	_titolo_menu.text = "Non Narrato — impostazioni" if da_titolo else "Non Narrato — pausa"
 	_al_titolo.visible = not da_titolo
 	aperto = true
 	_prepara_vetrina()

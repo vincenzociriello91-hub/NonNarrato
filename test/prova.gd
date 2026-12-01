@@ -2265,6 +2265,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_luoghi()
 	await _prova_48a()
 	await _prova_48d()
+	await _prova_avvio()
 	await _prova_schermate()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
@@ -7540,6 +7541,31 @@ func _prova_48d() -> void:
 	_verifica("creature con nomi nuovi per chi gioca", Nemico.nome_tipo("granchio") == "Tessitrice" and Nemico.nome_tipo("medusa") == "Velo che punge")
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
+
+
+func _prova_avvio() -> void:
+	# Riga 48b: la schermata d'avvio. L'occhio si apre, il nome compare, l'invito a toccare solo a gioco pronto; un tocco
+	# prima che sia pronto non fa niente, dopo chiude l'avvio (segnale finito, nodo tolto).
+	var a := Avvio.new()
+	_principale.add_child(a)
+	var finito := [false]
+	a.finito.connect(func() -> void: finito[0] = true)
+	await _fotogrammi(60)
+	var tocco := InputEventScreenTouch.new()
+	tocco.pressed = true
+	a._input(tocco)   # non ancora pronto: non succede niente
+	await _fotogrammi(150)
+	var aperto := a.apertura > 0.95 and (a.get("_nome") as Label).modulate.a > 0.5 and (a.get("_invito") as Label).modulate.a == 0.0
+	await _scatta("avvio_occhio")
+	a.pronto = true
+	await _fotogrammi(90)
+	var invito := (a.get("_invito") as Label).modulate.a > 0.0
+	await _scatta("avvio_pronto")
+	var presto: bool = is_instance_valid(a) and not finito[0]
+	a._input(tocco)
+	await _fotogrammi(70)
+	_verifica("avvio: l'occhio si apre e compare il nome; l'invito a toccare solo a gioco pronto; un tocco porta avanti",
+			presto and aperto and invito and finito[0] and not is_instance_valid(a), "presto %s aperto %s invito %s finito %s" % [presto, aperto, invito, finito[0]])
 
 
 func _prova_schermate() -> void:

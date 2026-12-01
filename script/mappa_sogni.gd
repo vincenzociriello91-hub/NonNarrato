@@ -46,8 +46,7 @@ func _ready() -> void:
 	add_child(_fondo)
 	var titolo := Label.new()
 	titolo.text = "Mappa dei sogni"
-	titolo.add_theme_font_size_override("font_size", 30)
-	titolo.add_theme_color_override("font_color", INCHIOSTRO)
+	Stile.titolo(titolo, 30, INCHIOSTRO)   # riga 48
 	titolo.anchor_left = 0.0
 	titolo.anchor_right = 1.0
 	titolo.offset_top = 16
@@ -68,6 +67,7 @@ func _ready() -> void:
 		var b := Button.new()
 		b.text = String(l["nome"])
 		b.add_theme_font_size_override("font_size", 18)
+		b.theme = Stile.tema()
 		b.set_meta("indice", i)
 		b.pressed.connect(func() -> void: scelto.emit(i))
 		b.focus_entered.connect(func() -> void: _info.text = Luoghi.descrivi(l))
@@ -78,6 +78,7 @@ func _ready() -> void:
 	var resta := Button.new()
 	resta.text = "Resta ancora"
 	resta.add_theme_font_size_override("font_size", 18)
+	resta.theme = Stile.tema()
 	resta.pressed.connect(func() -> void: scelto.emit(-1))
 	resta.focus_entered.connect(func() -> void: _info.text = "Il rifugio è caldo. Il sogno può aspettare.")
 	resta.anchor_left = 0.42
