@@ -51,6 +51,7 @@ func _costruisci() -> void:
 	sfuma.stretch_mode = TextureRect.STRETCH_SCALE
 	sfuma.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fondo.add_child(sfuma)
+	_fondo.add_child(Stile.atmosfera())   # riga 58: nebbia e braci mosse dal vento dietro le voci
 
 	var centro := CenterContainer.new()
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)

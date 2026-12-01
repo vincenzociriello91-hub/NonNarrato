@@ -16,8 +16,20 @@ const OSSO := Color(0.8, 0.76, 0.64)        # stamina
 const ACQUA := Color(0.56, 0.7, 0.84)       # respiro
 
 
+static func tremolio(tipo: String, t: float) -> float:
+	# Riga 58: -1..1, come una fiammella. Tre onde di velocità diverse e una fase per ogni icona (dal nome), così le
+	# icone accanto non respirano tutte insieme.
+	var f := float(tipo.hash() % 628) * 0.01
+	return 0.5 * sin(t * 9.0 + f) + 0.3 * sin(t * 15.7 + f * 2.3) + 0.2 * sin(t * 4.1 + f * 0.7)
+
+
 static func disegna_icona(c: CanvasItem, tipo: String, centro: Vector2, colore: Color) -> void:
 	# Icone semplici disegnate a mano, leggibili a 16 pixel.
+	if colore.get_luminance() > 0.12:   # non per le ombre nere sotto le icone
+		# Riga 58: un piccolo alone caldo che vibra come una fiamma e la luce dell'icona che sale e scende un poco.
+		var tr := tremolio(tipo, Time.get_ticks_msec() * 0.001)
+		c.draw_circle(centro, 8.5 + 1.2 * tr, Color(colore.lightened(0.2), colore.a * (0.08 + 0.04 * tr)))
+		colore = colore.lightened(0.07 * tr) if tr > 0.0 else colore.darkened(-0.05 * tr)
 	match tipo:
 		"vita":
 			var r := 6.0
@@ -77,6 +89,8 @@ class Barre extends Control:
 	var vita := 5
 	var massima := 5
 	var esausto := false
+	var soglia_pericolo := 2     # come la musica: a questa vita o meno il cuore batte (dati/musica.json)
+	var battito := 0.0           # 0..1, il colpo del cuore della barra della vita in pericolo
 	var k := 1.0                 # grandezza (disegnata già grande: niente sfocatura)
 	var _voci := {
 		"vita": {"valore": 1.0, "scia": 1.0, "attesa": 0.0, "alfa": 1.0},
@@ -84,6 +98,10 @@ class Barre extends Control:
 		"respiro": {"valore": 1.0, "scia": 1.0, "attesa": 0.0, "alfa": 0.0},
 	}
 	var _tempo := 0.0
+	var _t_fiamma := 0.0
+
+	func pulsa() -> bool:
+		return vita > 0 and vita <= soglia_pericolo
 
 	func imposta(nome: String, valore: float) -> void:
 		var v: Dictionary = _voci[nome]
@@ -109,7 +127,19 @@ class Barre extends Control:
 
 	func avanza(delta: float) -> void:
 		_tempo += delta
-		var ridisegna := vita <= 1 or esausto
+		# Cuore in pericolo: due colpi ravvicinati e una pausa, al ritmo del battito della musica (1,05 s).
+		var fase := fmod(_tempo / 1.05, 1.0)
+		battito = 0.0
+		if pulsa():
+			if fase < 0.3:
+				battito = sin(fase / 0.3 * PI)
+			elif fase < 0.6:
+				battito = 0.6 * sin((fase - 0.3) / 0.3 * PI)
+		_t_fiamma += delta
+		var ridisegna := pulsa() or esausto
+		if _t_fiamma >= 0.05:   # le icone tremano come fiamme: venti ridisegni al secondo bastano
+			_t_fiamma = 0.0
+			ridisegna = true
 		for nome: String in _voci:
 			var v: Dictionary = _voci[nome]
 			var val := float(v["valore"])
@@ -141,15 +171,18 @@ class Barre extends Control:
 			if alfa <= 0.0:
 				continue
 			var y := i * PASSO
-			var critica := nome == "vita" and vita <= 1
+			var critica := nome == "vita" and pulsa()
 			if critica:
-				colore = colore.lerp(Color(0.98, 0.22, 0.24), 0.5 + 0.5 * sin(_tempo * 7.0))
+				colore = colore.lerp(Color(0.98, 0.22, 0.24), battito * (1.0 if vita <= 1 else 0.7))
 			elif nome == "stamina" and esausto:
 				colore = colore.lerp(OSSO, 0.5 + 0.5 * sin(_tempo * 9.0))
 			var ombra := Color(0, 0, 0, 0.55 * alfa)
 			Hud.disegna_icona(self, nome, Vector2(8, y + ALTO * 0.5 + 1), ombra)
 			Hud.disegna_icona(self, nome, Vector2(8, y + ALTO * 0.5), Color(colore, alfa))
 			var cornice := Rect2(X, y, LARGO, ALTO)
+			if critica:   # a ogni colpo la barra si gonfia e un bagliore cremisi le sfugge attorno
+				draw_rect(cornice.grow(1.0 + 3.0 * battito), Color(ACCENTO, 0.38 * battito * alfa))
+				cornice = cornice.grow(0.8 * battito)
 			draw_rect(cornice.grow(1.0), Color(0, 0, 0, 0.6 * alfa))
 			draw_rect(cornice, Color(FONDO, FONDO.a * alfa))
 			var dentro := cornice.grow(-2.0)
@@ -165,7 +198,8 @@ class Barre extends Control:
 					var x := dentro.position.x + dentro.size.x * float(t) / float(massima)
 					draw_line(Vector2(x, dentro.position.y), Vector2(x, dentro.end.y), Color(FONDO, alfa), 2.0)
 			var allarme := critica or (nome == "stamina" and esausto)
-			var bordo := ACCENTO.lerp(Color(1, 0.4, 0.4), 0.5 + 0.5 * sin(_tempo * 7.0)) if allarme else ARGENTO
+			var ritmo := 0.5 + 0.5 * sin(_tempo * 9.0) if nome == "stamina" else battito
+			var bordo := ACCENTO.lerp(Color(1, 0.4, 0.4), ritmo) if allarme else ARGENTO
 			draw_rect(cornice, Color(bordo, 0.9 * alfa), false, 1.5 if allarme else 1.0)
 
 
@@ -177,6 +211,13 @@ class Risorse extends Control:
 	var sogno := 1
 	var voci: Array = []          # [arma, colpi, scelta, puo_tirare]
 	var _caselle: Array = []      # Rect2 per voce (per le prove)
+	var _t_fiamma := 0.0
+
+	func _process(delta: float) -> void:
+		_t_fiamma += delta
+		if _t_fiamma >= 0.05 and is_visible_in_tree():   # le icone tremano come fiamme (riga 58)
+			_t_fiamma = 0.0
+			queue_redraw()
 
 	func grandezza() -> int:
 		return roundi(GRANDEZZA * k)
@@ -801,7 +842,12 @@ func _su_armi() -> void:
 		_lampo_armi.tween_property(_risorse, "modulate", Color.WHITE, 0.5)
 
 
+func vita_pulsa() -> bool:
+	return _barre.pulsa()
+
+
 func _su_vita(vita: int, massima: int) -> void:
+	_barre.soglia_pericolo = int((Suoni.musica_dati().get("pericolo", {}) as Dictionary).get("vita", 2))
 	_barre.vita = vita
 	_barre.massima = massima
 	_barre.imposta("vita", float(vita) / float(maxi(1, massima)))

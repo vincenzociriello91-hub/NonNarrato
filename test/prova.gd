@@ -250,6 +250,7 @@ func _esegui() -> void:
 		await _prova_tiri_con_arma(_g())
 		await _prova_scritte_brevi(_g())
 		await _prova_forward_plus(_g())
+		await _prova_ui_viva(_g())
 		await _prova_profondita(_g())
 		await _prova_sfondo_3d(_g())
 		await _prova_mondo_vivo(_g())
@@ -2250,6 +2251,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_tiri_con_arma(g)
 	await _prova_scritte_brevi(g)
 	await _prova_forward_plus(g)
+	await _prova_ui_viva(g)
 	await _prova_profondita(g)
 	await _prova_sfondo_3d(g)
 	await _prova_mondo_vivo(g)
@@ -5671,6 +5673,62 @@ func _prova_forward_plus(_g_: Giocatore) -> void:   # issue #27: anche la parte 
 	_verifica("grafica: i fogli si fotografano con luce ambiente e SSAO (Forward+), armi sempre sopra",
 			strumento.contains("ssao_enabled = true") and strumento.contains("cull_back, depth_test_disabled, specular_disabled"),
 			"")
+
+
+func _prova_ui_viva(g: Giocatore) -> void:
+	# Riga 58 (issue #25, punto 10): menu, titolo, schermata d'avvio e HUD non stanno fermi.
+	# Menu e titolo: braci su scheda video accese e vento che cambia davvero nel tempo (la spinta delle braci varia).
+	for nome: String in ["titolo", "menu"]:
+		var radice: Node = _principale.titolo if nome == "titolo" else _principale.menu
+		var particelle := radice.find_children("*", "GPUParticles2D", true, false)
+		var acceso := not particelle.is_empty()
+		var vento_a := 0.0
+		for pt: GPUParticles2D in particelle:
+			acceso = acceso and pt.emitting and pt.amount > 0 and pt.process_material != null
+			vento_a = (pt.process_material as ParticleProcessMaterial).gravity.x
+		await _fotogrammi(150)
+		var vento_b := 0.0
+		for pt: GPUParticles2D in particelle:
+			vento_b = (pt.process_material as ParticleProcessMaterial).gravity.x
+		_verifica("%s: braci (particelle su scheda video) accese e vento che cambia nel tempo" % nome,
+				acceso and absf(vento_b - vento_a) > 5.0, "%d gruppi, vento %.1f poi %.1f" % [particelle.size(), vento_a, vento_b])
+	# Avvio: la pupilla cambia posto e l'occhio sbatte (la palpebra scende a metà almeno una volta in dieci secondi).
+	var a := Avvio.new()
+	_principale.add_child(a)
+	await _fotogrammi(170)
+	var minimo := Vector2(INF, INF)
+	var massimo := Vector2(-INF, -INF)
+	var palpebra_minima := 1.0
+	for i in 100:
+		await _fotogrammi(6)
+		minimo = minimo.min(a.sguardo)
+		massimo = massimo.max(a.sguardo)
+		palpebra_minima = minf(palpebra_minima, a.palpebra)
+	_verifica("avvio: la pupilla si sposta di molti pixel e l'occhio sbatte",
+			(massimo - minimo).x > 8.0 and palpebra_minima < 0.5, "sguardo %s..%s palpebra minima %.2f" % [minimo, massimo, palpebra_minima])
+	a.queue_free()
+	# HUD: con la vita alla soglia di pericolo della musica la barra batte (a intervalli: colpo e pausa); piena, no.
+	var hud: Hud = _principale.hud
+	var barre: Object = hud.get("_barre")
+	var soglia := int((JSON.parse_string(FileAccess.get_file_as_string("res://dati/musica.json")) as Dictionary)["pericolo"]["vita"])
+	var vita_prima := g.vita
+	var massima := Giocatore.VITA_MASSIMA
+	var colpi: Array = []
+	for vita: int in [massima, soglia, soglia + 1]:
+		g.vita = vita
+		g.vita_cambiata.emit(vita, massima)
+		var alto := 0.0
+		var basso := 1.0
+		for i in 80:
+			await _fotogrammi(1)
+			alto = maxf(alto, barre.battito)
+			basso = minf(basso, barre.battito)
+		colpi.append([hud.vita_pulsa(), alto, basso])
+	g.vita = vita_prima
+	g.vita_cambiata.emit(vita_prima, massima)
+	_verifica("hud: la barra della vita batte (colpo e pausa) alla soglia di pericolo, ferma con la vita piena o sopra la soglia",
+			not colpi[0][0] and colpi[0][1] < 0.01 and colpi[1][0] and colpi[1][1] > 0.8 and colpi[1][2] < 0.05
+			and not colpi[2][0] and colpi[2][1] < 0.01, str(colpi))
 
 
 func _prova_profondita(_g_: Giocatore) -> void:
