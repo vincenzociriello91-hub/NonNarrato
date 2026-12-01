@@ -488,18 +488,25 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    cosa si trova, pericolo e lunghezza; ogni visita toglie il 35% dei forzieri (minimo 25%), ogni 6 notti il pericolo
    sale e i nemici partono da un'ondata più avanti (fino alla terza); l'uscita della spedizione riporta al rifugio; due
    ricordi nuovi nelle spedizioni.
-48. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
+48. [ ] Restyling e atmosfera (Vincenzo, 01/12/2026): nuovo stile di menu, interfaccia, HUD e impostazioni; niente
+    sfondi neri sotto l'HUD e sotto le scritte a schermo; una vera schermata d'avvio; mostri marini rifatti (ora "sembrano
+    fatti da un bambino che ha visto troppi cartoni"); atmosfera e nemici più lovecraftiani (cercare e usare altre fonti
+    libere se servono); oggetti di forzieri e nemici attirati al personaggio entro 2 metri; modalità invincibile solo per il
+    bot se non riesce a finire la partita (come nel gioco dei Varchi). A tappe (scelta di Claude): 48a sfondi neri, oggetti
+    attirati, invincibile del bot; 48b schermata d'avvio; 48c restyling di menu, impostazioni, HUD e interfaccia; 48d mostri
+    marini e atmosfera lovecraftiana.
+49. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
-49. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-50. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-51. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-52. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-53. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-54. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
+50. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+51. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+52. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+53. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+54. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+55. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
     mid boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi, sulle basi già
     pronte.
-55. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
+56. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
 
 ---
 

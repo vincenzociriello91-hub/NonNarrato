@@ -2263,6 +2263,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_racconto()
 	await _prova_notti()
 	await _prova_luoghi()
+	await _prova_48a()
 	await _prova_schermate()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
@@ -7441,6 +7442,58 @@ func _prova_luoghi() -> void:
 	Memoria.ripristina_stato(memoria_vera)
 	_principale.in_rifugio = false
 	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_48a() -> void:
+	# Riga 48a: niente sfondi neri sotto l'HUD e sotto le scritte; il bottino entro 2 metri vola verso chi gioca (non se
+	# non si può prendere); il bot invincibile non subisce danni (e chi gioca sì).
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	var hud: Hud = _principale.hud
+	var sb: StyleBox = hud.get("_messaggio").get_theme_stylebox("normal")
+	var senza_fondo := not (hud.get("_velo") as CanvasItem).visible and not (sb is StyleBoxFlat and (sb as StyleBoxFlat).bg_color.a > 0.0)
+	hud.messaggio("Una scritta senza sfondo nero", 2.0)
+	await _fotogrammi(20)
+	await _scatta("hud_senza_fondo")
+	_verifica("hud: niente sfondo nero sotto l'angolo in alto e sotto le scritte a schermo", senza_fondo)
+	var g := _g()
+	g.monete = 0
+	var vicino := Raccoglibile.new()
+	vicino.cosa = "monete"
+	vicino.quante = 2
+	vicino.position = g.global_position + Vector2(40, -4)
+	_principale.stanza.add_child(vicino)
+	var lontano := Raccoglibile.new()
+	lontano.cosa = "monete"
+	lontano.quante = 3
+	lontano.position = g.global_position + Vector2(-90, -4)
+	_principale.stanza.add_child(lontano)
+	g.munizioni["dardi"] = g.munizioni_massime("dardi")
+	var pieni := Raccoglibile.new()
+	pieni.cosa = "dardi"
+	pieni.quante = 2
+	pieni.position = g.global_position + Vector2(0, -40)
+	_principale.stanza.add_child(pieni)
+	await _fotogrammi(60)
+	var attratte := g.monete == 2 and is_instance_valid(lontano) and is_instance_valid(pieni) and not pieni.attirato
+	_verifica("bottino: entro 2 metri vola verso chi gioca, più lontano resta; munizioni già piene non lo seguono", attratte,
+			"monete %d, lontano %s, pieni seguito %s" % [g.monete, is_instance_valid(lontano), pieni.attirato if is_instance_valid(pieni) else "?"])
+	for r: Node in [lontano, pieni]:
+		if is_instance_valid(r):
+			r.queue_free()
+	var v0 := g.vita
+	Dispositivo.bot_attivo = true
+	Dispositivo.bot_invincibile = true
+	var preso := g.subisci(2, g.global_position + Vector2(20, 0), 100.0)
+	g.ferita_ambiente(1, "annegamento")
+	var intatto := not preso and g.vita == v0
+	Dispositivo.bot_invincibile = false
+	Dispositivo.bot_attivo = false
+	await _fotogrammi(60)
+	var colpito := g.subisci(1, g.global_position + Vector2(20, 0), 100.0) and g.vita < v0
+	_verifica("bot: invincibile non subisce danni (solo il bot); chi gioca sì", intatto and colpito, "intatto %s, colpito %s" % [intatto, colpito])
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
 

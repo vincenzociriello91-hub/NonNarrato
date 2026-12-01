@@ -8,6 +8,8 @@ const DURATA := 14.0
 const DURATA_POZIONE := 22.0
 const ATTESA := 0.35               # appena lanciata non si raccoglie: si vede volare fuori
 const GRAVITA := 640.0
+const RAGGIO_ATTRAZIONE := 50.0     # riga 48a (Vincenzo): entro 2 metri (25 px al metro) il bottino vola verso chi gioca
+const VELOCITA_ATTRAZIONE := 260.0
 
 var cosa := "dardi"                # "dardi", "frecce", "pozione", "essenza" (riga 28) o "monete" (riga 42)
 var quante := 3
@@ -76,7 +78,39 @@ func _ready() -> void:
 var permanente := false           # quelli messi nella stanza (per esempio sul ripiano di legno) non spariscono
 
 
+func puo_essere_preso(g: Giocatore) -> bool:
+	# Quello che chi gioca non può prendere (munizioni già piene, zaino pieno) non lo segue: resta dov'è.
+	if cosa == "materiale":
+		return Dispositivo.bot_attivo or Rifugio.spazio_zaino() > 0
+	if cosa in Giocatore.MUNIZIONI_MASSIME:
+		return int(g.munizioni[cosa]) < g.munizioni_massime(cosa)
+	return true
+
+
+func _attira(delta: float) -> bool:
+	# Riga 48a: il bottino lasciato da nemici e forzieri (non quello messo nella stanza) entro RAGGIO_ATTRAZIONE vola
+	# verso chi gioca, sempre più veloce. Vero mentre lo sta seguendo.
+	if permanente or _preso or _t_attesa > 0.0:
+		return false
+	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
+	if g == null or g.vita <= 0:
+		return false
+	var meta := g.global_position + Vector2(0, -14)
+	var d := global_position.distance_to(meta)
+	if d > RAGGIO_ATTRAZIONE or not puo_essere_preso(g):
+		return false
+	lancio = Vector2.ZERO
+	global_position = global_position.move_toward(meta, VELOCITA_ATTRAZIONE * (1.6 - d / RAGGIO_ATTRAZIONE) * delta)
+	attirato = true
+	return true
+
+
+var attirato := false   # per le prove
+
+
 func _physics_process(delta: float) -> void:
+	if _attira(delta):
+		return
 	# Saltata fuori da un nemico o da un forziere: vola e cade finché non tocca terra (o una piattaforma).
 	if lancio == Vector2.ZERO:
 		return

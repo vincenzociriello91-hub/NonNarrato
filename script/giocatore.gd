@@ -1614,6 +1614,9 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null, tipo_dann
 	if has_meta("modo_colpo"):
 		modo_detto = String(get_meta("modo_colpo"))
 		remove_meta("modo_colpo")
+	if Dispositivo.bot_attivo and Dispositivo.bot_invincibile:
+		Rapporto.conta("colpi_al_bot_invincibile")   # riga 48a: solo il bot, solo quando non riesce a finire la partita
+		return false
 	if stato == Stato.MORTO:
 		return false
 	if sta_parando(da):
@@ -2066,7 +2069,7 @@ func _aggiorna_fiato(delta: float) -> void:
 func ferita_ambiente(danno: int, causa: String) -> void:
 	TIPO_DANNO_ATTUALE = causa if causa in TIPI_DANNO else "taglio"   # riga 31: l'annegamento è un tipo di danno
 	# Danno senza spinta (annegamento): stessa regola dei "danni ricevuti" e della protezione dopo un colpo.
-	if stato == Stato.MORTO or _t_protetto > 0.0:
+	if stato == Stato.MORTO or _t_protetto > 0.0 or (Dispositivo.bot_attivo and Dispositivo.bot_invincibile):
 		return
 	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto()) * (1.0 - clampf(Equipaggiamento.effetto("riduzione"), 0.0, 0.6)) * resistenza(TIPO_DANNO_ATTUALE)   # righe 23, 30, 31
 	_resto_danni += float(danno) * quota

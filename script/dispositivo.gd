@@ -59,6 +59,7 @@ var letture_android := false
 var forzato := ""                # livello imposto da riga di comando (prove)
 var in_prova := false
 var bot_attivo := false          # mentre gioca il bot la qualità non si adatta da sola (misure pulite)
+var bot_invincibile := false     # riga 48a: modalità invincibile solo per il bot (se non riesce a finire la partita)
 var sdk := 0                     # livello delle API di Android (0 = non Android)
 
 var _frequenza_chiesta := 0

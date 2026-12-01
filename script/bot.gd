@@ -90,6 +90,8 @@ var _esito_armi := {}            # tipo di nemico -> famiglia d'arma -> [combatt
 var _pacchi_ignorati := {}        # oggetti a terra che non si è riusciti a prendere: lasciati stare per un po'
 var _ignorati := {}              # nemici che non si riesce a raggiungere: lasciati stare per un po'
 
+const MORTI_PER_INVINCIBILE := 8    # riga 48a (Vincenzo): se il bot muore troppo o resta indietro, diventa invincibile
+const META_SENZA_ONDATE := 0.5       # ...o se a metà del tempo non ha superato la prima ondata (come nel gioco dei Varchi)
 const DURATA_PARTITA := 1500.0   # 11.3: la partita completa finisce a sogno completato; questo è solo il tetto (secondi di gioco)
 const DOPO_IL_SOGNO := 120.0     # a sogno completato, ancora al massimo tanto per ciò che non ha visto o usato
 const PARTITA_BOT := "user://bot_partita.cfg"   # il sogno del bot: quello di chi gioca non si tocca mai
@@ -107,6 +109,7 @@ var _salvataggio_di_chi_gioca := ""   # il suo percorso, per il controllo finale
 var _dal_titolo := ""            # come è entrato dalla schermata iniziale ("tocco", "tasto") o "" se non ci è riuscito
 var _cambi_dal_menu := 0
 var _sogni_giocati := 0
+var _invincibile_da := -1.0   # riga 48a: da quando (secondi della partita) il bot è invincibile; -1 = mai
 var _sogni_completati := 0
 var _fine_partita := ""
 var _pozioni_inizio := {}
@@ -2195,7 +2198,7 @@ func _crea_scritta() -> void:
 	_etichetta.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_etichetta.add_theme_constant_override("outline_size", 4)
 	var striscia := StyleBoxFlat.new()
-	striscia.bg_color = Hud.FONDO
+	striscia.bg_color = Color(0, 0, 0, 0)   # riga 48a: niente striscia scura sotto la scritta del bot
 	striscia.border_color = Hud.ARGENTO_SCURO
 	striscia.border_width_bottom = 1
 	striscia.content_margin_left = 10
@@ -3571,6 +3574,7 @@ func _partita() -> void:
 	_lati = {}
 	_tentativi_scoperta = {}
 	_sogni_giocati = 1
+	_invincibile_da = -1.0
 	_sogni_completati = 0
 	_fine_partita = ""
 	_ferite = []
@@ -3614,6 +3618,13 @@ func _partita() -> void:
 			if secondi - completato_a > DOPO_IL_SOGNO or (_prossima_scoperta().is_empty() and _da_rompere() == null):
 				_fine_partita = "sogno completato"
 				break
+		if not Dispositivo.bot_invincibile and (Rapporto.contatore("morti") - morti_prima >= MORTI_PER_INVINCIBILE \
+				or (secondi > DURATA_PARTITA * META_SENZA_ONDATE and Rapporto.contatore("ondate") - ondate_prima < 1)):
+			# Riga 48a: solo per il bot, che deve arrivare in fondo per provare tutto; i nemici restano come sono.
+			Dispositivo.bot_invincibile = true
+			_invincibile_da = secondi
+			Rapporto.evento("bot_invincibile", {"secondi": roundi(secondi), "morti": Rapporto.contatore("morti") - morti_prima})
+			get_tree().call_group("hud", "messaggio", "Il bot non ce la fa: da qui è invincibile, per provare il resto.", 3.0)
 		_fiasca_se_serve()   # riga 41: come chi gioca, beve quando è ferito e nessuno gli è addosso
 		await _riposa_se_serve()
 		if _g().stato == Giocatore.Stato.MORTO or _principale._in_transizione:
@@ -3703,6 +3714,7 @@ func _partita() -> void:
 			"ondate %d, %s dopo %.0f s" % [Rapporto.contatore("ondate") - ondate_prima, _fine_partita, durata])
 	_partita_finale = {
 		"fine": _fine_partita, "secondi": roundi(durata), "dal_titolo": _dal_titolo, "sogni_giocati": _sogni_giocati,
+		"invincibile_da_s": roundi(_invincibile_da), "colpi_da_invincibile": Rapporto.contatore("colpi_al_bot_invincibile"),
 		"sogni_completati": _sogni_completati, "cambi_arma_dal_menu": _cambi_dal_menu, "copertura": copertura,
 		"colpi_subiti": ferite, "mosse_nemici": _mosse_nemici_partita(),
 		"carattere": _umore, "obiettivi": _obiettivi, "diario": _diario.slice(-60), "esiti": _esiti_partita, "perche_non_riusciti": _dettagli_partita,
@@ -5282,6 +5294,7 @@ func _prova_limite_utente() -> void:
 
 func _concludi(motivo: String) -> void:
 	spettatore = false
+	Dispositivo.bot_invincibile = false
 	Effetti.applica_velocita()
 	_rilascia_tutto()
 	_bersaglio_ora = ""

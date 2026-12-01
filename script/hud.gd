@@ -219,8 +219,7 @@ class Risorse extends Control:
 			var scelta := bool(v[2])
 			var colore := TESTO if scelta else Color(ARGENTO, 0.85)
 			if scelta:
-				draw_rect(r, FONDO)
-				draw_rect(r, ARGENTO, false, 1.5)
+				draw_rect(r, ARGENTO, false, 1.5)   # riga 48a: solo la cornice, senza il riquadro scuro
 				draw_line(r.position + Vector2(3, r.size.y - 1), r.position + Vector2(r.size.x - 3, r.size.y - 1), ACCENTO, 2.0 * k)
 			var ci := r.position + Vector2(14, 11) * k
 			_icona(String(v[0]), ci + Vector2(0, k), Color(0, 0, 0, 0.55))
@@ -328,6 +327,7 @@ func _ready() -> void:
 	_velo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_velo.stretch_mode = TextureRect.STRETCH_SCALE
 	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_velo.visible = false   # riga 48a (Vincenzo: niente sfondo nero sotto l'HUD): si legge col contorno e l'ombra delle scritte
 	_radice.add_child(_velo)
 
 	_gruppo = Control.new()
@@ -358,15 +358,12 @@ func _ready() -> void:
 
 	_messaggio = _etichetta(26, TESTO)
 	_messaggio.add_theme_constant_override("outline_size", 7)
-	# Fascia scura sotto le righe del messaggio: sopra i mattoni chiari e i lampadari si legge sempre.
-	var fascia := StyleBoxFlat.new()
-	fascia.bg_color = Color(FONDO, 0.5)
-	fascia.set_corner_radius_all(3)
-	fascia.content_margin_left = 14
-	fascia.content_margin_right = 14
-	fascia.content_margin_top = 4
-	fascia.content_margin_bottom = 6
-	_messaggio.add_theme_stylebox_override("normal", fascia)
+	# Riga 48a (Vincenzo: niente sfondo nero sotto le scritte): al posto della fascia scura, contorno più spesso e ombra
+	# morbida, così si legge anche sopra i mattoni chiari e i lampadari.
+	_messaggio.add_theme_constant_override("outline_size", 9)
+	_messaggio.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_messaggio.add_theme_constant_override("shadow_offset_y", 2)
+	_messaggio.add_theme_constant_override("shadow_outline_size", 12)
 	_messaggio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_messaggio.modulate.a = 0.0
 	_radice.add_child(_messaggio)
@@ -390,8 +387,10 @@ func _etichetta(grandezza: int, colore: Color) -> Label:
 	var e := Label.new()
 	e.add_theme_font_size_override("font_size", grandezza)
 	e.add_theme_color_override("font_color", colore)
-	e.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	e.add_theme_constant_override("outline_size", 4)
+	e.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	e.add_theme_constant_override("outline_size", 6)
+	e.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))   # riga 48a: si legge senza sfondi neri
+	e.add_theme_constant_override("shadow_offset_y", 2)
 	e.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return e
 
@@ -815,7 +814,7 @@ func didascalia(testo: String, colore: Color = Color(0.95, 0.92, 0.8)) -> void:
 	# Larga quanto il testo, appoggiata al bordo destro dello schermo.
 	e.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var sfondo := StyleBoxFlat.new()
-	sfondo.bg_color = FONDO
+	sfondo.bg_color = Color(0, 0, 0, 0)   # riga 48a: niente riquadro scuro, resta il filo d'argento a destra
 	sfondo.border_color = ARGENTO_SCURO
 	sfondo.set_border_width_all(0)
 	sfondo.border_width_right = 2
