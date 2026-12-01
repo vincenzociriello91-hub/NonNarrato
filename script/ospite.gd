@@ -10,6 +10,7 @@ var sprite: SpriteAnimato
 var _luce: PointLight2D
 var _gocce: CPUParticles2D
 var _in_corso := false
+var vita: Npc.Vita   # riga 59
 
 
 func _ready() -> void:
@@ -48,6 +49,60 @@ func _ready() -> void:
 		_gocce.scale_amount_max = 1.5
 		_gocce.color = Color(0.7, 0.85, 1.0, 0.8)
 		add_child(_gocce)
+	_prepara_vita(voce)
+
+
+func _prepara_vita(voce: Array) -> void:
+	# Riga 59: vivi anche loro. Restano seduti o in ginocchio (in piedi con l'arma sembravano nemici): il lavoro è la
+	# loro arte (il Cantore dondola cantando, la Lavandaia strofina), poi seduti e chini, poi il sonno.
+	var base: Array = voce[5]
+	var f := float(base[1])
+	vita = Npc.Vita.new(self, sprite)
+	vita.nel_rifugio = nel_rifugio
+	if id == "cantore":
+		vita.pose = {
+			"attesa": {"anim": "risveglio", "da": f, "a": f + 0.03, "periodo": 3.4},
+			"lavora": {"anim": "risveglio", "da": f - 0.06, "a": f + 0.08, "periodo": 1.6, "inclina": 0.05},
+			"siede": {"anim": "risveglio", "da": 0.3, "a": 0.33, "periodo": 4.0, "chino": 0.12},
+			"dorme": {"anim": "dorme", "da": 0.0},
+			"gesto": {"anim": "risveglio", "da": f, "a": f + 0.14},
+		}
+	else:
+		vita.pose = {
+			"attesa": {"anim": String(base[0]), "da": f, "a": f + 0.04, "periodo": 3.4},
+			"lavora": {"anim": String(base[0]), "da": f - 0.08, "a": f + 0.12, "periodo": 1.1, "inclina": 0.04},
+			"siede": {"anim": String(base[0]), "da": 0.85, "a": 0.9, "periodo": 4.0, "chino": 0.1},
+			"dorme": {"anim": String(base[0]), "da": 1.0, "chino": 0.3},
+			"gesto": {"anim": String(base[0]), "da": f, "a": 0.3},
+		}
+	if nel_rifugio:
+		vita.posti = [0.0, -12.0, 10.0]   # nel rifugio si spostano un poco, nel sogno sono prigionieri del posto
+	vita.frasi = _frasi_d_ambiente
+	vita.saluto = _saluto_breve
+	vita.freddo = func() -> bool: return Scelte.livello() >= 3   # chi è diventato crudelissimo fa paura anche a loro
+	vita.triste = func() -> bool: return nel_rifugio and int(Ospiti.stato(id)["umore"]) < 30
+	vita.occupato = func() -> bool: return _in_corso
+	add_child(vita)
+
+
+static func _frasi(chiave: String) -> Array:
+	return ((Dialogo.testi().get("frasi_npc", {}) as Dictionary).get("ospiti", {}) as Dictionary).get(chiave, [])
+
+
+func _saluto_breve() -> String:
+	var elenco := _frasi("saluti" if not nel_rifugio or int(Ospiti.stato(id)["umore"]) >= 30 else "tristi")
+	return String(elenco[randi() % elenco.size()]) if not elenco.is_empty() else ""
+
+
+func _frasi_d_ambiente() -> Array:
+	if not nel_rifugio:
+		return _frasi("nel_sogno")
+	match Ospiti.umore_in_parole(id):
+		"sereno", "contento":
+			return _frasi("sereni")
+		"disperato":
+			return _frasi("tristi")
+	return _frasi("inquieti")
 
 
 func puo_interagire() -> bool:
