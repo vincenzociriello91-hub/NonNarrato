@@ -439,7 +439,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
    nella schermata iniziale: sogno e crescita per posto; la memoria dei nemici resta una sola), lingua inglese
    (`dati/lingue/en.json`: menu, titolo, tasti, introduzione; il motore traduce da solo le scritte uguali; i testi
    composti restano in italiano finché non si aggiungono al file).
-46. [ ] Spunti da This War of Mine (Vincenzo, 01/12/2026: "di tutti i punti quello che puoi integrare integra, quello
+46. [x] Spunti da This War of Mine (Vincenzo, 01/12/2026: "di tutti i punti quello che puoi integrare integra, quello
     che puoi migliorare migliora"). Solo ispirazione, niente copie. A tappe (scelta di Claude, che Vincenzo può cambiare):
     46a rifugio in sezione su due piani, stanze crollate che si riparano coi materiali (ognuna dà qualcosa), zaino con
     pochi posti (i materiali si mettono al sicuro all'altare o tornando al rifugio, morendo si perdono), veglia prima di
