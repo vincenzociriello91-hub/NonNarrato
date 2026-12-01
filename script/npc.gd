@@ -61,7 +61,7 @@ func _ready() -> void:
 		"lavora": {"anim": "evoca", "da": 0.2, "a": 0.6, "periodo": 2.6},
 		"siede": {"anim": "svanisce", "da": 0.7, "a": 0.8, "periodo": 4.0, "chino": 0.05},
 		"dorme": {"anim": "svanisce", "da": 1.0, "chino": 0.25},
-		"gesto": {"anim": "richiamo", "da": 0.1, "a": 0.5},
+		"gesto": {"anim": "svanisce", "da": 0.0, "a": 0.3},   # un piccolo inchino (con "richiamo" puntava il bastone: sembrava una minaccia)
 	}
 	vita.cammina = "cammina"
 	vita.posti = [0.0, -22.0, 18.0]
