@@ -1812,8 +1812,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   contano e non si vedono. Usarla al posto di `indossati["mano_sinistra"]`.
 - Famiglie `arco` e `balestra` in `Armi.FAMIGLIE` (un colpo debole da vicino), gruppi di mosse `arco` e `balestra` in
   `arte/figure/protagonista.json`. Pezzo `Viandante__Arco`: `ARMI_SFUSE` accetta un terzo elemento (handslot.l) e una chiave
-  con `#` per usare lo stesso segnaposto due volte; forma da `SOSTITUZIONI` (`arco.glb`, presa nel mezzo). Le clip con
-  "Bow" sono in `CLIP_ARMATE` (il polso non si raddrizza: la presa dell'arco è già giusta).
+  con `#` per usare lo stesso segnaposto due volte; forma da `SOSTITUZIONI` (`arco.glb`, presa nel mezzo, `giro_asse` 180 =
+  corda verso chi tira, `giro_mano` 90 = di traverso alla lama di una spada, così da fermo e correndo l'arco sta in
+  verticale). Balestra `giro_asse` 40 (di tre quarti). Tiro con l'arco: posa mirata `Tendi_Arco` (le clip Mesh2Motion Bow
+  tenevano il braccio destro teso a T; mano sinistra con "lama" di traverso, [-1, 0, 0]: in avanti, parallela al braccio,
+  la presa è indeterminata); le clip con "Bow" restano in `CLIP_ARMATE` e `_ruota_mano` gira il polso di `GIRO_MANO_ARCO`.
+  Da vicino arco e balestra danno un calcio (`KK_Unarmed_Melee_Attack_Kick`).
 - HUD: solo il tiro dell'arma in mano (`testo_armi()` = "[Frecce 5]" oppure vuoto), tasto Arma col nome della famiglia,
   Tira nascosto senza tiro. Bottino: `Bottino.per_forziere(oro, caso, tiro)`, barili e nemici battuti da vicino secondo
   l'arma in mano.

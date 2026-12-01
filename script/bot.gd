@@ -2710,6 +2710,7 @@ func _mosse_in_partita() -> void:
 		"doppia": {"arma": "spada_cavaliere", "mano_sinistra": "seconda_spada"},
 		"scudo": {"arma": "spada_cavaliere", "mano_sinistra": "scudo_stemma", "copricapo": "elmo_cavaliere"},
 		"magia": {"arma": "bastone", "copricapo": "cappello_eremita"}, "mani_nude": {"arma": "mani_nude"},
+		"arco": {"arma": "arco"}, "balestra": {"arma": "balestra"},   # riga 51
 	}
 	var non_applicate: Array = []
 	var attacchi_mancati: Array = []
