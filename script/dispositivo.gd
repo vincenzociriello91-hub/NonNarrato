@@ -17,8 +17,8 @@ const PROFILI := {
 	# I corpi hanno ombre corte e sfumate (Ombra): "ombre_corpi" = quante luci danno la sagoma (0 = solo la macchia).
 	# "figure" (0.1.37): personaggi e nemici in doppia definizione, con il mondo disegnato al doppio (vedi densita_figure).
 	# "campo_largo" (0.1.43): la telecamera da regista allarga l'inquadratura nei saloni alti (solo con le figure doppie).
-	"bassa": {"luci_con_ombra": 0, "ombre_corpi": 0, "ombre_morbide": false, "luci_doppie": false, "particelle": 0.4, "nebbia": false, "figura_normali": false, "bagliore": 0, "raggi": false, "toni": false, "figure": false, "campo_largo": false, "riflessi": false, "stanze_vicine": 1},
-	"media": {"luci_con_ombra": 1, "ombre_corpi": 1, "ombre_morbide": false, "luci_doppie": true, "particelle": 0.7, "nebbia": true, "figura_normali": true, "bagliore": 1, "raggi": true, "toni": true, "figure": false, "campo_largo": false, "riflessi": true, "stanze_vicine": 1},
+	"bassa": {"luci_con_ombra": 0, "ombre_corpi": 0, "ombre_morbide": false, "luci_doppie": false, "particelle": 0.4, "nebbia": false, "figura_normali": false, "bagliore": 0, "raggi": false, "toni": false, "figure": true, "campo_largo": false, "riflessi": false, "stanze_vicine": 1},
+	"media": {"luci_con_ombra": 1, "ombre_corpi": 1, "ombre_morbide": false, "luci_doppie": true, "particelle": 0.7, "nebbia": true, "figura_normali": true, "bagliore": 1, "raggi": true, "toni": true, "figure": true, "campo_largo": false, "riflessi": true, "stanze_vicine": 1},
 	"alta": {"luci_con_ombra": 1, "ombre_corpi": 2, "ombre_morbide": true, "luci_doppie": true, "particelle": 1.0, "nebbia": true, "figura_normali": true, "bagliore": 1, "raggi": true, "toni": true, "figure": true, "campo_largo": true, "riflessi": true, "stanze_vicine": 1},
 	# Ultra (0.1.36): solo per i telefoni più potenti del Pixel 8 Pro (il più debole su cui tutto deve girare bene in "alta").
 	"ultra": {"luci_con_ombra": 1, "ombre_corpi": 2, "ombre_morbide": true, "luci_doppie": true, "particelle": 1.4, "nebbia": true, "figura_normali": true, "bagliore": 2, "raggi": true, "toni": true, "figure": true, "campo_largo": true, "riflessi": true, "stanze_vicine": 2},
@@ -562,8 +562,11 @@ func area_di_gioco(finestra: Vector2i) -> Vector2i:
 
 
 func scala_consigliata(area: Vector2i) -> int:
-	# Circa 360 righe di gioco, con ogni pixel grande un numero intero di pixel dello schermo.
-	return maxi(1, roundi(float(area.y) / float(ALTEZZA_BASE)))
+	# Riga 54 (issue #25, scala ×2): il mondo si disegna a metà esatta della risoluzione dello schermo e si ingrandisce ×2.
+	# Dove la metà ha almeno 500 righe (Pixel 8 Pro 1344, Odin 1080) i fogli sono a doppia definizione (48 px per unità):
+	# un pixel di gioco = 4 pixel dello schermo (Pixel 748×336, Odin 480×270 di gioco = mondo 1496×672 e 960×540).
+	# Sugli schermi più piccoli (720p) densità 1: un pixel di gioco = 2 pixel dello schermo.
+	return 4 if area.y >= 1000 else (2 if area.y >= 480 else 1)
 
 
 func scale_possibili(area: Vector2i) -> Array[int]:
@@ -596,7 +599,7 @@ func risoluzione_interna(finestra: Vector2i) -> Dictionary:
 	# Doppia definizione delle figure (0.1.37): il mondo si disegna al doppio, così una figura col doppio
 	# dei pixel si vede intera. Solo se lo schermo ha almeno 2 pixel veri per pixel di gioco e la risoluzione
 	# interna è piena (al 50% i pixel in più andrebbero persi).
-	var densita := 2 if bool(profilo.get("figure", false)) and scala >= 2.0 and quota >= 1.0 else 1
+	var densita := 2 if bool(profilo.get("figure", false)) and scala >= 4.0 and quota >= 1.0 else 1   # riga 54: mondo a metà schermo
 	var resa := Vector2i(maxi(1, roundi(dimensione.x * quota * densita)), maxi(1, roundi(dimensione.y * quota * densita)))
 	return {"scala": scala, "dimensione": dimensione, "resa": resa, "area": area, "densita": densita}
 

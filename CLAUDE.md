@@ -1843,3 +1843,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   Vincenzo: i numeri del Pixel restano nei rapporti ma non frenano niente). Foto con Forward+ in locale:
   `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json DISPLAY=:77 godot --rendering-driver vulkan --rendering-method forward_plus ...`
   (con `--rendering-driver opengl3` il gioco ripiega su Compatibility e non prova Forward+). Prova `_prova_forward_plus`.
+
+## Scala ×2 (0.1.114, riga 54, issue #25)
+
+- `Dispositivo.scala_consigliata(area)`: 4 se l'area ha almeno 1000 righe, 2 da 480, altrimenti 1. Densità 2 solo con scala
+  4 (`risoluzione_interna`): il mondo si disegna sempre a metà dello schermo e si ingrandisce ×2. Pixel 748×336 di gioco
+  (mondo 1496×672), Odin 480×270 (mondo 960×540), 720p 640×360 a densità 1. Profilo "figure" vero in tutti i livelli
+  (il caldo e la scelta a mano lo spengono). Prova in `_prova_figure` ("scala ×2"), fase `qualita` del bot.

@@ -550,9 +550,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Fatta nella 0.1.113: `rendering_method` e `rendering_method.mobile` = forward_plus; foto di tutte le zone con Forward+
     e con Mobile (Vulkan software): stessa resa, nessun errore del motore; prova `_prova_forward_plus`. Le luci, l'acqua e
     i riflessi rifatti per Forward+ vengono con la riga 56.
-54. [ ] Più pixel, scala ×2 su tutti i dispositivi (issue #25 punto 6): mondo a metà esatta della risoluzione dello
+54. [x] Più pixel, scala ×2 su tutti i dispositivi (issue #25 punto 6): mondo a metà esatta della risoluzione dello
     schermo (Pixel 1496×672, Odin 960×540, altri il ×2 intero più vicino); fogli rifotografati a `px_per_unita` 48;
     scritte, HUD e menu a risoluzione piena; memoria e APK misurati; proporzioni, telecamera, distanze e prove ricontrollate.
+    Fatta nella 0.1.114: `Dispositivo.scala_consigliata` = 4 sugli schermi con almeno 1000 righe (densità 2: mondo a metà
+    schermo, Pixel 1496×672, Odin 960×540), 2 sui 720p (densità 1, 640×360); profilo "figure" acceso in tutte le qualità.
+    I fogli a 48 px per unità c'erano già (`_x2` dalla 0.1.46): APK uguale; la memoria in più è quella del mondo al doppio
+    in bassa e media (nel rapporto: `densita_figure`). Scritte e HUD erano già a risoluzione piena.
 55. [ ] Profondità del mondo (issue #25 punto 7): da 5 a 7 strati di sfondo con velocità proprie, prospettiva atmosferica
     (lontano = sbiadito, nebbioso, verso il blu), sfondo lontano sfocato, sagome in primo piano, nebbia e raggi fra gli
     strati, sfondi da modelli 3D veri; nessun elemento "incollato" sopra un altro.
