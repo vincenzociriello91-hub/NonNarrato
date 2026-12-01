@@ -5709,6 +5709,20 @@ func _prova_profondita(_g_: Giocatore) -> void:
 		if n is SpriteAnimato and str(n.get("_nome")).begins_with("muro_varco"):
 			brecce += 1
 	_verifica("profondità: nel muro di fondo ci sono brecce verso gli strati lontani", brecce >= 3, str(brecce))
+	# Nessuna breccia coperta in parte da pietra disegnata davanti (pilastri, blocchi): sembrerebbe un adesivo tagliato.
+	var coperte: Array = []
+	for n: Node in st.get_children():
+		if not (n is SpriteAnimato and str(n.get("_nome")).begins_with("muro_varco")):
+			continue
+		var buco := _apertura(n as Sprite2D)
+		for tela: Node in get_tree().get_nodes_in_group(SpriteAnimato.GRUPPO_TELE):
+			if not st.is_ancestor_of(tela) or not (tela as CanvasItem).is_visible_in_tree():
+				continue
+			var x := buco.intersection(_rett_globale(tela as Sprite2D))
+			if x.size.x > 3.0 and x.size.y > 3.0:
+				coperte.append("%s@%d,%d" % [n.get("_nome"), (n as Node2D).position.x, (n as Node2D).position.y])
+				break
+	_verifica("profondità: nessuna breccia è coperta in parte da pietra davanti (pilastri, blocchi)", coperte.is_empty(), str(coperte))
 
 
 func _prova_luce_acqua(g: Giocatore) -> void:

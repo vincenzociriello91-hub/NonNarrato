@@ -34,9 +34,11 @@ void fragment() {
 	float muro = max(1.0 - smoothstep(0.0, 7.0, p.x), 1.0 - smoothstep(0.0, 7.0, misura.x - p.x));
 	float schiuma = muro * (1.0 - smoothstep(0.0, 9.0, sotto)) * (0.6 + 0.4 * sin(TIME * 2.3 + p.y * 0.7));
 	// Riga 56: luce che danza sul fondo e sui muri sommersi (caustiche), più forte a mezz'acqua, nulla vicino al pelo.
-	float ca = sin(p.x * 0.11 + TIME * 0.8 + sin(p.y * 0.07 + TIME * 0.9) * 2.0) * sin(p.y * 0.13 - TIME * 0.6 + sin(p.x * 0.05 - TIME * 0.4) * 2.0);
-	float caustiche = pow(abs(ca), 6.0) * smoothstep(12.0, 50.0, sotto) * (1.0 - smoothstep(120.0, 260.0, sotto));
-	c.rgb += vec3(0.07, 0.12, 0.13) * caustiche;
+	// Reticolo di linee curve che si muovono (dove una delle due onde incrociate passa per lo zero): non strisce parallele.
+	float w1 = sin(p.x * 0.09 + sin(p.y * 0.11 + TIME * 0.9) * 1.6 + TIME * 0.7);
+	float w2 = sin(p.y * 0.10 + sin(p.x * 0.08 - TIME * 0.8) * 1.6 - TIME * 0.5);
+	float caustiche = pow(1.0 - abs(w1 * w2), 10.0) * smoothstep(8.0, 40.0, sotto) * (1.0 - smoothstep(110.0, 240.0, sotto));
+	c.rgb += vec3(0.05, 0.09, 0.1) * caustiche;
 	// Creste: un filo chiaro che corre sulle onde (dove l'increspatura sale), non una riga fissa.
 	float cresta = (1.0 - smoothstep(0.0, 1.6, p.y - onda)) * smoothstep(0.2, 0.9, 0.5 + 0.5 * sin(p.x * 0.61 + TIME * 3.7 + 1.2));
 	c.rgb += vec3(0.25, 0.32, 0.36) * cresta;
@@ -53,9 +55,10 @@ void fragment() {
 		// Il riflesso: lo schermo specchiato attorno al pelo dell'acqua, mosso dalle onde, forte sotto il pelo e poi
 		// sempre più tenue fino a sparire senza gradini (entro 90 px).
 		vec2 uv = SCREEN_UV - vec2(sin(p.y * 0.35 + TIME * 2.4) * 0.0015, 2.0 * sotto * k);
-		float forza = (1.0 - smoothstep(0.0, 90.0, sotto));
-		forza = forza * forza * 0.4 * smoothstep(0.0, 0.03, uv.y);   // niente taglio dove il riflesso uscirebbe dallo schermo
-		vec3 riflesso = texture(schermo, clamp(uv, vec2(0.0), vec2(1.0))).rgb * vec3(0.75, 0.88, 0.95);
+		float forza = (1.0 - smoothstep(0.0, 110.0, sotto));
+		forza = forza * forza * 0.26 * smoothstep(0.0, 0.05, uv.y);   // niente taglio dove il riflesso uscirebbe dallo schermo
+		// Più scuro del vero e sempre più scuro scendendo: il riflesso non deve schiarire la fascia sotto il pelo.
+		vec3 riflesso = texture(schermo, clamp(uv, vec2(0.0), vec2(1.0))).rgb * vec3(0.62, 0.74, 0.8) * (1.0 - 0.4 * smoothstep(0.0, 110.0, sotto));
 		c.rgb = mix(c.rgb, riflesso, forza);
 	}
 	c.rgb = mix(c.rgb, vec3(0.72, 0.8, 0.84), schiuma * 0.6);
