@@ -513,18 +513,66 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     lunga, corvi pallidi, stemma dello stendardo, scala senza pioli, coppe dei bracieri lilla e bianche, corpi stesi
     col contorno chiaro, NPC inginocchiata troppo scura, vuoto nell'HUD fra la vita e le risorse, voci del bot nel
     titolo, il pesce abissale resta uno squalo con un grappolo d'occhi (scelta di Claude, che Vincenzo può cambiare).
-49. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
+49. [ ] Armi impugnate al contrario o a rovescio (issue #25 punto 1), del personaggio e dei nemici: trovare la causa vera
+    (probabile: clip Mesh2Motion con l'osso della mano orientato diversamente, o pose nuove a mano), correggerla una volta
+    sola; controllo di ogni arma (anche trovate, migliorate, ascia da lancio) in tutte le animazioni con `foglio_armi.gd`;
+    prova automatica del verso della lama rispetto al braccio (punta lontana dal polso, filo verso il bersaglio).
+50. [ ] Dardi e frecce a misura vera (issue #25 punto 2: "sembrano missili lanciati da un carro armato"): dardo 35-40 cm,
+    freccia 70-80 cm, sottili; stesso controllo per sfere magiche, ascia da lancio, colpi dei nemici e scie; prova delle
+    misure dei proiettili rispetto all'altezza del personaggio.
+51. [ ] Tiri solo con l'arma giusta in mano (issue #25 punto 3): bastone e bacchetta = magie, balestra = dardi, arco =
+    frecce, ascia da lancio solo impugnando un'ascia; arco e balestra diventano armi da impugnare con le loro animazioni
+    (e colpi da vicino se servono); "Tira" e "Arma" seguono l'arma in mano; HUD con le sole munizioni dell'arma impugnata;
+    cambio d'arma dal menu e dal tasto; bottino delle munizioni secondo l'arma; bot e prove aggiornati.
+52. [ ] Scritte dei nemici corte (issue #25 punto 4): una riga breve (nome della nemesi, frase corta, cosa ha imparato in
+    poche parole) quando vinci o perdi; i dettagli nel diario, nel bestiario e nel riepilogo del sogno; niente si toglie
+    ai nemici; più testo per storia e narrativa (dialoghi, incisioni, introduzione, diario).
+53. [ ] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
+    materiale, effetto, shader, sfondo, menu e HUD ricontrollato e, se serve, rifatto per Forward+; foto di tutte le zone
+    e partita completa del bot dopo il passaggio. I numeri del Pixel restano nei rapporti ma non frenano niente.
+54. [ ] Più pixel, scala ×2 su tutti i dispositivi (issue #25 punto 6): mondo a metà esatta della risoluzione dello
+    schermo (Pixel 1496×672, Odin 960×540, altri il ×2 intero più vicino); fogli rifotografati a `px_per_unita` 48;
+    scritte, HUD e menu a risoluzione piena; memoria e APK misurati; proporzioni, telecamera, distanze e prove ricontrollate.
+55. [ ] Profondità del mondo (issue #25 punto 7): da 5 a 7 strati di sfondo con velocità proprie, prospettiva atmosferica
+    (lontano = sbiadito, nebbioso, verso il blu), sfondo lontano sfocato, sagome in primo piano, nebbia e raggi fra gli
+    strati, sfondi da modelli 3D veri; nessun elemento "incollato" sopra un altro.
+56. [ ] Luce, acqua e riflessi (issue #25 punto 8): ombre morbide, luce di taglio sui bordi di armature, armi e corpi,
+    raggi e nebbia volumetrica, bagliore sulle fonti, colori calibrati per mondo; acqua vera con riflessi, rifrazione,
+    onde e schiuma. Se Godot 4.8 stabile esce prima, il passaggio alla 4.8 si fa prima di questa riga.
+57. [ ] Animazioni più fluide (issue #25 punto 9): mosse principali di personaggio, nemici e boss a 30 o 60 fotogrammi al
+    secondo, tempi di gioco invariati (`SpriteAnimato.densita`); memoria e peso dei fogli misurati (anche ×2).
+58. [ ] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10): niente di fermo (torce, stendardi al vento, gocce,
+    polvere, catene, corvi e topi), vita negli strati lontani, routine dei nemici prima di vedere chi gioca (dormono,
+    ronda, parlano, mangiano), menu e avvio vivi (vento, braci, nebbia, il Non Narrato che respira, l'occhio che si
+    muove), HUD che respira (fiamme e luci sulle icone, barre che pulsano nel pericolo).
+59. [ ] NPC vivi (issue #25 punto 11): animazioni d'attesa proprie, si girano e reagiscono a chi arriva (saluto, sguardo,
+    passo indietro se armato o ferito), routine (si spostano, lavorano, siedono, dormono), frasi d'ambiente brevi secondo
+    umore e memoria, atteggiamento secondo umore e scelte morali; animazioni pronte migliorate o fatte a mano.
+60. [ ] L'occhio (issue #25 punto 12) in avvio e menu: ambiguo (simmetrico, né destro né sinistro, né maschile né
+    femminile), quasi umano (pupilla che si restringe male o diventa a fessura, iride che si muove come acqua o fumo,
+    palpebre a ritmo strano e seconda palpebra trasparente, segue il dito, riflessi di cose che non ci sono); cambia con
+    chi gioca: morti (arrossato, stanco, crepato), scelte morali (bianco e oro verso il sigillo, buio e verde malato verso
+    il Dormiente), nemesi riflesse nella pupilla, più aperto se torni dopo tanto.
+61. [ ] Schermo veloce, upscaling e livello Ultra (issue #25 punto 13), per ultimi: opzione 90/120 Hz dove lo schermo li
+    supporta, upscaling tipo FSR vero (dal filtro SGSR di oggi, compatibile col ×2), livello Ultra con tutto al massimo.
+62. [ ] Revisione Fable (issue #25): tutto il progetto col modello Fable 5.2, impegno Alto (più alto solo su salvataggi,
+    memoria e nemesi, crescita), con gli aiutanti; risultato = elenco di cosa correggere e cosa pulire.
+63. [ ] Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
+    dall'APK, file troppo lunghi divisi, calcoli inutili a ogni fotogramma, messaggi di prova spenti, `CLAUDE.md`
+    riordinato; dopo ogni passo prove e partita del bot (se qualcosa cambia, il passo si annulla); alla fine verifica leggera.
+    In mezzo, appena esce stabile: Godot 4.8 (issue #25), con prove complete del bot e foto di tutte le zone.
+64. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
-50. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
-51. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
-52. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
-53. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
-54. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
-55. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
+65. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
+66. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
+67. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
+68. [ ] 12.5 Livello del boss "Sotto Capo Peloro" e Colapesce.
+69. [ ] 12.6 Area segreta "Il gorgo di Cariddi" e L'Olandese Volante.
+70. [ ] 9 Dopo il Mondo 1, un mondo alla volta e solo col sì di Vincenzo: i contenuti dei mondi 2-6 (livelli, nemici,
     mid boss, boss e boss segreti), i combattimenti veri di Il Sogno e Il Dormiente, gli NPC dei mondi, sulle basi già
     pronte.
-56. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
+71. [ ] Solo quando Vincenzo lo decide: nome definitivo, pubblicazione vera sul Play Store e i suoi requisiti (fase 16).
 
 ---
 

@@ -119,12 +119,12 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   bloccato, fonti non sicure, correzione che toglierebbe qualcosa che funziona, scelta di Vincenzo non scritta).
   Con l'issue #13 (Vincenzo: "prossimo punto") inserita come riga 7, le righe dopo sono scese di uno: la coda va fino
   alla riga 45 e il Mondo 1 è la riga 46. Con gli spunti da This War of Mine (Vincenzo, 01/12/2026) inseriti come riga 46,
-  il Mondo 1 è la riga 47. Col viaggio fra i mondi alla This War of Mine (Vincenzo, 01/12/2026) come riga 47, il Mondo 1 è la riga 48. Col restyling e l'atmosfera (Vincenzo, 01/12/2026) come riga 48, il Mondo 1 è la riga 49.
+  il Mondo 1 è la riga 47. Col viaggio fra i mondi alla This War of Mine (Vincenzo, 01/12/2026) come riga 47, il Mondo 1 è la riga 48. Col restyling e l'atmosfera (Vincenzo, 01/12/2026) come riga 48, il Mondo 1 è la riga 49. Con l'issue #25 (Vincenzo, 01/12/2026: righe 49-61, poi Revisione Fable 62 e Grande Pulizia 63) il Mondo 1 è la riga 64.
 - Regola di Vincenzo (29/11/2026): ogni volta che una riga della roadmap è finita, nel messaggio a Vincenzo si mette
   l'elenco delle righe che restano da fare (numero e titolo breve, in ordine), per rinfrescare la memoria.
   Precisazione (Vincenzo, 29/11/2026): dopo ogni versione pubblicata l'elenco è sempre completo, riga per riga, fino al
   Mondo 1 compreso; mai riassunto con "il resto della coda".
-- Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 49 della roadmap dal 01/12/2026, prima 48, 47, 46 e 45) Claude si
+- Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 64 della roadmap dal 01/12/2026 sera, prima 49, 48, 47, 46 e 45) Claude si
   ferma, lo avvisa e aspetta il suo ok. Il "via per tutta la coda" non vale per quella riga.
 
 ## Procedura
