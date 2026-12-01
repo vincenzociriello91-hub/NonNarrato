@@ -108,7 +108,7 @@ const MURO_SOTTO: Array[String] = [
 	"mmmmomammomkmc",
 	"mgmmomcmmommmm",
 	"mmcmomgmcommmm",
-	"cmmmommwmomgmm",
+	"cmmmommmmomgmm",
 	"mmgmomcmmommcm",
 	"mmmcommmmommmm",
 ]
@@ -1323,7 +1323,26 @@ func _fiamma(dove: Vector2, grandezza: float) -> Array:
 	f.light_mask = 0
 	f.z_index = -29
 	add_child(f)
-	return [alone, f]
+	var pezzi: Array = [alone, f]
+	if int(Dispositivo.profilo.get("bagliore", 1)) > 0:
+		# Riga 56: la fiamma accende la foschia attorno (nebbia illuminata); spenta col bagliore (qualità bassa, caldo).
+		var foschia := ColorRect.new()
+		var lato := 190.0 * maxf(grandezza, 0.45)
+		foschia.size = Vector2(lato, lato)
+		foschia.position = dove - foschia.size * 0.5
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shader/foschia.gdshader")
+		m.set_shader_parameter("rumore", load("res://arte/ambiente/rumore.png"))
+		m.set_shader_parameter("fase", fmod(dove.x * 0.013 + dove.y * 0.007, 1.0))
+		m.set_shader_parameter("forza", 0.16 * minf(grandezza, 1.0) + 0.04)
+		foschia.material = m
+		foschia.light_mask = 0
+		foschia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		foschia.z_index = -29
+		foschia.add_to_group("foschie")
+		add_child(foschia)
+		pezzi.append(foschia)
+	return pezzi
 
 
 func _oggetti() -> void:

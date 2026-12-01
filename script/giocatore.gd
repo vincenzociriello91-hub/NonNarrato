@@ -258,6 +258,9 @@ var _forma_colpo: CollisionShape2D
 var _bersaglio: Area2D
 
 
+const LUCE_DI_TAGLIO := 0.7
+
+
 func _ready() -> void:
 	collision_layer = Effetti.S_GIOCATORE
 	collision_mask = Effetti.S_MONDO | Effetti.S_PIATTAFORME | Effetti.S_OGGETTI
@@ -276,6 +279,7 @@ func _ready() -> void:
 	sprite.light_mask = Effetti.L_DAVANTI
 	add_child(sprite)
 	sprite.riproduci("fermo")
+	sprite.luce_di_taglio(LUCE_DI_TAGLIO)   # riga 56: filo freddo sui bordi di corpo, armatura e armi, come i nemici (riga 12a)
 
 	# Zona colpita dalla spada.
 	_colpo = Area2D.new()
@@ -335,6 +339,7 @@ func limiti(riquadro: Rect2i, di_colpo: bool = true) -> void:
 
 
 func _process(delta: float) -> void:
+	sprite._sincronizza_taglio()   # la figura si gira e cambia texture col manichino: il filo di luce la segue
 	# Scossa alla Eiserloh (GDC 2016): spostamento = trauma² × rumore morbido. Più colpi vicini si sommano,
 	# un colpo solo resta leggero; il rumore continuo evita il tremolio a scatti del caso puro.
 	if _scossa > 0.0:

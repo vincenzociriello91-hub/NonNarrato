@@ -14,7 +14,8 @@ uniform sampler2D schermo : hint_screen_texture, filter_nearest;
 uniform float riflessi = 1.0;   // riga 21: ciò che sta sopra il pelo si specchia (i miraggi stanno sopra l'acqua: no)
 void fragment() {
 	vec2 p = UV * misura;
-	float onda = 3.0 + sin(p.x * 0.09 + TIME * 2.0) * 1.2 + sin(p.x * 0.23 - TIME * 1.3) * 0.6;
+	// Riga 56: onde su tre scale (lunga, media e increspature veloci), più vive di prima.
+	float onda = 3.0 + sin(p.x * 0.09 + TIME * 2.0) * 1.2 + sin(p.x * 0.23 - TIME * 1.3) * 0.6 + sin(p.x * 0.61 + TIME * 3.7) * 0.35;
 	if (p.y < onda) {
 		discard;
 	}
@@ -32,17 +33,30 @@ void fragment() {
 	// Schiuma dove l'acqua tocca i muri: pochi pixel chiari che respirano sul pelo.
 	float muro = max(1.0 - smoothstep(0.0, 7.0, p.x), 1.0 - smoothstep(0.0, 7.0, misura.x - p.x));
 	float schiuma = muro * (1.0 - smoothstep(0.0, 9.0, sotto)) * (0.6 + 0.4 * sin(TIME * 2.3 + p.y * 0.7));
+	// Riga 56: luce che danza sul fondo e sui muri sommersi (caustiche), più forte a mezz'acqua, nulla vicino al pelo.
+	float ca = sin(p.x * 0.11 + TIME * 0.8 + sin(p.y * 0.07 + TIME * 0.9) * 2.0) * sin(p.y * 0.13 - TIME * 0.6 + sin(p.x * 0.05 - TIME * 0.4) * 2.0);
+	float caustiche = pow(abs(ca), 6.0) * smoothstep(12.0, 50.0, sotto) * (1.0 - smoothstep(120.0, 260.0, sotto));
+	c.rgb += vec3(0.07, 0.12, 0.13) * caustiche;
+	// Creste: un filo chiaro che corre sulle onde (dove l'increspatura sale), non una riga fissa.
+	float cresta = (1.0 - smoothstep(0.0, 1.6, p.y - onda)) * smoothstep(0.2, 0.9, 0.5 + 0.5 * sin(p.x * 0.61 + TIME * 3.7 + 1.2));
+	c.rgb += vec3(0.25, 0.32, 0.36) * cresta;
 	if (riflessi > 0.5) {
-		// Il riflesso: lo schermo specchiato attorno al pelo dell'acqua, mosso dalle onde, forte sotto il pelo e poi
-		// sempre più tenue (entro 70 px). k = quanto vale un pixel della stanza nelle coordinate dello schermo.
+		// k = quanto vale un pixel della stanza nelle coordinate dello schermo (in verticale e in orizzontale).
 		float k = dFdy(SCREEN_UV.y) / max(dFdy(p.y), 0.0001);
+		float kx = dFdx(SCREEN_UV.x) / max(dFdx(p.x), 0.0001);
+		// Rifrazione (riga 56): quel che sta dietro e sotto l'acqua si vede mosso dalle onde, tinto e scurito con la
+		// profondità (prima era solo trasparenza, senza movimento).
+		vec2 piega = vec2(sin(p.y * 0.12 + TIME * 1.6) * 1.4 + sin(p.x * 0.05 + TIME * 0.9) * 0.8, sin(p.x * 0.08 - TIME * 1.2) * 0.8);
+		vec3 dietro = texture(schermo, SCREEN_UV + vec2(piega.x * kx, piega.y * k)).rgb * vec3(0.55, 0.78, 0.86);
+		c.rgb = mix(dietro, c.rgb, clamp(c.a, 0.0, 1.0));
+		c.a = 1.0;
+		// Il riflesso: lo schermo specchiato attorno al pelo dell'acqua, mosso dalle onde, forte sotto il pelo e poi
+		// sempre più tenue fino a sparire senza gradini (entro 90 px).
 		vec2 uv = SCREEN_UV - vec2(sin(p.y * 0.35 + TIME * 2.4) * 0.0015, 2.0 * sotto * k);
-		if (uv.y > 0.0) {
-			vec3 riflesso = texture(schermo, uv).rgb * vec3(0.75, 0.88, 0.95);
-			float forza = (1.0 - smoothstep(0.0, 70.0, sotto)) * 0.42;
-			c.rgb = mix(c.rgb, riflesso, forza);
-			c.a = max(c.a, forza);
-		}
+		float forza = (1.0 - smoothstep(0.0, 90.0, sotto));
+		forza = forza * forza * 0.4 * smoothstep(0.0, 0.03, uv.y);   // niente taglio dove il riflesso uscirebbe dallo schermo
+		vec3 riflesso = texture(schermo, clamp(uv, vec2(0.0), vec2(1.0))).rgb * vec3(0.75, 0.88, 0.95);
+		c.rgb = mix(c.rgb, riflesso, forza);
 	}
 	c.rgb = mix(c.rgb, vec3(0.72, 0.8, 0.84), schiuma * 0.6);
 	c.a = max(c.a, schiuma * 0.8);
