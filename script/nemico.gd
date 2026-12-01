@@ -1791,7 +1791,9 @@ func _controlla_incastro(delta: float) -> void:
 	# Ultima difesa per ogni stato (prove complete 0.1.58 e 0.1.60: saltatore in ronda spinto dal mago, scheletro in
 	# "attesa" che arretrava contro chi gioca): cammina ma in 0,9 s (54 fotogrammi) non si è spostato di 6 px, anche
 	# girandosi avanti e indietro. Le regole sotto guardano finestre più corte e si azzerano quando cambia verso.
-	var in_marcia := absf(velocity.x) > 5.0 and sprite.animazione == "cammina"
+	# Anche con la velocità quasi a zero (frenata dolce, attesa sotto chi gioca): se l'animazione è la camminata conta
+	# (compilazione 110: scheletro che inseguiva fermo con le gambe in movimento per 1,75 s).
+	var in_marcia := sprite.animazione == "cammina" and (absf(velocity.x) > 5.0 or is_on_floor())
 	if not in_marcia or absf(global_position.x - _x_lungo) >= 6.0:
 		_x_lungo = global_position.x
 		_f_lungo = 0
