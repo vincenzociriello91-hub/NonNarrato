@@ -5842,16 +5842,19 @@ func _prova_ui_viva(g: Giocatore) -> void:
 		var radice: Node = _principale.titolo if nome == "titolo" else _principale.menu
 		var particelle := radice.find_children("*", "GPUParticles2D", true, false)
 		var acceso := not particelle.is_empty()
-		var vento_a := 0.0
 		for pt: GPUParticles2D in particelle:
 			acceso = acceso and pt.emitting and pt.amount > 0 and pt.process_material != null
-			vento_a = (pt.process_material as ParticleProcessMaterial).gravity.x
-		await _fotogrammi(150)
-		var vento_b := 0.0
-		for pt: GPUParticles2D in particelle:
-			vento_b = (pt.process_material as ParticleProcessMaterial).gravity.x
+		# Il vento va e viene in 8 s: due soli campioni possono cadere vicini. Si guarda il campo in 5 s.
+		var vento_a := INF
+		var vento_b := -INF
+		for i in 11:
+			for pt: GPUParticles2D in particelle:
+				var gx := (pt.process_material as ParticleProcessMaterial).gravity.x
+				vento_a = minf(vento_a, gx)
+				vento_b = maxf(vento_b, gx)
+			await _fotogrammi(30)
 		_verifica("%s: braci (particelle su scheda video) accese e vento che cambia nel tempo" % nome,
-				acceso and absf(vento_b - vento_a) > 5.0, "%d gruppi, vento %.1f poi %.1f" % [particelle.size(), vento_a, vento_b])
+				acceso and vento_b - vento_a > 5.0, "%d gruppi, vento fra %.1f e %.1f" % [particelle.size(), vento_a, vento_b])
 	# Avvio: la pupilla cambia posto e l'occhio sbatte (la palpebra scende a metà almeno una volta in dieci secondi).
 	var a := Avvio.new()
 	_principale.add_child(a)
