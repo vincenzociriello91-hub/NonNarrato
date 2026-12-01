@@ -129,7 +129,7 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 
 ## Procedura
 
-1. Godot 4.7.2 stable per Linux, in una cartella fuori dal repository. Schermo virtuale: `Xvfb :77 -screen 0 1920x1080x24 &`.
+1. Godot 4.7.2 stable per Linux, in una cartella fuori dal repository. Schermo virtuale: `Xvfb :77 -screen 0 3008x1440x24 &` (dalla riga 54 le foto del Pixel sono a 2992×1344).
 2. Dopo aver cambiato file grafici: `godot --headless --path . --import`.
 3. Prova di logica (veloce): `godot --headless --fixed-fps 60 --path . -- --prova` → deve finire con `PROVA FINE falliti: 0`.
 4. Prova con immagini: `DISPLAY=:77 godot --rendering-driver opengl3 --fixed-fps 60 --resolution 1280x720 --path . -- --prova --schermate=/cartella`.
@@ -1850,3 +1850,6 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   4 (`risoluzione_interna`): il mondo si disegna sempre a metà dello schermo e si ingrandisce ×2. Pixel 748×336 di gioco
   (mondo 1496×672), Odin 480×270 (mondo 960×540), 720p 640×360 a densità 1. Profilo "figure" vero in tutti i livelli
   (il caldo e la scelta a mano lo spengono). Prova in `_prova_figure` ("scala ×2"), fase `qualita` del bot.
+- Foto nel formato del Pixel: dalla riga 54 a 1496×672 la finestra ha 672 righe e il gioco sceglie densità 1 (come un
+  720p). Per vedere il gioco come sul Pixel: schermo virtuale `Xvfb :77 -screen 0 3008x1440x24` e `--resolution 2992x1344`
+  (Odin: `--resolution 1920x1080`).
