@@ -17,7 +17,6 @@ const FREGIO_IN_PIU := 30.0    # menu e titolo: quanto si alza il fregio per far
 const RIGHE_PIXEL := 672.0     # un pixel dell'occhio = 1/672 dell'altezza: come le figure (densità 2 su 336 righe)
 const SPESSORE_SOPRA := 12.0   # carne delle palpebre (pixel a grandezza 1)
 const SPESSORE_SOTTO := 9.0
-const VELO_STRATI := 4         # la seconda palpebra: strati sempre più tenui verso il bordo (bordo sfumato)
 const VELO_ARRIVA := 0.42      # quanto entra dall'angolo (frazione della larghezza); le due non si toccano
 const ALONE := Color(0.3, 0.045, 0.06)   # sempre cremisi scuro: il colore dello stato sta solo nell'iride
 const ALONE_SHADER := """
@@ -35,6 +34,66 @@ void fragment() {
 	float a = forza * exp(-2.6 * r2) * (1.0 - smoothstep(0.55, 1.0, r2));
 	a += (caso(FRAGCOORD.xy) - 0.5) * (1.5 / 255.0);
 	COLOR = vec4(colore.rgb, clamp(a, 0.0, 1.0));
+}
+"""
+const BAYER := """
+float bayer(vec2 p) {
+	ivec2 i = ivec2(mod(floor(p), 4.0));
+	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return float(m[i.y * 4 + i.x]) / 16.0 - 0.5;
+}
+"""
+const SCLERA_SHADER := """
+shader_type canvas_item;
+// Bianco dell'occhio: un gradiente continuo (più scuro verso il bordo e sotto la palpebra di sopra), dithering a pixel.
+uniform vec2 centro;
+uniform vec3 semi;
+uniform vec4 colore : source_color;
+uniform float ombra;
+%s
+void fragment() {
+	vec2 d = FRAGCOORD.xy - centro;
+	float yn = d.y / (d.y < 0.0 ? semi.y : semi.z);
+	float e = length(vec2(d.x / semi.x, yn));
+	float luce = 1.0 - 0.42 * smoothstep(0.3, 1.05, e);
+	luce *= 1.0 - ombra * smoothstep(0.15, 1.0, -yn);
+	luce *= 1.0 - 0.12 * smoothstep(0.5, 1.0, yn);
+	COLOR = vec4(colore.rgb * luce + bayer(FRAGCOORD.xy) * (1.5 / 255.0), 1.0);
+}
+"""
+const VELO_SHADER := """
+shader_type canvas_item;
+// Seconda palpebra: alfa continua che cresce verso l'angolo; il bordo interno è una curva (lente), mai dritto.
+uniform vec2 centro;
+uniform vec3 semi;
+uniform float x0;
+uniform float gobba;
+uniform float sfuma;
+uniform float forza;
+%s
+void fragment() {
+	vec2 d = FRAGCOORD.xy - centro;
+	float v = clamp(d.y / (d.y < 0.0 ? semi.y : semi.z), -1.0, 1.0);
+	float bordo = x0 - gobba * (1.0 - v * v);
+	float a = forza * smoothstep(0.0, sfuma, abs(d.x) - bordo) + bayer(FRAGCOORD.xy) * (2.0 / 255.0);
+	COLOR = vec4(0.8, 0.84, 0.88, clamp(a, 0.0, 1.0));
+}
+"""
+const CARNE_SHADER := """
+shader_type canvas_item;
+// Carne delle palpebre: chiara sul bordo dell'apertura, più scura verso fuori, senza gradini.
+uniform vec2 centro;
+uniform vec3 semi;
+uniform vec2 spessore;
+uniform vec4 chiaro : source_color;
+uniform vec4 scuro : source_color;
+%s
+void fragment() {
+	vec2 d = FRAGCOORD.xy - centro;
+	float xn = clamp(d.x / semi.x, -1.0, 1.0);
+	float apre = (d.y < 0.0 ? semi.y : semi.z) * sqrt(1.0 - xn * xn);
+	float t = clamp((abs(d.y) - apre) / (d.y < 0.0 ? spessore.x : spessore.y), 0.0, 1.0);
+	COLOR = vec4(mix(chiaro.rgb, scuro.rgb, smoothstep(0.0, 1.0, t)) + bayer(FRAGCOORD.xy) * (1.5 / 255.0), 1.0);
 }
 """
 const IRIDE_SHADER := """
@@ -127,6 +186,10 @@ var _alone_rett: ColorRect
 var _vista: SubViewport        # l'occhio in pixel
 var _sotto: Control            # carne, sclera, vene, crepe
 var _iride: ColorRect          # iride e pupilla (shader)
+var _bianco: Control           # sclera (shader a gradiente)
+var _venature: Control         # vene e crepe
+var _velo_c: Control           # seconda palpebra (shader)
+var _carne: Control            # carne delle palpebre (shader a gradiente)
 var _sopra: Control            # riflesso, seconda palpebra, ombra e carne delle palpebre, ciglia
 var _immagine: TextureRect
 
@@ -154,6 +217,8 @@ func _ready() -> void:
 	_sotto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sotto.draw.connect(_disegna_sotto)
 	_vista.add_child(_sotto)
+	_bianco = _strato(SCLERA_SHADER % BAYER, _disegna_bianco)
+	_venature = _strato("", _disegna_vene)
 	_iride = ColorRect.new()
 	_iride.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mi := ShaderMaterial.new()
@@ -161,6 +226,8 @@ func _ready() -> void:
 	mi.shader.code = IRIDE_SHADER
 	_iride.material = mi
 	_sotto.add_child(_iride)
+	_velo_c = _strato(VELO_SHADER % BAYER, _disegna_velo)
+	_carne = _strato(CARNE_SHADER % BAYER, _disegna_carne)
 	_sopra = Control.new()
 	_sopra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sopra.draw.connect(_disegna_sopra)
@@ -174,6 +241,20 @@ func _ready() -> void:
 	_immagine.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST   # pixel netti, come il gioco
 	add_child(_immagine)
 	leggi_stato()   # menu e titolo lo rileggono quando si aprono
+
+
+func _strato(codice: String, disegna: Callable) -> Control:
+	# Un livello dell'occhio dentro il SubViewport: disegna i suoi poligoni, con uno shader se serve.
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if codice != "":
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = codice
+		c.material = m
+	c.draw.connect(disegna)
+	_sotto.add_child(c)
+	return c
 
 
 static func nel_fregio(fregio: Control) -> Occhio:
@@ -494,8 +575,8 @@ func _prepara_disegno() -> void:
 	var lato := Vector2i(maxi(2, roundi(size.x * RIGHE_PIXEL / vh)), maxi(2, roundi(size.y * RIGHE_PIXEL / vh)))
 	if _vista.size != lato:
 		_vista.size = lato
-	_sotto.size = Vector2(lato)
-	_sopra.size = Vector2(lato)
+	for strato: Control in [_sotto, _sopra, _bianco, _venature, _velo_c, _carne]:
+		strato.size = Vector2(lato)
 	var s := _scala_pixel()
 	var k := _k()
 	var c := _centro_vivo()
@@ -525,8 +606,27 @@ func _prepara_disegno() -> void:
 	var su := _alto() * 1.12 * _calo() * 0.95
 	mi.set_shader_parameter("occhio_c", (c - g) / maxf(ri, 0.001))
 	mi.set_shader_parameter("occhio_semi", Vector3(_largo() * 0.9, su, _alto() * 0.97) / maxf(ri, 0.001))
-	_sotto.queue_redraw()
-	_sopra.queue_redraw()
+	# Gli shader lavorano in pixel dell'occhio (FRAGCOORD del SubViewport).
+	var semi := Vector3(_largo() * 0.94 * s.x, _alto() * 1.12 * _calo() * s.y, _alto() * s.y)
+	var cp := c * s
+	for strato: Control in [_bianco, _velo_c, _carne]:
+		var m := strato.material as ShaderMaterial
+		m.set_shader_parameter("centro", cp)
+		m.set_shader_parameter("semi", semi)
+	var mb := _bianco.material as ShaderMaterial
+	mb.set_shader_parameter("colore", colore_sclera())
+	mb.set_shader_parameter("ombra", 0.32 + 0.15 * _pes())
+	var mv := _velo_c.material as ShaderMaterial
+	mv.set_shader_parameter("x0", _largo() * (1.0 - membrana * VELO_ARRIVA * 2.0) * s.x)
+	mv.set_shader_parameter("gobba", _largo() * 0.16 * membrana * s.x)
+	mv.set_shader_parameter("sfuma", _largo() * 0.35 * s.x)
+	mv.set_shader_parameter("forza", 0.36 * minf(1.0, membrana / 0.9))
+	var mc := _carne.material as ShaderMaterial
+	mc.set_shader_parameter("spessore", Vector2(SPESSORE_SOPRA * k * (1.0 + 0.5 * _pes()), SPESSORE_SOTTO * k * (1.0 + _pes())) * s.y)
+	mc.set_shader_parameter("chiaro", Color(0.25, 0.155, 0.14))
+	mc.set_shader_parameter("scuro", Color(0.1, 0.065, 0.065))
+	for strato: Control in [_sotto, _sopra, _bianco, _venature, _velo_c, _carne]:
+		strato.queue_redraw()
 
 
 func _scala_pixel() -> Vector2:
@@ -538,7 +638,7 @@ func _centro_vivo() -> Vector2:
 
 
 func _disegna_sotto() -> void:
-	# Carne, occhiaia, sclera, vene e crepe, in pixel dell'occhio.
+	# Carne di base e occhiaia (sclera, vene, velo e fasce di carne sono livelli a parte), in pixel dell'occhio.
 	var s := _scala_pixel()
 	_sotto.draw_set_transform(Vector2.ZERO, 0.0, s)
 	var px := 1.0 / s.y   # un pixel dell'occhio, nelle coordinate del rettangolo
@@ -554,34 +654,71 @@ func _disegna_sotto() -> void:
 	if alto < 2.0 * k:   # chiuso: resta la fessura fra le palpebre
 		_sotto.draw_line(c - Vector2(largo * 0.94, 0), c + Vector2(largo * 0.94, 0), Color(0.04, 0.02, 0.02), maxf(px, 1.5 * k))
 		return
-	# Sclera: mandorle sempre più piccole e simili al bordo (anelli paralleli, più scuri verso il bordo), passi piccoli.
-	var bordo_aperto := PackedVector2Array()
-	for i in 48:
-		bordo_aperto.append(_punto_bordo(float(i) / 48.0 * TAU, alto, largo, 1.0, 0.0, c))
-	var sclera := colore_sclera()
-	for j in 8:
-		var f := 1.0 - 0.085 * j
-		var scala_f := Vector2(0.62 + 0.38 * f, f)
-		var anello := PackedVector2Array()
-		for q: Vector2 in bordo_aperto:
-			anello.append(c + (q - c) * scala_f)
-		var tono := sclera * (0.6 + 0.4 * sqrt(float(j) / 7.0))
-		tono.a = 1.0
-		_sotto.draw_colored_polygon(anello, tono)
+
+
+func _bordo_aperto(c: Vector2) -> PackedVector2Array:
+	var punti := PackedVector2Array()
+	for i in 64:
+		punti.append(_punto_bordo(float(i) / 64.0 * TAU, _alto(), _largo(), 1.0, 0.0, c))
+	return punti
+
+
+func _disegna_bianco() -> void:
+	if _alto() < 2.0 * _k():
+		return
+	_bianco.draw_set_transform(Vector2.ZERO, 0.0, _scala_pixel())
+	_bianco.draw_colored_polygon(_bordo_aperto(_centro_vivo()), Color.WHITE)   # il colore lo fa lo shader
+
+
+func _disegna_vene() -> void:
+	var k := _k()
+	if _alto() < 2.0 * k:
+		return
+	var s := _scala_pixel()
+	_venature.draw_set_transform(Vector2.ZERO, 0.0, s)
+	var px := 1.0 / s.y
+	var c := _centro_vivo()
 	var spostato := Transform2D(0.0, c - _occhio_c)
 	var cv := colore_vene()
 	for linea: PackedVector2Array in vene():
-		_sotto.draw_polyline(spostato * linea, Color(cv, 0.4 + 0.45 * _r() + 0.3 * maxf(0.0, -_p())), maxf(px, (0.9 + 0.5 * _r()) * k))
+		_venature.draw_polyline(spostato * linea, Color(cv, 0.4 + 0.45 * _r() + 0.3 * maxf(0.0, -_p())), maxf(px, (0.9 + 0.5 * _r()) * k))
+	var sclera := colore_sclera()
 	for i in (crepe() if k >= 0.6 else 0):   # fessure nere sottili con un bordo chiaro; nell'occhio piccolo sarebbero scarabocchi
 		var crepa := PackedVector2Array()
 		for p: Vector2 in _crepe[i]:
-			crepa.append(c + Vector2(p.x * largo, p.y * alto))
-		_sotto.draw_polyline(crepa, Color(sclera.lightened(0.35), 0.9), maxf(2.0 * px, 2.2 * k))
-		_sotto.draw_polyline(crepa, Color(0.02, 0.01, 0.01), maxf(px, 1.0 * k))
+			crepa.append(c + Vector2(p.x * _largo(), p.y * _alto()))
+		_venature.draw_polyline(crepa, Color(sclera.lightened(0.35), 0.9), maxf(2.0 * px, 2.2 * k))
+		_venature.draw_polyline(crepa, Color(0.02, 0.01, 0.01), maxf(px, 1.0 * k))
+
+
+func _disegna_velo() -> void:
+	if membrana <= 0.02 or _alto() < 2.0 * _k():
+		return
+	_velo_c.draw_set_transform(Vector2.ZERO, 0.0, _scala_pixel())
+	_velo_c.draw_colored_polygon(_bordo_aperto(_centro_vivo()), Color.WHITE)
+
+
+func _disegna_carne() -> void:
+	# Le due fasce di carne che coprono quello che esce dall'apertura (l'iride resta dentro).
+	_carne.draw_set_transform(Vector2.ZERO, 0.0, _scala_pixel())
+	var k := _k()
+	var c := _centro_vivo()
+	var alto := _alto()
+	var largo := _largo()
+	var sopra := SPESSORE_SOPRA * k * (1.0 + 0.5 * _pes())
+	var sotto := SPESSORE_SOTTO * k * (1.0 + _pes())
+	for meta in 2:
+		var fascia := PackedVector2Array()
+		var da := PI if meta == 0 else 0.0
+		for i in 25:
+			fascia.append(_punto_bordo(da + float(i) / 24.0 * PI, alto, largo, 1.0, 0.0, c))
+		for i in 25:
+			fascia.append(_punto_bordo(da + PI - float(i) / 24.0 * PI, alto, largo, 1.0, sopra if meta == 0 else sotto, c))
+		_carne.draw_colored_polygon(fascia, Color.WHITE)
 
 
 func _disegna_sopra() -> void:
-	# Riflesso, seconda palpebra, ombra della palpebra, carne delle palpebre, ciglia, umido sul bordo basso.
+	# Riflesso, bordo dell'apertura, ciglia, umido sul bordo basso.
 	var s := _scala_pixel()
 	_sopra.draw_set_transform(Vector2.ZERO, 0.0, s)
 	var px := 1.0 / s.y
@@ -590,42 +727,9 @@ func _disegna_sopra() -> void:
 	var largo := _largo()
 	var alto := _alto()
 	var sopra := SPESSORE_SOPRA * k * (1.0 + 0.5 * _pes())
-	var sotto := SPESSORE_SOTTO * k * (1.0 + _pes())
-	if alto >= 2.0 * k:
-		var g := c + sguardo * k
-		var ri := minf(72.0 * k, alto * 1.2)
-		_riflesso(g, ri)
-		if membrana > 0.02:
-			for lato: float in [-1.0, 1.0]:
-				for j in VELO_STRATI:   # strati sempre più piccoli: più denso all'angolo, sfumato verso il centro
-					_sopra.draw_colored_polygon(_velo(lato, membrana * (1.0 - 0.16 * j), c), Color(0.8, 0.84, 0.88, 0.075))
-		# Ombra della palpebra di sopra sulla sclera, in due toni.
-		for j in 2:
-			var ombra := PackedVector2Array()
-			for i in 21:
-				ombra.append(_punto_bordo(PI + float(i) / 20.0 * PI, alto, largo, 1.0, 0.0, c))
-			for i in 21:
-				var t := TAU - float(i) / 20.0 * PI
-				ombra.append(c + Vector2(cos(t) * largo * 0.9, sin(t) * alto * (0.55 - 0.2 * j - 0.25 * _pes()) * (1.0 - 0.22 * absf(cos(t)))))
-			_sopra.draw_colored_polygon(ombra, Color(0.05, 0.02, 0.02, 0.18 + 0.12 * _pes()))
-	# Carne delle palpebre: due fasce che coprono quello che esce dall'apertura (l'iride resta dentro).
-	for meta in 2:
-		var fascia := PackedVector2Array()
-		var da := PI if meta == 0 else 0.0
-		for i in 25:
-			fascia.append(_punto_bordo(da + float(i) / 24.0 * PI, alto, largo, 1.0, 0.0, c))
-		for i in 25:
-			var t := da + PI - float(i) / 24.0 * PI
-			fascia.append(_punto_bordo(t, alto, largo, 1.0, sopra if meta == 0 else sotto, c))
-		_sopra.draw_colored_polygon(fascia, Color(0.2, 0.125, 0.115) if meta == 0 else Color(0.18, 0.11, 0.105))
-		# Piega attaccata al bordo esterno della palpebra (non più archi staccati).
-		var piega := PackedVector2Array()
-		for i in 17:
-			var t := da + PI * (0.12 + 0.76 * float(i) / 16.0)
-			piega.append(_punto_bordo(t, alto, largo, 1.0, (sopra if meta == 0 else sotto) * 0.55, c))
-		_sopra.draw_polyline(piega, Color(0.09, 0.05, 0.05, 0.8), maxf(px, 1.0 * k))
 	if alto < 2.0 * k:
 		return
+	_riflesso(c + sguardo * k, minf(72.0 * k, alto * 1.2))
 	# Bordo dell'apertura: scuro sopra, umido (un filo di luce) sotto.
 	var bordo := PackedVector2Array()
 	for i in 25:
@@ -642,23 +746,6 @@ func _disegna_sopra() -> void:
 			var radice := _punto_bordo(t, alto, largo, 1.0, sopra * 0.85, c)
 			var verso := Vector2(lato * 0.45 * (1.0 - u) + lato * 0.1, -1.0).normalized()
 			_sopra.draw_line(radice, radice + verso * (5.0 + 3.0 * (1.0 - absf(u - 0.5) * 2.0)) * k, Color(0.06, 0.03, 0.03), maxf(px, 1.1 * k))
-
-
-func _velo(lato: float, quanto: float, c: Vector2) -> PackedVector2Array:
-	# Lente della seconda palpebra: bordo curvo verso il centro più il pezzo di contorno dell'angolo.
-	var largo := _largo()
-	var alto := _alto()
-	var punti := PackedVector2Array()
-	for p: Vector2 in velo_bordo(lato, quanto):
-		punti.append(p + (c - _occhio_c))
-	var x0 := largo * (1.0 - quanto * VELO_ARRIVA * 2.0)
-	var th := acos(clampf(x0 / (largo * 0.94), -1.0, 1.0))
-	for i in 13:
-		var t := lerpf(th, -th, float(i) / 12.0)
-		if lato < 0.0:
-			t = PI - t
-		punti.append(_punto_bordo(t, alto, largo, 1.0, 0.0, c))
-	return punti
 
 
 func _riflesso(g: Vector2, ri: float) -> void:

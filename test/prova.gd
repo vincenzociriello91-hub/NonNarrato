@@ -8549,6 +8549,34 @@ func _prova_occhio() -> void:
 				piatti += 1
 		_verifica("occhio: l'alone cala senza bande", medie.size() > 8 and float(medie[0]) > float(medie[medie.size() - 1]) + 2.0
 				and salti == 0 and piatti <= medie.size() / 4, "medie %s" % [medie])
+		# E il bianco dell'occhio: lungo la riga di mezzo, dal bordo dell'iride verso l'angolo, la luminosità cambia a
+		# passi non più grandi del dithering (prima: anelli a gradini). Vene e seconda palpebra spente per la misura.
+		(o.get("_venature") as Control).visible = false
+		o.set("_membrana_da", -1.0)
+		o.set("_t_membrana", o.tempo + 30.0)
+		(o.get("_battiti") as Array).clear()
+		o.set("_t_battito", o.tempo + 30.0)
+		var a_sinistra_dito := InputEventScreenDrag.new()   # l'iride guarda a sinistra: a destra resta tanto bianco
+		a_sinistra_dito.position = o.centro_sullo_schermo() + Vector2(-600.0, 0.0)
+		o._input(a_sinistra_dito)
+		await _fotogrammi(40)
+		await RenderingServer.frame_post_draw
+		var img2 := get_viewport().get_texture().get_image()
+		var kk := float(o.call("_k"))
+		var c0 := o.centro_sullo_schermo()
+		var riga := int(c0.y * fattore)
+		var da_x := int((c0.x + (o.sguardo.x + 72.0 + 6.0) * kk) * fattore)
+		var a_x := int((c0.x + float(o.call("_largo")) * 0.9) * fattore)
+		var salto_max := 0.0
+		var prima := -1.0
+		for x in range(da_x, a_x):
+			var l := img2.get_pixel(x, riga).get_luminance() * 255.0
+			if prima >= 0.0:
+				salto_max = maxf(salto_max, absf(l - prima))
+			prima = l
+		(o.get("_venature") as Control).visible = true
+		_verifica("occhio: il bianco dell'occhio sfuma senza gradini", a_x - da_x > 40 and salto_max <= 3.0,
+				"da %d a %d, salto massimo %.2f" % [da_x, a_x, salto_max])
 	a.queue_free()
 	# Menu e titolo: lo stesso occhio, piccolo, dentro il fregio (anche spalancato e stanco), che segue il dito e prende lo
 	# stato di adesso quando la schermata si apre.
