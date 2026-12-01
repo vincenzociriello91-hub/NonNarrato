@@ -218,7 +218,9 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
 ## Grafica dai modelli 3D
 
 - Modelli in `sorgenti3d/` (CC0: KayKit, Quaternius in `sorgenti3d/quaternius` (protagonista e nemici umani dalla 0.1.39), materiali ambientCG in `sorgenti3d/ambientcg`, ognuno con LICENZA.txt). Mai modelli Mixamo o con licenze che vietano la ridistribuzione (né la QAL di Quaternius): il repository è pubblico.
-- `python3 strumenti/genera_arte.py` poi `DISPLAY=:77 godot --rendering-driver opengl3 --path . -s res://strumenti/render_sprite.gd -- strumenti/render_sprite.json [nome]`.
+- `python3 strumenti/genera_arte.py` poi (dalla issue #27, con l'SSAO di Forward+)
+  `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json DISPLAY=:77 godot --rendering-driver vulkan --rendering-method forward_plus --path . -s res://strumenti/render_sprite.gd -- strumenti/render_sprite.json [nome]`.
+  Con `--rendering-driver opengl3` funziona ancora ma senza occlusione ambientale (fogli più piatti): solo per prove veloci.
 - Ogni voce produce `arte/sprite/<nome>.png`, `<nome>_n.png` (normali) e `<nome>.json`. Il gioco li carica con `SpriteAnimato`.
 - Scala: 24 pixel per unità del modello. Tela del gioco: circa 640x360, ingrandita di un numero intero.
 
