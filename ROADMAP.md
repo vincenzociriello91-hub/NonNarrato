@@ -628,11 +628,17 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     120 px, passo indietro da chi arriva armato e ferito o da una lotta, frasi brevi sopra la testa ogni 12-25 s da
     `dati/testi.json` "frasi_npc"); la Velata saluta con un inchino ed è fredda se tradita o con crudeltà alta; ospiti
     seduti o chini secondo l'umore; il viandante ha paura se sei un ladro. Prova `_prova_npc_vivi`.
-60. [ ] L'occhio (issue #25 punto 12) in avvio e menu: ambiguo (simmetrico, né destro né sinistro, né maschile né
+60. [x] L'occhio (issue #25 punto 12) in avvio e menu: ambiguo (simmetrico, né destro né sinistro, né maschile né
     femminile), quasi umano (pupilla che si restringe male o diventa a fessura, iride che si muove come acqua o fumo,
     palpebre a ritmo strano e seconda palpebra trasparente, segue il dito, riflessi di cose che non ci sono); cambia con
     chi gioca: morti (arrossato, stanco, crepato), scelte morali (bianco e oro verso il sigillo, buio e verde malato verso
     il Dormiente), nemesi riflesse nella pupilla, più aperto se torni dopo tanto.
+    Fatta nella 0.1.122: `Occhio` (`script/occhio.gd`), uno solo disegnato da sé in avvio (grande), menu e titolo
+    (piccolo, al centro del fregio sotto il titolo). Simmetrico allo specchio, pupilla che diventa fessura o si stringe
+    storta, iride che scorre come fumo, battiti a ritmo strano, seconda palpebra trasparente dagli angoli, riflessi di una
+    figura, una porta, una candela o della nemesi viva; segue il dito o il mouse e dopo 2,5 s torna a guardarsi intorno.
+    Cambia con chi gioca (`leggi_stato`): morti (vene, rosso, palpebre pesanti, crepe), scelte (oro e bianco con pietà e
+    sigilli, verde malato con la crudeltà), assenza (più aperto). Prova `_prova_occhio`.
 61. [ ] Schermo veloce, upscaling e livello Ultra (issue #25 punto 13), per ultimi: opzione 90/120 Hz dove lo schermo li
     supporta, upscaling tipo FSR vero (dal filtro SGSR di oggi, compatibile col ×2), livello Ultra con tutto al massimo.
 62. [ ] FERMARSI PRIMA (issue #26, Vincenzo 01/12/2026: "Prima di passare al punto della revisione e poi della grande

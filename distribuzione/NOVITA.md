@@ -1,5 +1,12 @@
 # Novità di NonNarrato
 
+## 0.1 — L'occhio ti guarda
+
+- **Un occhio che non è di nessuno**: all'avvio, nel menu e nella schermata del titolo un occhio né destro né sinistro
+  segue il tuo dito, sbatte a ritmo strano e riflette cose che non ci sono.
+- **Si ricorda di te**: dopo tante morti è rosso e stanco, se sei stato crudele si fa verde e malato, se sei stato
+  pietoso si accende d'oro; se torni dopo tanto tempo si spalanca.
+
 ## 0.1 — Chi incontri è vivo
 
 - **La Velata, gli ospiti e i viandanti non stanno più fermi**: respirano, lavorano, si siedono, dormono quando il sogno

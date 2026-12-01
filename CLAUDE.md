@@ -1937,3 +1937,11 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `_controlla_incastro` e due morti (mago, scheletro di livello 7) senza finire il sogno.
 - Prova `_prova_npc_vivi`.
 
+## L'occhio (0.1.122, riga 60)
+
+- `Occhio` (`script/occhio.gd`, Control che disegna da sé, `process_mode` ALWAYS, non prende tocchi): `leggi_stato()`
+  (morti da `Memoria.sogni`, pietà e sigilli da `Crescita`, crudeltà da `Scelte.livello()`, assenza da
+  `Partita.dati["quando"]`), segue il dito in `_input`, `ingombro()`. Avvio: `avvio.gd` ne crea uno grande (`sguardo` e
+  `palpebra` restano leggibili). Menu e titolo: `Occhio.nel_fregio(fregio)` (fregio alzato di 30 px); `Menu.apri()` e
+  `Titolo.mostra()` rileggono lo stato. Colori in `Stile` (`ORO_SIGILLO`, `VERDE_DORMIENTE`, sclera). Prova `_prova_occhio`.
+
