@@ -222,7 +222,11 @@ func _esegui() -> void:
 				(n as Nemico).tregua(true)
 			var nome := arg.trim_prefix("--solo-prova=")
 			if get_method_argument_count(nome) > 0:
-				await call(nome, _g())
+				var primo: Variant = _g()
+				for m: Dictionary in get_method_list():
+					if m["name"] == nome and String((m["args"] as Array)[0]["class_name"]) == "Stanza":
+						primo = _principale.stanza   # _prova_sul_posto e simili vogliono la stanza
+				await call(nome, primo)
 			else:
 				await call(nome)
 			Memoria.ripristina_stato(memoria_vera)
@@ -250,8 +254,11 @@ func _esegui() -> void:
 		await _prova_tiri_con_arma(_g())
 		await _prova_scritte_brevi(_g())
 		await _prova_forward_plus(_g())
+		await _prova_ui_viva(_g())
+		await _prova_routine_nemici(_g())
 		await _prova_profondita(_g())
 		await _prova_sfondo_3d(_g())
+		await _prova_mondo_vivo(_g())
 		await _prova_luce_acqua(_g())
 		await _prova_fluidita(_g())
 		await _prova_eventi(_g())
@@ -2249,8 +2256,11 @@ func _prova_mosse_nemici() -> void:
 	await _prova_tiri_con_arma(g)
 	await _prova_scritte_brevi(g)
 	await _prova_forward_plus(g)
+	await _prova_ui_viva(g)
+	await _prova_routine_nemici(g)
 	await _prova_profondita(g)
 	await _prova_sfondo_3d(g)
+	await _prova_mondo_vivo(g)
 	await _prova_luce_acqua(g)
 	await _prova_fluidita(g)
 	await _prova_eventi(g)
@@ -5195,7 +5205,7 @@ func _prova_atmosfera_zone(g: Giocatore) -> void:
 	_verifica("atmosfera: la nebbia prende la tinta della zona (cripta blu, galleria brace)",
 			cripta == "cripta" and galleria == "galleria" and colore.r > colore.b,
 			"%s -> %s, colore %s" % [cripta, galleria, colore])
-	var cenere := st.get_node_or_null("Cenere") as CPUParticles2D
+	var cenere := st.get_node_or_null("Cenere") as GPUParticles2D   # riga 58: sulla scheda video
 	_verifica("atmosfera: cade la cenere", cenere != null and cenere.amount > 0 and cenere.emitting, str(cenere != null))
 	var corvi := get_tree().get_nodes_in_group("corvi")
 	var c := Corvo.new()
@@ -5671,6 +5681,62 @@ func _prova_forward_plus(_g_: Giocatore) -> void:   # issue #27: anche la parte 
 			"")
 
 
+func _prova_ui_viva(g: Giocatore) -> void:
+	# Riga 58 (issue #25, punto 10): menu, titolo, schermata d'avvio e HUD non stanno fermi.
+	# Menu e titolo: braci su scheda video accese e vento che cambia davvero nel tempo (la spinta delle braci varia).
+	for nome: String in ["titolo", "menu"]:
+		var radice: Node = _principale.titolo if nome == "titolo" else _principale.menu
+		var particelle := radice.find_children("*", "GPUParticles2D", true, false)
+		var acceso := not particelle.is_empty()
+		var vento_a := 0.0
+		for pt: GPUParticles2D in particelle:
+			acceso = acceso and pt.emitting and pt.amount > 0 and pt.process_material != null
+			vento_a = (pt.process_material as ParticleProcessMaterial).gravity.x
+		await _fotogrammi(150)
+		var vento_b := 0.0
+		for pt: GPUParticles2D in particelle:
+			vento_b = (pt.process_material as ParticleProcessMaterial).gravity.x
+		_verifica("%s: braci (particelle su scheda video) accese e vento che cambia nel tempo" % nome,
+				acceso and absf(vento_b - vento_a) > 5.0, "%d gruppi, vento %.1f poi %.1f" % [particelle.size(), vento_a, vento_b])
+	# Avvio: la pupilla cambia posto e l'occhio sbatte (la palpebra scende a metà almeno una volta in dieci secondi).
+	var a := Avvio.new()
+	_principale.add_child(a)
+	await _fotogrammi(170)
+	var minimo := Vector2(INF, INF)
+	var massimo := Vector2(-INF, -INF)
+	var palpebra_minima := 1.0
+	for i in 100:
+		await _fotogrammi(6)
+		minimo = minimo.min(a.sguardo)
+		massimo = massimo.max(a.sguardo)
+		palpebra_minima = minf(palpebra_minima, a.palpebra)
+	_verifica("avvio: la pupilla si sposta di molti pixel e l'occhio sbatte",
+			(massimo - minimo).x > 8.0 and palpebra_minima < 0.5, "sguardo %s..%s palpebra minima %.2f" % [minimo, massimo, palpebra_minima])
+	a.queue_free()
+	# HUD: con la vita alla soglia di pericolo della musica la barra batte (a intervalli: colpo e pausa); piena, no.
+	var hud: Hud = _principale.hud
+	var barre: Object = hud.get("_barre")
+	var soglia := int((JSON.parse_string(FileAccess.get_file_as_string("res://dati/musica.json")) as Dictionary)["pericolo"]["vita"])
+	var vita_prima := g.vita
+	var massima := Giocatore.VITA_MASSIMA
+	var colpi: Array = []
+	for vita: int in [massima, soglia, soglia + 1]:
+		g.vita = vita
+		g.vita_cambiata.emit(vita, massima)
+		var alto := 0.0
+		var basso := 1.0
+		for i in 80:
+			await _fotogrammi(1)
+			alto = maxf(alto, barre.battito)
+			basso = minf(basso, barre.battito)
+		colpi.append([hud.vita_pulsa(), alto, basso])
+	g.vita = vita_prima
+	g.vita_cambiata.emit(vita_prima, massima)
+	_verifica("hud: la barra della vita batte (colpo e pausa) alla soglia di pericolo, ferma con la vita piena o sopra la soglia",
+			not colpi[0][0] and colpi[0][1] < 0.01 and colpi[1][0] and colpi[1][1] > 0.8 and colpi[1][2] < 0.05
+			and not colpi[2][0] and colpi[2][1] < 0.01, str(colpi))
+
+
 func _prova_profondita(_g_: Giocatore) -> void:
 	# Riga 55 (issue #25): da 5 a 7 strati con velocità proprie (cielo, quattro strati lontani, muro di fondo, sagome davanti),
 	# prospettiva atmosferica, lontano sfocato, nebbia e raggi fra gli strati, varchi del muro bucati davvero.
@@ -5833,6 +5899,44 @@ func _prova_sfondo_3d(_g_: Giocatore) -> void:
 	_verifica("sfondo 3D: nebbia volumetrica, SSAO e bagliore (Forward+), illuminazione globale solo se chiesta",
 			s.ambiente.volumetric_fog_enabled and s.ambiente.ssao_enabled and s.ambiente.glow_enabled and not s.ambiente.sdfgi_enabled, "")
 	s.queue_free()
+
+
+func _prova_mondo_vivo(g: Giocatore) -> void:
+	# Riga 58 (issue #25 punto 10): niente di fermo nel mondo. Drappi, edera, gabbie e lampadari si muovono col vento;
+	# topi che zampettano e scappano da chi gioca; gocce dai soffitti; vita lontana negli sfondi; particelle d'ambiente
+	# sulla scheda video.
+	var st: Stanza = _principale.stanza
+	var mossi := get_tree().get_nodes_in_group("mossi_dal_vento")
+	var col_vento := mossi.filter(func(n: Node) -> bool: return (n as CanvasItem).material is ShaderMaterial \
+			and ((n as CanvasItem).material as ShaderMaterial).shader.code.contains("VERTEX.x +="))
+	_verifica("mondo vivo: drappi, edera, gabbie e lampadari mossi dal vento", mossi.size() >= 6 and col_vento.size() == mossi.size(),
+			"%d mossi" % mossi.size())
+	var topi := get_tree().get_nodes_in_group("topi")
+	var topo: Topo = null
+	for t: Node in topi:
+		if st.is_ancestor_of(t):
+			topo = t
+			break
+	var scappa := false
+	if topo != null:
+		var x0 := topo.position.x
+		await _fotogrammi(60)
+		var si_muove: bool = absf(topo.position.x - x0) > 0.5 or float(topo.get("_pausa")) > 0.0
+		g.global_position = topo.global_position + Vector2(-40.0, 0.0)
+		await _fotogrammi(10)
+		scappa = topo.in_fuga and si_muove
+	_verifica("mondo vivo: ci sono topi e scappano quando arrivi", topi.size() >= 2 and scappa, "%d topi" % topi.size())
+	var gocce := get_tree().get_nodes_in_group("gocce")
+	_verifica("mondo vivo: gocce che cadono dai soffitti (scheda video)", gocce.size() >= 3
+			and gocce.all(func(n: Node) -> bool: return n is GPUParticles2D and (n as GPUParticles2D).emitting), "%d" % gocce.size())
+	var lontana := get_tree().get_nodes_in_group("vita_lontana").size()
+	var lanterne := 0
+	if is_instance_valid(st.sfondo_3d):
+		lanterne = (st.sfondo_3d.get("_lanterne") as Array).size()
+	_verifica("mondo vivo: vita lontana negli sfondi (corvi negli strati 2D o lanterne nella sala 3D)", lontana >= 2 or lanterne >= 2,
+			"%d corvi, %d lanterne" % [lontana, lanterne])
+	var cenere := st.get_node_or_null("Cenere")
+	_verifica("mondo vivo: cenere e pulviscolo sulla scheda video", cenere is GPUParticles2D and st.get("_pulviscolo") is GPUParticles2D, "")
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:
@@ -6392,6 +6496,121 @@ func _prova_gruppo(g: Giocatore) -> void:
 	for n: Nemico in [debole, lontano]:
 		if is_instance_valid(n):
 			n.queue_free()
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+
+
+func _scatta_verso(nome: String, punto: Vector2) -> void:
+	# Foto di un punto lontano da chi gioca (solo con --schermate: la telecamera si sposta e torna).
+	if _cartella == "" or DisplayServer.get_name() == "headless":
+		return
+	var g := _g()
+	g.camera.position.x = punto.x - g.global_position.x
+	g.camera.reset_smoothing()
+	await _fotogrammi(3)
+	await _scatta(nome)
+	g.camera.position.x = 0.0
+	g.camera.reset_smoothing()
+
+
+func _nemico_libero(tipo: String, dove: Vector2, verso: int) -> Nemico:
+	# Un nemico vero (col suo cervello), sveglio e di ronda, che non ha ancora visto chi gioca.
+	var n := Nemico.new()
+	n.tipo = tipo
+	n.evocato = true   # niente esperienza né bottino: è solo un controllo
+	n.position = dove
+	n.verso = verso
+	n.add_to_group("nemici")
+	_principale.stanza.add_child(n)
+	return n
+
+
+func _prova_routine_nemici(g: Giocatore) -> void:
+	# Riga 58 (issue #25): finché non vedono chi gioca i nemici fanno la loro vita. Si guarda cosa fanno, non come decidono:
+	# due Sepolti vicini si fermano uno di fronte all'altro e uno alla volta mostrano la nuvoletta; il ghoul va alle ossa
+	# della cripta e ci resta accucciato; appena vedono chi gioca lasciano tutto e gli vanno addosso.
+	await _sposta(Vector2(200, Stanza.PAVIMENTO), -1)
+	var parlano0 := Rapporto.contatore("nemici_parlano")
+	var a := _nemico_libero("scheletro", Vector2(800, Stanza.PAVIMENTO), 1)
+	var b := _nemico_libero("scheletro", Vector2(852, Stanza.PAVIMENTO), -1)
+	var fermi := 0
+	var nuvolette := {}
+	var xa := a.global_position.x
+	var xb := b.global_position.x
+	for i in 420:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		var dx := b.global_position.x - a.global_position.x
+		var di_fronte := absf(dx) < 80.0 and (a.verso > 0) == (dx > 0.0) and (b.verso > 0) == (dx < 0.0) \
+				and a.sprite.flip_h == (a.verso < 0) and b.sprite.flip_h == (b.verso < 0)
+		var immobili := absf(a.global_position.x - xa) < 1.0 and absf(b.global_position.x - xb) < 1.0
+		fermi = fermi + 1 if di_fronte and immobili else 0
+		xa = a.global_position.x
+		xb = b.global_position.x
+		for n: Nemico in [a, b]:
+			for f: Node in n.get_children():
+				if f is Nemico.Fumetto and (f as Node2D).modulate.a > 0.5:
+					if nuvolette.size() == 1 and not nuvolette.has(n.get_instance_id()):
+						await _scatta_verso("routine_parlano", a.global_position)   # la seconda battuta
+					nuvolette[n.get_instance_id()] = true
+		if fermi > 120 and nuvolette.size() == 2:
+			break
+	_verifica("routine: due Sepolti vicini si fermano uno di fronte all'altro e parlano a turno (nuvoletta su tutti e due)",
+			fermi > 120 and nuvolette.size() == 2 and Rapporto.contatore("nemici_parlano") > parlano0,
+			"fermi di fronte %d fotogrammi, nuvolette su %d, stati %s/%s" % [fermi, nuvolette.size(), a.stato, b.stato])
+	# Chi gioca entra in vista: smettono subito e lo inseguono.
+	await _sposta(Vector2(a.global_position.x - 70.0, Stanza.PAVIMENTO), 1)
+	var reagito := false
+	for i in 60:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if a.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO] and a.routine == "" and b.routine == "":
+			reagito = true
+			break
+	var nuvoletta_rimasta := false
+	for n: Nemico in [a, b]:
+		for f: Node in n.get_children():
+			nuvoletta_rimasta = nuvoletta_rimasta or (f is Nemico.Fumetto and not f.is_queued_for_deletion())
+	_verifica("routine: visto chi gioca, il Sepolto smette di parlare e lo insegue", reagito and not nuvoletta_rimasta,
+			"stato %s, routine %s/%s" % [a.stato, a.routine, b.routine])
+	for n: Nemico in [a, b]:
+		n.queue_free()
+	await _fotogrammi(3)
+	# Il ghoul e le ossa della cripta (arredo "ossa" vero, non messo dalla prova).
+	var ossa: Node2D = null
+	for o: Node in get_tree().get_nodes_in_group("ossa"):
+		if absf((o as Node2D).global_position.y - Stanza.PAVIMENTO) < 2.0 and (o as Node2D).global_position.x < 1200.0:
+			ossa = o
+	_verifica("routine: le ossa della cripta sono segnate per il ghoul", ossa != null)
+	if ossa == null:
+		return
+	await _sposta(Vector2(ossa.global_position.x + 560.0, Stanza.PAVIMENTO), 1)
+	var mangiano0 := Rapporto.contatore("nemici_mangiano")
+	var gh := _nemico_libero("saltatore", ossa.global_position + Vector2(60, 0), -1)
+	var accucciato := 0
+	var xg := gh.global_position.x
+	for i in 480:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		var sopra := absf(gh.global_position.x - ossa.global_position.x) < 20.0
+		accucciato = accucciato + 1 if sopra and gh.sprite.animazione == "scava" and absf(gh.global_position.x - xg) < 1.0 else 0
+		xg = gh.global_position.x
+		if accucciato == 100:
+			await _scatta_verso("routine_mangia", gh.global_position)
+		if accucciato > 120:
+			break
+	_verifica("routine: il ghoul va alle ossa e ci resta accucciato a mangiare", accucciato > 120
+			and Rapporto.contatore("nemici_mangiano") > mangiano0,
+			"accucciato %d fotogrammi, x %d (ossa %d), animazione %s" % [accucciato, gh.global_position.x, ossa.global_position.x, gh.sprite.animazione])
+	await _sposta(Vector2(gh.global_position.x + 70.0, Stanza.PAVIMENTO), -1)
+	reagito = false
+	for i in 60:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if gh.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO] and gh.routine == "":
+			reagito = true
+			break
+	_verifica("routine: visto chi gioca, il ghoul lascia le ossa e lo attacca", reagito, "stato %s" % gh.stato)
+	gh.queue_free()
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 
 

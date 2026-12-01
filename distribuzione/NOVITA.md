@@ -1,5 +1,16 @@
 # Novità di NonNarrato
 
+## 0.1 — Il mondo vive senza di te
+
+- **Niente di fermo**: stendardi, edera, gabbie e lampadari si muovono con l'aria; gocce cadono dai soffitti; topi
+  zampettano sul pavimento e scappano quando arrivi; corvi passano lontano e qualcuno con una lanterna attraversa le sale
+  oltre i muri.
+- **Nemici con le loro abitudini**: finché non ti vedono, due nemici vicini si fermano a parlare fra loro e il ghoul
+  mangia vicino alle ossa. Appena ti vedono o ti sentono, tornano a cercarti.
+- **Menu e avvio vivi**: braci e nebbia dietro il menu e il titolo, l'occhio dell'avvio che si guarda intorno, sbatte
+  e respira.
+- **HUD che respira**: piccole fiamme sulle icone, la barra della vita che batte quando sei in pericolo.
+
 ## 0.1 — Le sale oltre i muri
 
 - **Uno sfondo vero in 3D**: dalle brecce, dagli archi e dalle grate si vedono sale di colonne in prospettiva, una sopra

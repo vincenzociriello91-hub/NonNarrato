@@ -593,7 +593,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     CanvasLayer sotto il mondo, visto da archi, grate e brecce. Profilo `sfondo_3d` (alta e ultra; il caldo lo spegne),
     impostazione "Sfondo lontano in 3D"; con Compatibility o "no" restano gli strati 2D della riga 55. Modelli CC0 in
     `arte/sfondo3d/` (2,5 MB). Prova `_prova_sfondo_3d`.
-56c. [ ] Luce HDR con Forward+ (issue #27, tocca le luci): mondo con `use_hdr_2d` e bagliore
+56c. [ ] Luce HDR con Forward+ (issue #27, tocca le luci; scelta di Claude, che Vincenzo può cambiare: si fa dopo la
+    riga 61 e prima della fermata della 62, perché è un lavoro lungo di sola luce e non deve bloccare le righe 58-61): mondo con `use_hdr_2d` e bagliore
     del motore (glow dell'Environment, solo con HDR: provato), vista e palette che convertono da lineare a sRGB (provato),
     ricalibrate tutte le cose additive e la penombra (nebbia, raggi, foschie, particelle, luci: in HDR si sommano in spazio
     lineare e cambiano forza); il bagliore fatto a mano resta il ripiego con Compatibility. Provato due volte (01/12/2026):
@@ -607,11 +608,18 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     fotografa dal manichino in tempo reale). Fogli rifatti con Vulkan Forward+ (vedi riga 53, issue #27). Memoria dei fogli
     (colore e normali, senza compressione, `compress/mode=0`): da 306 a 377 MB in tutto; PNG del colore da 16,6 a 20,0 MB.
     Prova `_prova_fluidita` (almeno 30 fps nei fogli di nemici e boss, protagonista a 60, durate uguali alle voci).
-58. [ ] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10; dalla issue #27: le particelle diventano
+58. [x] Mondo, menu, schermata d'avvio e HUD vivi (issue #25 punto 10; dalla issue #27: le particelle diventano
     GPUParticles2D, mosse dalla scheda video, perché qui crescono di molto): niente di fermo (torce, stendardi al vento, gocce,
     polvere, catene, corvi e topi), vita negli strati lontani, routine dei nemici prima di vedere chi gioca (dormono,
     ronda, parlano, mangiano), menu e avvio vivi (vento, braci, nebbia, il Non Narrato che respira, l'occhio che si
     muove), HUD che respira (fiamme e luci sulle icone, barre che pulsano nel pericolo).
+    Fatta nella 0.1.120: drappi, edera, gabbie e lampadari mossi dal vento (`Effetti.materiale_vento`, cima ferma),
+    topi che zampettano e scappano (`Topo`), gocce dai soffitti, corvi negli strati lontani e lanterne che camminano nella
+    sala 3D, cenere, pulviscolo, scintille delle torce, polvere dei raggi e pioggia sulla scheda video
+    (`Effetti.su_scheda_video`); nemici che prima di vederti parlano fra loro (nuvoletta "…") o mangiano (il ghoul sulle
+    ossa); menu e titolo con braci e nebbia (`Stile.atmosfera`), occhio dell'avvio che guarda intorno, sbatte e respira;
+    HUD con piccole fiamme sulle icone e barra della vita che batte in pericolo. Due aiutanti in copie separate (menu,
+    avvio, HUD; abitudini dei nemici). Prove `_prova_mondo_vivo`, `_prova_ui_viva`, `_prova_routine_nemici`.
 59. [ ] NPC vivi (issue #25 punto 11): animazioni d'attesa proprie, si girano e reagiscono a chi arriva (saluto, sguardo,
     passo indietro se armato o ferito), routine (si spostano, lavorano, siedono, dormono), frasi d'ambiente brevi secondo
     umore e memoria, atteggiamento secondo umore e scelte morali; animazioni pronte migliorate o fatte a mano.

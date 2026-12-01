@@ -1909,3 +1909,17 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Modelli in `arte/sfondo3d/` (copie CC0 di `sorgenti3d/ambienti`, che è fuori dall'APK). Foto: Vulkan Forward+
   (lavapipe), con opengl3 si vedono gli strati 2D. Prova `_prova_sfondo_3d`.
 
+## Mondo vivo (0.1.120, riga 58, issue #25 punto 10)
+
+- `Effetti.materiale_vento(cima, alto, fase, forza)`: shader che piega il fondo del disegno tenendo ferma la cima; lo mette
+  `Stanza._vento()` (differita) a `MOSSI_DAL_VENTO`, gruppo "mossi_dal_vento" (escono dal gruppo del muro di fondo).
+- `Effetti.su_scheda_video(cpu)`: CPUParticles2D configurato come prima → GPUParticles2D (`convert_from_particles`). Per le
+  particelle sempre accese (cenere, pulviscolo, scintille, polvere dei raggi, pioggia, gocce); le esplosioni brevi restano
+  sulla CPU. `_pulviscolo`/`_cenere` sono GPUParticles2D: il colore sta in `process_material`.
+- `Topo` (`script/topo.gd`), `Stanza._topi_e_gocce()` (col seme del sogno), `_gocciolio`; corvi lontani negli strati 2D
+  (gruppo "vita_lontana"), lanterne che camminano in `Sfondo3D` (`_lanterne`).
+- Nemici: `_routine` in `nemico.gd` (parlano, mangiano; solo prima di aver visto chi gioca; ossa nel gruppo "ossa").
+- UI: `Stile.atmosfera()` (braci GPU e nebbia, `process_mode` ALWAYS), occhio dell'avvio (`_muovi_occhio`), HUD
+  (`Hud.tremolio`, `Barre.pulsa`, contorno scuro delle icone delle risorse). `--solo-prova` passa la stanza alle prove che
+  la chiedono.
+
