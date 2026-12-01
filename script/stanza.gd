@@ -2378,15 +2378,15 @@ func _tentacolo_sagoma(base: Vector2, grandezza: float, seme: int, strato: Node)
 	# Sta nel primo piano come le rocce: non copre l'azione (alto al massimo 110 px, sul bordo).
 	var caso := RandomNumberGenerator.new()
 	caso.seed = 104729 * (seme + 3)
-	var alto := 95.0 * grandezza
+	var alto := 42.0 * grandezza   # revisione: a 95 px (e a 58) copriva torce, forzieri e i tasti a schermo
 	var piega := caso.randf_range(0.6, 1.1) * (1.0 if caso.randf() < 0.5 else -1.0)
 	var sinistra := PackedVector2Array()
 	var destra := PackedVector2Array()
 	var passi := 22
 	for k in passi + 1:
 		var t := float(k) / passi
-		var centro := Vector2(sin(t * PI * 0.9) * 26.0 * piega * grandezza + t * t * 18.0 * piega, -alto * t)
-		var largo := lerpf(15.0, 1.2, pow(t, 0.8)) * grandezza
+		var centro := Vector2(sin(t * PI * 0.9) * 18.0 * piega * grandezza + t * t * 14.0 * piega, -alto * t)
+		var largo := lerpf(11.0, 1.0, pow(t, 0.8)) * grandezza
 		var tacca := 0.75 if k % 3 == 1 and t < 0.85 else 1.0   # ventose: il bordo interno a tacche
 		sinistra.append(centro + Vector2(-largo * tacca, 0))
 		destra.append(centro + Vector2(largo, 0))
@@ -2398,10 +2398,19 @@ func _tentacolo_sagoma(base: Vector2, grandezza: float, seme: int, strato: Node)
 	var tentacolo := Polygon2D.new()
 	tentacolo.polygon = punti
 	tentacolo.position = base
-	tentacolo.color = Color(0.03, 0.03, 0.05, ALFA_SAGOME)
+	tentacolo.color = Color(0.05, 0.04, 0.06, 0.88)   # non nero pieno: si legge come carne nel buio
 	tentacolo.material = Effetti.materiale_piatto()
 	tentacolo.add_to_group(GRUPPO_SAGOME)
 	tentacolo.add_to_group("tentacoli_sagoma")
+	var filo := Line2D.new()   # un filo di luce fredda sul dorso, come la luce di taglio delle figure
+	var dorso := PackedVector2Array()
+	for k in range(destra.size() - 1, 2, -1):
+		dorso.append(destra[k] + Vector2(-0.6, 0))
+	filo.points = dorso
+	filo.width = 1.2
+	filo.default_color = Color(0.32, 0.26, 0.34, 0.55)
+	filo.material = Effetti.materiale_piatto()
+	tentacolo.add_child(filo)
 	strato.add_child(tentacolo)
 	return tentacolo
 
@@ -2437,6 +2446,11 @@ func tensione_musicale() -> int:
 
 func _sagome_per_zona(sotto: bool) -> void:
 	Suoni.imposta_zona(sotto)
+	# Riga 48 (revisione): la pioggia del meteo non arriva sotto terra né nell'acqua del sotterraneo.
+	if is_instance_valid(giocatore) and giocatore.camera != null:
+		var pioggia := giocatore.camera.get_node_or_null("Pioggia") as CPUParticles2D
+		if pioggia != null:
+			pioggia.emitting = not sotto
 	for gruppo: Array in [[_sagome_sopra, not sotto], [_sagome_sotto, sotto]]:
 		for sagoma: CanvasItem in gruppo[0]:
 			var mostra: bool = gruppo[1]

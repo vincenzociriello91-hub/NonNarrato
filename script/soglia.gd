@@ -7,6 +7,7 @@ const COLORE := Color(0.62, 0.55, 0.95)
 
 var _occhio: Polygon2D
 var _luce: PointLight2D
+var _iride: Polygon2D
 var _in_corso := false
 
 
@@ -23,9 +24,24 @@ func _ready() -> void:
 	_occhio = Polygon2D.new()
 	_occhio.polygon = PackedVector2Array([Vector2(-12, -40), Vector2(-6, -44), Vector2(0, -45), Vector2(6, -44), Vector2(12, -40),
 			Vector2(6, -38), Vector2(0, -37), Vector2(-6, -38)])
-	_occhio.material = Effetti.materiale_luminoso()
+	_occhio.material = Effetti.materiale_piatto()   # non additivo: col bagliore diventava un faretto
 	_occhio.light_mask = 0
 	add_child(_occhio)
+	# Riga 48 (revisione): iride e pupilla a fessura, altrimenti aperto era una lente bianca piena.
+	_iride = Polygon2D.new()
+	var giro := PackedVector2Array()
+	for i in 12:
+		var a := float(i) / 12.0 * TAU
+		giro.append(Vector2(cos(a) * 3.6, -41.0 + sin(a) * 3.2))
+	_iride.polygon = giro
+	_iride.color = Color(0.5, 0.1, 0.13)
+	_iride.material = Effetti.materiale_piatto()
+	add_child(_iride)
+	var pupilla := Polygon2D.new()
+	pupilla.polygon = PackedVector2Array([Vector2(0, -44.2), Vector2(0.8, -41), Vector2(0, -37.8), Vector2(-0.8, -41)])
+	pupilla.color = Color(0.02, 0.01, 0.02)
+	pupilla.material = Effetti.materiale_piatto()
+	_iride.add_child(pupilla)
 	_luce = Effetti.luce(COLORE, 80.0, 0.0, 30.0)
 	_luce.position = Vector2(0, -40)
 	add_child(_luce)
@@ -34,8 +50,9 @@ func _ready() -> void:
 
 func aggiorna() -> void:
 	var aperta := not Finale.disponibili().is_empty()
-	_occhio.color = COLORE if aperta else Color(0.24, 0.22, 0.28)
-	_luce.energy = 0.9 if aperta else 0.0
+	_occhio.color = Color(0.72, 0.66, 0.58) if aperta else Color(0.24, 0.22, 0.28)   # osso spento, non una luce piena
+	_iride.visible = aperta
+	_luce.energy = 0.6 if aperta else 0.0
 
 
 func puo_interagire() -> bool:

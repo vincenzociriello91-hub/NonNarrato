@@ -46,7 +46,7 @@ func _ready() -> void:
 	add_child(_fondo)
 	var titolo := Label.new()
 	titolo.text = "Mappa dei sogni"
-	Stile.titolo(titolo, 30, INCHIOSTRO)   # riga 48
+	Stile.titolo(titolo, 30, Stile.OSSO)   # riga 48
 	titolo.anchor_left = 0.0
 	titolo.anchor_right = 1.0
 	titolo.offset_top = 16
@@ -59,7 +59,7 @@ func _ready() -> void:
 	_info.anchor_bottom = 0.98
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.add_theme_font_size_override("font_size", 18)
-	_info.add_theme_color_override("font_color", INCHIOSTRO)
+	_info.add_theme_color_override("font_color", Stile.TESTO)
 	add_child(_info)
 	var primo: Button = null
 	for i in luoghi.size():
@@ -70,7 +70,9 @@ func _ready() -> void:
 		b.theme = Stile.tema()
 		b.set_meta("indice", i)
 		b.pressed.connect(func() -> void: scelto.emit(i))
-		b.focus_entered.connect(func() -> void: _info.text = Luoghi.descrivi(l))
+		b.focus_entered.connect(func() -> void:
+			_info.text = Luoghi.descrivi(l)
+			_fondo.queue_redraw())
 		b.mouse_entered.connect(func() -> void: _info.text = Luoghi.descrivi(l))
 		add_child(b)
 		if primo == null:
@@ -80,10 +82,12 @@ func _ready() -> void:
 	resta.add_theme_font_size_override("font_size", 18)
 	resta.theme = Stile.tema()
 	resta.pressed.connect(func() -> void: scelto.emit(-1))
-	resta.focus_entered.connect(func() -> void: _info.text = "Il rifugio è caldo. Il sogno può aspettare.")
+	resta.focus_entered.connect(func() -> void:
+		_info.text = "Il rifugio è caldo. Il sogno può aspettare."
+		_fondo.queue_redraw())
 	resta.anchor_left = 0.42
 	resta.anchor_right = 0.58
-	resta.anchor_top = 0.71
+	resta.anchor_top = 0.74
 	add_child(resta)
 	get_viewport().size_changed.connect(_disponi)
 	_disponi.call_deferred()
@@ -107,15 +111,30 @@ func _punto_rifugio() -> Vector2:
 
 
 func _disegna() -> void:
-	# Carta scura, sentieri tratteggiati dal rifugio a ogni luogo (rosso quelli pericolosi), il rifugio come una fiamma.
-	_fondo.draw_rect(Rect2(Vector2.ZERO, _fondo.size), CARTA)
+	# Riga 48 (revisione): pietra scura con la vignetta, sentieri d'argento dal rifugio a ogni luogo; il sentiero della
+	# voce scelta è cremisi pieno; i luoghi pericolosi hanno il tratteggio cremisi. Il rifugio è una candela.
+	var dim := _fondo.size
+	_fondo.draw_rect(Rect2(Vector2.ZERO, dim), Color(0.03, 0.027, 0.035))
+	for i in 8:   # vignetta: anelli sempre più scuri verso i bordi
+		var f := 1.0 - float(i) / 8.0
+		_fondo.draw_circle(dim * Vector2(0.5, 0.45), dim.length() * 0.42 * f, Color(0.075, 0.065, 0.07, 0.12))
 	var r := _punto_rifugio()
+	var scelto := get_viewport().gui_get_focus_owner()
 	for c: Node in get_children():
 		if c is Button and c.has_meta("indice"):
-			var l: Dictionary = luoghi[int(c.get_meta("indice"))]
-			var fine: Vector2 = (c as Button).position + (c as Button).size * 0.5
-			var colore := ACCENTO if Luoghi.pericolo_ora(l) >= 3 else INCHIOSTRO.darkened(0.3)
-			_fondo.draw_dashed_line(r, fine, colore, 2.0, 8.0)
-	_fondo.draw_circle(r, 10.0, Color(1.0, 0.6, 0.3))
-	_fondo.draw_circle(r + Vector2(0, -6), 5.0, Color(1.0, 0.85, 0.5))
-	_fondo.draw_string(ThemeDB.fallback_font, r + Vector2(-34, 30), "Il rifugio", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, INCHIOSTRO)
+			var b := c as Button
+			var l: Dictionary = luoghi[int(b.get_meta("indice"))]
+			var fine := b.position + b.size * 0.5
+			var dir := (fine - r).normalized()
+			var arrivo := fine - dir * minf(b.size.x, b.size.y * 2.0) * 0.55   # la linea si ferma al bordo del nome
+			if b == scelto:
+				_fondo.draw_line(r, arrivo, Stile.CREMISI, 2.5)
+			else:
+				var colore := Color(Stile.CREMISI, 0.7) if Luoghi.pericolo_ora(l) >= 3 else Color(Stile.ARGENTO, 0.45)
+				_fondo.draw_dashed_line(r, arrivo, colore, 1.5, 7.0)
+	_fondo.draw_rect(Rect2(r + Vector2(-3, -12), Vector2(6, 12)), Stile.OSSO)   # candela
+	_fondo.draw_circle(r + Vector2(0, -16), 3.5, Color(0.95, 0.78, 0.45))
+	var font := ThemeDB.fallback_font
+	var testo := tr("Il rifugio")
+	var largo := font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	_fondo.draw_string(font, r + Vector2(-largo * 0.5, 22), testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Stile.ARGENTO)

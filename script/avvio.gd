@@ -11,6 +11,7 @@ const APRE := 2.6              # secondi per aprire l'occhio
 const NOME_DA := 2.0           # il nome compare da qui
 const INVITO_DA := 3.4         # l'invito a toccare compare da qui (e solo a gioco pronto)
 const CHIUDE := 0.7
+const OCCHIETTI := [[0.2, 0.22, 3.0, 17.0], [0.83, 0.3, 3.6, 13.0], [0.12, 0.5, 4.4, 11.0], [0.9, 0.12, 5.0, 10.0], [0.3, 0.06, 5.6, 9.0]]
 
 var pronto := false            # lo mette Principale quando la preparazione dietro il velo è finita
 var chiuso := false
@@ -93,7 +94,7 @@ func _process(delta: float) -> void:
 		_nome.modulate.a = clampf((tempo - NOME_DA) / 1.2, 0.0, 1.0)
 		_motto.modulate.a = clampf((tempo - NOME_DA - 0.8) / 1.2, 0.0, 1.0)
 		if pronto and tempo >= INVITO_DA:
-			_invito.modulate.a = 0.45 + 0.4 * sin((tempo - INVITO_DA) * 2.4)
+			_invito.modulate.a = 0.72 + 0.26 * sin((tempo - INVITO_DA) * 2.4)   # mai quasi invisibile
 	for p: Array in _polvere:
 		var v: Vector2 = p[0]
 		v.y -= float(p[1]) * delta
@@ -133,13 +134,18 @@ func _disegna() -> void:
 	for i in 6:
 		var r := (260.0 - i * 38.0) * k
 		_disegno.draw_circle(c, r, Color(0.32, 0.04, 0.06, 0.035 * apertura * respiro))
-	# Tentacoli ai bordi: sagome scure che ondeggiano.
-	for i in 7:
-		var base := Vector2(s.x * (0.04 + 0.92 * float(i) / 6.0), s.y + 10.0)
-		var alto := (180.0 + 90.0 * float((i * 37) % 5) / 4.0) * k
-		if i == 3:
-			continue   # al centro resta libero: lì c'è il nome
-		_tentacolo(base, alto, (1.0 if i < 3 else -1.0), float(i), k)
+	# Tentacoli ai bordi (mai dietro il nome): lunghezze e posti diversi, si arricciano in punta.
+	var posti := [[0.02, 250.0, 1.0], [0.1, 170.0, 1.0], [0.19, 120.0, 1.0], [0.8, 140.0, -1.0], [0.9, 230.0, -1.0], [0.985, 175.0, -1.0]]
+	for i in posti.size():
+		var pt: Array = posti[i]
+		_tentacolo(Vector2(s.x * float(pt[0]), s.y + 10.0), float(pt[1]) * k, float(pt[2]), float(i), k)
+	# Altri occhi, piccoli, che si aprono nel buio dopo il grande.
+	for i in OCCHIETTI.size():
+		var o: Array = OCCHIETTI[i]
+		var ap := clampf((tempo - float(o[2])) / 1.4, 0.0, 1.0) * apertura
+		if _chiude < 0.0 and fmod(tempo + float(i) * 1.7, 5.3) < 0.14:
+			ap *= 0.1   # ogni tanto sbattono
+		_occhietto(Vector2(s.x * float(o[0]), s.y * float(o[1])), float(o[3]) * k, ap)
 	# Polvere sospesa: si vede solo vicino alla luce dell'occhio.
 	for p: Array in _polvere:
 		var q := Vector2((p[0] as Vector2).x * s.x, (p[0] as Vector2).y * s.y)
@@ -164,6 +170,18 @@ func _occhio(c: Vector2, k: float) -> void:
 	# Palpebre: carne scura e gonfia attorno.
 	_disegno.draw_colored_polygon(forma.call(1.0, 9.0 * k), Color(0.12, 0.09, 0.09))
 	_disegno.draw_colored_polygon(forma.call(1.0, 5.0 * k), Color(0.2, 0.13, 0.12))
+	for j in 2:   # pieghe della carne sopra e sotto l'occhio, vicine al bordo
+		var f := 1.0 + 0.08 * float(j + 1)
+		var piega := PackedVector2Array()
+		for i in 15:
+			var t := PI * (1.1 + 0.8 * float(i) / 14.0)
+			piega.append(c + Vector2(cos(t) * largo * (0.75 - 0.06 * j), sin(t) * (alto * f + (9.0 + 4.0 * j) * k)))
+		_disegno.draw_polyline(piega, Color(0.2, 0.12, 0.11, 0.45 - 0.15 * j), maxf(1.0, 1.3 * k))
+		var sotto := PackedVector2Array()
+		for i in 15:
+			var t := PI * (0.12 + 0.76 * float(i) / 14.0)
+			sotto.append(c + Vector2(cos(t) * largo * (0.7 - 0.08 * j), sin(t) * (alto * (0.9 + 0.1 * j) + (8.0 + 5.0 * j) * k)))
+		_disegno.draw_polyline(sotto, Color(0.2, 0.12, 0.11, 0.4 - 0.15 * j), maxf(1.0, 1.1 * k))
 	if apertura < 0.03:
 		_disegno.draw_line(c - Vector2(largo, 0), c + Vector2(largo, 0), Color(0.28, 0.2, 0.18), 2.0 * k)
 		return
@@ -208,19 +226,47 @@ func _occhio(c: Vector2, k: float) -> void:
 	_disegno.draw_colored_polygon(ombra, Color(0.05, 0.02, 0.02, 0.35))
 
 
+func _occhietto(c: Vector2, largo: float, ap: float) -> void:
+	if ap <= 0.03:
+		return
+	var alto := largo * 0.42 * ap
+	var punti := PackedVector2Array()
+	for j in 16:
+		var t := float(j) / 16.0 * TAU
+		punti.append(c + Vector2(cos(t) * largo, sin(t) * alto * (1.0 - 0.2 * absf(cos(t)))))
+	_disegno.draw_colored_polygon(punti, Color(0.6, 0.52, 0.4, 0.85 * ap))
+	_disegno.draw_circle(c, alto * 0.9, Color(0.45, 0.08, 0.1, ap))
+	_disegno.draw_line(c + Vector2(0, -alto * 0.85), c + Vector2(0, alto * 0.85), Color(0.02, 0.01, 0.02, ap), maxf(1.0, largo * 0.12))
+
+
 func _tentacolo(base: Vector2, alto: float, verso: float, seme: float, k: float) -> void:
+	# Si assottiglia e in punta si arriccia su sé stesso; ventose chiare sul lato interno, un filo di luce sul dorso.
+	var centri := PackedVector2Array()
+	var larghi: Array = []
+	var n := 26
+	for j in n + 1:
+		var t := float(j) / n
+		var onda := sin(tempo * 0.8 + seme * 1.7 + t * 3.0) * 18.0 * t * k
+		var p := base + Vector2(verso * t * t * 40.0 * k + onda, -alto * minf(t, 0.78) / 0.78)
+		if t > 0.78:   # ricciolo
+			var a := (t - 0.78) / 0.22 * PI * 1.4
+			var r := alto * 0.09 * (1.0 - (t - 0.78) / 0.22 * 0.6)
+			var cima := base + Vector2(verso * 0.78 * 0.78 * 40.0 * k + sin(tempo * 0.8 + seme * 1.7 + 2.34) * 14.0 * k, -alto)
+			p = cima + Vector2(verso * (r - cos(a) * r), -sin(a) * r)
+		centri.append(p)
+		larghi.append(lerpf(20.0, 1.4, pow(t, 0.7)) * k)
 	var sinistra := PackedVector2Array()
 	var destra := PackedVector2Array()
-	for j in 19:
-		var t := float(j) / 18.0
-		var onda := sin(tempo * 0.9 + seme * 1.7 + t * 3.2) * 26.0 * t * k
-		var centro := base + Vector2(verso * t * t * 60.0 * k + onda, -alto * t)
-		var largo := lerpf(22.0, 1.5, pow(t, 0.75)) * k
-		sinistra.append(centro + Vector2(-largo, 0))
-		destra.append(centro + Vector2(largo, 0))
+	for j in centri.size():
+		var dir := (centri[mini(j + 1, centri.size() - 1)] - centri[maxi(j - 1, 0)]).normalized()
+		var norm := Vector2(-dir.y, dir.x)
+		sinistra.append(centri[j] + norm * float(larghi[j]))
+		destra.append(centri[j] - norm * float(larghi[j]))
+	var dorso := sinistra.duplicate()
 	destra.reverse()
 	sinistra.append_array(destra)
-	_disegno.draw_colored_polygon(sinistra, Color(0.07, 0.055, 0.07))
-	# Ventose: puntini più chiari lungo il lato interno, solo sulla parte bassa.
-	for j in range(2, 12, 2):
-		_disegno.draw_circle(sinistra[j] + Vector2(4.0 * k, 0), 2.2 * k * (1.0 - float(j) / 18.0), Color(0.16, 0.1, 0.11))
+	_disegno.draw_colored_polygon(sinistra, Color(0.075, 0.06, 0.075))
+	_disegno.draw_polyline(dorso, Color(0.32, 0.12, 0.14, 0.5), maxf(1.0, 1.4 * k))
+	for j in range(3, 20, 3):
+		var q := centri[j] - (destra[destra.size() - 1 - j] - centri[j]).normalized() * float(larghi[j]) * -0.55
+		_disegno.draw_circle(q, float(larghi[j]) * 0.22, Color(0.28, 0.2, 0.2, 0.8))

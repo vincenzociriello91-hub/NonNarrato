@@ -7539,6 +7539,16 @@ func _prova_48d() -> void:
 				"aperti %s, poi %s %.2f" % [aperti, o.aperti, o.apertura])
 	_verifica("sussurro: suono e didascalia", Suoni.ha_suono("sussurro") and Suoni.DIDASCALIE.has("sussurro"))
 	_verifica("creature con nomi nuovi per chi gioca", Nemico.nome_tipo("granchio") == "Tessitrice" and Nemico.nome_tipo("medusa") == "Velo che punge")
+	if DisplayServer.get_name() != "headless":
+		# Revisione 0.1.107: sul formato del Pixel l'ultimo tasto della colonna del menu usciva dallo schermo.
+		var menu: Menu = _principale.menu
+		menu.apri()
+		await _fotogrammi(10)
+		var schermo := menu.get_viewport().get_visible_rect()
+		var pannello := (menu.get("_pannello") as Control).get_global_rect()
+		_verifica("menu: il pannello sta tutto nello schermo", schermo.encloses(pannello), "%s dentro %s" % [pannello, schermo])
+		menu.chiudi()
+		await _fotogrammi(5)
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
 

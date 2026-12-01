@@ -229,6 +229,7 @@ var _t_scia := 0.0
 var sott_acqua := false             # la testa è sotto la superficie
 const Z_NORMALE := 10
 const Z_SOTT_ACQUA := 16                # sopra il velo dell'acqua (Acqua: z 15)
+const LAMPO_PROTETTO := Color(1.7, 1.55, 1.4)
 const TINTA_SOTT_ACQUA := Color(1.2, 1.38, 1.6)   # oltre 1 schiarisce: la figura è scura (revisione 0.1.66: sott'acqua quasi spariva)
 var in_acqua := false
 var _esausto := false
@@ -2232,7 +2233,9 @@ func _aggiorna_aspetto() -> void:
 		sprite.call("gira", giro)
 	sprite.flip_h = mostrato < 0
 	var lampeggia := _t_protetto > 0.0 and stato != Stato.MORTO and int(_t_protetto * 14.0) % 2 == 0
-	sprite.modulate.a = 0.6 if lampeggia else 1.0   # a 0,35 il corpo scuro spariva al buio e restava solo la spada (revisione 0.1.65)
+	# Riga 48 (revisione): un lampo chiaro, il corpo resta pieno. Trasparente a 0,6 sembrava un fantasma (a 0,35 nella
+	# 0.1.65 restava solo la spada): così si vede che si è protetti e chi gioca non si perde mai di vista.
+	sprite.modulate = LAMPO_PROTETTO if lampeggia else Color.WHITE
 	if stato == Stato.PRESA:
 		if absf(velocity.x) < 5.0:
 			sprite.riproduci("presa")

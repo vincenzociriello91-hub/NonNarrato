@@ -102,15 +102,13 @@ func _ready() -> void:
 	_riquadro.visible = false
 	_radice.add_child(_riquadro)
 	_nome = Label.new()
-	_nome.position = Vector2(40, 18)
+	_nome.position = Vector2(40, 20)
 	Stile.titolo(_nome, 20, Stile.OSSO)
 	_riquadro.add_child(_nome)
-	var fregio := Stile.ornamento(520.0)
-	fregio.anchor_left = 0.5
-	fregio.anchor_right = 0.5
-	fregio.offset_left = -260
-	fregio.offset_right = 260
-	fregio.offset_top = 2
+	var fregio := Stile.ornamento(420.0)   # revisione: allineato al nome e al testo, non al centro dello schermo
+	fregio.offset_left = 40
+	fregio.offset_right = 460
+	fregio.offset_top = 4
 	_riquadro.add_child(fregio)
 	_testo = Label.new()
 	_testo.anchor_right = 1.0

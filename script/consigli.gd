@@ -8,14 +8,14 @@ extends Label
 const PERCORSO := "user://consigli.cfg"
 # [id, tastiera, controller, tocco, contatore del rapporto che dice che la mossa è stata usata ("" = la controlla il codice)]
 const LEZIONI := [
-	["muovi", "A e D per muoverti", "Levetta sinistra per muoverti", "La leva a sinistra per muoverti", ""],
-	["salta", "Spazio per saltare", "A per saltare", "Salto per saltare", "salti"],
-	["attacca", "J per colpire", "X per colpire", "Colpo per colpire", "attacchi"],
+	["muovi", "A e D per muoverti", "Levetta sinistra per muoverti", "Trascina la leva a sinistra per muoverti", ""],
+	["salta", "Spazio per saltare", "A per saltare", "Tocca «Salto»: tienilo premuto per saltare più in alto", "salti"],
+	["attacca", "J per colpire", "X per colpire", "Tocca «Colpo» per colpire, tienilo premuto per caricare", "attacchi"],
 	["rotola", "K per rotolare (si passa attraverso i colpi)", "B per rotolare (si passa attraverso i colpi)",
-			"Rotola per passare attraverso i colpi", "rotolate"],
-	["afferra", "E vicino a leve, forzieri e altari", "LB vicino a leve, forzieri e altari", "Afferra vicino a leve, forzieri e altari", ""],
-	["fiasca", "R per bere dalla fiasca", "Back per bere dalla fiasca", "Fiasca per bere", "fiasche_bevute"],
-	["tira", "I per tirare", "RB per tirare", "Tira per tirare", "tiri"],
+			"Tocca «Rotola» per passare attraverso i colpi", "rotolate"],
+	["afferra", "E vicino a leve, forzieri e altari", "LB vicino a leve, forzieri e altari", "Tocca «Afferra» vicino a leve, forzieri e altari", ""],
+	["fiasca", "R per bere dalla fiasca", "Back per bere dalla fiasca", "Tocca «Fiasca» per bere e curarti", "fiasche_bevute"],
+	["tira", "I per tirare", "RB per tirare", "Tocca «Tira» per colpire da lontano", "tiri"],
 ]
 
 var imparate: Array = []
@@ -29,15 +29,15 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	anchor_left = 0.25
 	anchor_right = 0.75
-	anchor_top = 0.74
-	anchor_bottom = 0.8
+	anchor_top = 0.87   # riga 48 (revisione): a 0,74 passava sopra il personaggio; qui sta fra la leva e i tasti
+	anchor_bottom = 0.93
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_font_size_override("font_size", 22)
 	add_theme_color_override("font_color", Hud.TESTO)
-	add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	add_theme_constant_override("outline_size", 6)
+	add_theme_color_override("font_color", Stile.TESTO)
+	Stile.testo_su_scena(self)
 	modulate.a = 0.0
 	_carica()
 	Impostazioni.cambiata.connect(_su_impostazione)

@@ -107,9 +107,15 @@ func _costruisci() -> void:
 
 	# A sinistra, sempre visibili.
 	var sinistra := VBoxContainer.new()
-	sinistra.custom_minimum_size = Vector2(300, 0)
-	sinistra.add_theme_constant_override("separation", 8)
-	riga.add_child(sinistra)
+	sinistra.custom_minimum_size = Vector2(290, 0)
+	sinistra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sinistra.add_theme_constant_override("separation", 6)
+	# Riga 48: la colonna scorre (sul Pixel, 672 px, l'ultimo tasto usciva dallo schermo).
+	var scorri_sinistra := ScrollContainer.new()
+	scorri_sinistra.custom_minimum_size = Vector2(300, 530)
+	scorri_sinistra.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scorri_sinistra.add_child(sinistra)
+	riga.add_child(scorri_sinistra)
 	_riprendi = _pulsante(sinistra, "Riprendi", chiudi)
 	_al_titolo = _pulsante(sinistra, "Salva e torna al titolo", func() -> void: titolo_richiesto.emit())
 
@@ -142,7 +148,7 @@ func _costruisci() -> void:
 		barra.add_child(b)
 		_linguette[coppia[0]] = b
 	_scorri = ScrollContainer.new()
-	_scorri.custom_minimum_size = Vector2(820, 540)
+	_scorri.custom_minimum_size = Vector2(820, 470)
 	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	destra.add_child(_scorri)
 	var pagine := VBoxContainer.new()
@@ -1103,6 +1109,10 @@ func _disegna_mappa() -> void:
 			_mappa.draw_circle(trasforma.call(stanza.giocatore.global_position), 4.0, Color(0.85, 0.2, 0.25))
 	if Crescita.sigilli.has("sigillo_cripta"):
 		_mappa.draw_arc(trasforma.call(Vector2(110, 460)), 6.0, 0.0, TAU, 16, Color(1.0, 0.82, 0.45), 2.0)
+	if Crescita.mappa.is_empty():   # revisione: vuota sembrava una funzione rotta
+		var scritta := tr("Non hai ancora esplorato nulla in questo sogno.")
+		var largo := font.get_string_size(scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		_mappa.draw_string(font, Vector2((area.x - largo) * 0.5, area.y - 12.0), scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Stile.ARGENTO)
 var _oggetti_menu := {}
 
 
