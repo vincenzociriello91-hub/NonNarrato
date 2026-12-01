@@ -260,7 +260,9 @@ static func applica_ombre_muri(profilo: Dictionary) -> void:
 	# Dal profilo: accese o no, sfumatura (ombre morbide) e passi della ricerca (dettaglio delle ombre).
 	var m := materiale_muro()
 	m.set_shader_parameter("lunghezza", 56.0 if int(profilo.get("luci_con_ombra", 0)) > 0 else 0.0)
-	m.set_shader_parameter("morbidezza", 3.0 if profilo.get("ombre_morbide", false) else 6.0)
+	# Riga 56: bordi più sfumati e ombra meno nera (la revisione vedeva rettangoli di luce tagliati di netto sul muro).
+	m.set_shader_parameter("morbidezza", 1.4 if profilo.get("ombre_morbide", false) else 2.6)
+	m.set_shader_parameter("forza", 0.62)
 	m.set_shader_parameter("passi", {512: 6, 1024: 10, 2048: 14}.get(int(profilo.get("atlante_ombre", 1024)), 10))
 
 

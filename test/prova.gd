@@ -251,6 +251,7 @@ func _esegui() -> void:
 		await _prova_scritte_brevi(_g())
 		await _prova_forward_plus(_g())
 		await _prova_profondita(_g())
+		await _prova_luce_acqua(_g())
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
@@ -2247,6 +2248,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_scritte_brevi(g)
 	await _prova_forward_plus(g)
 	await _prova_profondita(g)
+	await _prova_luce_acqua(g)
 	await _prova_eventi(g)
 	await _prova_finti(g)
 	await _prova_arena(g)
@@ -5721,6 +5723,28 @@ func _prova_profondita(_g_: Giocatore) -> void:
 				coperte.append("%s@%d,%d" % [n.get("_nome"), (n as Node2D).position.x, (n as Node2D).position.y])
 				break
 	_verifica("profondità: nessuna breccia è coperta in parte da pietra davanti (pilastri, blocchi)", coperte.is_empty(), str(coperte))
+
+
+func _prova_luce_acqua(g: Giocatore) -> void:
+	# Riga 56 (issue #25): luce di taglio anche sul protagonista (corpo, armatura, armi), foschia illuminata attorno ai
+	# fuochi, acqua con rifrazione, caustiche, creste e riflesso che sfuma senza gradini.
+	var taglio := g.sprite.get_node_or_null("Taglio") as Sprite2D
+	await _fotogrammi(2)
+	_verifica("luce: il protagonista ha la luce di taglio e segue la figura (texture e verso)", taglio != null and taglio.visible
+			and taglio.texture == g.sprite.texture and taglio.flip_h == g.sprite.flip_h and taglio.modulate.a > 0.3,
+			str(taglio != null))
+	var st: Stanza = _principale.stanza
+	var foschie := get_tree().get_nodes_in_group("foschie").size()
+	var torce := st._torce.size()
+	_verifica("luce: ogni torcia accende la foschia attorno (con il bagliore acceso)", (int(Dispositivo.profilo.get("bagliore", 1)) == 0
+			and foschie == 0) or (int(Dispositivo.profilo.get("bagliore", 1)) > 0 and foschie >= torce), "%d foschie, %d torce" % [foschie, torce])
+	var acque := st.find_children("*", "Acqua", true, false)
+	var codice := ""
+	if not acque.is_empty():
+		codice = Acqua.SHADER
+	_verifica("acqua: rifrazione dello sfondo, caustiche, creste e riflesso che sfuma", not acque.is_empty()
+			and codice.contains("piega") and codice.contains("caustiche") and codice.contains("cresta")
+			and not codice.contains("smoothstep(0.0, 70.0, sotto)) * 0.42"), str(acque.size()))
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:

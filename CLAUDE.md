@@ -1871,3 +1871,11 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   davanti, niente pietra sopra). Le prove sulle aperture saltano i figli dei Parallax2D.
 - `strumenti/controllo/foto_prova.gd -- --spegni=muro`: gli strati lontani da soli. Prova `_prova_profondita`.
 
+## Luce, acqua e riflessi (0.1.117, riga 56, issue #25)
+
+- Protagonista: `sprite.luce_di_taglio(LUCE_DI_TAGLIO)` in `Giocatore._ready`, `sprite._sincronizza_taglio()` in `_process`.
+- `Stanza._fiamma`: con `bagliore` > 0 nel profilo, un ColorRect con `shader/foschia.gdshader` (rumore della nebbia dentro un
+  cerchio, additivo) nel gruppo "foschie"; si spegne con la torcia (è fra i pezzi di "fuoco").
+- `Acqua.SHADER`: rifrazione (`piega`, solo con `riflessi`: legge `hint_screen_texture`), caustiche (`w1`, `w2`), creste,
+  riflesso con `forza` al quadrato entro 110 px. Prova `_prova_luce_acqua`.
+
