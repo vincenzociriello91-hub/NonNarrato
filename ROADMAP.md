@@ -593,7 +593,8 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     CanvasLayer sotto il mondo, visto da archi, grate e brecce. Profilo `sfondo_3d` (alta e ultra; il caldo lo spegne),
     impostazione "Sfondo lontano in 3D"; con Compatibility o "no" restano gli strati 2D della riga 55. Modelli CC0 in
     `arte/sfondo3d/` (2,5 MB). Prova `_prova_sfondo_3d`.
-56c. [ ] Luce HDR con Forward+ (issue #27, tocca le luci): mondo con `use_hdr_2d` e bagliore
+56c. [ ] Luce HDR con Forward+ (issue #27, tocca le luci; scelta di Claude, che Vincenzo può cambiare: si fa dopo la
+    riga 61 e prima della fermata della 62, perché è un lavoro lungo di sola luce e non deve bloccare le righe 58-61): mondo con `use_hdr_2d` e bagliore
     del motore (glow dell'Environment, solo con HDR: provato), vista e palette che convertono da lineare a sRGB (provato),
     ricalibrate tutte le cose additive e la penombra (nebbia, raggi, foschie, particelle, luci: in HDR si sommano in spazio
     lineare e cambiano forza); il bagliore fatto a mano resta il ripiego con Compatibility. Provato due volte (01/12/2026):
