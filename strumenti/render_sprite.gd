@@ -9,9 +9,13 @@ extends SceneTree
 # Per ogni voce scrive in arte/sprite: <nome>.png (colore), <nome>_n.png (normali)
 # e <nome>.json (celle e animazioni), che il gioco legge con SpriteAnimato.
 
+# Issue #27 (Forward+): la foto del colore non è più "senza luci" ma illuminata da una luce ambiente bianca di forza 1
+# (stesso colore di prima) con l'occlusione ambientale del motore (SSAO, solo Forward+): pieghe, giunture, ascelle,
+# il punto dove l'arma tocca la mano prendono un'ombra di contatto. Con Compatibility (opengl3) l'SSAO non c'è e la foto
+# resta come prima: per i fogli veri si rende con Vulkan Forward+ (vedi CLAUDE.md).
 const SHADER_COLORE := "
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode cull_disabled, specular_disabled;
 uniform sampler2D tex : source_color, filter_nearest;
 uniform float usa_tex = 1.0;
 uniform vec4 tinta : source_color = vec4(1.0);
@@ -44,6 +48,8 @@ void fragment() {
 	}
 	float l = clamp(dot(n, normalize(vec3(0.0, 0.8, 0.6))), 0.0, 1.0);
 	ALBEDO = c * mix(1.0 - forma, 1.0, l);
+	ROUGHNESS = 1.0;
+	METALLIC = 0.0;
 }
 "
 
@@ -85,6 +91,26 @@ var _shader_colore_sopra: Shader
 var _shader_normali_sopra: Shader
 
 
+static func ambiente_forward() -> Environment:
+	# Issue #27: luce ambiente bianca di forza 1 (il colore resta quello di prima) e SSAO; niente cielo, niente toni del
+	# motore (i toni li fa la vista del gioco), sfondo trasparente.
+	var e := Environment.new()
+	e.background_mode = Environment.BG_CLEAR_COLOR
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color.WHITE
+	e.ambient_light_energy = 1.0
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	e.ssao_enabled = true
+	e.ssao_radius = 0.45
+	e.ssao_intensity = 3.2
+	e.ssao_power = 1.4
+	e.ssao_detail = 0.6
+	e.ssao_light_affect = 0.0
+	e.ssao_ao_channel_affect = 0.0
+	return e
+
+
 func _initialize() -> void:
 	_avvia.call_deferred()
 
@@ -108,7 +134,7 @@ func _avvia() -> void:
 	_shader_normali = Shader.new()
 	_shader_normali.code = SHADER_NORMALI
 	_shader_colore_sopra = Shader.new()
-	_shader_colore_sopra.code = SHADER_COLORE.replace("cull_disabled;", "cull_back, depth_test_disabled;")
+	_shader_colore_sopra.code = SHADER_COLORE.replace("cull_disabled, specular_disabled;", "cull_back, depth_test_disabled, specular_disabled;")
 	_shader_normali_sopra = Shader.new()
 	_shader_normali_sopra.code = SHADER_NORMALI.replace("cull_disabled;", "cull_back, depth_test_disabled;")
 
@@ -124,6 +150,7 @@ func _avvia() -> void:
 	_camera.near = 0.1
 	_camera.far = 100.0
 	_vp.add_child(_camera)
+	_camera.environment = ambiente_forward()
 
 	var uscita: String = config.get("uscita", "res://arte/sprite")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(uscita))

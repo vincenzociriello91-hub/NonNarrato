@@ -5645,11 +5645,28 @@ func _misura_tiro(colpo: Proiettile) -> Vector2:
 	return r / Stanza.PIXEL_PER_METRO
 
 
-func _prova_forward_plus(_g_: Giocatore) -> void:
+func _prova_forward_plus(_g_: Giocatore) -> void:   # issue #27: anche la parte 3D
 	# Riga 53 (issue #25): Forward+ su tutti i dispositivi, telefoni compresi (prima Mobile).
 	var pc := String(ProjectSettings.get_setting("rendering/renderer/rendering_method"))
 	var telefono := String(ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile"))
 	_verifica("grafica: Forward+ su computer e telefoni", pc == "forward_plus" and telefono == "forward_plus", "%s / %s" % [pc, telefono])
+	# Issue #27: anche la parte 3D usa Forward+. Il manichino del protagonista si fotografa con luce ambiente e occlusione
+	# ambientale (SSAO, solo Forward+) al posto di "senza luci"; le armi restano disegnate sopra al corpo.
+	var camere := _g_.sprite.find_children("*", "Camera3D", true, false)
+	var con_ssao := 0
+	for c: Camera3D in camere:
+		# SSAO acceso secondo il profilo (in "bassa" no, come le normali della figura).
+		if c.environment != null and c.environment.ambient_light_energy > 0.9 \
+				and c.environment.ssao_enabled == bool(Dispositivo.profilo.get("figura_normali", true)):
+			con_ssao += 1
+	var sopra := FiguraViva._shader_colore_sopra.code if FiguraViva._shader_colore_sopra != null else ""
+	_verifica("grafica: il manichino del protagonista con luce ambiente e SSAO (Forward+), armi sempre sopra",
+			con_ssao >= 1 and not FiguraViva.SHADER_COLORE.contains("unshaded") and sopra.contains("depth_test_disabled"),
+			"%d camere con SSAO su %d" % [con_ssao, camere.size()])
+	var strumento := FileAccess.get_file_as_string("res://strumenti/render_sprite.gd")
+	_verifica("grafica: i fogli si fotografano con luce ambiente e SSAO (Forward+), armi sempre sopra",
+			strumento.contains("ssao_enabled = true") and strumento.contains("cull_back, depth_test_disabled, specular_disabled"),
+			"")
 
 
 func _prova_profondita(_g_: Giocatore) -> void:
