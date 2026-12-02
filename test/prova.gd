@@ -5755,6 +5755,23 @@ func _prova_npc_vivi(g: Giocatore) -> void:
 	g.velocity = Vector2.ZERO
 	await _fotogrammi(8)
 	var verso_sinistra := npc.sprite.flip_h
+	# Controllo da capo (Vincenzo, 01/12): accanto alla Velata la spada si abbassa (posa "calmo") e la sua frase sta
+	# sullo strato dell'interfaccia (leggibile anche vicino alla torcia), sopra la sua testa sullo schermo.
+	for i in 30:   # la posa si decide ogni quarto di secondo
+		await _fotogrammi(1)
+		if g.calmo:
+			break
+	var minacce := 0
+	for e: Node in get_tree().get_nodes_in_group("nemici"):
+		var n := e as Nemico
+		if n != null and n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO, Nemico.Stato.LANCIA] \
+				and n.global_position.distance_to(g.global_position) < Giocatore.CALMO_NEMICI:
+			minacce += 1
+	_verifica("npc vivi: accanto alla Velata la spada si abbassa (posa calmo), non resta puntata contro di lei",
+			minacce > 0 or (g.calmo and g.sprite.animazione == "calmo" and g.sprite.ha("calmo")),
+			"calmo %s animazione %s minacce %d" % [g.calmo, g.sprite.animazione, minacce])
+	var testa_schermo := v.frase_su_schermo() if _principale.has_method("schermo_da_mondo") else true
+	_verifica("npc vivi: la frase della Velata sta sullo strato dell'interfaccia, non nel mondo", testa_schermo)
 	_verifica("npc vivi: si gira verso chi arriva e lo saluta con una frase", verso_destra and verso_sinistra
 			and v.saluti == saluti0 + 1 and (vt.get("saluti", []) as Array).has(saluto),
 			"destra %s sinistra %s saluti %d scritta «%s»" % [verso_destra, verso_sinistra, v.saluti - saluti0, saluto])

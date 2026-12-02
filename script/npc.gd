@@ -301,6 +301,7 @@ class Vita extends Node:
 	const LOTTA_RECENTE := 4.0
 	const GESTO := 0.9
 	const LAVORO_LONTANO := 150.0
+	const ALTEZZA_FRASE := 62.0     # sopra la testa, in pixel di gioco
 
 	var figura: Node2D
 	var sprite: SpriteAnimato
@@ -336,6 +337,8 @@ class Vita extends Node:
 	var _meta_x := 0.0
 	var _etichetta: Label
 	var _tw_frase: Tween
+	var _hud: CanvasLayer
+	var _principale: Node
 
 	func _init(chi: Node2D, s: SpriteAnimato) -> void:
 		figura = chi
@@ -350,17 +353,54 @@ class Vita extends Node:
 		_t_stato = randf_range(3.0, 7.0)
 		_etichetta = Label.new()
 		_etichetta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_etichetta.size = Vector2(240, 14)
-		_etichetta.position = Vector2(-120, -72)
-		_etichetta.add_theme_font_size_override("font_size", 9)
 		_etichetta.add_theme_color_override("font_color", Stile.TESTO)
 		Stile.testo_su_scena(_etichetta)
-		_etichetta.add_theme_constant_override("outline_size", 4)   # a 9 px il contorno di serie mangia le lettere
-		_etichetta.material = Effetti.materiale_piatto()   # leggibile anche al buio
-		_etichetta.z_index = 40
 		_etichetta.modulate.a = 0.0
-		figura.add_child.call_deferred(_etichetta)
+		_etichetta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Controllo da capo (Vincenzo, 01/12): nel mondo la frase era piccola, a metà risoluzione, e accanto alla torcia
+		# il bagliore e la nebbia la sbiadivano. Sta sullo strato dell'interfaccia (HUD) e segue la testa sullo schermo.
+		var p: Node = figura.get_parent()   # si risale fino al gioco (Principale): vale anche negli strumenti delle foto
+		while p != null and not p.has_method("schermo_da_mondo"):
+			p = p.get_parent()
+		_hud = p.get("hud") as CanvasLayer if p != null else null
+		if _hud != null and p.has_method("schermo_da_mondo"):
+			_principale = p
+			_metti_nell_hud.call_deferred()
+			figura.tree_exiting.connect(_etichetta.queue_free)
+		else:
+			_etichetta.size = Vector2(240, 14)
+			_etichetta.position = Vector2(-120, -72)
+			_etichetta.add_theme_font_size_override("font_size", 9)
+			_etichetta.add_theme_constant_override("outline_size", 4)   # a 9 px il contorno di serie mangia le lettere
+			_etichetta.material = Effetti.materiale_piatto()   # leggibile anche al buio
+			_etichetta.z_index = 40
+			figura.add_child.call_deferred(_etichetta)
 		_mostra_posa()
+
+	func _segui_etichetta() -> void:
+		# Sopra la testa, in pixel dello schermo: grandezza dal rapporto fra schermo e mondo.
+		if _principale == null or not is_instance_valid(_etichetta) or _etichetta.modulate.a <= 0.0:
+			return
+		var testa := figura.global_position + Vector2(0, -ALTEZZA_FRASE)
+		var a: Vector2 = _principale.schermo_da_mondo(testa)
+		var px: float = (_principale.schermo_da_mondo(testa + Vector2(10, 0)) - a).x / 10.0
+		var grande := clampi(int(round(9.0 * px)), 13, 44)
+		if _etichetta.get_theme_font_size("font_size") != grande:
+			_etichetta.add_theme_font_size_override("font_size", grande)
+			_etichetta.add_theme_constant_override("outline_size", maxi(4, grande / 4))
+			_etichetta.add_theme_constant_override("shadow_offset_y", maxi(2, grande / 10))
+		_etichetta.size = Vector2(grande * 26, round(grande * 1.6))
+		# pixel interi: a metà pixel le lettere si staccano ("so tto")
+		_etichetta.position = (a - Vector2(_etichetta.size.x * 0.5, _etichetta.size.y)).round()
+
+	func _metti_nell_hud() -> void:
+		if not is_instance_valid(_hud) or not is_instance_valid(_etichetta):
+			return
+		_hud.add_child(_etichetta)
+		_hud.move_child(_etichetta, 0)   # sotto barre, scritte e tasti a schermo
+
+	func frase_su_schermo() -> bool:
+		return _principale != null and is_instance_valid(_etichetta) and _etichetta.get_parent() == _hud
 
 	func testo_visibile() -> String:
 		return _etichetta.text if _etichetta != null and _etichetta.modulate.a > 0.5 else ""
@@ -387,6 +427,7 @@ class Vita extends Node:
 
 	func _process(delta: float) -> void:
 		_t += delta
+		_segui_etichetta()
 		_t_gesto = maxf(0.0, _t_gesto - delta)
 		_t_paura = maxf(0.0, _t_paura - delta)
 		_t_lotta = maxf(0.0, _t_lotta - delta)

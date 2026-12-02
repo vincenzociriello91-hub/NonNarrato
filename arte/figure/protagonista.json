@@ -178,6 +178,12 @@
 			"fps": 24
 		},
 		{
+			"nome": "calmo",
+			"clip": "KK_Riposo_Arma",
+			"ciclo": true,
+			"fps": 8
+		},
+		{
 			"nome": "inginocchio",
 			"clip": "M2M_Kneeling Tired",
 			"ciclo": true,

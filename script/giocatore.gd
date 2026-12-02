@@ -180,6 +180,12 @@ var _v_forza := Vector2.ZERO
 const COLPO_IN_STATO := {"t": 0.42, "da": 0.13, "a": 0.25}
 const STAMINA_COLPO_PARETE := 8.0
 var _t_colpo_stato := -1.0   # >= 0: colpo in corso nuotando o aggrappati
+var calmo := false                 # accanto a un personaggio amico: spada abbassata (vedi _aggiorna_calmo)
+var _t_calmo := 0.0
+const AMICI_GRUPPI := ["npc", "ospiti", "viandanti"]
+const CALMO_VICINO := Vector2(130, 70)
+const CALMO_NEMICI := 320.0        # chi ti cerca o ti attacca
+const CALMO_SVEGLI := 140.0        # chi è sveglio ma di ronda
 var in_ginocchio := 0.0            # riga 13b: in ginocchio (rinascita, riposo); ci si alza da soli o al primo comando
 var _scossa := 0.0                 # "trauma" della telecamera (0..1): ogni colpo ne aggiunge, cala da solo
 var _t_scossa := 0.0
@@ -363,6 +369,7 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_scorri_tempi(delta)
 	_aggiorna_ginocchio(delta)
+	_aggiorna_calmo(delta)
 	var a_terra := is_on_floor()
 	if a_terra:
 		_t_coyote = TEMPO_COYOTE
@@ -2288,7 +2295,12 @@ func _aggiorna_aspetto() -> void:
 			var piena := VELOCITA * moltiplicatore_velocita() * (0.5 if passo else 1.0)
 			sprite.velocita = clampf(absf(velocity.x) / piena, 0.45, 1.4)
 		else:
-			sprite.riproduci("inginocchio" if in_ginocchio > 0.0 and sprite.ha("inginocchio") else "fermo")
+			if in_ginocchio > 0.0 and sprite.ha("inginocchio"):
+				sprite.riproduci("inginocchio")
+			elif calmo and sprite.ha("calmo"):
+				sprite.riproduci("calmo")
+			else:
+				sprite.riproduci("fermo")
 	else:
 		# In aria la posa segue la velocità verticale: slancio, gambe raccolte in cima, gambe tese prima di atterrare.
 		sprite.posa("arco", (velocity.y + SALTO) / (SALTO + 300.0))
@@ -2321,6 +2333,36 @@ func _applica_forze(delta: float) -> void:
 func inginocchia(secondi: float) -> void:
 	# In ginocchio come chi torna a svegliarsi (guida di stile): solo l'aspetto, il controllo non si perde mai.
 	in_ginocchio = secondi
+
+
+func _aggiorna_calmo(delta: float) -> void:
+	# Controllo da capo (Vincenzo, 01/12): accanto a un personaggio amico, senza nemici svegli vicini, la spada si
+	# abbassa (animazione "calmo") invece di restare puntata contro di lui. Si guarda ogni quarto di secondo.
+	_t_calmo -= delta
+	if _t_calmo > 0.0:
+		return
+	_t_calmo = 0.25
+	calmo = false
+	for gruppo: String in AMICI_GRUPPI:
+		for a: Node in get_tree().get_nodes_in_group(gruppo):
+			var n := a as Node2D
+			if n != null and n.is_visible_in_tree():
+				var d := n.global_position - global_position
+				if absf(d.x) < CALMO_VICINO.x and absf(d.y) < CALMO_VICINO.y:
+					calmo = true
+					break
+		if calmo:
+			break
+	if not calmo:
+		return
+	for e: Node in get_tree().get_nodes_in_group("nemici"):
+		var n := e as Nemico
+		if n == null or n.stato == Nemico.Stato.DORME or n.stato == Nemico.Stato.MORTO:
+			continue
+		var caccia := n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO, Nemico.Stato.LANCIA]
+		if n.global_position.distance_to(global_position) < (CALMO_NEMICI if caccia else CALMO_SVEGLI):
+			calmo = false
+			return
 
 
 func _aggiorna_ginocchio(delta: float) -> void:

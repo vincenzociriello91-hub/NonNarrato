@@ -150,4 +150,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 
 | Quando | Cosa | Prove |
 |---|---|---|
-| 02/12 | Frase della Velata sullo strato dell'interfaccia; posa "calmo" con la spada abbassata accanto agli amici | foto, prove brevi (in corso) |
+| 02/12 | Frase della Velata sullo strato dell'interfaccia (nitida anche sopra la torcia); posa "calmo" con la spada abbassata accanto a Velata, ospiti e viandanti | foto nel formato del Pixel con Forward+; prove `_prova_npc_vivi` (due controlli nuovi), `_prova_npc`, `_prova_ospiti`, `_prova_scelte` |
