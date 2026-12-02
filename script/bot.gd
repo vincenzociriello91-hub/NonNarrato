@@ -141,6 +141,7 @@ const VOGLIA_CARICATO_PARATA := 0.5    # contro chi para (lo scheletro con lo sc
 const VOGLIA_CARICATO_BESTIONE := 0.35 # contro il bestione da davanti: in alternativa alla magia e al rotolo alle spalle
 const VOGLIA_CARICATO_SCOPERTO := 0.25 # contro chi non può colpire subito (dorme, gira le spalle, ricarica)
 const VOGLIA_CARICATO_STORDITO := 0.35 # su uno stordito con tempo d'avanzo: il colpo pieno fa di più
+var _usa_speciali := true
 const VOGLIA_SPECIALE := 0.25          # la mossa in più dell'arma (riga 29), quando il nemico è scoperto o lontano dal colpo
 const MIRA_PARATA := 0.07              # lo scudo si alza tanto prima che il suo colpo faccia male (finestra perfetta 0,14)
 const MIRA_DEVIAZIONE := 0.05          # il proprio colpo arriva tanto prima del suo (finestra della deviazione 0,12)
@@ -1855,7 +1856,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 		var scegli := Engine.get_physics_frames() >= prossima_scelta
 		# Controllo da capo (riga 15): come chi gioca, se dietro al nemico c'è una trappola, l'acqua o un salto nel vuoto,
 		# un colpo caricato ce lo spinge dentro (critico d'ambiente). Scelto secondo com'è andata contro quel tipo.
-		if scegli and absf(d.x) < 80.0 and n.tipo in Nemico.CORPO_A_CORPO and not n.sta_parando():
+		if _usa_speciali and scegli and absf(d.x) < 80.0 and n.tipo in Nemico.CORPO_A_CORPO and not n.sta_parando():
 			var ambiente := _ambiente_dietro(n, 1 if d.x > 0.0 else -1)
 			if ambiente != "" and _voglia(n.tipo, "ambiente", VOGLIA_AMBIENTE):
 				prossima_scelta = Engine.get_physics_frames() + 75
@@ -2036,7 +2037,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 					await _caricato_contro(n, "caricato_scoperto", false)
 					continue
 			# Controllo da capo (riga 29): la mossa in più dell'arma (giù + Attacca), se c'è e resta fiato; impara se funziona.
-			if scegli and not carica and g.is_on_floor() and g.stamina >= Armi.STAMINA_SPECIALE + 10.0 \
+			if _usa_speciali and scegli and not carica and g.is_on_floor() and g.stamina >= Armi.STAMINA_SPECIALE + 10.0 \
 					and not Armi.speciale(g.famiglia_arma()).is_empty() and _voglia(n.tipo, "speciale", VOGLIA_SPECIALE):
 				prossima_scelta = Engine.get_physics_frames() + 75
 				var vita_n_spec := n.vita
@@ -3447,6 +3448,7 @@ func _colpi() -> void:
 	# scudo contro un nemico da mischia, colpo caricato pieno e colpi su uno stordito (o esecuzione).
 	# Alla fine arma e mano sinistra tornano quelle di prima.
 	_nuova_fase("colpi")
+	_usa_speciali = false   # qui si provano caricato e parata: la mossa dell'arma e la spinta si prendono le loro occasioni
 	var stanza_fase: Node = _principale.stanza
 	var arma_prima: String = Equipaggiamento.indossati.get("arma", "spada_viandante")
 	var mano_prima: String = Equipaggiamento.indossati.get("mano_sinistra", "mano_vuota")
@@ -3473,7 +3475,7 @@ func _colpi() -> void:
 	var cariche := 0
 	var attesa := 0
 	var spinte := 0
-	var ricominciata := false
+	var ricominciata := 0
 	var fine := Engine.get_physics_frames() + 60 * 80
 	while Engine.get_physics_frames() < fine:
 		tentate = int(_colpi_bot.get("parate_provate", 0)) - provate   # anche quelle scelte da sé combattendo
@@ -3490,9 +3492,9 @@ func _colpi() -> void:
 		if n == null:
 			if Dispositivo.in_prova:
 				print("PROVA colpi: nessun nemico da mischia vicino (%s, piano %s)" % [str(g.global_position.round()), _nav.superficie_di(g.global_position)])
-			if ricominciata:
+			if ricominciata >= 3:
 				break
-			ricominciata = true   # nessuno qui vicino: una stanza nuova (con il velo, come fra le prove), non si va lontano
+			ricominciata += 1   # nessuno qui vicino: una stanza nuova (con il velo, come fra le prove), non si va lontano
 			await _principale.ricomincia_con_velo("Il bot cerca un avversario")
 			await _fotogrammi(20)
 			stanza_fase = _principale.stanza
@@ -3571,6 +3573,7 @@ func _colpi() -> void:
 			"colpi su storditi ed esecuzioni +%d, colpi caricati per stordire %d" % [
 			Rapporto.contatore("colpi_su_storditi") + Rapporto.contatore("esecuzioni") - storditi, cariche])
 	Equipaggiamento.indossa("arma", arma_prima)
+	_usa_speciali = true
 	Equipaggiamento.indossa("mano_sinistra", mano_prima)
 	await _fotogrammi(6)
 	_verifica("colpi: arma e mano sinistra tornano quelle di prima", Equipaggiamento.indossati.get("arma", "") == arma_prima
@@ -5015,6 +5018,8 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 			var lotte_prima := _lotte
 			var oggetti_prima := get_tree().get_nodes_in_group("rompibili").size()
 			await _sicurezza(raggio, not con_nemici)
+			if nome == "sotterraneo" and not con_nemici:
+				await _ripulisci_sotterraneo()
 			for id: String in prima:
 				var n: Variant = prima[id]   # non tipizzato: chi è morto e già liberato non si può assegnare a un Nemico
 				if not is_instance_valid(n) or (n as Nemico).stato == Nemico.Stato.MORTO:
@@ -5029,6 +5034,7 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 		var morti := Rapporto.contatore("morti")
 		var lotte := _lotte
 		_tentativo = []
+		_usa_speciali = true   # ogni prova riparte con la mossa dell'arma (la prova dei colpi la spegne per sé)
 		_in_tentativo = true
 		await fase.call()
 		_in_tentativo = false
@@ -5080,6 +5086,31 @@ func _togli_caduti() -> void:
 			nem.remove_from_group("nemici")
 			nem.queue_free()
 	Rapporto.conta("caduti_tolti_nelle_prove")
+
+
+func _ripulisci_sotterraneo() -> void:
+	# Controllo da capo (prova completa 133a): la prova del sotterraneo parte dalla cripta e gira tutto il sotterraneo; la
+	# pulizia della zona guardava solo attorno alla partenza, e lo scheletro e il granchio di sotto (con le ronde ora lunghe
+	# come devono) la disturbavano a metà. Come farebbe chi gioca: prima si scende e si affronta chi si raggiunge a piedi.
+	var fino := Engine.get_physics_frames() + 60 * 90
+	while Engine.get_physics_frames() < fino:
+		var bersaglio: Nemico = null
+		for n: Nemico in _nemici_vivi():
+			if n.has_meta("sotterraneo") and n.tipo not in Nemico.ACQUATICI and n.tipo not in Nemico.VOLANTI \
+					and not _ignorato(n) and n.bersagliabile() and _nav.superficie_per(n.global_position) != "":
+				bersaglio = n
+				break
+		if bersaglio == null:
+			return
+		if _g().stato == Giocatore.Stato.MORTO:
+			await _rinasci()
+			continue
+		await _vai_a(bersaglio.global_position + Vector2(-30.0 if bersaglio.global_position.x > _g().global_position.x else 30.0, 0.0), 24.0)
+		if is_instance_valid(bersaglio) and bersaglio.stato != Nemico.Stato.MORTO:
+			await _combatti_contro(bersaglio, 3600)
+		if is_instance_valid(bersaglio) and bersaglio.stato != Nemico.Stato.MORTO:
+			_ignorati[bersaglio.get_instance_id()] = Engine.get_physics_frames() + 60 * 30   # non ci si arriva: si va avanti
+		Rapporto.conta("bot_ripulisce_sotterraneo")
 
 
 func _sicurezza(raggio: float = 300.0, zona: bool = false) -> void:
