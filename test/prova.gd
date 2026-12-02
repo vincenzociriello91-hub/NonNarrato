@@ -5859,6 +5859,104 @@ func _prova_nemici_acqua_parete(g: Giocatore) -> void:
 	g.call("_stacca", false)
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(30)
+	await _prova_bordi_nemici()
+
+
+func _blocco_di_prova(st: Stanza, x: float, largo: float, alto: float) -> StaticBody2D:
+	# Un blocco di pietra solo fisico (senza disegno), appoggiato sul pavimento della cripta.
+	var blocco := StaticBody2D.new()
+	blocco.collision_layer = Effetti.S_MONDO
+	var forma := CollisionShape2D.new()
+	var rett := RectangleShape2D.new()
+	rett.size = Vector2(largo, alto)
+	forma.shape = rett
+	blocco.add_child(forma)
+	blocco.position = Vector2(x + largo * 0.5, Stanza.PAVIMENTO - alto * 0.5)
+	st.add_child(blocco)
+	return blocco
+
+
+func _prova_bordi_nemici() -> void:
+	# Controllo da capo (riga 18): i nemici che scalano si aggrappano ai bordi. 1) Chi gioca sta su un gradino alto 70 px:
+	# il Sepolto ci arriva sotto, salta, afferra il bordo e si issa. 2) Un salto corto verso un muro di 110 px: afferra il
+	# bordo in aria. 3) Colpito mentre si issa, cade.
+	_principale.ricomincia_stanza()
+	await _fotogrammi(20)
+	var st: Stanza = _principale.stanza
+	st.ondate_attive = false
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		n.remove_from_group("nemici")
+		n.queue_free()
+	var gradino := _blocco_di_prova(st, 700.0, 120.0, 70.0)
+	await _fotogrammi(2)
+	var g := _g()
+	g.global_position = Vector2(770, Stanza.PAVIMENTO - 70.0)
+	g.velocity = Vector2.ZERO
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(10)
+	var s := _bersaglio_colpi("scheletro", -170.0)
+	s.global_position = Vector2(560, Stanza.PAVIMENTO)
+	await _fotogrammi(2)
+	s.set_physics_process(true)
+	s.call("_cambia", Nemico.Stato.INSEGUE)
+	s.set("_ultimo_visto", g.global_position)   # l'ha visto salire sul gradino
+	s.set("_ha_ricordo", true)
+	var presi := Rapporto.contatore("bordi_presi_dai_nemici")
+	var salti := Rapporto.contatore("salti_verso_un_bordo")
+	var sopra := false
+	var foto := false
+	for i in 400:
+		await _fotogrammi(1)
+		g.global_position = Vector2(770, Stanza.PAVIMENTO - 70.0)   # chi gioca resta sul gradino
+		g.velocity = Vector2.ZERO
+		g.vita = Giocatore.VITA_MASSIMA
+		if s.issata_in_corso() and not foto:
+			foto = true
+			await _fotogrammi(6)
+			await _scatta("sepolto_issata")
+		if s.is_on_floor() and s.global_position.y < Stanza.PAVIMENTO - 60.0 and not s.issata_in_corso():
+			sopra = true
+			break
+	_verifica("nemici e bordi: il Sepolto salta verso il gradino di chi gioca, afferra il bordo e ci sale",
+			sopra and Rapporto.contatore("salti_verso_un_bordo") > salti and Rapporto.contatore("bordi_presi_dai_nemici") > presi,
+			"sopra %s, salti +%d, prese +%d, a %s" % [sopra, Rapporto.contatore("salti_verso_un_bordo") - salti,
+			Rapporto.contatore("bordi_presi_dai_nemici") - presi, str(s.global_position.round())])
+	s.queue_free()
+	gradino.queue_free()
+	await _fotogrammi(4)
+	# 2) Salto corto contro un muro alto 110: in aria afferra il bordo.
+	var muro := _blocco_di_prova(st, 700.0, 120.0, 110.0)
+	g.global_position = Vector2(500, Stanza.PAVIMENTO)
+	await _fotogrammi(4)
+	var s2 := _bersaglio_colpi("scheletro", 0.0)
+	s2.global_position = Vector2(700.0 - 8.0, Stanza.PAVIMENTO)
+	s2.verso = 1
+	await _fotogrammi(2)
+	s2.set_physics_process(true)
+	s2.call("_cambia", Nemico.Stato.INSEGUE)
+	s2.set("_ultimo_visto", Vector2(800, Stanza.PAVIMENTO - 110.0))
+	s2.set("_ha_ricordo", true)
+	s2.velocity = Vector2(50.0, -390.0)
+	var preso := false
+	var colpito_cade := false
+	for i in 90:
+		await _fotogrammi(1)
+		g.global_position = Vector2(800, Stanza.PAVIMENTO - 110.0)
+		g.velocity = Vector2.ZERO
+		if s2.issata_in_corso():
+			preso = true
+			# 3) Colpito mentre si issa: lascia il bordo e cade.
+			s2.subisci(1, s2.global_position + Vector2(-20, -20), 100.0, "mischia", {"devia": true})   # devia: niente parata
+			await _fotogrammi(30)
+			colpito_cade = not s2.issata_in_corso() and s2.global_position.y > Stanza.PAVIMENTO - 20.0
+			break
+	_verifica("nemici e bordi: un salto corto afferra il bordo in aria; colpito mentre si issa, cade", preso and colpito_cade,
+			"preso %s, colpito e caduto %s, a %s" % [preso, colpito_cade, str(s2.global_position.round())])
+	if is_instance_valid(s2):
+		s2.queue_free()
+	muro.queue_free()
+	_principale.ricomincia_stanza()
+	await _fotogrammi(20)
 
 
 func _misura_tiro(colpo: Proiettile) -> Vector2:

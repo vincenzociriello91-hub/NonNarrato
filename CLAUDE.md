@@ -1376,6 +1376,11 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   balzo sul bordo), `_lascia_parete` (in `_cambia` per ogni stato che non sia INSEGUE o ATTACCO: colpito, cade). Con chi
   gioca aggrappato la quota della vista sale a 320 px.
 - Prove `_prova_nemici_acqua_parete` (anche nel giro breve `--solo-mosse`, con `_prova_colpi_in_stato`).
+- Bordi (controllo da capo, 02/12): `Nemico._bordo_da_prendere` (in INSEGUE, prima di `_saltatore`/`_insegui`): da terra, con
+  chi gioca più in alto di `BORDO_SALTO[0]` e un bordo subito davanti alto fino a `BORDO_SALTO[1]`, salto (`salti_verso_un_bordo`);
+  in aria, vicino all'apice o scendendo, un bordo fino a `BORDO_PRESA` sopra i piedi = `_inizia_issata` (`_issata`: appeso,
+  su lungo il muro, avanti; `bordi_presi_dai_nemici`). `_cambia` verso un altro stato la interrompe. Prova `_prova_bordi_nemici`
+  (blocco solo fisico `_blocco_di_prova`).
 
 ## Proiettili con comportamenti, ascia che torna (0.1.81, riga 19, fase 15.7)
 

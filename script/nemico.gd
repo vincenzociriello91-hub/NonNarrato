@@ -987,6 +987,90 @@ func _lascia_parete() -> void:
 	_lato_muro = 0
 
 
+# Controllo da capo (riga 18): come chi gioca, i nemici che scalano si aggrappano ai bordi. Inseguendo chi sta su un bordo
+# poco più alto saltano verso il bordo; se il salto è corto lo afferrano con le mani e si issano. Colpiti, cadono.
+const BORDO_PRESA := 62.0          # bordi fino a tanto sopra i piedi si afferrano in aria (come chi gioca)
+const BORDO_SALTO := [30.0, 118.0] # da terra si salta verso bordi alti fra questi due valori
+const ISSATA_NEMICO := 0.5         # appeso un attimo, poi su, poi avanti sul bordo
+var _t_issata := 0.0
+var _issata_da := Vector2.ZERO
+var _issata_a := Vector2.ZERO
+var _t_salto_bordo := 0.0
+
+
+func _bordo_da_prendere(dx: float, dy: float) -> bool:
+	_t_salto_bordo = maxf(0.0, _t_salto_bordo - get_physics_process_delta_time())
+	if _t_pausa > 0.0 or stato != Stato.INSEGUE:
+		return false
+	if not is_on_floor():
+		if velocity.y > -90.0 and signf(velocity.x) != -float(verso):   # in cima al salto o scendendo, verso il bordo
+			var arrivo: Variant = _bordo_davanti(BORDO_PRESA, 12.0)
+			if arrivo != null:
+				_inizia_issata(arrivo)
+				return true
+		return false
+	if dy > -BORDO_SALTO[0] + 4.0 or absf(dx) > 140.0 or _t_salto_bordo > 0.0:
+		return false
+	verso = 1 if dx > 0.0 else -1
+	if _bordo_davanti(BORDO_SALTO[1], BORDO_SALTO[0]) == null:
+		return false   # nessun bordo subito davanti: prima ci si avvicina camminando
+	velocity = Vector2(verso * 50.0, -390.0)
+	_t_salto_bordo = 1.4
+	sprite.riproduci("salto" if sprite.ha("salto") else "cammina")
+	Rapporto.conta("salti_verso_un_bordo")
+	return true
+
+
+func _bordo_davanti(sopra: float, sotto: float) -> Variant:
+	# Come Giocatore._appiglio: subito davanti, una superficie fra "sopra" e "sotto" pixel sopra i piedi, con spazio per stare in
+	# piedi. Restituisce dove arrivare, oppure null.
+	var fx := global_position.x + verso * (_corpo.x * 0.5 + 5.0)
+	var domanda := PhysicsRayQueryParameters2D.create(Vector2(fx, global_position.y - sopra), Vector2(fx, global_position.y - sotto),
+			Effetti.S_MONDO | Effetti.S_PIATTAFORME, [get_rid()])
+	var esito := get_world_2d().direct_space_state.intersect_ray(domanda)
+	if esito.is_empty() or (esito["normal"] as Vector2).y > -0.7:
+		return null
+	var arrivo := Vector2(global_position.x + verso * (_corpo.x * 0.5 + 8.0), (esito["position"] as Vector2).y - 0.5)
+	var forma := RectangleShape2D.new()
+	forma.size = _corpo - Vector2(2.0, 2.0)
+	var spazio := PhysicsShapeQueryParameters2D.new()
+	spazio.shape = forma
+	spazio.transform = Transform2D(0.0, arrivo + Vector2(0.0, -_corpo.y * 0.5 - 1.0))
+	spazio.collision_mask = Effetti.S_MONDO | Effetti.S_OGGETTI
+	spazio.exclude = [get_rid()]
+	return arrivo if get_world_2d().direct_space_state.intersect_shape(spazio, 1).is_empty() else null
+
+
+func _inizia_issata(arrivo: Vector2) -> void:
+	_issata_da = global_position
+	_issata_a = arrivo
+	_t_issata = ISSATA_NEMICO
+	velocity = Vector2.ZERO
+	sprite.riproduci("arrampica" if sprite.ha("arrampica") else "fermo")
+	Suoni.suona("presa", global_position, -6.0)
+	Rapporto.conta("bordi_presi_dai_nemici")
+
+
+func issata_in_corso() -> bool:
+	return _t_issata > 0.0
+
+
+func _issata(delta: float) -> void:
+	_t_issata = maxf(0.0, _t_issata - delta)
+	var t := 1.0 - _t_issata / ISSATA_NEMICO
+	velocity = Vector2.ZERO
+	if t < 0.25:
+		global_position = _issata_da   # appeso: le mani sul bordo
+	elif t < 0.75:
+		global_position = Vector2(_issata_da.x, lerpf(_issata_da.y, _issata_a.y, (t - 0.25) / 0.5))   # su, lungo il muro
+	else:
+		global_position = Vector2(lerpf(_issata_da.x, _issata_a.x, (t - 0.75) / 0.25), _issata_a.y)   # avanti, sul bordo
+	sprite.riproduci("arrampica" if sprite.ha("arrampica") else "fermo")
+	if _t_issata <= 0.0:
+		global_position = _issata_a
+		sprite.riproduci("fermo")
+
+
 func _scala(g: Giocatore, delta: float, dx: float, dy: float) -> void:
 	# Sulla parete: sale (o scende) verso chi gioca; da vicino colpisce; in cima si issa sul bordo con un balzo.
 	var st := get_parent() as Stanza
@@ -1408,6 +1492,9 @@ func _physics_process(delta: float) -> void:
 		_passo_ombra(delta)   # sparisce e riappare: per quel mezzo secondo non guarda e non pensa
 		move_and_slide()
 		return
+	if _t_issata > 0.0:
+		_issata(delta)   # appeso a un bordo: si tira su, senza pensare ad altro
+		return
 
 	# Osserva.
 	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
@@ -1492,6 +1579,8 @@ func _physics_process(delta: float) -> void:
 				elif in_acqua:
 					_nuota_nemico(g, delta, dx, dy, visto)
 				elif tipo in SCALANO and g != null and visto and _verso_la_parete(g, dx, dy):
+					pass
+				elif tipo in SCALANO and g != null and _bordo_da_prendere(dx, dy):
 					pass
 				elif tipo in SALTANO:
 					_saltatore(g, delta, dx, dy, visto)
@@ -3440,6 +3529,8 @@ func _cambia(nuovo: Stato) -> void:
 		_fine_routine(6.0, false)   # visto, sentito, colpito o chiamato: la routine finisce subito
 	if aggrappato and nuovo not in [Stato.INSEGUE, Stato.ATTACCO]:
 		_lascia_parete()   # colpito o morto sulla parete: cade
+	if nuovo != Stato.INSEGUE:
+		_t_issata = 0.0   # colpito mentre si issa su un bordo: cade
 	if tipo == "arpia" and not (nuovo == Stato.INSEGUE and _fase_volo == "scende"):
 		sprite.rotation = 0.0   # inclinata solo lungo la picchiata
 	if _luce_strido != null and (nuovo != Stato.INSEGUE or _fase_volo != "strido"):
