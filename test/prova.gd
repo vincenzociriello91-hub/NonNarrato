@@ -2385,6 +2385,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_impara(g)
 	await _prova_crescita(g)
 	await _prova_abilita(g)
+	await _prova_abilita_effetti(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
 	await _prova_penitenza(g)
@@ -7298,6 +7299,74 @@ func _prova_abilita(g: Giocatore) -> void:
 			fuori_ordine and primo and altro_ramo and faretra and punti_ok and nuova == 1 and colpi1 == colpi0 + 1 and carica1 < carica0,
 			"fuori ordine rifiutata %s, portata %s, faretra %s/%s, punti %s, evoluta %d, colpi %d -> %d, carica %.2f -> %.2f" % [
 			fuori_ordine, primo, altro_ramo, faretra, punti_ok, nuova, colpi0, colpi1, carica0, carica1])
+
+
+func _prova_abilita_effetti(g: Giocatore) -> void:
+	# Controllo da capo (riga 29): ogni abilità si misura nel gioco (con e senza), non leggendo la tabella.
+	var vera := Crescita.stato()
+	var arma_prima: String = g.arma_distanza
+	var esiti := {}
+	# Rotolata lunga: più strada nella stessa rotolata.
+	var strade := []
+	for con in [false, true]:
+		Crescita.abilita = ["rotolata_lunga"] if con else []
+		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+		g.set("_t_pausa_rotolata", 0.0)
+		var x0 := g.global_position.x
+		await _tocca("rotola")
+		await _fotogrammi(40)
+		strade.append(absf(g.global_position.x - x0))
+	esiti["rotolata_lunga"] = strade[1] > strade[0] * 1.08
+	# Scatto rapido: dopo la schivata si è pronti prima.
+	var pause := []
+	for con in [false, true]:
+		Crescita.abilita = ["scatto_rapido"] if con else []
+		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+		g.set("_t_pausa_schivata", 0.0)
+		await _tocca("schiva")
+		var f := 0
+		for i in 120:
+			await _fotogrammi(1)
+			f += 1
+			if g.stato == Giocatore.Stato.NORMALE and float(g.get("_t_pausa_schivata")) <= 0.0:
+				break
+		pause.append(f)
+	esiti["scatto_rapido"] = pause[1] < pause[0]
+	# Riserva: in un secondo torna più magia.
+	var ricarica := []
+	for con in [false, true]:
+		Crescita.abilita = ["riserva"] if con else []
+		g.energia = 0.0
+		await _fotogrammi(30)
+		ricarica.append(g.energia)
+	esiti["riserva"] = ricarica[1] > ricarica[0] * 1.15
+	# Sfera veloce: la magia vola più in fretta. Mira ferma: l'arco si carica prima.
+	var velocita := []
+	g.arma_distanza = "magia"
+	for con in [false, true]:
+		Crescita.abilita = ["sfera_veloce"] if con else []
+		g.energia = Giocatore.ENERGIA_MASSIMA
+		var prima_tiri := get_tree().get_nodes_in_group("tiri_eroe").size()
+		g.call("_spara")
+		await _fotogrammi(2)
+		var v := 0.0
+		for t: Node in get_tree().get_nodes_in_group("tiri_eroe"):
+			v = maxf(v, (t as Proiettile).velocita.length())
+			t.queue_free()
+		velocita.append(v if get_tree().get_nodes_in_group("tiri_eroe").size() >= prima_tiri else 0.0)
+	esiti["sfera_veloce"] = velocita[1] > velocita[0] * 1.2
+	g.arma_distanza = "frecce"
+	var dati: Dictionary = Giocatore.ARMI_DISTANZA["frecce"]
+	Crescita.abilita = []
+	var carica0: float = g.call("_carica_arma", dati)
+	Crescita.abilita = ["mira_ferma"]
+	var carica1: float = g.call("_carica_arma", dati)
+	esiti["mira_ferma"] = carica1 < carica0
+	g.arma_distanza = arma_prima
+	Crescita.ripristina_stato(vera)
+	var mancati: Array = esiti.keys().filter(func(k: String) -> bool: return not esiti[k])
+	_verifica("abilità: rotolata lunga, scatto rapido, riserva, sfera veloce e mira ferma si sentono davvero nel gioco",
+			mancati.is_empty(), "mancano %s (strade %s, pause %s, ricarica %s, velocità %s)" % [mancati, strade, pause, ricarica, velocita])
 
 
 func _prova_oggetti(g: Giocatore) -> void:
