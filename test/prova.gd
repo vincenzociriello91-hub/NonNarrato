@@ -6443,6 +6443,25 @@ func _prova_tiri_con_arma(g: Giocatore) -> void:
 			sbagliati.append("%s -> %s (%s)" % [id, g.arma_distanza, testo])
 	_verifica("tiri: solo con l'arma giusta in mano (bastone e bacchetta magia, balestra dardi, arco frecce, ascia l'ascia)",
 			sbagliati.is_empty(), str(sbagliati))
+	# Controllo da capo (riga 51): si tira davvero, col tasto. Con la balestra parte un dardo, con la spada niente.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	var partiti := {}
+	for id: String in ["balestra", "spada_viandante"]:
+		Equipaggiamento.indossa("arma", id)
+		g.munizioni["dardi"] = 6
+		g.energia = Giocatore.ENERGIA_MASSIMA
+		for t: Node in get_tree().get_nodes_in_group("tiri_eroe"):
+			t.queue_free()
+		await _fotogrammi(2)
+		_rilascia_tutto()
+		await _tocca("tira")
+		var visti := 0
+		for i in 40:
+			await _fotogrammi(1)
+			visti = maxi(visti, get_tree().get_nodes_in_group("tiri_eroe").size())
+		partiti[id] = visti
+	_verifica("tiri: col tasto Tira la balestra tira un dardo, la spada niente", partiti["balestra"] >= 1 and partiti["spada_viandante"] == 0,
+			str(partiti))
 	Equipaggiamento.indossa("arma", "spada_viandante")
 	var prima: String = Equipaggiamento.indossati["arma"]
 	g.cambia_arma()

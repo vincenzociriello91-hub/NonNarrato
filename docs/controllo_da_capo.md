@@ -95,7 +95,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 |---|---|---|---|---|---|
 | 49 armi al contrario | Causa, ogni arma, prova | Prova vera, ma solo sulla spada e sulle clip a mani vuote; le 5 cose minori mandate "alla 57" mai fatte (armi sul cappuccio arrampicando, scudi di taglio, bacchetta piccola, pugno del gigante davanti al viso, scudi trasparenti) | fatta a metà | Prova su tutte le armi e sugli attacchi; le 5 minori | aperto |
 | 50 dardi e frecce a misura | — | Fatto | fatta bene | — | — |
-| 51 tiri con l'arma giusta | — | Fatto; la prova ripete la tabella e non tira davvero | fatta bene, prova debole | Prova che tira | aperto (bipenne fatta, domanda 2) |
+| 51 tiri con l'arma giusta | — | Fatto; la prova ripete la tabella e non tira davvero | fatta bene, prova debole | Prova che tira | corretto (02/12: la prova tira davvero; bipenne fatta) |
 | 52 scritte corte | — | Fatto | fatta bene | — | — |
 | 53 Forward+ | Forward+ ovunque, al massimo | Fatto e misurato; il confronto con Mobile non è alla pari; menu, HUD e luci 2D senza funzioni nuove; due prove leggono il testo invece del risultato | fatta a metà | Prove vere; documento allineato | aperto |
 | 54 scala ×2 | — | Fatto; resta un foglio senza `_x2`: `protagonista` (usato dai fantasmi delle morti passate, è il modello vecchio) | fatta a metà | Fantasmi dal manichino vero | corretto (02/12: fantasmi dal manichino) |
