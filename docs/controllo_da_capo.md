@@ -15,9 +15,9 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 
 1. **Pesce abissale** (oggi lo squalo di Mesh2Motion con gli occhi). Risposta: "trova qualcosa in più". Ricerca fatta
    (più di 10 giri): pesci abissali CC0 pronti e animati non esistono. Scelta: il luccio animato CC0 di OpenGameArt
-   ("Esox", kooow: nuoto vero, mascella con le ossa) scurito, con denti lunghi, lanterna sulla fronte e occhi luminosi
+   ("Esox", CDmir: nuoto vero, mascella con le ossa) scurito, con denti lunghi, lanterna sulla fronte e occhi luminosi
    fatti da Claude. Scartato "Angler Man 3D" (il più inquietante) perché è CC-BY e nel gioco va solo materiale CC0.
-   Da fare con le correzioni grafiche.
+   Fatto il 02/12 (vedi "Correzioni fatte").
 2. **Ascia bipenne**: lancia anche lei? Risposta: "entrambi". Fatto: la bipenne lancia un'ascia più grande e pesante
    (un punto di danno in più, un po' più lenta); prova `_prova_tiri_con_arma` aggiornata.
 3. **Sfondo 3D in Alta**. Risposta: "così com'è": resta di serie solo in Ultra.
@@ -160,3 +160,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Revisione da critico del "cuore della cripta": consigli che dicono il nome vero del tasto vicino, Velata più chiara col bastone piantato, protagonista dei fantasmi e dell'essenza persa rifatto col manichino, Penitenza più grande e leggibile, consiglio che sale quando c'è la barra del boss | `_prova_consigli`, `_prova_npc_vivi`, `_prova_penitenza`, `_prova_crescita`, `_prova_proporzioni`, `_prova_armonia`; foto nel formato del Pixel |
 | 02/12 | Le prove non lasciano più un'essenza finta nei dati salvati (`Crescita.ripristina_stato` salva) | `_prova_elementi_nei_livelli` |
 | 02/12 | Nemico che alternava camminata e posa da fermo senza spostarsi (scheletro in "attesa", 2 s sul posto nella prova completa): la regola anti-incastro non si azzera più per un fotogramma da fermo | `_prova_incastro_alterno` (nuova), `_prova_guardia`, `_prova_da_giocatore`, `_prova_movimenti` |
+| 02/12 | Pesce abissale nuovo (risposta 1 di Vincenzo): il luccio CC0 di CDmir scurito, con zanne sulle due mascelle (quelle di sotto si aprono col morso), lanterna su uno stelo curvo e occhi lattiginosi; muore a pancia in su. Consigli che non dicono di scattare o rotolare sott'acqua | `_prova_creature`, `_prova_proporzioni`, `_prova_armonia`, `_prova_48d`, `_prova_consigli`; foto nel sotterraneo |

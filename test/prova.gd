@@ -4784,7 +4784,7 @@ func _prova_creature(g: Giocatore) -> void:
 				var a: Dictionary = (d as Dictionary).get("animazioni", {}).get(anim, {})
 				if a.is_empty() or (a.get("frame", []) as Array).size() < 1:
 					mancano.append("%s:%s" % [nome, anim])
-	for f in ["granchio.glb", "pesce_abissale.glb", "LICENZA.txt"]:
+	for f in ["granchio.glb", "pesce_esox.glb", "LICENZA.txt"]:
 		if not FileAccess.file_exists("res://sorgenti3d/creature/" + f):
 			mancano.append(f)
 	var licenza := FileAccess.get_file_as_string("res://sorgenti3d/creature/LICENZA.txt")
@@ -9024,6 +9024,10 @@ func _prova_consigli() -> void:
 	_verifica("consigli: i tasti scritti seguono la riassegnazione (riga 45a)", col_tasto_nuovo and col_tasto_vecchio,
 			c.testo_di(riga_salto))
 	var nuota_fuori: bool = not c.call("_serve", "nuota", g)
+	g.in_acqua = true
+	var scatta_in_acqua: bool = c.call("_serve", "scatta", g)
+	g.in_acqua = false
+	_verifica("consigli: sott'acqua non si consiglia di scattare o rotolare", not scatta_in_acqua)
 	_verifica("consigli: la lezione del nuoto compare solo in acqua", nuota_fuori and not g.in_acqua)
 	# Revisione della 0.1.128: in basso il consiglio copriva il nome del boss. Con la barra accesa sale in alto.
 	var hud_c := c.get_parent()

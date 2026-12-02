@@ -4239,7 +4239,7 @@ func _erompi(g: Giocatore, dati_m: Dictionary) -> void:
 
 # ------------------------------------------------------------------ creature dell'acqua (riga 11a, fase 15.6)
 
-const LANTERNA := Vector2(11, -2)        # grappolo di occhi del pesce abissale rispetto al centro (foglio pesce_abissale, a destra): si accendono
+const LANTERNA := Vector2(22, -8)        # lanterna sulla fronte del pesce abissale rispetto al centro (foglio pesce_abissale, a destra): si accende
 const MIRA_PESCE := 0.65                 # il pesce si ferma e la lanterna lampeggia tanto prima di scattare (il suo segnale)
 const SCATTO_PESCE := 1.0                # quanto dura lo scatto al massimo
 const PORTATA_SCATTO := 130.0            # scatta solo da così vicino (165 px/s per SCATTO_PESCE: arriva sempre)

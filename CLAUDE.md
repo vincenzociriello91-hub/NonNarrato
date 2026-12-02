@@ -1991,6 +1991,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   a ogni correzione. Vale la decisione più nuova; si corregge solo in avanti.
 - Risposte di Vincenzo (02/12/2026): pesce abissale "trova qualcosa in più"; anche la bipenne lancia (`Armi.TIRO_DI`,
   ascia più grande e pesante in `Giocatore._spara`); sfondo 3D "così com'è" (di serie solo in ultra).
+- Pesce abissale (risposta 1): `sorgenti3d/creature/pesce_esox.glb` (luccio CC0 di CDmir, ossa Head, Mouth, Main) con
+  denti, stelo, lanterna e occhi come `pezzi` sulle ossa `Head` e `Mouth` della voce `pesce_abissale`. Le ossa del glb
+  hanno scala 0,1: nei pezzi su un osso posizioni e misure vanno ×10 (posizione = 10 × R^T (punto - origine dell'osso)).
+  Morso = osso Mouth ruotato su X (+ apre); morte = Main ruotato su Z di 180 (pancia in su). `Nemico.LANTERNA` (22, -8).
 - Posa "calmo" (`Giocatore._aggiorna_calmo`, composta `Riposo_Arma`): accanto a NPC, ospiti e viandanti, senza nemici
   che cacciano entro `CALMO_NEMICI` né svegli entro `CALMO_SVEGLI`, la spada si abbassa.
 - Frasi degli NPC sullo strato dell'interfaccia (`Npc.Vita._segui_etichetta`, si risale fino al nodo con

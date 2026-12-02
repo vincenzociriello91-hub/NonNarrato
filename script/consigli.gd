@@ -107,7 +107,10 @@ func _prossimo(g: Giocatore) -> Array:
 
 
 func _serve(id: String, g: Giocatore) -> bool:
-	# Si consiglia una mossa solo quando c'è da usarla.
+	# Si consiglia una mossa solo quando c'è da usarla. Nuotando rotolare, scattare, parare e arrampicarsi non si
+	# può (foto della 0.1.129: "scatta via da un colpo" compariva sott'acqua).
+	if g.in_acqua and id in ["salta", "rotola", "scatta", "parata", "arrampica", "afferra"]:
+		return false
 	match id:
 		"afferra":
 			return g.cosa_vicina() != ""

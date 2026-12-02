@@ -25,3 +25,9 @@ La medusa non viene da un modello: è fatta di forme semplici in strumenti/rende
   con Blender 5.2 (si tengono i vertici legati per più di metà a testa e collo), origine alla base del collo, texture
   a 256 pixel. L'arpia (voce "arpia" di strumenti/render_sprite.json) è il corpo d'uccello di Mesh2Motion
   (sorgenti3d/mesh2motion/bird.glb, CC0, con le sue animazioni) con questa testa attaccata all'osso "head".
+
+- pesce_esox (dal 02/12/2026 il pesce abissale): "Esox animated fish" di CDmir, OpenGameArt,
+  https://opengameart.org/content/esox-animated-fish (CC0: riga "License(s): CC0" della pagina). Dall'FBX con
+  strumenti/converti_modelli.py, texture a 256 pixel. Animazioni: Basic, Idle, Swiming-Slow, Swiming-Fast (morso,
+  colpito e morte sono pose sulle ossa Mouth e Main). Denti, lanterna sulla fronte e occhi li aggiunge Claude con forme
+  semplici (voce "pesce_abissale" di strumenti/render_sprite.json): il luccio diventa un pesce degli abissi.
