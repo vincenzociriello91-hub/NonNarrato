@@ -683,6 +683,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Fable 5.2, impegno Alto (più alto solo sulle parti delicate), e dire se la Ricerca va accesa o spenta; poi aspettare
     "via". Revisione Fable (issue #25): tutto il progetto col modello Fable 5.2, impegno Alto (più alto solo su salvataggi,
     memoria e nemesi, crescita), con gli aiutanti; risultato = elenco di cosa correggere e cosa pulire.
+    Da guardare per prime (controllo da capo del 02/12, ritocchi d'aspetto che vogliono l'occhio della revisione): le cinque
+    cose minori della riga 49 (armi sul cappuccio arrampicando, scudi di taglio, bacchetta piccola, pugno del gigante davanti
+    al viso, scudi trasparenti) e i "restano" della riga 13 (volti quasi uguali, pelliccia liscia, scudo torre chiaro/scuro,
+    spadone e bipenne sul petto nell'ultimo fotogramma, pugnale e bacchetta piccoli).
 63. [ ] FERMARSI PRIMA (issue #26): finita la revisione, fermarsi di nuovo anche se il modello è già cambiato; proporre a
     Vincenzo modello e impegno per la pulizia (col motivo in poche parole) e la Ricerca accesa o spenta; poi aspettare "via".
     Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
