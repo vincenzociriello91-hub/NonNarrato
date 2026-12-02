@@ -141,6 +141,7 @@ const VOGLIA_CARICATO_PARATA := 0.5    # contro chi para (lo scheletro con lo sc
 const VOGLIA_CARICATO_BESTIONE := 0.35 # contro il bestione da davanti: in alternativa alla magia e al rotolo alle spalle
 const VOGLIA_CARICATO_SCOPERTO := 0.25 # contro chi non può colpire subito (dorme, gira le spalle, ricarica)
 const VOGLIA_CARICATO_STORDITO := 0.35 # su uno stordito con tempo d'avanzo: il colpo pieno fa di più
+const VOGLIA_SPECIALE := 0.25          # la mossa in più dell'arma (riga 29), quando il nemico è scoperto o lontano dal colpo
 const MIRA_PARATA := 0.07              # lo scudo si alza tanto prima che il suo colpo faccia male (finestra perfetta 0,14)
 const MIRA_DEVIAZIONE := 0.05          # il proprio colpo arriva tanto prima del suo (finestra della deviazione 0,12)
 const ERRORE_PARATA := 0.13            # errore sui tempi da inesperto (secondi, ±); col livello cala, mai sotto il 40%
@@ -2034,6 +2035,21 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 				if _voglia(n.tipo, "caricato_scoperto", VOGLIA_CARICATO_SCOPERTO):
 					await _caricato_contro(n, "caricato_scoperto", false)
 					continue
+			# Controllo da capo (riga 29): la mossa in più dell'arma (giù + Attacca), se c'è e resta fiato; impara se funziona.
+			if scegli and not carica and g.is_on_floor() and g.stamina >= Armi.STAMINA_SPECIALE + 10.0 \
+					and not Armi.speciale(g.famiglia_arma()).is_empty() and _voglia(n.tipo, "speciale", VOGLIA_SPECIALE):
+				prossima_scelta = Engine.get_physics_frames() + 75
+				var vita_n_spec := n.vita
+				var vita_mia_spec := g.vita
+				await _guarda(v)
+				Input.action_press("giu")
+				await _tocca("attacca")
+				Input.action_release("giu")
+				await _fotogrammi(30)
+				_ricorda_mossa(n.tipo if is_instance_valid(n) else _bersaglio_ora, "speciale",
+						(not is_instance_valid(n) or n.vita < vita_n_spec or n.stordito()) and _g().vita >= vita_mia_spec)
+				Rapporto.conta("bot_mosse_speciali")
+				continue
 			await _guarda(v)
 			await _tocca("attacca")
 			await _fotogrammi(6)

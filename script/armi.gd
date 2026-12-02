@@ -154,6 +154,48 @@ static func colpi(fam: String, mano: String) -> Array:
 	return lista
 
 
+# Controllo da capo (riga 29: "altre mosse per arma, una per famiglia, vengono con le armi trovate nel sogno"): giù +
+# Attacca da terra. Si sblocca trovando un'arma di quella famiglia (oltre a quelle di partenza); col bot e nelle prove c'è
+# sempre. Stesso colpo di sempre (stessa finestra e stesso _colpisci) con numeri suoi; costa stamina.
+const SPECIALI := {
+	"spada": {"nome": "Affondo", "d": 2, "t": 0.44, "da": 0.14, "a": 0.26, "p": 66.0, "h": 30.0, "passo": 260.0, "spinta": 200.0},
+	"ascia": {"nome": "Spaccaguardia", "d": 2, "t": 0.52, "da": 0.2, "a": 0.32, "p": 44.0, "h": 52.0, "passo": 80.0, "spinta": 260.0,
+			"rompe": true, "stordisce": 0.5},
+	"pugnale": {"nome": "Passo dell'ombra", "d": 1, "t": 0.26, "da": 0.04, "a": 0.18, "p": 36.0, "h": 40.0, "passo": 320.0,
+			"spinta": 60.0, "stordisce": 0.3},
+	"spadone": {"nome": "Mulinello", "d": 2, "t": 0.62, "da": 0.18, "a": 0.44, "p": 72.0, "h": 70.0, "passo": 60.0, "spinta": 420.0,
+			"rompe": true},
+	"bipenne": {"nome": "Schianto", "d": 3, "t": 0.74, "da": 0.34, "a": 0.46, "p": 60.0, "h": 50.0, "passo": 40.0, "spinta": 300.0,
+			"rompe": true, "stordisce": 1.0},
+	"bastone": {"nome": "Spinta", "d": 1, "t": 0.4, "da": 0.12, "a": 0.26, "p": 54.0, "h": 52.0, "passo": 40.0, "spinta": 520.0,
+			"stordisce": 0.4},
+	"bacchetta": {"nome": "Scintilla", "d": 1, "t": 0.32, "da": 0.08, "a": 0.22, "p": 40.0, "h": 46.0, "passo": 40.0, "spinta": 160.0,
+			"stordisce": 0.7},
+	"mani_nude": {"nome": "Calcio", "d": 1, "t": 0.36, "da": 0.1, "a": 0.24, "p": 38.0, "h": 40.0, "passo": 60.0, "spinta": 380.0},
+	"arco": {"nome": "Colpo di legno", "d": 1, "t": 0.36, "da": 0.1, "a": 0.24, "p": 38.0, "h": 44.0, "passo": 40.0, "spinta": 400.0},
+	"balestra": {"nome": "Colpo di calcio", "d": 1, "t": 0.38, "da": 0.1, "a": 0.26, "p": 36.0, "h": 44.0, "passo": 40.0, "spinta": 420.0},
+}
+const STAMINA_SPECIALE := 22.0
+
+
+static func speciale(fam: String) -> Dictionary:
+	# La mossa speciale della famiglia, se è sbloccata (vuoto altrimenti).
+	if not SPECIALI.has(fam) or not speciale_sbloccata(fam):
+		return {}
+	var c: Dictionary = (SPECIALI[fam] as Dictionary).duplicate()
+	c["speciale"] = String(c["nome"])
+	return c
+
+
+static func speciale_sbloccata(fam: String) -> bool:
+	if Dispositivo.bot_attivo or Dispositivo.in_prova:
+		return true
+	for id: String in Crescita.sbloccati:
+		if famiglia(id) == fam and not Crescita.BASE_SBLOCCATI.has(id):
+			return true
+	return false
+
+
 static func attuali() -> Dictionary:
 	# L'arma che si ha in mano adesso, con tutto quello che serve per combattere.
 	var arma: String = Equipaggiamento.indossati.get("arma", "spada_viandante")

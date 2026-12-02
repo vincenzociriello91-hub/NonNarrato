@@ -1512,6 +1512,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `evoluzione(famiglia)` 0-2 (`EVOLUZIONE` 120/400): `Armi.attuali()` aggiunge il colpo finale ("finale": true),
   `Armi.tempo_carica` ×0,75 al livello 2. Menu: sezione "Abilità" (un pulsante per ramo). Prova `_prova_abilita`.
 
+- Mosse delle armi (controllo da capo, 02/12): `Armi.SPECIALI` (una per famiglia, numeri come un colpo + "nome"),
+  `Armi.speciale(fam)` (vuoto se non sbloccata), `speciale_sbloccata(fam)` (un'arma di quella famiglia trovata, non di
+  partenza; col bot e nelle prove sempre), `STAMINA_SPECIALE`. `Giocatore._inizia_speciale` con giù + Attacca da terra
+  (come il colpo caricato: `_inizia_attacco` con il colpo, animazione "attacco2"); contatori `mosse_speciali`,
+  `speciale_<famiglia>`; bot `VOGLIA_SPECIALE`. Prova `_prova_mosse_speciali`.
+
 ## Armi da trovare, effetti, reliquie, patti (0.1.92, riga 30a, fase 7.3)
 
 - `Crescita.BASE_SBLOCCATI`, `sbloccati`, `sbloccato(id)`, `trova_oggetto(caso)` (forziere: d'oro sempre, gli altri 30%;

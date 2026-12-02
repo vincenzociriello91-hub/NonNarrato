@@ -533,6 +533,9 @@ func _normale(delta: float, a_terra: bool) -> void:
 		_inizia_parata()
 	elif Input.is_action_just_pressed("schiva") and _t_pausa_schivata <= 0.0 and (a_terra or not _scatto_usato):
 		_inizia_schivata(a_terra, direzione)
+	elif Input.is_action_just_pressed("attacca") and a_terra and Input.is_action_pressed("giu") \
+			and not Armi.speciale(famiglia_arma()).is_empty() and stamina >= Armi.STAMINA_SPECIALE:
+		_inizia_speciale()   # controllo da capo (riga 29): la mossa in più della famiglia
 	elif Input.is_action_just_pressed("attacca"):
 		_arma = Armi.attuali()
 		_t_carica_colpo = 0.0
@@ -572,6 +575,17 @@ func _inizia_attacco(numero: int, a_terra: bool, pesante: Dictionary = {}) -> vo
 	if evoluta > 0:
 		get_tree().call_group("hud", "messaggio", "La tua arma si è evoluta: %s" % Crescita.NOMI_EVOLUZIONE[evoluta - 1], 2.5)
 		Rapporto.conta("armi_evolute")
+
+
+func _inizia_speciale() -> void:
+	_arma = Armi.attuali()
+	var c := Armi.speciale(String(_arma["famiglia"]))
+	stamina -= Armi.STAMINA_SPECIALE
+	_carica_tenuta = false
+	_inizia_attacco((_arma["colpi"] as Array).size(), true, c)   # come il colpo caricato: animazione "attacco2"
+	_conta("mosse_speciali")
+	_conta("speciale_" + String(_arma["famiglia"]))
+	Effetti.scoppio(get_parent(), global_position + Vector2(verso * 14.0, -24.0), Color(0.95, 0.85, 0.65, 0.8), 8, 70.0, 0.3)
 
 
 func colpo_attuale() -> Dictionary:

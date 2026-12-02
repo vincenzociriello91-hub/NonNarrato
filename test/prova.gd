@@ -1154,6 +1154,75 @@ func _prova_interagibili_distanti() -> void:
 	_verifica("stanza: due cose da usare con Afferra non stanno così vicine da confondersi", vicine.is_empty(), str(vicine))
 
 
+func _prova_mosse_speciali() -> void:
+	# Controllo da capo (riga 29): giù + Attacca = la mossa in più della famiglia d'arma. Si sblocca trovando un'arma di
+	# quella famiglia (non quelle di partenza); costa stamina; ognuna ha i suoi numeri (stordisce, rompe, spinge, allunga).
+	var aspetto := Equipaggiamento.stato()
+	var crescita_prima := Crescita.stato()
+	# Lo sblocco (fuori dalle prove): senza armi trovate niente; trovata la lama dei sepolti, la spada sì, l'ascia no.
+	Crescita.ripristina_stato({}, false)
+	Dispositivo.in_prova = false
+	var nessuna := Armi.speciale_sbloccata("spada")
+	Crescita.sbloccati.append("lama_sepolti")
+	var spada := Armi.speciale_sbloccata("spada")
+	var ascia := Armi.speciale_sbloccata("ascia")
+	Dispositivo.in_prova = true
+	Crescita.ripristina_stato(crescita_prima)
+	_verifica("mosse speciali: si sbloccano trovando un'arma di quella famiglia", not nessuna and spada and not ascia,
+			"%s %s %s" % [nessuna, spada, ascia])
+	var mancano: Array = []
+	var g := _g()
+	for fam: String in Armi.SPECIALI:
+		var id := ""
+		for a: String in Armi.FAMIGLIA_DI:
+			if Armi.famiglia(a) == fam and Equipaggiamento.OGGETTI.has(a):
+				id = a
+				break
+		if id == "":
+			mancano.append(fam + ": nessuna arma")
+			continue
+		Equipaggiamento.indossa("arma", id)
+		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+		g = _g()
+		_rilascia_tutto()
+		await _fotogrammi(6)
+		g.stamina = Giocatore.STAMINA_MASSIMA
+		var n := _bersaglio_colpi("scheletro", 34.0)
+		n.vita = 20
+		await _fotogrammi(2)
+		var prima := Rapporto.contatore("speciale_" + fam)
+		Input.action_press("giu")
+		await _tocca("attacca")
+		await _fotogrammi(2)
+		var colpo := g.colpo_attuale()
+		var stamina_dopo := g.stamina   # subito: a terra torna in fretta
+		Input.action_release("giu")
+		await _fotogrammi(40)
+		var dati: Dictionary = Armi.SPECIALI[fam]
+		var ok := String(colpo.get("speciale", "")) == String(dati["nome"]) and Rapporto.contatore("speciale_" + fam) == prima + 1 \
+				and stamina_dopo <= Giocatore.STAMINA_MASSIMA - Armi.STAMINA_SPECIALE * 0.8 and n.vita < 20
+		if dati.has("stordisce") and not n.stordito() and n.vita > 0:
+			ok = ok and float(n.get("_t_stordito")) > 0.0 or ok and n.stato == Nemico.Stato.COLPITO
+		if not ok:
+			mancano.append("%s: colpo %s, vita %d, stamina %.0f" % [fam, str(colpo.get("speciale", "")), n.vita, stamina_dopo])
+		n.queue_free()
+		await _fotogrammi(20)
+	Equipaggiamento.ripristina_stato(aspetto)
+	_verifica("mosse speciali: giù + Attacca fa la mossa della famiglia, ferisce e costa stamina (tutte le famiglie)",
+			mancano.is_empty(), str(mancano))
+	# Senza fiato non parte: resta il colpo normale.
+	g = _g()
+	g.stamina = 5.0
+	Input.action_press("giu")
+	await _tocca("attacca")
+	await _fotogrammi(2)
+	var senza := g.colpo_attuale()
+	Input.action_release("giu")
+	await _fotogrammi(40)
+	_verifica("mosse speciali: senza stamina parte il colpo normale", not senza.has("speciale"), str(senza))
+	g.stamina = Giocatore.STAMINA_MASSIMA
+
+
 func _prova_bot_ambiente() -> void:
 	# Controllo da capo (riga 15): il bot usa l'ambiente come chi gioca. Sa cosa c'è dietro al nemico (trappola, acqua, vuoto)
 	# e, combattendo davanti agli spuntoni, prova a spingerci il nemico con un colpo caricato.
@@ -2465,6 +2534,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_crescita(g)
 	await _prova_abilita(g)
 	await _prova_abilita_effetti(g)
+	await _prova_mosse_speciali()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)

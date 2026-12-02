@@ -291,6 +291,12 @@ func testo_inventario() -> String:
 			if Crescita.ha(String(voce[0])):
 				abilita.append(String(voce[1]))
 	righe.append("Abilità e magie: %s" % (", ".join(abilita) if not abilita.is_empty() else "nessuna"))
+	var speciali: Array = []   # controllo da capo (riga 29): le mosse in più delle armi trovate
+	for fam: String in Armi.SPECIALI:
+		if Armi.speciale_sbloccata(fam):
+			speciali.append("%s (%s)" % [String(Armi.SPECIALI[fam]["nome"]), String(Armi.FAMIGLIE[fam]["nome"]).to_lower()])
+	righe.append("Mosse delle armi (giù + Attacca): %s" % (", ".join(speciali) if not speciali.is_empty()
+			else "nessuna; trova un'arma nel sogno per impararne una"))
 	var trovati := 0
 	for id: String in Equipaggiamento.OGGETTI:
 		if Crescita.sbloccato(id):
