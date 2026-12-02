@@ -107,7 +107,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 58 mondo vivo | Niente di fermo, particelle sulla scheda video | Le catene non oscillano; porta del sigillo, lapidi e tavolette ancora piatte | fatta a metà | Catene, porta, lapidi, tavolette | particelle corrette: fuoco dei bracieri, bolle, forze e gocce della lavandaia ora sulla scheda video |
 | 59 NPC vivi | — | Fatto | fatta bene | Ospiti (vedi 46b) | — |
 | 60 l'occhio | — | Fatto | fatta bene | — | — |
-| 61 schermo veloce, FSR, Ultra | — | Fatto; la prova dell'FSR cerca il testo; il 90 Hz non è provato | fatta bene, prova debole | Prova sull'immagine | in parte (02/12: FSR misurato sull'immagine, più nitido del bilineare; il 90 Hz si prova solo su un telefono che lo ha) |
+| 61 schermo veloce, FSR, Ultra | — | Fatto; la prova dell'FSR cerca il testo; il 90 Hz non è provato | fatta bene, prova debole | Prova sull'immagine | corretto (02/12: FSR misurato sull'immagine; schermo a 90 Hz provato con modi finti come il 120: 90 fra i limiti, consigliato in ultra; la prova su un telefono vero a 90 Hz arriverà dai rapporti) |
 | #26 fermate | — | Scritte | fatta bene | — | — |
 | #27 Forward+ completo | Confronto pulito, elenco, massimo ovunque | Vedi riga 53; documento in parte vecchio (sfondo 3D, particelle, HDR) | fatta a metà | Documento; prove | corretto (02/12: vedi riga 53; documento con le prove nuove) |
 | #28 errore Vulkan | Correggere la causa | Il messaggio è contato a parte; nessuna misura del gioco alla pausa | dubbio | Fermare il disegno quando l'app va in secondo piano, poi verificare nei rapporti | aperto |

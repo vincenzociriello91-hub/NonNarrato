@@ -6780,14 +6780,19 @@ func _prova_schermo_veloce(_g_: Giocatore) -> void:
 	var in_ultra := Dispositivo.fps_consigliati()
 	Dispositivo.livello = "alta"
 	var in_alta := Dispositivo.fps_consigliati()
+	Dispositivo.modi_schermo = [{"id": 3, "w": 2400, "h": 1080, "hz": 90.0}, {"id": 4, "w": 2400, "h": 1080, "hz": 60.0}]
+	var possibili_90 := Dispositivo.fps_possibili()
+	Dispositivo.livello = "ultra"
+	var ultra_a_90 := Dispositivo.fps_consigliati()   # controllo da capo (riga 61): uno schermo a 90 Hz
 	Dispositivo.modi_schermo = [{"id": 2, "w": 1920, "h": 1080, "hz": 60.0}]
 	Dispositivo.livello = "ultra"
 	var ultra_a_60 := Dispositivo.fps_consigliati()
 	Dispositivo.modi_schermo = modi_prima
 	Dispositivo.livello = livello_prima
 	_verifica("schermo veloce: 90 e 120 solo se lo schermo li regge; in ultra il consigliato è il massimo (fino a 120)",
-			possibili.has(120) and in_ultra == 120 and in_alta == 60 and ultra_a_60 == 60, "%s, ultra %d, alta %d, ultra su 60 Hz %d"
-			% [possibili, in_ultra, in_alta, ultra_a_60])
+			possibili.has(120) and in_ultra == 120 and in_alta == 60 and ultra_a_60 == 60 and possibili_90.has(90)
+			and not possibili_90.has(120) and ultra_a_90 == 90, "%s, ultra %d, alta %d, ultra su 60 Hz %d; a 90 Hz %s, ultra %d"
+			% [possibili, in_ultra, in_alta, ultra_a_60, possibili_90, ultra_a_90])
 	var shader := FileAccess.get_file_as_string("res://shader/vista.gdshader")
 	var crediti := FileAccess.get_file_as_string("res://CREDITS.md")
 	var opzioni: Array = Impostazioni.PREDEFINITE.keys()
