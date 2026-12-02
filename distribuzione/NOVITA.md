@@ -11,7 +11,12 @@
   Le loro frasi ora si leggono bene anche vicino alle torce.
 - **La bipenne si lancia**: come l'ascia, ma più grande e pesante.
 - **Nemici di guardia**: chi ha poco spazio per la ronda (il balestriere sulla balconata) sta di guardia e si gira ogni
-  tanto, invece di camminare avanti e indietro sul posto.
+  tanto, invece di camminare avanti e indietro sul posto. Anche chi esitava fra un passo e l'altro senza muoversi ora si
+  ferma.
+- **Più leggibili**: la Velata (col bastone piantato a terra) e la Penitenza (più grande e più chiara) si vedono meglio
+  al buio; i fantasmi delle partite passate hanno l'aspetto del Non Narrato di oggi.
+- **Consigli più chiari**: il consiglio dice il nome vero del tasto che hai vicino e, durante un boss, sale in alto per
+  non coprire la barra.
 
 ## 0.1 — Luce HDR anche in Alta
 
