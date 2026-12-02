@@ -1,5 +1,18 @@
 # Novità di NonNarrato
 
+## 0.1 — Il cuore della cripta
+
+- **Un livello nuovo**: dopo "Le gallerie sepolte" arriva "Il cuore della cripta", con un'arena, una stanza di riposo con
+  l'altare e la Velata, e in fondo la Penitenza che chiude le porte finché non cade.
+- **I livelli hanno tutto**: altari, segreti, la Velata, le leggende da salvare, i viandanti, il meteo del sogno, la mappa
+  e l'essenza persa ora funzionano anche nei livelli, non solo nella prima cripta. L'essenza persa morendo si ritrova
+  nella stessa stanza anche quando le stanze si rimescolano.
+- **Più rispetto per chi parla con te**: accanto alla Velata, agli ospiti e ai viandanti il Non Narrato abbassa la spada.
+  Le loro frasi ora si leggono bene anche vicino alle torce.
+- **La bipenne si lancia**: come l'ascia, ma più grande e pesante.
+- **Nemici di guardia**: chi ha poco spazio per la ronda (il balestriere sulla balconata) sta di guardia e si gira ogni
+  tanto, invece di camminare avanti e indietro sul posto.
+
 ## 0.1 — Luce HDR anche in Alta
 
 - **Fuochi e magie più vivi anche in qualità Alta**: la misura fatta dal bot sul telefono dice che la luce HDR costa
