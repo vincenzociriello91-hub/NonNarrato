@@ -8924,6 +8924,21 @@ func _prova_luoghi() -> void:
 			and Luoghi.descrivi(Luoghi.cerca("cappella_muta")).contains("già stato")
 	_verifica("luoghi: le spedizioni si consumano (meno forzieri) e col tempo si fanno più pericolose", consumati,
 			"forzieri %d -> %d, pericolo %d -> %d, ondata %d" % [f0, f2, p0, Luoghi.pericolo_ora(Luoghi.cerca("cappella_muta")), Luoghi.ondata_iniziale()])
+	# Controllo da capo (riga 47b): il pericolo vuol dire più nemici davvero; chi è da salvare può stare in una spedizione;
+	# dopo tante notti il Dormiente parte già più agitato.
+	Crescita.notti = 0
+	var nemici_prima := (Luoghi.costruisci("cappella_muta", 7)["nemici"] as Array).size()
+	Crescita.notti = 18
+	var nemici_dopo := (Luoghi.costruisci("cappella_muta", 7)["nemici"] as Array).size()
+	var con_ospite := false
+	for e: Dictionary in Luoghi.costruisci("ossario", 7).get("elementi", []):
+		con_ospite = con_ospite or String(e.get("cosa", "")) == "ospite"
+	var agitato := Sogno.agitazione(0.0) >= 1
+	Crescita.notti = 0
+	var calmo := Sogno.agitazione(0.0) == 0
+	_verifica("luoghi: col pericolo più nemici, una leggenda da salvare nella spedizione, il Dormiente più inquieto dopo tante notti",
+			nemici_dopo > nemici_prima and con_ospite and agitato and calmo, "nemici %d -> %d, ospite %s, agitato %s, calmo %s" % [
+			nemici_prima, nemici_dopo, con_ospite, agitato, calmo])
 	# Mappa (foto), poi andata e ritorno.
 	Crescita.ripristina_stato({"notti": 5})
 	_principale.vai_al_rifugio()

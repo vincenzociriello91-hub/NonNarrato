@@ -90,9 +90,35 @@ static func costruisci(id: String, seme: int) -> Dictionary:
 		return {}
 	var def: Dictionary = Livello.carica(String(l["livello"])).duplicate(true)
 	var r := resa(id)
+	var pericolo := pericolo_ora(l)
+	var da_salvare := ""
+	for o: String in Ospiti.ELENCO:
+		if Ospiti.da_incontrare(o):
+			da_salvare = o
+			break
 	for st: Dictionary in def.get("stanze", []):
 		var forzieri: Array = st.get("forzieri", [])
 		st["forzieri"] = forzieri.slice(0, floori(forzieri.size() * r + 0.5))
+		var pavimento := float((st.get("uscite", {}) as Dictionary).values()[0]) if not (st.get("uscite", {}) as Dictionary).is_empty() else 432.0
+		# Controllo da capo (riga 47b): il pericolo è vero. Dal terzo grado (le notti passano) in ogni stanza tornano altri
+		# nemici, accanto a quelli che c'erano.
+		if pericolo >= 3:
+			var nemici: Array = st.get("nemici", [])
+			var in_piu: Array = []
+			for n: Array in nemici:
+				if in_piu.size() >= pericolo - 2:
+					break
+				if absf(float(n[2]) - pavimento) < 2.0:
+					var copia := n.duplicate()
+					copia[1] = clampf(float(n[1]) + 70.0, 64.0, float(st.get("largo", 768)) - 64.0)
+					in_piu.append(copia)
+			nemici.append_array(in_piu)
+			st["nemici"] = nemici
+		# Le leggende da salvare stanno anche nelle spedizioni: in fondo all'ultima stanza, chi non è ancora stato incontrato.
+		if da_salvare != "" and String(st.get("tipo", "")) == "uscita":
+			if not st.has("elementi"):
+				st["elementi"] = []
+			(st["elementi"] as Array).append({"cosa": "ospite", "id": da_salvare, "x": float(st.get("largo", 768)) * 0.72, "y": pavimento})
 	var fuori := Livello.costruisci(def, seme)
 	if not fuori.is_empty():
 		fuori["spedizione"] = id
