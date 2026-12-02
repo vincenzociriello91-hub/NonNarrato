@@ -96,6 +96,13 @@ func _costruisci() -> void:
 	tasti["bot"] = _tasto("Fai giocare il bot", bot)
 	tasti["esci"] = _tasto("Esci", esci)
 	tasti["esci"].visible = not OS.has_feature("mobile")   # su Android si esce col tasto Indietro
+	# Controllo da capo (riga 48, "voci del bot nel titolo"): il bot resta (serve alle prove sul telefono), ma come voce
+	# di servizio in fondo, più piccola e spenta: fra le voci di chi gioca stonava. Scelta di Claude, Vincenzo può cambiarla.
+	_colonna.move_child(tasti["bot"], -1)
+	tasti["bot"].text = "Prova automatica (bot)"
+	tasti["bot"].add_theme_font_size_override("font_size", 17)
+	tasti["bot"].custom_minimum_size = Vector2(0, 40)
+	tasti["bot"].modulate.a = 0.62
 
 	_avviso = Label.new()
 	_avviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

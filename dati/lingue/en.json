@@ -1,7 +1,7 @@
 {
 	"_nota": "Riga 45b: le scritte in inglese. Chiave = la scritta italiana esatta, valore = l'inglese. Il motore (TranslationServer) traduce da solo ogni scritta di menu, titolo e riquadri uguale a una chiave. Una lingua nuova = un file nuovo in dati/lingue/.",
 	"Riprendi": "Resume", "Salva e torna al titolo": "Save and quit to title", "Aspetto e mosse": "Look and moves",
-	"Mappa e diario": "Map and journal", "Licenze e crediti": "Licenses and credits", "Fai giocare il bot": "Let the bot play",
+	"Mappa e diario": "Map and journal", "Licenze e crediti": "Licenses and credits", "Fai giocare il bot": "Let the bot play", "Prova automatica (bot)": "Automatic test (bot)",
 	"Bot: solo partita": "Bot: game only", "Guarda il bot (veloce)": "Watch the bot (fast)", "Copia il rapporto": "Copy the report",
 	"Mappa": "Map", "Inventario": "Inventory", "Bestiario": "Bestiary", "Diario del Non Narrato": "Journal of the Unnarrated",
 	"Statistiche e traguardi": "Stats and achievements", "Riconoscimenti": "Credits", "Godot Engine (licenza MIT)": "Godot Engine (MIT license)",
