@@ -2847,6 +2847,23 @@ func _prova_difficile_ma_giusto() -> void:
 				ingiuste.append("%s/%s segnale %.2f scoperto %.2f" % [tipo, nome, segnale, scoperto])
 	_verifica("difficile ma giusto: ogni colpo della scheda si vede arrivare e lascia scoperti (%d mosse)" % contate,
 			contate >= 20 and ingiuste.is_empty(), str(ingiuste))
+	# #17-#19: ogni mossa si sblocca per la via normale (veterano fino al livello 7 o ondate 1-4, senza capacità di nemesi).
+	var irraggiungibili: Array = []
+	var caso := RandomNumberGenerator.new()
+	for tipo: String in ["scheletro", "bestione", "mago", "arciere", "saltatore"]:
+		var mosse: Dictionary = MosseNemici.di(tipo).get("mosse", {})
+		for nome: String in mosse:
+			var vista := false
+			for livello in range(0, 8):
+				for ondata in range(1, 5):
+					for semente in 6:
+						caso.seed = semente
+						if MosseNemici.attive(tipo, livello, ondata, [], caso).has(nome):
+							vista = true
+			if not vista:
+				irraggiungibili.append("%s/%s" % [tipo, nome])
+	_verifica("mosse: ognuna si sblocca in una partita normale (veterani fino al livello 7, ondate 1-4)", irraggiungibili.is_empty(),
+			str(irraggiungibili))
 
 
 func _prova_mosse_in_partita(g: Giocatore) -> void:
