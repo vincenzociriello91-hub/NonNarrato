@@ -695,6 +695,70 @@ func _fuggi(g: Giocatore, delta: float) -> void:
 		_cambia(Stato.FERMO if tipo in TIRATORI else Stato.INSEGUE)
 
 
+const OSSERVATORE_RAGGIO := 640.0   # riga 25: compagni da avvisare lontani al massimo tanto (oltre il richiamo a voce)
+const OSSERVATORE_PROB := 0.35
+const ALLARME_DURATA := 3.2
+var _t_allarme := 0.0
+var _t_allarme_chiuso := 0.0
+var _da_avvisare: Nemico = null
+
+
+func _forse_osservatore() -> void:
+	# Controllo da capo (riga 25, "osservatori che riferiscono"): un debole che ti vede per primo, con compagni lontani
+	# che non sanno ancora niente (oltre il richiamo a voce, sullo stesso piano), a volte corre ad avvisarli invece di
+	# attaccarti. Se lo fermi prima, gli altri non sanno nulla.
+	if tipo not in DEBOLI or not nemesi.is_empty() or evocato or in_acqua or aggrappato or _caso.randf() > OSSERVATORE_PROB:
+		return
+	var migliore: Nemico = null
+	var d_min := INF
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var altro := n as Nemico
+		if altro == null or altro == self or altro.stato not in [Stato.DORME, Stato.PATTUGLIA, Stato.FERMO] or altro._allertato:
+			continue
+		var d := altro.global_position.distance_to(global_position)
+		if d > RICHIAMO and d < OSSERVATORE_RAGGIO and absf(altro.global_position.y - global_position.y) < 60.0 and d < d_min:
+			d_min = d
+			migliore = altro
+	if migliore == null:
+		return
+	_da_avvisare = migliore
+	_t_allarme = ALLARME_DURATA
+	Rapporto.conta("osservatori")
+
+
+func sta_dando_allarme() -> bool:
+	return _t_allarme > 0.0
+
+
+func _dai_allarme(g: Giocatore, delta: float) -> void:
+	_t_allarme -= delta
+	var arrivato := false
+	if is_instance_valid(_da_avvisare) and _da_avvisare.stato != Stato.MORTO:
+		verso = 1 if _da_avvisare.global_position.x > global_position.x else -1
+		arrivato = absf(_da_avvisare.global_position.x - global_position.x) < 70.0
+		if is_on_floor() and (is_on_wall() or _vuoto_davanti()):
+			_t_allarme_chiuso += delta
+			arrivato = _t_allarme_chiuso > 0.4   # la strada è chiusa davvero: grida da qui
+			velocity.x = 0.0
+		else:
+			_t_allarme_chiuso = 0.0
+			_cammina(float(_dati["corsa"]) * 1.1)   # corre: deve arrivare prima di chi gioca
+			sprite.riproduci("cammina", false, 1.7)
+	else:
+		arrivato = true
+	if arrivato or _t_allarme <= 0.0:
+		_t_allarme = 0.0
+		var avvisati := 0
+		for altro: Nemico in _compagni_vicini(RICHIAMO * 1.5):
+			if altro.stato in [Stato.DORME, Stato.PATTUGLIA, Stato.FERMO]:
+				altro._sveglia_da_richiamo(g.global_position if g != null else global_position)
+				avvisati += 1
+		if avvisati > 0:
+			Rapporto.conta("allarmi_dati")
+		Suoni.suona("avviso_attacco", global_position, -3.0, 0.9)   # il grido d'allarme
+		_cambia(Stato.FERMO if tipo in TIRATORI else Stato.INSEGUE)
+
+
 func _dietro_al_compagno(g: Giocatore, dx: float) -> bool:
 	# Il balestriere vuole un compagno da mischia fra sé e chi gioca: se c'è un compagno che combatte e lui sta davanti
 	# (o allo stesso punto), arretra dietro di lui di 70 px. Vero mentre si sposta.
@@ -1268,6 +1332,8 @@ func _physics_process(delta: float) -> void:
 				Rapporto.conta("fughe_per_leggenda")
 			_allertato = true
 			_chiama_compagni(g)
+			if _t_fuga <= 0.0:
+				_forse_osservatore()
 		_controlla_furia()
 		if tipo not in ACQUATICI and _reagisci_al_colpo(g, dx, dy):
 			move_and_slide()
@@ -1308,11 +1374,15 @@ func _physics_process(delta: float) -> void:
 			Stato.FERMO:
 				if _t_fuga > 0.0:
 					_fuggi(g, delta)
+				elif _t_allarme > 0.0:
+					_dai_allarme(g, delta)
 				else:
 					_tiratore(g, dx, dy, visto, delta)
 			Stato.INSEGUE:
 				if _t_fuga > 0.0:
 					_fuggi(g, delta)
+				elif _t_allarme > 0.0:
+					_dai_allarme(g, delta)
 				elif aggrappato:
 					_scala(g, delta, dx, dy)
 				elif in_acqua:

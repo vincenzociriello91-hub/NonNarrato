@@ -1997,6 +1997,27 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   Morso = osso Mouth ruotato su X (+ apre); morte = Main ruotato su Z di 180 (pancia in su). `Nemico.LANTERNA` (22, -8).
 - Posa "calmo" (`Giocatore._aggiorna_calmo`, composta `Riposo_Arma`): accanto a NPC, ospiti e viandanti, senza nemici
   che cacciano entro `CALMO_NEMICI` né svegli entro `CALMO_SVEGLI`, la spada si abbassa.
+- Macerie dei terremoti (`Evento._lascia_maceria`): il masso grande resta come `Rompibile` (foglio `maceria`, `materiale`
+  "pietra", `con_munizioni` falso, gruppo "macerie"), al massimo `MACERIE_MASSIME` per terremoto; `"resta": false` nei dati
+  per non lasciarle.
+- Scale di legno nei livelli: chiave `"scale": [[x_basso, y_basso, x_alto, y_alto]]` della stanza (`Stanza._scala_di_legno`:
+  trave obliqua e montanti, solo disegno). La usa la scala riparata del rifugio.
+- `Crescita.ripristina_stato(s, salva_dopo = true)` salva il file: `carica()` e `Salvataggio.cambia_posto` passano `false`
+  (cambiando posto si azzera senza scrivere, poi si legge il file del posto nuovo).
+- `Aggiornatore`: ripresa con `Range` nel file `.parte` (`unisci_parti`: 206 in coda, 200 al posto del file), attese
+  `attesa_ripresa(n)` crescenti, al massimo `TENTATIVI_MASSIMI`; premere "Aggiorna" a mano riparte da capo.
+- HUD: `Barre.altezza_visibile()` (stamina e respiro spenti non tengono il posto); risorse e scritta dell'oggetto la seguono.
+- Consigli: con la barra di un boss salgono in alto (`anchor_top` 0,2); sott'acqua niente salto, rotola, scatta, parata,
+  arrampica, afferra.
+- `Memoria.regola_in_parole(tipo)` nel bestiario; quaderni "sogno" (da `Sogno.riassunto`) e "dormiente" (da
+  `Stanza._dormiente`). Nemesi battuta da un critico d'ambiente: `rec["evita"]` = causa, lì niente critico
+  (`vendette_ambiente`, `SPIEGA_EVITA`).
+- Vedette (riga 25): `Nemico._forse_osservatore()` alla prima vista (deboli, `OSSERVATORE_PROB`), `_dai_allarme` corre
+  dal compagno lontano (oltre `RICHIAMO`, entro `OSSERVATORE_RAGGIO`) e lo sveglia arrivando; contatori `osservatori`,
+  `allarmi_dati`.
+- Disegni sopra la luce di una torcia: `Effetti.materiale_luminoso()` SOMMA i colori (diventano bianchi accanto alle
+  torce); per segni dipinti o incisi usare `Effetti.materiale_piatto()`.
+- `strumenti/foto_zone.gd -- --livello=rifugio`: il rifugio con tutto riparato (non salva Crescita).
 - Frasi degli NPC sullo strato dell'interfaccia (`Npc.Vita._segui_etichetta`, si risale fino al nodo con
   `schermo_da_mondo`): nel mondo erano a metà risoluzione e il bagliore delle torce le sbiadiva. Gli strumenti delle foto
   non avviano il gioco come scena principale: mai cercare il gioco con `current_scene`.

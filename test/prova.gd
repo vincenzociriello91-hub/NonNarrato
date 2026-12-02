@@ -2380,6 +2380,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_aiuto(g)
 	await _prova_quaderni()
 	await _prova_gruppo(g)
+	await _prova_osservatori(g)
 	await _prova_nemesi_profonde(g)
 	await _prova_impara(g)
 	await _prova_crescita(g)
@@ -2857,6 +2858,11 @@ func _prova_mosse_in_partita(g: Giocatore) -> void:
 					stati[n.stato] = int(stati.get(n.stato, 0)) + 1
 					n.vita = maxi(n.vita, 50)   # chi gioca attacca ma il nemico non deve morire prima di aver provato tutto
 				if f % 150 == 149 and is_instance_valid(n):
+					# Prova completa della 0.1.129: lo scheletro era salito su una cassa e da lassù aspettava (chi gioca è sotto
+					# di lui) senza mai poter rotolare. La prova vuole la scelta del cervello sul pavimento: lo si rimette giù.
+					if n.global_position.y < Stanza.PAVIMENTO - 8.0 and n.tipo not in Nemico.VOLANTI and n.is_on_floor():
+						n.global_position = Vector2(clampf(g.global_position.x + (120.0 if g.global_position.x < 740.0 else -120.0), 380.0,
+								1100.0), Stanza.PAVIMENTO)
 					# Come chi gioca: a volte resta a distanza, a volte va addosso e attacca.
 					addosso = caso.randf() < 0.5
 					var lato := -1.0 if caso.randf() < 0.5 else 1.0
@@ -6887,6 +6893,43 @@ func _prova_quaderni() -> void:
 	_verifica("quaderni: la regola scritta per la situazione si rilegge e fa scegliere la mossa che riesce; storia e regole restano",
 			quando == "rotolate" and regola_letta and scelte["beta"] > scelte["alfa"] * 3 and storia and righe.size() == 2 and tornato,
 			"situazione %s, scelte %s, righe %s, tornato %s" % [quando, scelte, righe, tornato])
+
+
+func _prova_osservatori(g: Giocatore) -> void:
+	# Controllo da capo (riga 25): un debole che ti vede corre ad avvisare un compagno lontano che non sa niente; il
+	# compagno si sveglia solo quando l'altro arriva e grida.
+	await _sposta(Vector2(300, Stanza.PAVIMENTO), 1)
+	var vedetta := _bersaglio_colpi("scheletro", 140.0)
+	var lontano := _bersaglio_colpi("scheletro", 140.0 + Nemico.RICHIAMO + 160.0)
+	vedetta.evocato = false
+	await _fotogrammi(3)
+	lontano.call("_cambia", Nemico.Stato.PATTUGLIA)
+	var rng := RandomNumberGenerator.new()
+	for semente in 200:
+		rng.seed = semente
+		if rng.randf() < Nemico.OSSERVATORE_PROB:
+			break
+	rng.state = rng.state   # (stesso seme ritrovato sotto)
+	var scelto := RandomNumberGenerator.new()
+	scelto.seed = rng.seed
+	vedetta.set("_caso", scelto)
+	vedetta.call("_forse_osservatore")
+	var parte: bool = vedetta.sta_dando_allarme() and vedetta.get("_da_avvisare") == lontano
+	var sveglio_subito := bool(lontano.get("_allertato"))
+	vedetta.set_physics_process(true)
+	vedetta.call("_cambia", Nemico.Stato.INSEGUE)
+	var avvisato := false
+	for i in 300:
+		await _fotogrammi(1)
+		g.vita = Giocatore.VITA_MASSIMA
+		if bool(lontano.get("_allertato")):
+			avvisato = true
+			break
+	for n: Node in [vedetta, lontano]:
+		if is_instance_valid(n):
+			n.queue_free()
+	_verifica("gruppo: la vedetta corre ad avvisare un compagno lontano, che si sveglia solo quando arriva (riga 25)",
+			parte and not sveglio_subito and avvisato, "parte %s, sveglio subito %s, avvisato %s" % [parte, sveglio_subito, avvisato])
 
 
 func _prova_gruppo(g: Giocatore) -> void:

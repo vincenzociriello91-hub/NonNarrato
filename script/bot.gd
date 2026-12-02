@@ -3681,6 +3681,8 @@ func _partita() -> void:
 			await _rinasci()
 			continue
 		_visitate[_nav.superficie_di(_g().global_position)] = true
+		if Crescita.punti > 0 and _minaccia_vicina(300) == null:
+			await _spendi_punti_dal_menu()   # controllo da capo (riga 29): il bot cresce anche con i punti, dal menu
 		var scelta := _decidi(ultimi)
 		_obiettivo_ora = scelta["nome"]
 		_bersaglio_ora = ""   # un combattimento interrotto non lascia il bersaglio vecchio (revisione di Gemini, issue #14)
@@ -3840,6 +3842,41 @@ func _rimetti_salvataggio() -> void:
 	Partita.percorso = _partita_di_chi_gioca
 	Partita.carica()
 	_partita_di_chi_gioca = ""
+
+
+var _punti_spesi := 0
+
+
+func _spendi_punti_dal_menu() -> void:
+	# Come chi gioca: pausa, scheda Gioco, un pulsante della crescita (una statistica a turno, ogni tanto un'abilità).
+	var menu: Menu = _principale.menu
+	if _principale._in_transizione or _g().stato == Giocatore.Stato.MORTO:
+		return
+	_rilascia_tutto()
+	if not menu.aperto:
+		_principale._alterna_pausa()
+	await _fotogrammi_in_pausa(4)
+	menu.mostra_scheda("gioco")
+	await _fotogrammi_in_pausa(2)
+	var prima := Crescita.punti
+	var rami: Array = Crescita.ALBERO.keys()
+	var pulsante: Button = null
+	if _punti_spesi % 3 == 2 and not rami.is_empty():
+		var ramo: String = rami[_caso.randi() % rami.size()]
+		pulsante = (menu.get("_abilita_pulsanti") as Dictionary).get(ramo)
+	if pulsante == null or pulsante.disabled:
+		var stat: Array = (menu.get("_crescita_pulsanti") as Dictionary).keys()
+		if not stat.is_empty():
+			pulsante = (menu.get("_crescita_pulsanti") as Dictionary)[stat[_punti_spesi % stat.size()]]
+	if pulsante != null and not pulsante.disabled:
+		pulsante.pressed.emit()
+	await _fotogrammi_in_pausa(3)
+	if menu.aperto:
+		_principale._alterna_pausa()
+	await _fotogrammi(2)
+	if Crescita.punti < prima:
+		_punti_spesi += 1
+		Rapporto.conta("punti_spesi_dal_bot")
 
 
 func _cambia_dal_menu(posto: String, id: String) -> bool:
