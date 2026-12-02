@@ -70,7 +70,7 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
 			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
-			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": [], "altari": [], "postazioni": [], "ricordi": [], "elementi": []}
+			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": [], "altari": [], "postazioni": [], "ricordi": [], "elementi": [], "scale": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -159,6 +159,8 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 			l["altari"].append(o + Vector2(alt[0], alt[1]))
 		for po: Array in s.get("postazioni", []):
 			l["postazioni"].append([String(po[0]), o + Vector2(po[1], po[2])])   # riga 42
+		for sc: Array in s.get("scale", []):
+			l["scale"].append([o + Vector2(sc[0], sc[1]), o + Vector2(sc[2], sc[3])])   # travi di una scala di legno (riga 48)
 		for ri: Array in s.get("ricordi", []):
 			l["ricordi"].append([String(ri[0]), o + Vector2(ri[1], ri[2])])   # riga 47b: ricordi nelle spedizioni
 		for el: Dictionary in s.get("elementi", []):   # controllo da capo: segreti, altari di riposo, NPC, ospiti...

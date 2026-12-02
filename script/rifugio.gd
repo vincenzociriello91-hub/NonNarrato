@@ -187,7 +187,9 @@ static func definizione() -> Dictionary:
 	for id: String in parti:
 		var p: Dictionary = parti[id]
 		if riparata(id):
-			for chiave: String in ["piattaforme", "arredi", "torce", "postazioni"]:
+			for chiave: String in ["piattaforme", "arredi", "torce", "postazioni", "scale"]:
+				if not st.has(chiave):
+					st[chiave] = []
 				(st[chiave] as Array).append_array((p.get(chiave, []) as Array).duplicate(true))
 		elif not RICHIEDE.has(id) or riparata(String(RICHIEDE[id])):
 			var m: Array = p["macerie"]

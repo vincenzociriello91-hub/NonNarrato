@@ -424,6 +424,8 @@ func _costruisci_livello() -> void:
 	for po: Array in livello.get("postazioni", []):
 		_postazione(String(po[0]), po[1])
 	_metti_elementi(livello.get("elementi", []))   # controllo da capo: segreti, altari, NPC, ospiti... anche nei livelli
+	for sc: Array in livello.get("scale", []):
+		_scala_di_legno(sc[0], sc[1])
 	for ri: Array in livello.get("ricordi", []):
 		if not Crescita.ricordi.has(String(ri[0])):
 			var r := Ricordo.new()   # riga 47b
@@ -966,6 +968,43 @@ func _blocco(rett: Rect2, con_lastra: bool, fa_ombra: bool) -> void:
 		# Solo i muri alti fanno ombra: lastre e balconate viste di taglio facevano strisce scure
 		# dalla torcia fino al soffitto.
 		Effetti.occlusore(self, rett)
+
+
+func _scala_di_legno(basso: Vector2, alto: Vector2) -> void:
+	# Controllo da capo (riga 48, "scala senza pioli"): i gradini della scala riparata del rifugio erano ripiani sospesi.
+	# Sotto ci va la struttura: una trave obliqua dal pavimento al piano di sopra e i montanti che la reggono. Solo
+	# disegno, dietro a chi gioca (si passa sotto la scala).
+	var asse := (alto - basso).normalized()
+	var normale := Vector2(-asse.y, asse.x) * 4.0
+	var trave := Polygon2D.new()
+	trave.polygon = PackedVector2Array([basso - normale, alto - normale, alto + normale, basso + normale])
+	trave.texture = SpriteAnimato.foglio("assi")["texture"]
+	trave.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	trave.uv = PackedVector2Array([Vector2(0, 0), Vector2(basso.distance_to(alto), 0), Vector2(basso.distance_to(alto), 8),
+			Vector2(0, 8)])
+	trave.color = Color(0.85, 0.8, 0.78)
+	trave.light_mask = Effetti.L_DAVANTI
+	trave.z_index = -9
+	add_child(trave)
+	var filo := Line2D.new()   # spigolo chiaro sopra la trave
+	filo.points = PackedVector2Array([basso - normale, alto - normale])
+	filo.width = 1.0
+	filo.default_color = Color(0.62, 0.5, 0.4, 0.8)
+	filo.light_mask = Effetti.L_DAVANTI
+	filo.z_index = -9
+	add_child(filo)
+	for k in [0.33, 0.66]:   # due montanti dalla trave al pavimento
+		var punto := basso.lerp(alto, k)
+		var montante := Polygon2D.new()
+		montante.polygon = PackedVector2Array([punto + Vector2(-3, 0), punto + Vector2(3, 0), Vector2(punto.x + 3, basso.y),
+				Vector2(punto.x - 3, basso.y)])
+		montante.texture = trave.texture
+		montante.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		montante.uv = PackedVector2Array([Vector2(0, 0), Vector2(6, 0), Vector2(6, basso.y - punto.y), Vector2(0, basso.y - punto.y)])
+		montante.color = Color(0.72, 0.68, 0.66)
+		montante.light_mask = Effetti.L_DAVANTI
+		montante.z_index = -10
+		add_child(montante)
 
 
 func _piattaforma(x: float, y: float, larghezza: float) -> void:

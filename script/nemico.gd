@@ -3612,6 +3612,10 @@ func _muori(lato: float) -> void:
 	Suoni.suona("tamburo", global_position, -7.0 if tipo not in ["bestione", "gigante"] and nemesi.is_empty() else -3.0)   # riga 14
 	_cambia(Stato.MORTO)
 	_t_stordito = 0.0
+	# Controllo da capo (riga 48): steso a terra il filo di luce di taglio disegnava un contorno chiaro attorno al corpo.
+	var taglio_corpo := sprite.get_node_or_null("Taglio") as CanvasItem
+	if taglio_corpo != null:
+		create_tween().tween_property(taglio_corpo, "modulate:a", 0.0, 0.35)
 	if Boss.e_boss(tipo):
 		get_tree().call_group("hud", "barra_boss", "", -1.0)
 		Rapporto.conta("mid_boss_battuti")

@@ -12,7 +12,7 @@
 		 "postazioni": [["altare", 100, 432], ["tavolo", 340, 432], ["leggio", 470, 432], ["velata", 610, 432], ["portale", 1090, 432]],
 		 "riparazioni": {
 			"focolare": {"macerie": [230, 432], "postazioni": [["focolare", 230, 432]]},
-			"scala": {"macerie": [840, 432], "piattaforme": [[928, 389, 64], [848, 346, 64], [768, 303, 64], [688, 260, 64]]},
+			"scala": {"macerie": [840, 432], "piattaforme": [[928, 389, 64], [848, 346, 64], [768, 303, 64], [688, 260, 64]], "scale": [[1000, 432, 672, 228]]},
 			"dispensa": {"macerie": [160, 216], "postazioni": [["dispensa", 160, 216]]},
 			"porta": {"macerie": [36, 432], "postazioni": [["porta", 30, 432]]}
 		 }}

@@ -43,7 +43,14 @@ func _vai() -> void:
 	var nome_livello := _arg("livello", "")
 	if nome_livello != "":
 		var L := load("res://script/livello.gd") as GDScript
-		p.set("livello_attivo", L.call("costruisci", L.call("carica", nome_livello), int(_arg("seme", "1"))))
+		var def_l: Dictionary = L.call("carica", nome_livello)
+		if nome_livello == "rifugio":
+			# Il rifugio com'è con tutto riparato (solo per la foto: Crescita non si salva).
+			var C := load("res://script/crescita.gd") as GDScript
+			C.call("carica")
+			C.set("riparate", ["focolare", "porta", "scala", "dispensa"])
+			def_l = (load("res://script/rifugio.gd") as GDScript).call("definizione")
+		p.set("livello_attivo", L.call("costruisci", def_l, int(_arg("seme", "1"))))
 		p.call("ricomincia_stanza")
 		await _attendi(60)
 	var solo := _arg("solo", "")

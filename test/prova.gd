@@ -5342,6 +5342,7 @@ func _prova_figure_13(g: Giocatore) -> void:
 	n.subisci(n.vita + 3, g.global_position, 80.0, "mischia", {"famiglia": "spada"})
 	var scuro := false
 	var sparito := false
+	var senza_filo := false
 	for i in 300:
 		await _fotogrammi(1)
 		if not is_instance_valid(n):
@@ -5349,7 +5350,11 @@ func _prova_figure_13(g: Giocatore) -> void:
 			break
 		if n.sprite.self_modulate.r < 0.6:
 			scuro = true
+		var filo := n.sprite.get_node_or_null("Taglio") as CanvasItem
+		if i == 40:
+			senza_filo = filo == null or filo.modulate.a < 0.05
 	_verifica("figure: il nemico morto si scurisce e si dissolve in cenere", scuro and sparito, "scuro %s, sparito %s" % [scuro, sparito])
+	_verifica("figure: steso a terra il nemico non ha più il filo chiaro della luce di taglio (riga 48)", senza_filo)
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 	_rilascia_tutto()
 	g.inginocchia(2.0)
@@ -8231,7 +8236,8 @@ func _prova_rifugio_riparato() -> void:
 	Rifugio.ripara("scala")
 	var def2 := Rifugio.definizione()
 	var post2: Array = (def2["stanze"][0]["postazioni"] as Array).map(func(v: Array) -> String: return String(v[0]))
-	var scala := (def2["stanze"][0]["piattaforme"] as Array).size() == 4 and post2.has("ripara:dispensa") and post2.has("focolare")
+	var scala := (def2["stanze"][0]["piattaforme"] as Array).size() == 4 and post2.has("ripara:dispensa") and post2.has("focolare") \
+			and (def2["stanze"][0].get("scale", []) as Array).size() == 1   # riga 48: la scala ha la sua trave, non solo gradini
 	_principale.rifai_rifugio()
 	await _fotogrammi(20)
 	_g().global_position = Vector2(400, 216)
