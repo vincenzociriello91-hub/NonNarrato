@@ -5065,6 +5065,17 @@ func _torre() -> void:
 	_verifica("le lastre fragili crollano dopo che ci si è saliti", Rapporto.contatore("piattaforme_crollate") > crolli,
 			str(_passaggi))
 	_verifica("il forziere della torre si apre", forziere.aperto)
+	if _in_partita and not _coperto("meccanismi", "crollo1"):
+		# Controllo da capo (voce 4): la lastra più bassa non serviva mai (si salta dritti sulla seconda); ci si scende
+		# sopra apposta, come chi gioca che prova dove mette i piedi.
+		var lastra := _m("crollo1") as PiattaformaFragile
+		if lastra != null and lastra.presente:
+			await _vai_a(Vector2(lastra.global_position.x, lastra.global_position.y), 10.0)
+			if _interrotta(stanza_fase):
+				return
+			await _fotogrammi(90)
+			if _interrotta(stanza_fase):
+				return
 	await _fotogrammi(260)
 	if _interrotta(stanza_fase):
 		return
