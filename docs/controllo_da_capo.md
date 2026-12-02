@@ -76,14 +76,14 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 43 mappa e diario | Mappa che si disegna esplorando | Solo stanza di prova, misure fisse | fatta male | — | corretto: mappa per luogo (stanza di prova o livello con la sua disposizione), misure dal posto; prova |
 | 44 consigli | Spariscono quando la mossa è imparata | "Tira" compare anche senza arma da tiro; tasti scritti fissi (non seguono la riassegnazione); mancano parata, scatto, arrampicata, nuoto, àncora, cambio arma | fatta male | Le tre cose | corretto (02/12) |
 | 45a comandi, licenze, traguardi | — | Fatti | fatta bene | — | — |
-| 45b tasti, posti, lingua | Inglese con tutti i testi | Solo 13 frasi lunghe su 210 tradotte; posti senza prova vera; un `cfg.save()` diretto | fatta a metà | Traduzione completa, prova dei posti, salvataggio sicuro | in parte (02/12: posti e salvataggio sicuro; resta la traduzione) |
+| 45b tasti, posti, lingua | Inglese con tutti i testi | Solo 13 frasi lunghe su 210 tradotte; posti senza prova vera; un `cfg.save()` diretto | fatta a metà | Traduzione completa, prova dei posti, salvataggio sicuro | corretto (02/12: posti, salvataggio sicuro e traduzione di tutte le frasi dei testi) |
 | 46a rifugio a sezioni | — | Fatto | fatta bene | — | — |
 | 46b ospiti | Leggende da salvare | Usano i fogli dei nemici (Sepolto, Eremita) ritinti | fatta male | Fogli propri | ospiti ora dati dei livelli ("elementi": ospite); restano i fogli |
 | 46c scelte morali | Risparmiare, viandanti, crudeltà | — | fatta bene | — | corretto: viandante come dato dei livelli |
 | 46d racconto | Ricordi, diario, carboncino | Fatti | fatta bene | — | — |
 | 47a notti | Ritorno al rifugio, visite | Fatti; il bot non va mai al rifugio | fatta bene | Ciclo giocato dal bot | corretto (02/12) |
 | 47b spedizioni | Raccogliere, salvare leggende, luoghi che cambiano, Dormiente più agitato | Nessuna leggenda da salvare; agitazione solo col tempo; pericolo solo come scritta | fatta a metà | Le tre cose | corretto (02/12) |
-| 48a-d restyling, avvio, creature | — | Fatti | fatta bene | Velo dell'HUD inutilizzato da togliere | aperto (pulizia) |
+| 48a-d restyling, avvio, creature | — | Fatti | fatta bene | Velo dell'HUD inutilizzato da togliere | passa alla Grande Pulizia (riga 63): è spento per scelta di Vincenzo (48a), togliere il codice morto è il lavoro della 63 |
 | 48 "Restano" | Rimandati "al Mondo 1": simboli della porta lisci, ombra della statua lunga, corvi pallidi, stemma dello stendardo, scala senza pioli, coppe dei bracieri lilla, corpi stesi col contorno chiaro, ospite troppo scura, vuoto nell'HUD, voci del bot nel titolo | Non fatti (corvi forse) | non fatta | Tutti, adesso (sono basi, non stanze del Mondo 1) | corretto (02/12) |
 | #21 animazioni | Pronte o a mano, la migliore | Fatto | fatta bene | — | — |
 | #22 cali all'avvio | Preparare dietro il velo le cose nuove | La lista non ha i fogli arrivati dopo (Velata, ospiti, topo, fantasma…) | fatta a metà | Lista completa e prova | corretto (02/12) |
@@ -118,7 +118,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | Voce | Cosa chiedeva | Cosa c'è | Giudizio | Cosa manca | Stato |
 |---|---|---|---|---|---|
 | 1 HUD (#8) | Barre coerenti, icone, tasti interi, trasparenza | Fatto, prova in 4 casi; sovrapposizioni controllate solo con lo schermo vero (non nella compilazione) | fatta bene | Controlli con lo schermo vero anche in compilazione | aperto |
-| 2 difetti dei rapporti | Scatti ai cambi di stanza, navigatore, trappole, strumenti nel progetto | Scatti contati a parte; la stanza di prova si costruisce intera (i pezzi solo nei livelli): sul Pixel ancora 100-280 ms; 4 strumenti di controllo persi e ancora citati | fatta a metà | Scatti ai cambi di stanza; strumenti rifatti o tolti dalle note | aperto |
+| 2 difetti dei rapporti | Scatti ai cambi di stanza, navigatore, trappole, strumenti nel progetto | Scatti contati a parte; la stanza di prova si costruisce intera (i pezzi solo nei livelli): sul Pixel ancora 100-280 ms; 4 strumenti di controllo persi e ancora citati | fatta a metà | Scatti ai cambi di stanza; strumenti rifatti o tolti dalle note | in parte (02/12: strumenti rifatti; restano gli scatti ai cambi di stanza nella stanza di prova) |
 | 3 partita completa del bot (#3) | Il bot usa tutto; ciò che non raggiunge è un difetto | Copertura nel rapporto, ma ciò che manca non fa mai fallire niente | fatta a metà | "Mancano" che diventano controlli | aperto |
 | 4 cosa il bot non raggiunge | Quarta ondata, ripiano, lastra `crollo1`, armi e mosse | Nessun obiettivo per la lastra che crolla; sogno finito solo con il bot invincibile (scelta di Vincenzo, 48a) | fatta a metà | Obiettivo "lastra" | in parte (02/12: obiettivo per la lastra crollo1; sogno finito ancora col bot invincibile, scelta di Vincenzo) |
 | 5 Gemini (#9, #11) | Prova porte, nodi, tween delle munizioni, numeri FPS | Tutto fatto tranne la prova del tween e i numeri FPS prima/dopo | fatta a metà | Prova del tween | corretto (02/12: prova del tween; numeri FPS nei rapporti) |
@@ -191,3 +191,5 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Il bot gioca il ciclo del rifugio: dall'altare del riposo sceglie "Torna al rifugio", poi dal portale riparte nel sogno (prova tecnica nuova "ritorno al rifugio") | prova tecnica `rifugio` del bot (controlli nuovi) |
 | 02/12 | Cose da usare con Afferra troppo vicine (trovato col bot: la lapide a 16 px dall'altare prendeva il posto dell'altare): spostate la lapide della sala, il frammento della torre (non più fra il forziere e la catena) e la tavoletta del guardiano (accanto al forziere) | `_prova_interagibili_distanti` (controllo nuovo) |
 | 02/12 | Corvi: il posto si sceglie lontano da tutte le cose insieme (spostandolo da una alla volta poteva finire dentro il forziere della torre) | `_prova_disposizione` |
+| 02/12 | Inglese: tradotte tutte le frasi dei testi (dialoghi, pagine, ricordi, sussurri, epiloghi): 519 voci; restano fuori solo due frasi con un nome che cambia (%s) | `_prova_rifiniture` (controllo nuovo) |
+| 02/12 | Strumenti di controllo persi rifatti nel repository: `sul_posto.gd` e `tremolio.gd` (nemici che camminano sul posto o tremano), `foto_punto.gd`, `foto_avvio.sh` | provati a mano |

@@ -3851,7 +3851,8 @@ func _partita() -> void:
 				completato_a = secondi
 				_sogni_completati += 1
 				Rapporto.evento("bot_sogno_completato", {"secondi": roundi(secondi), "sogno": _principale.sogno})
-			if secondi - completato_a > DOPO_IL_SOGNO or (_prossima_scoperta().is_empty() and _da_rompere() == null):
+			if secondi - completato_a > DOPO_IL_SOGNO or (_prossima_scoperta().is_empty() and _da_rompere() == null
+					and _arma_da_provare() == ""):
 				_fine_partita = "sogno completato"
 				break
 		if not Dispositivo.bot_invincibile and (Rapporto.contatore("morti") - morti_prima >= MORTI_PER_INVINCIBILE \
@@ -3934,6 +3935,11 @@ func _partita() -> void:
 			_salvataggio_di_chi_gioca)
 	_verifica("partita completa: il rapporto dice cosa ha visto, usato e saltato",
 			not (copertura["visto_e_usato"] as Dictionary).is_empty(), str(copertura["mancano"]))
+	# Controllo da capo (voce 3): ciò che il bot non raggiunge è un difetto. Le armi le sceglie lui: a sogno completato
+	# deve averle provate tutte (le mosse dei nemici invece dipendono da quanto sono cresciuti: restano nel rapporto).
+	var armi_mancanti: Array = (copertura["mancano"] as Dictionary).keys().filter(func(k: String) -> bool: return k.begins_with("armi_"))
+	_verifica("partita completa: a sogno completato ha provato ogni arma, da mischia e da tiro", _sogni_completati == 0
+			or armi_mancanti.is_empty(), str(armi_mancanti))
 	# Finire un sogno senza morire dipende da come va (veterani e nemesi crescono): è un esito, non un errore. Il bot
 	# però deve arrivare oltre la prima ondata, e ciò che non raggiunge resta scritto in "mancano".
 	_esiti_partita["completa un sogno (tutte le ondate)"] = _sogni_completati > 0
@@ -4358,6 +4364,24 @@ func _da_rompere() -> Struttura:
 	return migliore
 
 
+func _arma_da_provare() -> String:
+	# Un'arma della famiglia che nella partita non ha ancora colpito (copertura), oppure l'arma che permette un tiro mai fatto
+	# (l'ascia da lancio si tira solo con un'ascia in mano). Prima quelle mai provate, poi a caso fra le altre.
+	var mai: Array = []
+	for id: String in Armi.FAMIGLIA_DI:
+		var fam := Armi.famiglia(id)
+		if not _coperto("armi_da_mischia", fam) and not mai.any(func(x: String) -> bool: return Armi.famiglia(x) == fam):
+			mai.append(id)
+	for tiro: String in Armi.ARMA_PER_TIRO:
+		if not _coperto("armi_a_distanza", tiro) and not mai.has(Armi.ARMA_PER_TIRO[tiro]):
+			mai.append(Armi.ARMA_PER_TIRO[tiro])
+	mai = mai.filter(func(id: String) -> bool: return int(_tentativi_scoperta.get("arma:" + id, 0)) < 3)
+	if mai.is_empty():
+		return ""
+	var nuove := mai.filter(func(id: String) -> bool: return not _armi_provate.has(Armi.famiglia(id)))
+	return String((nuove if not nuove.is_empty() else mai)[_caso.randi() % (nuove if not nuove.is_empty() else mai).size()])
+
+
 func _tiro_da_provare() -> String:
 	# Un'arma a distanza mai usata in questa partita, se ci sono munizioni (o energia).
 	for arma: String in Giocatore.ORDINE_ARMI:
@@ -4518,8 +4542,10 @@ func _decidi(ultimi: Array) -> Dictionary:
 	if minaccia == null and (not _coperto("mosse", "parata") or not _coperto("mosse", "presa")) \
 			and int(_tentativi_scoperta.get("mosse", 0)) < 3:
 		candidati.append({"nome": "prova_mossa", "punti": 30.0 * _umore["curiosita"]})
-	if minaccia == null and _armi_provate.size() < Armi.FAMIGLIE.size():
-		candidati.append({"nome": "prova_arma", "punti": 34.0 - 2.5 * _armi_provate.size()})
+	if minaccia == null and _arma_da_provare() != "":
+		# Controllo da capo (voce 3): a sogno completato le armi mai usate diventano la cosa da fare (prima restavano
+		# arco, balestra, bacchetta, pugnale e mani nude mai provati: la partita finiva senza).
+		candidati.append({"nome": "prova_arma", "punti": 34.0 - 2.5 * _armi_provate.size() + (70.0 if stanza.sogno_completato else 0.0)})
 	# Quello che ha imparato, un po' di caso, e niente ostinazione su ciò che è appena fallito.
 	var migliore: Dictionary = {"nome": "aspetta", "punti": 0.0}
 	for c: Dictionary in candidati:
@@ -4647,11 +4673,12 @@ func _agisci(scelta: Dictionary) -> bool:
 			await _fotogrammi(20)
 			return not is_instance_valid(barile)
 		"prova_arma":
-			var da_provare := Armi.FAMIGLIA_DI.keys().filter(func(a: String) -> bool:
-				return not _armi_provate.has(Armi.famiglia(a)))
-			if da_provare.is_empty():
+			var arma := _arma_da_provare()
+			if arma == "":
 				return false
-			var arma: String = da_provare[_caso.randi() % da_provare.size()]
+			_tentativi_scoperta["arma:" + arma] = int(_tentativi_scoperta.get("arma:" + arma, 0)) + 1
+			if int(_tentativi_scoperta["arma:" + arma]) >= 3:
+				_saltati["armi_da_mischia/" + Armi.famiglia(arma)] = "tre prove dal menu senza colpire"
 			var cambiata: bool = await _cambia_dal_menu("arma", arma)
 			_armi_provate[Armi.famiglia(arma)] = true
 			await _fotogrammi(10)

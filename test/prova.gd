@@ -6398,6 +6398,20 @@ func _prova_luce_acqua(g: Giocatore) -> void:
 	_verifica("acqua: rifrazione dello sfondo, caustiche, creste e riflesso che sfuma", not acque.is_empty()
 			and codice.contains("piega") and codice.contains("caustiche") and codice.contains("cresta")
 			and not codice.contains("smoothstep(0.0, 70.0, sotto)) * 0.42"), str(acque.size()))
+	# Controllo da capo (riga 56): l'acqua si guarda sull'immagine, non solo nel codice. Dalla riva della vasca, due foto a
+	# mezzo secondo di distanza: dentro l'acqua i pixel cambiano (onde, caustiche, creste), sul muro asciutto sopra no.
+	if DisplayServer.get_name() != "headless" and not acque.is_empty():
+		await _sposta(Vector2(500, Stanza.PAVIMENTO_SOTTO), 1)
+		_rilascia_tutto()
+		await _fotogrammi(40)
+		var prima := get_viewport().get_texture().get_image()
+		await _fotogrammi(30)
+		var dopo := get_viewport().get_texture().get_image()
+		var acqua_px := _cambio_pixel(prima, dopo, Rect2(Vector2(640, 1080), Vector2(320, 120)))
+		var muro_px := _cambio_pixel(prima, dopo, Rect2(Vector2(640, 900), Vector2(320, 60)))
+		_verifica("acqua: sull'immagine la superficie si muove (onde e caustiche), il muro sopra resta fermo",
+				acqua_px > 0.01 and acqua_px > muro_px * 3.0, "acqua %.4f, muro %.4f" % [acqua_px, muro_px])
+		await _sposta(Stanza.INIZIO, 1)
 
 
 func _prova_fluidita(g: Giocatore) -> void:
@@ -6626,6 +6640,14 @@ func _prova_schermo_veloce(_g_: Giocatore) -> void:
 	_verifica("schermo veloce: FSR 1 di AMD fra i filtri di ingrandimento, con la licenza nei crediti",
 			shader.contains("vec3 fsr(") and shader.contains("filtro == 3") and crediti.contains("Advanced Micro Devices")
 			and opzioni.has("grafica/filtro"), "")
+	# Controllo da capo (riga 61): non basta il nome nel codice, si guarda l'immagine. Un bordo netto (diagonale) ingrandito
+	# ×1,5: l'FSR deve lasciarlo più nitido del filtro liscio (meno pixel di passaggio) senza cambiarne la luce media.
+	if DisplayServer.get_name() != "headless":
+		var liscio := await _ingrandisci_bordo(1)
+		var fsr := await _ingrandisci_bordo(3)
+		_verifica("schermo veloce: l'FSR ingrandisce più nitido del filtro liscio, con la stessa luce (misurato sull'immagine)",
+				fsr.x < liscio.x and absf(fsr.y - liscio.y) < 0.05, "pixel di passaggio fsr %.0f, liscio %.0f; luce %.3f / %.3f"
+				% [fsr.x, liscio.x, fsr.y, liscio.y])
 	var ultra: Dictionary = Dispositivo.PROFILI["ultra"]
 	var alta: Dictionary = Dispositivo.PROFILI["alta"]
 	var massimo := true
@@ -6637,6 +6659,60 @@ func _prova_schermo_veloce(_g_: Giocatore) -> void:
 		if u is bool and a == true and u == false:
 			massimo = false
 	_verifica("schermo veloce: in ultra ogni voce del profilo è almeno quanto in alta", massimo, str(ultra))
+
+
+func _cambio_pixel(a: Image, b: Image, mondo: Rect2) -> float:
+	# Quanto cambiano in media i pixel fra due foto dello schermo, nel rettangolo del mondo dato (portato sullo schermo).
+	var k := Vector2(a.get_size()) / get_viewport().get_visible_rect().size   # unità dell'interfaccia -> pixel della foto
+	var da: Vector2 = _principale.schermo_da_mondo(mondo.position) * k
+	var a_: Vector2 = _principale.schermo_da_mondo(mondo.end) * k
+	var r := Rect2i(Vector2i(da), Vector2i(a_ - da)).intersection(Rect2i(Vector2i.ZERO, a.get_size()))
+	if r.size.x <= 0 or r.size.y <= 0:
+		return 0.0
+	var somma := 0.0
+	var n := 0
+	for y in range(r.position.y, r.end.y, 2):
+		for x in range(r.position.x, r.end.x, 2):
+			var ca := a.get_pixel(x, y)
+			var cb := b.get_pixel(x, y)
+			somma += absf(ca.r - cb.r) + absf(ca.g - cb.g) + absf(ca.b - cb.b)
+			n += 1
+	return somma / maxf(1.0, float(n))
+
+
+func _ingrandisci_bordo(filtro: int) -> Vector2:
+	# Un'immagine 64x64 con un bordo diagonale bianco/nero, ingrandita a 96x96 dallo shader della vista col filtro dato.
+	# Restituisce (pixel di passaggio fra scuro e chiaro, luce media).
+	var src := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			src.set_pixel(x, y, Color.WHITE if x > y * 0.6 + 12.0 else Color.BLACK)
+	var vp := SubViewport.new()
+	vp.size = Vector2i(96, 96)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var rett := ColorRect.new()
+	rett.size = Vector2(96, 96)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shader/vista.gdshader")
+	mat.set_shader_parameter("sorgente", ImageTexture.create_from_image(src))
+	mat.set_shader_parameter("filtro", filtro)
+	mat.set_shader_parameter("nitidezza", 2.0)
+	rett.material = mat
+	vp.add_child(rett)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	var passaggio := 0
+	var somma := 0.0
+	for y in range(8, 88):
+		for x in range(4, 92):
+			var l := img.get_pixel(x, y).get_luminance()
+			somma += l
+			if l > 0.12 and l < 0.88:
+				passaggio += 1
+	return Vector2(passaggio, somma / (80.0 * 88.0))
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:
@@ -9849,6 +9925,23 @@ func _prova_rifiniture() -> void:
 	_verifica("rifiniture: le scritte cambiano lingua (inglese da dati/lingue/en.json), in italiano restano italiane", en == "Resume"
 			and it == "Riprendi" and tr("Riprendi") == "Riprendi",
 			"%s / %s" % [it, en])
+	# Controllo da capo (riga 45b): ogni frase di dati/testi.json (dialoghi, pagine, ricordi, sussurri) ha l'inglese.
+	var inglese: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/lingue/en.json"))
+	var frasi: Array = []
+	var da_vedere: Array = [JSON.parse_string(FileAccess.get_file_as_string("res://dati/testi.json"))]
+	while not da_vedere.is_empty():
+		var x: Variant = da_vedere.pop_back()
+		if x is Dictionary:
+			for k: String in (x as Dictionary):
+				if not k.begins_with("_"):
+					da_vedere.append(x[k])
+		elif x is Array:
+			da_vedere.append_array(x)
+		elif x is String and " " in String(x) and not "%" in String(x):
+			frasi.append(x)
+	var senza: Array = frasi.filter(func(f: String) -> bool: return not inglese.has(f))
+	_verifica("rifiniture: ogni frase dei testi (dialoghi, pagine, ricordi) ha la traduzione inglese", senza.is_empty(),
+			"%d su %d senza: %s" % [senza.size(), frasi.size(), str(senza.slice(0, 3))])
 
 
 func _prova_materiali() -> void:

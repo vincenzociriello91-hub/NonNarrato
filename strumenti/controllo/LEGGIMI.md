@@ -17,6 +17,7 @@ I `.gd` si lanciano con `DISPLAY=:77 godot --rendering-driver opengl3 --path . -
   (`--file=PATH [--tipo=scheletro] [--ogni=3]`, con `--resolution 1496x672`).
 - `itch_dl.sh`: scarica i pacchetti gratuiti di Quaternius da itch.io (copiarlo in una cartella di lavoro).
 
-Persi con le sessioni vecchie (non erano nel repository): `sul_posto.gd` e `tremolio.gd` (nemici che camminano sul posto o
-tremano: oggi li misura la partita del bot, `sul_posto_massimo_s` e `nemici_incastrati` nel rapporto), `foto_punto.gd`
-(sostituito da `foto.gd`), `foto_avvio.sh` (foto dell'avvio come chi gioca: da rifare quando serve).
+- `sul_posto.gd` (e `tremolio.gd`, lo stesso): nel gioco normale, nemici che camminano sul posto o tremano vicino a un punto
+  (`--dove=x,y [--secondi=20]`); `foto_punto.gd`: una foto in un punto in un file (`--dove=x,y --file=PATH`);
+  `foto_avvio.sh FILE.png [secondi] [risoluzione]`: avvio come chi gioca e foto dello schermo con ffmpeg. Rifatti il
+  02/12/2026 (gli originali erano fuori dal repository ed erano andati persi).
