@@ -382,6 +382,7 @@ func _esegui() -> void:
 	await _prova_trappole_bot()
 	await _prova_ritirata_bot()
 	await _prova_bot_ambiente()
+	await _prova_bot_contro_tiratore()
 	_prova_navigatore_impara()
 	await _prova_riparo_bot()
 	await _prova_ombre()
@@ -1221,6 +1222,53 @@ func _prova_mosse_speciali() -> void:
 	await _fotogrammi(40)
 	_verifica("mosse speciali: senza stamina parte il colpo normale", not senza.has("speciale"), str(senza))
 	g.stamina = Giocatore.STAMINA_MASSIMA
+
+
+func _prova_bot_contro_tiratore() -> void:
+	# Controllo da capo (prova completa 133a): camminando sotto un mago che tira da una piattaforma, il bot schivava per un
+	# minuto senza mai affrontarlo, finché moriva. Ora dopo quattro schivate dallo stesso tiratore lo va ad affrontare.
+	var bot: Bot = _principale.bot
+	var bot_di_prova := bot == null
+	if bot_di_prova:
+		bot = Bot.new()
+		_principale.add_child(bot)
+		bot.set("_nav", Navigatore.new(Stanza.superfici(), Stanza.passaggi_speciali()))
+		(bot.get("_nav") as Navigatore).condizione = func(nome: String) -> bool: return _principale.stanza.condizione(nome)
+		(bot.get("_caso") as RandomNumberGenerator).seed = 4242
+	var fermati: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if not (n as Nemico).in_tregua:
+			(n as Nemico).tregua(true)
+			fermati.append(n)
+	await _sposta(Vector2(300, Stanza.PAVIMENTO), 1)
+	var g := _g()
+	g.vita = Giocatore.VITA_MASSIMA
+	var mago := _bersaglio_colpi("mago", 0.0)
+	mago.global_position = Vector2(640, 290)
+	await _fotogrammi(2)
+	mago.set_physics_process(true)
+	mago.call("_cambia", Nemico.Stato.FERMO)
+	var prima := Rapporto.contatore("bot_affronta_chi_tira")
+	await _sposta(Vector2(560, Stanza.PAVIMENTO), 1)
+	g = _g()
+	for giro in 40:   # come nel caso vero: il bot aspetta lì sotto, difendendosi (fino a 40 s)
+		if Rapporto.contatore("bot_affronta_chi_tira") > prima or not is_instance_valid(mago):
+			break
+		g.vita = Giocatore.VITA_MASSIMA
+		await bot.call("_veglia", 60)
+	var affrontato := Rapporto.contatore("bot_affronta_chi_tira") > prima
+	_rilascia_tutto()
+	_verifica("bot: sotto un mago che tira, dopo qualche schivata lo va ad affrontare invece di schivare per sempre", affrontato,
+			"affrontato %s, mago %s" % [affrontato, "battuto" if not is_instance_valid(mago) or mago.stato == Nemico.Stato.MORTO else "vivo"])
+	if is_instance_valid(mago):
+		mago.queue_free()
+	if bot_di_prova:
+		bot.queue_free()
+	for n: Variant in fermati:
+		if is_instance_valid(n):
+			(n as Nemico).tregua(false)
+	_g().vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(10)
 
 
 func _prova_bot_ambiente() -> void:

@@ -483,7 +483,7 @@ func _cammina_verso(x: float, tolleranza: float = 6.0, massimo: int = 600, scava
 		var colpo := _sfera_in_arrivo()
 		if colpo != null:
 			_difese_in_cammino += 1
-			await _difenditi(colpo, "sfera")
+			await _schiva_e_conta(colpo)
 			continue
 		# Una trappola sulla strada: ci si ferma prima e si passa al momento giusto.
 		if g.is_on_floor() and await _aspetta_trappola(v, x):
@@ -1013,9 +1013,32 @@ func _veglia(n: int) -> void:
 	for i in n:
 		var colpo := _sfera_in_arrivo()
 		if colpo != null:
-			await _difenditi(colpo, "sfera")
+			await _schiva_e_conta(colpo)
 		else:
 			await _fotogrammi(1)
+
+
+var _schivate_tiratori := {}   # id del tiratore -> [schivate, fotogramma dell'ultima]
+
+
+func _schiva_e_conta(colpo: Node2D) -> void:
+	# Controllo da capo (prova completa 133a): un mago dalla piattaforma tirava per un minuto e il bot schivava e basta,
+	# finché moriva. Le schivate si contano per tiratore (camminando e aspettando; dopo 20 s di calma si riparte da zero):
+	# alla quarta lo si va ad affrontare.
+	var autore: Variant = (colpo as Proiettile).autore if colpo is Proiettile else null
+	await _difenditi(colpo, "sfera")
+	if not (autore is Nemico) or not is_instance_valid(autore) or (autore as Nemico).stato == Nemico.Stato.MORTO:
+		return
+	var id := (autore as Nemico).get_instance_id()
+	var ora := Engine.get_physics_frames()
+	var c: Array = _schivate_tiratori.get(id, [0, ora])
+	var conto := (0 if ora - int(c[1]) > 60 * 20 else int(c[0])) + 1
+	_schivate_tiratori[id] = [conto, ora]
+	if conto >= 4 and (autore as Nemico).bersagliabile():
+		_schivate_tiratori[id] = [0, ora]
+		_rilascia_tutto()
+		Rapporto.conta("bot_affronta_chi_tira")
+		await _combatti_contro(autore as Nemico, 1800)
 
 
 func _usa(nodo: Node2D) -> bool:
