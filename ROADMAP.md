@@ -662,7 +662,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     MIT in `CREDITS.md`); a scala intera (il ×2 di oggi) il filtro resta "nitido" perché il pixel pieno è già perfetto:
     FSR serve con la risoluzione interna sotto il 100%. "Ultra" ha ogni voce almeno come "alta" (prova). Prova
     `_prova_schermo_veloce`.
-61b. [ ] Controllo da capo (Vincenzo, 01/12/2026 alle 12:51 e 13:16; partito il 02/12/2026 dopo le righe 53, 56c, 60, 61
+61b. [x] Controllo da capo (Vincenzo, 01/12/2026 alle 12:51 e 13:16; partito il 02/12/2026 dopo le righe 53, 56c, 60, 61
     e l'issue #28). Parole di Vincenzo: "quando arriva al punto finale, voglio che scrivi un messaggio che debba controllare
     tutti i lavori lasciati a metà o non fatti o fatti male e ricontrollarli da capo". Regola delle 13:16: il controllo
     non riporta il gioco com'era all'inizio; quando una decisione più nuova ha cambiato una più vecchia vale la più nuova;
@@ -678,6 +678,9 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     chat di Vincenzo lo legge dal progetto); (6) correzioni una per volta con prove, foto, controllo da giocatore e alla
     fine una partita completa del bot; (7) solo con tutto "fatta bene" si manda l'elenco e ci si ferma per la riga 62.
     Valgono tutte le regole fisse. Non è l'ok per il Mondo 1.
+    Fatta il 02/12/2026 (versioni 0.1.128-0.1.135): elenco e stato in `docs/controllo_da_capo.md`. Restano "in parte" con
+    il motivo scritto: cinque ritocchi d'aspetto delle armi (righe 49 e #1) passati alla riga 62, mosse dei nemici che il bot
+    vede solo coi nemici cresciuti (riga 3), composizione della stanza di prova rimandata al Mondo 1 per scelta di Vincenzo.
 62. [ ] FERMARSI PRIMA (issue #26, Vincenzo 01/12/2026: "Prima di passare al punto della revisione e poi della grande
     pulizia, Code mi deve chiedere di cambiare modello e impegno"): finita la riga 61, chiedere a Vincenzo di passare a
     Fable 5.2, impegno Alto (più alto solo sulle parti delicate), e dire se la Ricerca va accesa o spenta; poi aspettare
