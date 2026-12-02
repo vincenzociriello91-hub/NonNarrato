@@ -102,7 +102,7 @@ static func carica() -> void:
 	var cfg := ConfigFile.new()
 	if Salvataggio.leggi_cfg(cfg, percorso) != OK:
 		return
-	ripristina_stato(cfg.get_value("crescita", "stato", {}))
+	ripristina_stato(cfg.get_value("crescita", "stato", {}), false)
 
 
 static func salva() -> void:
@@ -122,7 +122,7 @@ static func stato() -> Dictionary:
 			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true)}
 
 
-static func ripristina_stato(s: Dictionary) -> void:
+static func ripristina_stato(s: Dictionary, salva_dopo: bool = true) -> void:
 	_caricata = true
 	livello = int(s.get("livello", 1))
 	punti = int(s.get("punti", 0))
@@ -157,7 +157,8 @@ static func ripristina_stato(s: Dictionary) -> void:
 	ricordi = (s.get("ricordi", []) as Array).duplicate()
 	notti = int(s.get("notti", 0))
 	luoghi = (s.get("luoghi", {}) as Dictionary).duplicate(true)
-	salva()   # senza, ciò che bot e prove hanno scritto nel file (un resto finto) restava fino al salvataggio dopo
+	if salva_dopo:
+		salva()   # senza, ciò che bot e prove hanno scritto nel file (un resto finto) restava fino al salvataggio dopo
 
 
 static func raccogli_essenza(n: int) -> int:

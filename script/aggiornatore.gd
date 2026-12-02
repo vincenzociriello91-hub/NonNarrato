@@ -53,14 +53,14 @@ func _ready() -> void:
 func _dopo_un_aggiornamento() -> void:
 	# Se l'ultima volta è partito un aggiornamento, guardo com'è andata e pulisco il file scaricato.
 	var cfg := ConfigFile.new()
-	if cfg.load(FILE_STATO) != OK:
+	if Salvataggio.leggi_cfg(cfg, FILE_STATO) != OK:
 		return
 	var attesa := String(cfg.get_value("aggiornamento", "versione", ""))
 	var da := String(cfg.get_value("aggiornamento", "da", ""))
 	if attesa != "" and confronta(versione_attuale, attesa) >= 0:
 		Rapporto.evento("aggiornamento_riuscito", {"da": da, "a": versione_attuale, "installatore": installatore()})
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE_APK))
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE_STATO))
+		Salvataggio.cancella(FILE_STATO)   # anche la copia .bak: altrimenti lo stato vecchio tornerebbe dalla copia
 	elif attesa != "":
 		Rapporto.evento("aggiornamento_non_arrivato", {"atteso": attesa, "attuale": versione_attuale})
 
@@ -208,13 +208,13 @@ func _su_scaricato(esito: int, codice: int, _intestazioni: PackedStringArray, _c
 	progresso = 1.0
 	var cfg := ConfigFile.new()
 	cfg.set_value("aggiornamento", "scaricata", versione_nuova)
-	cfg.save(FILE_STATO)
+	Salvataggio.scrivi_cfg(cfg, FILE_STATO)   # controllo da capo (45b): mai più save diretto su user://
 	_verifica_e_installa()
 
 
 func _versione_salvata() -> String:
 	var cfg := ConfigFile.new()
-	if cfg.load(FILE_STATO) != OK:
+	if Salvataggio.leggi_cfg(cfg, FILE_STATO) != OK:
 		return ""
 	return String(cfg.get_value("aggiornamento", "scaricata", ""))
 
@@ -267,10 +267,10 @@ func _installa() -> void:
 
 func _segna_attesa() -> void:
 	var cfg := ConfigFile.new()
-	cfg.load(FILE_STATO)
+	Salvataggio.leggi_cfg(cfg, FILE_STATO)
 	cfg.set_value("aggiornamento", "versione", versione_nuova)
 	cfg.set_value("aggiornamento", "da", versione_attuale)
-	cfg.save(FILE_STATO)
+	Salvataggio.scrivi_cfg(cfg, FILE_STATO)
 
 
 func _su_stato_installazione(codice: int, testo: String) -> void:

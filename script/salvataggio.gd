@@ -110,7 +110,7 @@ static var _posto := 0
 static func posto() -> int:
 	if _posto == 0:
 		var cfg := ConfigFile.new()
-		_posto = clampi(int(cfg.get_value("posto", "attuale", 1)) if cfg.load(FILE_POSTO) == OK else 1, 1, POSTI)
+		_posto = clampi(int(cfg.get_value("posto", "attuale", 1)) if leggi_cfg(cfg, FILE_POSTO) == OK else 1, 1, POSTI)
 	return _posto
 
 
@@ -126,10 +126,10 @@ static func cambia_posto(numero: int) -> void:
 	_posto = clampi(numero, 1, POSTI)
 	var cfg := ConfigFile.new()
 	cfg.set_value("posto", "attuale", _posto)
-	cfg.save(FILE_POSTO)
+	scrivi_cfg(cfg, FILE_POSTO)
 	Partita.percorso = nel_posto("partita.cfg")
 	Partita.carica()
 	Crescita.percorso = nel_posto("crescita.cfg")
-	Crescita.ripristina_stato({})
+	Crescita.ripristina_stato({}, false)   # azzera senza scrivere: il file del posto nuovo si legge subito dopo
 	Crescita._caricata = false
 	Crescita.carica()

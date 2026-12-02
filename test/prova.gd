@@ -9166,6 +9166,26 @@ func _prova_rifiniture() -> void:
 	var p2 := Salvataggio.nel_posto("partita.cfg", 2)
 	var separati := Salvataggio.nel_posto("partita.cfg", 1) == "user://partita.cfg" and p2 == "user://posto_2/partita.cfg"
 	_verifica("rifiniture: tre posti di salvataggio (il primo usa i file di sempre)", separati and Salvataggio.POSTI == 3, p2)
+	# Controllo da capo (45b): cambiare posto davvero. Il posto 3 (vuoto) non prende i dati del posto 1, ciò che si
+	# scrive nel 3 resta lì, e tornando al posto di prima ritornano i suoi dati intatti.
+	Crescita.essenza = 321   # un valore riconoscibile nel posto di partenza (poi si rimette lo stato vero)
+	Crescita.salva()
+	var essenza_vera := Crescita.essenza
+	Salvataggio.cancella(Salvataggio.nel_posto("crescita.cfg", 3))
+	Salvataggio.cancella(Salvataggio.nel_posto("partita.cfg", 3))
+	Salvataggio.cambia_posto(3)
+	var vuoto := Crescita.essenza == 0 and Crescita.percorso == "user://posto_3/crescita.cfg"
+	Crescita.essenza = 777
+	Crescita.salva()
+	Salvataggio.cambia_posto(posto_vero)
+	var tornati := Crescita.essenza == essenza_vera
+	Salvataggio.cambia_posto(3)
+	var restato := Crescita.essenza == 777
+	Salvataggio.cambia_posto(posto_vero)
+	Salvataggio.cancella(Salvataggio.nel_posto("crescita.cfg", 3))
+	Salvataggio.cancella(Salvataggio.nel_posto("partita.cfg", 3))
+	_verifica("rifiniture: cambiando posto i dati di ogni posto restano i suoi (45b)", vuoto and tornati and restato
+			and Crescita.essenza == essenza_vera, "vuoto %s tornati %s restato %s" % [vuoto, tornati, restato])
 	Partita.percorso = partita_vera
 	Crescita.percorso = crescita_vera
 	Crescita.ripristina_stato(dati_crescita)
