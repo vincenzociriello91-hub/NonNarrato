@@ -1,7 +1,12 @@
 # Novità di NonNarrato
 
-## 0.1 — Nemici che salgono, bot che usa la stanza
+## 0.1 — Mosse delle armi, nemici che salgono, musica dei boss
 
+- **Una mossa in più per ogni arma**: giù + Attacca, da terra. Affondo con la spada, spaccaguardia con l'ascia, passo
+  dell'ombra col pugnale, mulinello con lo spadone, schianto con la bipenne, spinta col bastone, scintilla con la bacchetta,
+  calcio a mani nude, colpo di legno o di calcio con arco e balestra. Si impara trovando nel sogno un'arma di quella
+  famiglia; costa un po' di fiato. Il menu le elenca nell'inventario.
+- **Musica dei boss**: quando arriva un boss, sopra la lotta entra un coro grave con colpi pesanti e una campana.
 - **I nemici si aggrappano ai bordi**: il Sepolto e il ghoul saltano verso il bordo dove sei salito, lo afferrano e ci si
   issano; se il salto è corto lo prendono al volo. Se li colpisci mentre si tirano su, cadono. E per inseguirti sanno
   anche scendere.
