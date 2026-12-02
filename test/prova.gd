@@ -8132,6 +8132,9 @@ func _prova_boss(g: Giocatore) -> void:
 		if (n as Nemico).has_meta("alleata_del_boss") and not (n as Nemico).nemesi.is_empty():
 			alleata = true
 	_verifica("boss: nella seconda fase la nemesi più forte risponde alla sua chiamata (alleanza)", alleata)
+	# Controllo da capo (riga 32): il riflesso. Chi tira (o non rotola né scatta) la trova che para; chi rotola, che schiva.
+	_verifica("boss: nella seconda fase copia la difesa da chi gioca (riflesso del Non Narrato)", p.riflesso == "parata"
+			and Nemico.RIFLESSI.get("rotolate", "") == "schivata" and p.sprite.ha("parata") and p.sprite.ha("schiva"), p.riflesso)
 	_verifica("boss: si prepara alle tue abitudini (para parte dei tiri) e nella seconda fase chiama gli alleati",
 			preparato and parate > 5 and parate < 25 and evocati == 2 and p.fase_boss == 2,
 			"contromisura %s, parate %d su 30, alleati %d, fase %d" % [p.contromisura, parate, evocati, p.fase_boss])

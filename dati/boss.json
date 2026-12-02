@@ -29,7 +29,8 @@
 			"essenza": 40
 		},
 		"sigillo": "penitenza",
-		"fine": "La Fede torna Fede. Per ora."
+		"fine": "La Fede torna Fede. Per ora.",
+		"riflesso": true
 	},
 	"custode": {
 		"nome": "Il Custode del Nome",
@@ -65,6 +66,7 @@
 		"sigillo": "custode",
 		"fine": "Il Custode dimentica, finalmente. Il suo nome resta a te.",
 		"oggetto_unico": "lama_del_nome",
-		"pagina": "pagina_segreta"
+		"pagina": "pagina_segreta",
+		"riflesso": true
 	}
 }

@@ -610,6 +610,11 @@ func _barra_boss() -> void:
 			Boss.sottotitolo(tipo))
 
 
+const RIFLESSI := {"rotolate": "schivata", "scatti_indietro": "schivata", "scatti_avanti": "schivata", "salti": "schivata",
+	"attacchi": "parata", "colpi_caricati": "parata"}
+var riflesso := ""   # riga 32: la difesa che il boss copia da chi gioca nella seconda fase
+
+
 func _boss_dopo_colpo() -> void:
 	# Riga 37: a ogni soglia di vita della sua voce una fase nuova: alla seconda chiama gli alleati; con il giuramento
 	# (La Penitenza) si inginocchia e si cura, altrimenti diventa più rapido.
@@ -620,6 +625,11 @@ func _boss_dopo_colpo() -> void:
 		fase_boss = f
 		_chiama_alleati()
 		Rapporto.conta("fasi_boss")
+		if bool(d.get("riflesso", false)) and riflesso == "":
+			# Controllo da capo (riga 32): il riflesso del Non Narrato. Dalla seconda fase copia l'abitudine principale di chi
+			# gioca: chi rotola, scatta o salta se la trova che schiva; chi attacca per primo (o non ha abitudini) che para.
+			riflesso = String(RIFLESSI.get(Memoria.abitudine_principale(), "parata"))
+			Rapporto.conta("riflessi_boss")
 		if not (bool(d.get("giuramento", false)) and f == 2):
 			_dati["corsa"] = float(_dati["corsa"]) * 1.2
 			_dati["passo"] = float(_dati["passo"]) * 1.2
@@ -2011,7 +2021,7 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 	# Difesa: se attacchi da vicino, a volte balza indietro (di più se ha imparato che attacchi per primo).
 	# Issue #19: anche mentre si riprende dal suo colpo (prima solo a ricarica finita, e allora attaccava subito: non si
 	# difendeva quasi mai e la rotolata non compariva).
-	if tipo == "scheletro" and g.attacco_in_carica() and distanza < 46.0 \
+	if (tipo == "scheletro" or riflesso == "schivata") and g.attacco_in_carica() and distanza < 46.0 + (24.0 if riflesso != "" else 0.0) \
 			and is_on_floor() and _t_pausa <= 0.0:
 		var p := 0.12 + 0.12 * potere + (0.3 if nemesi.get("lezione", "") == "arretra" else 0.0)
 		if _caso.randf() < p:
@@ -3570,8 +3580,8 @@ func _reagisci_al_colpo(g: Giocatore, dx: float, dy: float) -> bool:
 		Rapporto.conta("letture_arma")
 		return true
 	# Parata: lo scheletro per natura, gli altri se l'hanno imparata.
-	if tipo == "scheletro" or (capacita.has("parata") and tipo in CORPO_A_CORPO):
-		var p := 0.06 + 0.03 * _forza + (0.25 if capacita.has("parata") else 0.0)
+	if tipo == "scheletro" or riflesso == "parata" or (capacita.has("parata") and tipo in CORPO_A_CORPO):
+		var p := 0.06 + 0.03 * _forza + (0.25 if capacita.has("parata") else 0.0) + (0.2 if riflesso == "parata" else 0.0)
 		if lezione == "para_rapide" and Armi.RAPIDE.has(famiglia):
 			p += 0.25
 		if _caso.randf() < p:
