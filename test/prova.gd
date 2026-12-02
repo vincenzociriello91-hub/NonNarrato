@@ -2341,6 +2341,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_percorso()
 	await _prova_elementi_nei_livelli()
 	await _prova_guardia()
+	await _prova_incastro_alterno()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -7539,6 +7540,29 @@ func _prova_elementi_nei_livelli() -> void:
 	await _principale.ricomincia_con_velo("")
 
 
+func _prova_incastro_alterno() -> void:
+	# Prova completa della 0.1.128: uno scheletro in "attesa" alternava arretrare e frenare (camminata, posa da fermo,
+	# camminata...) senza spostarsi e la regola anti-incastro si azzerava a ogni posa da fermo: 2 s sul posto.
+	var n := Nemico.new()
+	n.tipo = "scheletro"
+	n.position = Vector2(400, Stanza.PAVIMENTO)
+	n.set_physics_process(false)
+	_principale.stanza.add_child(n)
+	await _fotogrammi(2)
+	var prima := Rapporto.contatore("nemici_incastrati")
+	var fermato_a := -1
+	for i in 90:
+		n.sprite.riproduci("cammina" if i % 2 == 0 else "fermo")
+		n.velocity.x = -17.0
+		n.call("_controlla_incastro", 1.0 / 60.0)
+		if Rapporto.contatore("nemici_incastrati") > prima:
+			fermato_a = i
+			break
+	n.queue_free()
+	_verifica("incastri: chi alterna camminata e posa da fermo senza spostarsi viene fermato entro un secondo",
+			fermato_a >= 0 and fermato_a <= 60, "fermato al fotogramma %d" % fermato_a)
+
+
 func _prova_guardia() -> void:
 	# Controllo da capo: il balestriere sulla balconata (36 px di ronda) camminava avanti e indietro e la regola
 	# anti-incastro lo fermava di continuo (271 "incastri" su 400 in una partita). Ora sta di guardia, fermo nel mezzo.
@@ -8948,9 +8972,9 @@ func _prova_consigli() -> void:
 	var imparate_vere: Array = c.imparate.duplicate()
 	var contatori := {}
 	for l: Array in Consigli.LEZIONI:
-		if String(l[4]) != "":
-			contatori[String(l[4])] = Rapporto.contatore(String(l[4]))
-			Rapporto._contatori[String(l[4])] = 0
+		for k: String in l[3]:
+			contatori[k] = Rapporto.contatore(k)
+			Rapporto._contatori[k] = 0
 	c.ricomincia()
 	c.attivo_in_prova = true
 	await _fotogrammi(10)
@@ -8970,9 +8994,49 @@ func _prova_consigli() -> void:
 	var da_capo := not c.imparate.has("muovi") and c.attuale() == "muovi"   # le mosse già fatte (contatori) tornano imparate da sole
 	_verifica("consigli: uno alla volta, spariscono quando la mossa è usata, spenti non compaiono, riaccesi ricominciano",
 			primo and secondo and terzo and spenti and da_capo, "primo %s, secondo %s, terzo %s, spenti %s, da capo %s" % [primo, secondo, terzo, spenti, da_capo])
+	# Controllo da capo: "tira" solo con un'arma da tiro in mano; i tasti scritti seguono la riassegnazione; il nuoto
+	# solo in acqua.
+	var g := _g()
+	c.imparate = ["muovi", "salta", "attacca", "rotola", "scatta", "cambia_arma"]
+	var arma_prima: String = Equipaggiamento.indossati.get("arma", "")
+	Equipaggiamento.indossa("arma", "spada_viandante")
+	await _fotogrammi(3)
+	var niente_tira := c.attuale() != "tira"
+	g.arma_distanza = "frecce"
+	await _fotogrammi(3)
+	var con_arco := c.attuale() == "tira"
+	Equipaggiamento.indossa("arma", arma_prima if arma_prima != "" else "spada_viandante")
+	_verifica("consigli: «tira» solo con un'arma da tiro in mano (riga 51)", niente_tira and con_arco,
+			"con la spada %s, con l'arco %s" % [c.attuale() if not niente_tira else "-", con_arco])
+	var touch_prima := Controlli.touch
+	var pad_prima := Controlli.controller
+	Controlli.touch = false
+	Controlli.controller = ""
+	var k := InputEventKey.new()
+	k.physical_keycode = KEY_U
+	Controlli.riassegna("salta", k)
+	var riga_salto: Array = Consigli.LEZIONI.filter(func(l: Array) -> bool: return l[0] == "salta")[0]
+	var col_tasto_nuovo := c.testo_di(riga_salto).begins_with("U ")
+	Controlli.ripristina_comandi()
+	var col_tasto_vecchio := not c.testo_di(riga_salto).begins_with("U ")
+	Controlli.touch = touch_prima
+	Controlli.controller = pad_prima
+	_verifica("consigli: i tasti scritti seguono la riassegnazione (riga 45a)", col_tasto_nuovo and col_tasto_vecchio,
+			c.testo_di(riga_salto))
+	var nuota_fuori: bool = not c.call("_serve", "nuota", g)
+	_verifica("consigli: la lezione del nuoto compare solo in acqua", nuota_fuori and not g.in_acqua)
+	# Revisione della 0.1.128: in basso il consiglio copriva il nome del boss. Con la barra accesa sale in alto.
+	var hud_c := c.get_parent()
+	hud_c.call("barra_boss", "Prova", 1.0)
+	await _fotogrammi(2)
+	var su := c.anchor_top < 0.5
+	hud_c.call("barra_boss", "", -1.0)
+	await _fotogrammi(2)
+	_verifica("consigli: con la barra di un boss il consiglio non sta in basso sopra la barra", su and c.anchor_top > 0.8,
+			"con boss %s, senza %.2f" % [su, c.anchor_top])
 	c.attivo_in_prova = false
-	for k: String in contatori:
-		Rapporto._contatori[k] = contatori[k]
+	for k2: String in contatori:
+		Rapporto._contatori[k2] = contatori[k2]
 	c.imparate = imparate_vere
 	c.call("_salva")
 	await _fotogrammi(4)

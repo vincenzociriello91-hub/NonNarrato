@@ -157,6 +157,7 @@ static func ripristina_stato(s: Dictionary) -> void:
 	ricordi = (s.get("ricordi", []) as Array).duplicate()
 	notti = int(s.get("notti", 0))
 	luoghi = (s.get("luoghi", {}) as Dictionary).duplicate(true)
+	salva()   # senza, ciò che bot e prove hanno scritto nel file (un resto finto) restava fino al salvataggio dopo
 
 
 static func raccogli_essenza(n: int) -> int:

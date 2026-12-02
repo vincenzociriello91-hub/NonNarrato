@@ -156,6 +156,7 @@ var _verso_mostrato := 1          # verso in cui è disegnato (per accorgersi ch
 var _t_giro_visivo := 0.0         # mezzo giro in corso (vedi _aggiorna_giro)
 var _giro_durata := 0.14
 var _giro_da := 1
+var _f_fuori_marcia := 0          # fotogrammi di fila senza camminare (finestra di _controlla_incastro)
 var _vx_passo := 0.0              # velocità orizzontale vera del fotogramma prima (avvio e frenata morbidi)
 var _x_inizio_incastro := 0.0
 var _segno_incastro := 0.0
@@ -2051,7 +2052,10 @@ func _controlla_incastro(delta: float) -> void:
 	var in_marcia := sprite.animazione == "cammina" and (absf(velocity.x) > 5.0 or is_on_floor())
 	# 12 px di avanzamento vero (compilazioni 110 e 111): chi trema avanti e indietro di 6 px azzerava la finestra a ogni
 	# oscillazione e camminava sul posto per 1,75 s.
-	if not in_marcia or absf(global_position.x - _x_lungo) >= 12.0:
+	# Fuori marcia conta solo se dura (prova completa della 0.1.128): lo scheletro in "attesa" alternava a ogni
+	# fotogramma arretrare e frenare (cammina, fermo, cammina...) e quel fotogramma da fermo azzerava la finestra.
+	_f_fuori_marcia = 0 if in_marcia else _f_fuori_marcia + 1
+	if _f_fuori_marcia > 20 or absf(global_position.x - _x_lungo) >= 12.0:
 		_x_lungo = global_position.x
 		_f_lungo = 0
 	else:
