@@ -2567,6 +2567,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_percorso()
 	await _prova_elementi_nei_livelli()
 	await _prova_guardia()
+	await _prova_ronda_senza_incastri()
 	await _prova_incastro_alterno()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
@@ -8429,6 +8430,33 @@ func _prova_incastro_alterno() -> void:
 	n.queue_free()
 	_verifica("incastri: chi alterna camminata e posa da fermo senza spostarsi viene fermato entro un secondo",
 			fermato_a >= 0 and fermato_a <= 60, "fermato al fotogramma %d" % fermato_a)
+
+
+func _prova_ronda_senza_incastri() -> void:
+	# Controllo da capo (prova completa 132b: 368 "incastri", quasi tutti ronde normali che si giravano a fine giro e
+	# venivano fermate 1,5 s): una ronda libera per 15 s gira avanti e indietro senza contare incastri.
+	var g := _g()
+	var x_g := g.global_position
+	var n := _bersaglio_colpi("granchio", 0.0)
+	n.global_position = Vector2(1180, Stanza.PAVIMENTO_SOTTO)
+	await _fotogrammi(2)
+	n.set_physics_process(true)
+	n.call("_cambia", Nemico.Stato.PATTUGLIA)
+	var prima := Rapporto.contatore("nemici_incastrati")
+	var x_min := n.global_position.x
+	var x_max := n.global_position.x
+	for i in 900:
+		await _fotogrammi(1)
+		g.global_position = Vector2(250, Stanza.PAVIMENTO)
+		g.velocity = Vector2.ZERO
+		x_min = minf(x_min, n.global_position.x)
+		x_max = maxf(x_max, n.global_position.x)
+	var incastri := Rapporto.contatore("nemici_incastrati") - prima
+	_verifica("nemici: una ronda libera gira a fine giro senza contare incastri", incastri == 0 and x_max - x_min > 60.0,
+			"incastri %d, ronda da %.0f a %.0f" % [incastri, x_min, x_max])
+	n.queue_free()
+	g.global_position = x_g
+	await _fotogrammi(10)
 
 
 func _prova_guardia() -> void:

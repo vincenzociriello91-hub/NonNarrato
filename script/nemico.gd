@@ -2301,6 +2301,10 @@ func _ammorbidisci_passo(delta: float) -> void:
 		sprite.riproduci("cammina", false, clampf(absf(velocity.x) / float(_dati["passo"]), 0.35, 1.0))
 
 
+var _verso_tratto := 0
+var _x_tratto := 0.0
+
+
 func _controlla_incastro(delta: float) -> void:
 	# Ultima difesa contro il "camminare sul posto": se vuole camminare ma per 0,4 s non si sposta
 	# (un angolo, una cassa, un corpo che le altre regole non vedono), smette: la ronda si gira,
@@ -2318,6 +2322,15 @@ func _controlla_incastro(delta: float) -> void:
 	# Fuori marcia conta solo se dura (prova completa della 0.1.128): lo scheletro in "attesa" alternava a ogni
 	# fotogramma arretrare e frenare (cammina, fermo, cammina...) e quel fotogramma da fermo azzerava la finestra.
 	_f_fuori_marcia = 0 if in_marcia else _f_fuori_marcia + 1
+	# Controllo da capo (prova completa 132b: 368 "incastri", quasi tutti ronde che si giravano a fine giro): una svolta
+	# dopo un tratto vero di cammino (almeno 24 px) azzera la finestra; chi trema avanti e indietro a passettini no.
+	var svolta := verso != _verso_tratto
+	if svolta:
+		if absf(global_position.x - _x_tratto) >= 24.0:
+			_x_lungo = global_position.x
+			_f_lungo = 0
+		_verso_tratto = verso
+		_x_tratto = global_position.x
 	if _f_fuori_marcia > 20 or absf(global_position.x - _x_lungo) >= 12.0:
 		_x_lungo = global_position.x
 		_f_lungo = 0
