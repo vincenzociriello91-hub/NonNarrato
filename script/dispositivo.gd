@@ -473,7 +473,21 @@ func risoluzioni_schermo() -> Array:
 	return elenco
 
 
+# Controllo da capo (issue #28): in secondo piano Android toglie la superficie dello schermo; un disegno partito in quel
+# momento dà l'errore Vulkan "swap_chain_resize". Il disegno si ferma alla pausa dell'app e riparte al ritorno (anche al
+# ritorno del fuoco, per non restare mai a schermo nero). La logica del gioco continua (es. l'aggiornamento che scarica).
+var ferma_disegno_in_pausa := OS.get_name() == "Android"
+var disegno_fermo := false
+
+
 func _notification(cosa: int) -> void:
+	if ferma_disegno_in_pausa:
+		if cosa == NOTIFICATION_APPLICATION_PAUSED and not disegno_fermo:
+			disegno_fermo = true
+			RenderingServer.render_loop_enabled = false
+		elif cosa in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN] and disegno_fermo:
+			disegno_fermo = false
+			RenderingServer.render_loop_enabled = true
 	if cosa == NOTIFICATION_APPLICATION_RESUMED and _frequenza_chiesta > 0:
 		# Tornando dal secondo piano Android può aver rifatto la superficie: richiedo di nuovo.
 		_frequenza_chiesta = 0

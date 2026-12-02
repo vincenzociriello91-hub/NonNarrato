@@ -1982,6 +1982,8 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   CANT_CONNECT, NO_RESPONSE, TIMEOUT, TLS_HANDSHAKE_ERROR) lo stato è "interrotto", non "errore"; riparte da solo dopo
   `RIPRESA_DOPO` s se il gioco è davanti, oppure 1 s dopo il ritorno (`_notification` PAUSED/RESUMED,
   `_in_secondo_piano`). Lo scaricamento riparte da zero (niente Range): l'APK si controlla comunque con SHA-256 e firma.
+- `Dispositivo.ferma_disegno_in_pausa` (solo Android): `RenderingServer.render_loop_enabled` falso su APPLICATION_PAUSED, vero
+  su RESUMED o FOCUS_IN (controllo da capo, 02/12).
 - `RegistroMotore.e_schermo_perso(riga)`: l'errore Vulkan "swap_chain_resize" con -1000000000 (VK_ERROR_SURFACE_LOST_KHR,
   Android toglie la superficie quando l'app va in secondo piano o si chiude) si conta in `errori_motore_schermo_perso`;
   resta nel registro, ma il controllo "nessun errore del motore" del bot non lo conta. È del motore, non del gioco.

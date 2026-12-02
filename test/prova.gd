@@ -6819,6 +6819,20 @@ func _prova_schermo_veloce(_g_: Giocatore) -> void:
 		if u is bool and a == true and u == false:
 			massimo = false
 	_verifica("schermo veloce: in ultra ogni voce del profilo è almeno quanto in alta", massimo, str(ultra))
+	# Issue #28: in secondo piano il disegno si ferma, al ritorno (o al ritorno del fuoco) riparte.
+	var prima_flag: bool = Dispositivo.ferma_disegno_in_pausa
+	Dispositivo.ferma_disegno_in_pausa = true
+	Dispositivo._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	var fermo := not RenderingServer.render_loop_enabled
+	Dispositivo._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	var ripartito := RenderingServer.render_loop_enabled
+	Dispositivo._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	Dispositivo._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	var col_fuoco := RenderingServer.render_loop_enabled
+	Dispositivo.ferma_disegno_in_pausa = prima_flag
+	RenderingServer.render_loop_enabled = true
+	_verifica("schermo: in secondo piano il disegno si ferma e al ritorno riparte (issue #28)", fermo and ripartito and col_fuoco,
+			"%s %s %s" % [fermo, ripartito, col_fuoco])
 
 
 func _cambio_pixel(a: Image, b: Image, mondo: Rect2) -> float:
