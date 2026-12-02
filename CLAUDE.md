@@ -451,6 +451,10 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
 - Strumento: `strumenti/controllo/sul_posto.gd -- --dove=x,y` (gioco normale, cerca nemici con animazione di camminata che non si spostano).
 - Controlli: `_prova_sul_posto` in `test/prova.gd` (saltatore vicino, nemico dietro un compagno) e nella partita del bot "nessun nemico cammina sul posto" (< 1,5 s di fila, `sul_posto_massimo_s` nel rapporto).
 - Lezione: quando si cambia una regola fisica (corpi solidi), ripassare ogni ramo dell'IA dei nemici che muove il corpo, non solo il bot.
+- Regola "lunga" di `_controlla_incastro` (controllo da capo, 02/12): una svolta dopo almeno 24 px di cammino
+  (`_verso_tratto`, `_x_tratto`) azzera la finestra; prima ogni ronda che si girava a fine giro veniva contata come
+  incastrata e fermata 1,5 s (368 nella partita della 132b). Prova `_prova_ronda_senza_incastri`. Strumento di diagnosi:
+  seguire un nemico (posizione, velocità, animazione, pausa) in uno script `-s` come `strumenti/controllo/sul_posto.gd`.
 - Bot, partita: ogni scelta dura almeno un fotogramma (`_partita` aspetta se `_agisci` torna subito) e "raccogli" considera solo oggetti raggiungibili, lasciando stare per 20 s quelli mancati (`_pacchi_ignorati`). Sulla compilazione 24 una pozione irraggiungibile faceva scegliere "raccogli" all'infinito nello stesso fotogramma: prova bloccata, registro di 1,4 milioni di righe.
 
 ## Tremolio, ombre, frecce (0.1.26)
