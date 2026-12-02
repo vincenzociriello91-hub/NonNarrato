@@ -36,6 +36,7 @@
 		}
 	},
 	"boss": {
+		"strato": "musica_boss",
 		"tono": 0.89,
 		"silenzio_s": 1.2
 	}

@@ -1314,7 +1314,8 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `Suoni._flusso(nome)`: se c'è `<nome>_1.wav` usa un AudioStreamRandomizer con tutte le varianti (vincono sul `<nome>.wav`
   che `genera_suoni.py` rifarebbe). `Suoni.ha_suono(nome)` per le prove.
 - `dati/musica.json`: strati e tono per zona, soglia del pericolo. `Suoni.imposta_pericolo(si)` (la chiama la stanza ogni
-  0,25 s con vita <= soglia): battito ogni 1,05 s e passa-basso sulla musica. Tamburo in `Nemico._muori`. Suoni nuovi
+  0,25 s con vita <= soglia): battito ogni 1,05 s e passa-basso sulla musica. Strato `musica_boss` (`Suoni.STRATO_BOSS`, quarto di
+  `STRATI`, `s_musica_boss` in `genera_suoni.py`): guadagno 1 con `boss_attivo`, la base scende a 0,6. Tamburo in `Nemico._muori`. Suoni nuovi
   `battito` e `tamburo` in `genera_suoni.py`. Prova `_prova_suoni_14`.
 
 ## Ambiente come arma (0.1.77, riga 15)

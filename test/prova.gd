@@ -883,7 +883,7 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 		var b := load(Suoni.CARTELLA + nome + ".ogg") as AudioStreamOggVorbis
 		lunghezze.append(snappedf(b.get_length(), 0.01))
 		ripetuti = ripetuti and (Suoni.get("_strati") as AudioStreamSynchronized).get_sync_stream(Suoni.STRATI.find(nome)).loop
-	_verifica("musica: tre strati lunghi uguali e ripetuti", lunghezze.all(func(l: float) -> bool: return is_equal_approx(l, 64.0)) and ripetuti,
+	_verifica("musica: gli strati (anche quello dei boss) lunghi uguali e ripetuti", lunghezze.all(func(l: float) -> bool: return is_equal_approx(l, 64.0)) and ripetuti,
 			str(lunghezze))
 	# La tensione alza e abbassa gli strati: la lotta entra in fretta ed esce piano.
 	_principale.stanza.tensione_automatica = false
@@ -5622,12 +5622,21 @@ func _prova_suoni_14() -> void:
 	Suoni.imposta_tensione(0)
 	var tono_boss := Suoni.tono_voluto()
 	var lotta := Suoni.tensione == 2
+	for i in 30:
+		Suoni.call("_process", 0.1)
+	var strato_boss := float(Suoni.guadagni_musica()[Suoni.STRATO_BOSS])
 	await _fotogrammi(20)
 	var zitta: bool = (Suoni.get("_musica") as AudioStreamPlayer).volume_db < -20.0
 	Suoni.imposta_boss(false)
 	Suoni.imposta_livello("")
 	await _fotogrammi(150)
 	var tornata: bool = (Suoni.get("_musica") as AudioStreamPlayer).volume_db > -1.0
+	for i in 60:
+		Suoni.call("_process", 0.1)
+	_verifica("suoni: coi boss entra lo strato del boss (coro, colpi, campana), poi se ne va",
+			strato_boss > 0.9 and float(Suoni.guadagni_musica()[Suoni.STRATO_BOSS]) < 0.1
+			and String((Suoni.musica_dati().get("boss", {}) as Dictionary).get("strato", "")) == "musica_boss",
+			"strato %.2f, dopo %.2f" % [strato_boss, float(Suoni.guadagni_musica()[Suoni.STRATO_BOSS])])
 	_verifica("suoni: tono per livello e per boss, lotta piena e un silenzio prima del boss (riga 14)", tono_livello < tono_base
 			and tono_boss < tono_livello and lotta and zitta and tornata and Rapporto.contatore("silenzi_prima_del_boss") == silenzi + 1,
 			"toni %.2f %.2f %.2f, lotta %s, silenzio %s, tornata %s" % [tono_base, tono_livello, tono_boss, lotta, zitta, tornata])

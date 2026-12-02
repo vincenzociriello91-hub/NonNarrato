@@ -35,8 +35,9 @@ var _effetti: Array[AudioStreamPlayer2D] = []
 var _piatti: Array[AudioStreamPlayer] = []
 var _prossimo := 0
 var _prossimo_piatto := 0
-const STRATI := ["musica_base", "musica_presenza", "musica_lotta"]
-const LIVELLI_TENSIONE := [[1.0, 0.0, 0.0], [1.0, 0.75, 0.0], [0.85, 0.6, 1.0]]   # guadagno di ogni strato
+const STRATI := ["musica_base", "musica_presenza", "musica_lotta", "musica_boss"]
+const LIVELLI_TENSIONE := [[1.0, 0.0, 0.0, 0.0], [1.0, 0.75, 0.0, 0.0], [0.85, 0.6, 1.0, 0.0]]   # guadagno di ogni strato
+const STRATO_BOSS := 3   # controllo da capo (riga 14): coro, colpi e campana dei boss, sopra la lotta, solo con un boss
 const ENTRATA_S := 1.5
 const USCITA_S := 3.5
 const AMBIENTI := ["ambiente_cripta", "ambiente_sotto"]
@@ -44,7 +45,7 @@ const ECO := {"cripta": [0.55, 0.1], "sotto": [0.8, 0.2]}   # zona -> [grandezza
 
 var _musica: AudioStreamPlayer
 var _strati: AudioStreamSynchronized
-var _guadagni := [1.0, 0.0, 0.0]
+var _guadagni := [1.0, 0.0, 0.0, 0.0]
 var tensione := 0                  # 0 esplorazione, 1 presenza, 2 lotta (la decide la stanza)
 var _ambienti: Array[AudioStreamPlayer] = []
 var _guadagni_ambiente := [1.0, 0.0]
@@ -262,7 +263,10 @@ func _process(delta: float) -> void:
 			_t_battito = float((musica_dati().get("pericolo", {}) as Dictionary).get("battito_ogni", 1.05))
 			suona("battito", null, -3.0)
 	# Gli strati vanno verso i guadagni della tensione di adesso: salgono in fretta, scendono piano.
-	var obiettivo: Array = LIVELLI_TENSIONE[tensione]
+	var obiettivo: Array = (LIVELLI_TENSIONE[tensione] as Array).duplicate()
+	if boss_attivo:
+		obiettivo[STRATO_BOSS] = 1.0
+		obiettivo[0] *= 0.6   # la base si ritira sotto il coro
 	var cambiato := false
 	for i in _guadagni.size():
 		var g: float = _guadagni[i]

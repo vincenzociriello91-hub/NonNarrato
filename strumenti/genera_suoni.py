@@ -861,6 +861,37 @@ def s_musica_lotta():
     return piega(out, n), sr
 
 
+def s_musica_boss():
+    # Controllo da capo (riga 14): lo strato dei boss, sopra la lotta. Coro grave che canta gli stessi accordi un'ottava
+    # sotto, colpi pesanti su ogni battito (accento sul primo), una campana profonda a ogni frase e un grappolo d'organo
+    # dissonante (Mi-Fa) che si gonfia. Stessa tonalità (Mi frigio), stessi 60 BPM e 64 s degli altri strati.
+    sr = MUSICA_SR
+    n = int(MUSICA_S * sr)
+    durata = MUSICA_S + 8.0
+    out = np.zeros((int(durata * sr), 2))
+    colpo = somma(tono(np.concatenate([scorri(90, 38, 0.22, sr), np.full(int(0.4 * sr), 38.0)]), 0.62, sr=sr) * decad(0.62, 0.16, sr),
+                  passa(rumore(0.08, sr), "lowpass", 300, 2, sr) * decad(0.08, 0.02, sr) * 0.9,
+                  tono(76, 0.3, sr=sr) * decad(0.3, 0.07, sr) * 0.4)   # armonica: si sente anche dal telefono
+    for b in range(int(MUSICA_S / BATTITO)):
+        k = int(b * BATTITO * sr)
+        metti(out, k, colpo, 0.0, 0.6 if b % 4 == 0 else 0.38)
+    for i, (basso, note) in enumerate(ACCORDI):
+        for j, f in enumerate(note[:3]):
+            v = voce_coro(f / 2.0, 15.5, sr, "u", "o")
+            env = inviluppo(len(v), 2.5, 1e9, sr)
+            env[-int(4 * sr):] *= np.linspace(1, 0, int(4 * sr))
+            metti(out, int((i * 16.0 + 0.2) * sr), v * env, (-0.4, 0.4, 0.0)[j], 0.2)
+        c = campana_risset(basso, 12.0, sr, tau=9.0)
+        metti(out, int(i * 16.0 * sr), c, 0.0, 0.11)
+    tt = t(MUSICA_S, sr)
+    gonfia = (0.5 - 0.5 * np.cos(2 * np.pi * tt / 16.0)) ** 1.5
+    for f, pan in ((164.81, -0.35), (174.61, 0.35), (246.94, 0.0)):
+        v = passa(tono(f, MUSICA_S, "sega", sr), "lowpass", 900, 2, sr) * gonfia
+        metti(out, 0, v, pan, 0.045)
+    out = riverbero_stereo(out, 3.0, 0.5, sr, 2200)
+    return piega(out, n), sr
+
+
 AMBIENTE_S = 48.0
 
 
@@ -982,7 +1013,7 @@ SUONI = {
 }
 # Brani lunghi in OGG: livello di picco (gli strati della musica suonano insieme: la somma resta sotto 1).
 LUNGHI = {"musica_base": (s_musica_base, 0.42), "musica_presenza": (s_musica_presenza, 0.30),
-          "musica_lotta": (s_musica_lotta, 0.42), "ambiente_cripta": (s_ambiente_cripta, 0.55),
+          "musica_lotta": (s_musica_lotta, 0.42), "musica_boss": (s_musica_boss, 0.38), "ambiente_cripta": (s_ambiente_cripta, 0.55),
           "ambiente_sotto": (s_ambiente_sotto, 0.55)}
 # I suoni della 0.1.43 non sono più forti di "colpo" (picco 0,62, 100 ms più rumorosi a -15,9 dB RMS).
 LIVELLI = {"sussurro": 0.3, "verso_voce": 0.45, "verso_incisione": 0.4, "pagina": 0.35, "carica": 0.31, "carica_piena": 0.58, "colpo_pesante": 0.43, "parata_perfetta": 0.52, "esecuzione": 0.39, "stordito": 0.46,
