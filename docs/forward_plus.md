@@ -117,3 +117,23 @@ Il Pixel (2023, Mali-G715) riceve "alta", quindi le sue misure decidono solo cos
 punta di oggi (Snapdragon 8 Gen 3 ed Elite, Dimensity 9300-9500, Exynos 2500-2600, Tensor G5, o Android con classe di
 prestazioni 35 e oltre) ricevono "ultra", con tutto acceso: sfondo 3D, luce HDR, schermo a 90-120 Hz (0.1.126,
 `Dispositivo.GPU_ULTRA` e `CLASSE_ULTRA`).
+
+### Misura del bot sul Pixel (0.1.126, 02/12/2026)
+
+Partita completa con la 0.1.126: qualità "alta", schermo 60 Hz, batteria 72% -> 59% fuori carica, stato termico 0 per
+tutta la partita. 59,8 FPS medi (partita 60,2; avvio 55,2), 0 errori del motore, 0 controlli falliti. Uguale alla 0.1.104
+col renderer Mobile (61): il calo della 0.1.121 non era Forward+.
+
+| Caso (stessa stanza, 5 s) | FPS | Fotogramma peggiore |
+|---|---|---|
+| consigliato (alta) | 59,4 | 60,6 ms |
+| con sfondo 3D | 44,7 | 61,9 ms |
+| con HDR | 59,2 | 47,4 ms |
+| senza bagliore | 59,9 | 34,7 ms |
+| senza nebbia | 60,0 | 36,9 ms |
+| meno particelle | 59,9 | 46,7 ms |
+| senza figure dettagliate | 60,0 | 42,2 ms |
+
+Decisione (0.1.127): HDR acceso di serie anche in "alta"; sfondo 3D di serie solo in "ultra" (in "alta" si accende a
+mano). Gli altri effetti restano accesi.
+

@@ -6070,9 +6070,9 @@ func _prova_hdr(g: Giocatore) -> void:
 	# Riga 56c: con Forward+ e il profilo "hdr" l'immagine del mondo passa da un viewport HDR (Principale.luce): sotto il
 	# bianco identica, sopra (fuochi, magie) oltre il bianco col glow del motore. Altrimenti come prima.
 	var profili_ok := not bool(Dispositivo.PROFILI["bassa"]["hdr"]) and not bool(Dispositivo.PROFILI["media"]["hdr"]) \
-			and not bool(Dispositivo.PROFILI["alta"]["hdr"]) and bool(Dispositivo.PROFILI["ultra"]["hdr"])
-	# Issue #27 (Vincenzo, 01/12/2026, "Prima misuro"): di serie solo in ultra finché la misura del bot sul Pixel non decide.
-	_verifica("hdr: acceso di serie solo in ultra", profili_ok)
+			and bool(Dispositivo.PROFILI["alta"]["hdr"]) and bool(Dispositivo.PROFILI["ultra"]["hdr"])
+	# Issue #27: la misura del bot sul Pixel (0.1.126) dà all'HDR 0,2 FPS: acceso di serie in alta e ultra.
+	_verifica("hdr: acceso di serie in alta e ultra", profili_ok)
 	_verifica("hdr: impostazione a mano nella scheda Grafica, fra i dettagli, col suo controllo",
 			Impostazioni.PREDEFINITE.get("grafica/hdr", 0) == -1 and Impostazioni.scheda_di("grafica/hdr") == "grafica"
 			and "grafica/hdr" in Impostazioni.DETTAGLI_GRAFICA and (_principale.menu.get("_controlli") as Dictionary).has("grafica/hdr"))

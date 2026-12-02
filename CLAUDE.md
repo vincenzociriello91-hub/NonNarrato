@@ -1959,7 +1959,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Primo tentativo scartato dalla revisione (17 zone su 18 peggiori): tutto il mondo in `use_hdr_2d` mescola in lineare
   ogni cosa trasparente o sommata e le luci non si convertono (neri alzati, fiamme pallide, pilastri spenti, copie dello
   schermo che lasciavano un fantasma). Il glow nel 2D vuole anche il disegno 3D (Camera3D + sfondo "canvas").
-- Profilo `hdr` di serie solo in ultra (come `sfondo_3d`): sul Pixel la 0.1.121 giocava a 45 FPS invece di 60;
+- Profilo `hdr` di serie in alta e ultra dalla 0.1.127 (prima solo ultra, come `sfondo_3d`): sul Pixel la 0.1.121 giocava a 45 FPS invece di 60;
   `Bot.EFFETTI_DA_MISURARE` (prima della partita del bot, rapporto `bot.effetti_misurati`) dice quanto costa ogni effetto.
   `grafica/hdr` nel menu Grafica; il caldo lo spegne. Prova `_prova_hdr` (con lo schermo vero: immagine uguale sotto il
   bianco, controllata con `Color.linear_to_srgb`).
@@ -1982,3 +1982,6 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `CLASSE_ULTRA` 35: classe di prestazioni di Android >= 35 con almeno 11 GB = ultra anche con una scheda sconosciuta.
   Le sigle esatte dei driver di quelle schede non le abbiamo viste su un telefono vero: se un rapporto ne mostra una che
   sfugge, si aggiunge. Prova "i telefoni di punta di oggi hanno ultra" in `_prova_atmosfera`.
+- Misura del bot sul Pixel con la 0.1.126 (02/12/2026, alta, 60 Hz, fuori carica): 59,8 FPS, 0 errori. Sfondo 3D 59 -> 45
+  FPS: di serie solo in ultra. HDR 0,2 FPS: acceso di serie in alta dalla 0.1.127. Tabella in `docs/forward_plus.md`.
+

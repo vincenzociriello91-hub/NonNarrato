@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Luce HDR anche in Alta
+
+- **Fuochi e magie più vivi anche in qualità Alta**: la misura fatta dal bot sul telefono dice che la luce HDR costa
+  pochissimo, quindi ora è accesa di serie anche in Alta. Lo sfondo 3D resta acceso di serie solo in Ultra (in Alta
+  costa troppo); si può accendere a mano in Grafica.
+
 ## 0.1 — Ultra sui telefoni di oggi
 
 - **Riconosciuti i telefoni di punta più recenti**: con le schede video Mali-G1, Xclipse 950 e 960 (Exynos) e PowerVR

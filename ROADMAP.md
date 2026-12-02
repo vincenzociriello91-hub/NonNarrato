@@ -544,7 +544,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Fatta nella 0.1.113: `Memoria.incontro` = una riga (nome, frase di al massimo 36 lettere, `imparato_breve`), "cade.
     Tornerà." e "Vendetta: tornerà come..." brevi, `dettagli_nemesi` nel bestiario, nel diario (`_al_diario`) e nel
     riepilogo del sogno; bottino dei boss su una riga; 30 sussurri del Dormiente a ogni sogno nuovo (`dati/testi.json`).
-53. [ ] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
+53. [x] Forward+ sempre, su tutti i dispositivi (issue #25 punto 5), retroattivo su tutto il gioco: ogni luce, ombra,
     materiale, effetto, shader, sfondo, menu e HUD ricontrollato e, se serve, rifatto per Forward+; foto di tutte le zone
     e partita completa del bot dopo il passaggio. I numeri del Pixel restano nei rapporti ma non frenano niente.
     Fatta nella 0.1.114: `rendering_method` e `rendering_method.mobile` = forward_plus; foto di tutte le zone con Forward+
@@ -555,6 +555,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     elenco voce per voce in `docs/forward_plus.md` (ogni luce, ombra, materiale, effetto, shader, sfondo, menu, HUD, parte 3D,
     con la funzione di Forward+ che usa o potrebbe usare); rifatto subito ciò che era pensato per Mobile e non tocca luci,
     acqua e riflessi; il resto scritto nelle righe 55-58.
+    Finita nella 0.1.127 (issue #27): elenco in `docs/forward_plus.md`; partita del bot sul Pixel con la 0.1.126 (alta,
+    60 Hz, fuori carica, stato termico 0): 59,8 FPS medi, 0 errori del motore, 0 controlli falliti, come la 0.1.104 col
+    renderer Mobile (61). Costo di ogni effetto misurato dal bot: sfondo 3D 59 -> 45 FPS (resta di serie solo in ultra),
+    HDR 0,2 FPS (acceso di serie in alta), gli altri meno di 1 FPS. Il Pixel è solo un banco di prova (Vincenzo,
+    02/12/2026): i telefoni di punta di oggi ricevono ultra con tutto acceso (0.1.126). Restano per la revisione (riga
+    62), visti nello stesso rapporto: scatti di 100-140 ms nei primi 80 s del bot (foto della figura) e a velo chiuso,
+    325 nemici incastrati fermati da `_controlla_incastro`, 4 fermate lunghe del bot (fino a 31 s, x 1071-1422).
 54. [x] Più pixel, scala ×2 su tutti i dispositivi (issue #25 punto 6): mondo a metà esatta della risoluzione dello
     schermo (Pixel 1496×672, Odin 960×540, altri il ×2 intero più vicino); fogli rifotografati a `px_per_unita` 48;
     scritte, HUD e menu a risoluzione piena; memoria e APK misurati; proporzioni, telecamera, distanze e prove ricontrollate.
