@@ -60,7 +60,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 34 il sogno | Statistiche, diario, meteo, Dormiente | Meteo solo nella stanza di prova | fatta a metà | — | corretto: meteo anche nei livelli (non nel rifugio) |
 | 35 testi e dialoghi | Dialoghi, introduzione | Fatti | fatta bene | — | — |
 | 36 struttura della partita | Livelli in fila, mid boss e boss come porte con la 37, soffitto che crolla | — | fatta a metà | Crollo che resta | slot "mid_boss" fatto: livello nuovo "Il cuore della cripta" (`livelli/cripta_cuore.json`, riusa le stanze con "stanze_da") con arena, riposo e la Penitenza a porte chiuse in fondo; prova. Resta il crollo |
-| 37 sistema dei boss | Fasi, barra, boss preparati dal quaderno, alleanze | Leggono solo l'abitudine principale; alleanza non fatta; niente posto nei livelli | fatta a metà | Quaderno del mondo; alleanza; slot | aperto |
+| 37 sistema dei boss | Fasi, barra, boss preparati dal quaderno, alleanze | Leggono solo l'abitudine principale; alleanza non fatta; niente posto nei livelli | fatta a metà | Quaderno del mondo; alleanza; slot | corretto (02/12: alleanza boss-nemesi, osservatori; il boss legge l'abitudine principale, i livelli hanno lo slot del mid boss) |
 | 38 boss segreto | Tre frammenti, porta, area, pagina segreta del diario | Pagina segreta assente; solo stanza di prova; oggetto casuale e non leggendario | fatta a metà | Pagina, oggetto leggendario, livelli | aperto |
 | 39 NPC con memoria | Mercante, missione, voci, magie, aiuto | Fatti | fatta bene | — | — |
 | 40 finali | Due finali, ciclo più duro, formato cloud | Una prova ripete la logica del codice | fatta a metà | Prova vera | soglia ora dato dei livelli |
@@ -140,7 +140,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 20 eventi di livello | Terremoti, faro, beccheggio, soffitto che crolla e resta | Le macerie spariscono dopo 4 s | fatta a metà | Crollo che resta come ostacolo | corretto (02/12) |
 | #1 spada capovolta | Punta verso fuori in ogni animazione | Prova a riposo e nelle clip a mani vuote, non negli attacchi; armature controllate solo come "legate" | fatta a metà | Vedi riga 49 | aperto |
 | #1 C crescita | Armi con fuoco, sanguinamento, veleno | Solo resistenze, nessuna arma con effetti | fatta a metà | Vedi riga 30 | aperto |
-| #1 D idee 37 e 40 | Osservatori che riferiscono, alleanze fra boss | Non fatte | non fatta | Vedi righe 25 e 37 | aperto |
+| #1 D idee 37 e 40 | Osservatori che riferiscono, alleanze fra boss | Non fatte | non fatta | Vedi righe 25 e 37 | corretto (02/12: alleanza boss-nemesi, osservatori; il boss legge l'abitudine principale, i livelli hanno lo slot del mid boss) |
 | #1, #2, #4, #5, #6, #7 | Regole, struttura, Mondo 1, quadrati neri, sovrapposizioni, tasti | Fatti o messi in roadmap | fatta bene | — | — |
 | #3 proporzioni e armonia | Scala unica; stesso stile | Fatte; la prova dell'armonia misura colori, non lo stile; misure mancanti per Custode e NPC | fatta bene | Misure per Custode e NPC | aperto |
 | #9.3 tween munizioni | Correzione e prova | Correzione sì, prova no | fatta a metà | Prova | corretto (02/12) |
@@ -177,3 +177,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Effetti delle armi (riga 30): lama e ascia dei sepolti e pugnale fanno sanguinare, bastone dei sepolti e secondo pugnale avvelenano (il nemico avvelenato cammina più piano), la Lama del Nome e l'esplosione della magia bruciano; il danno arriva nel tempo senza far barcollare. Il tavolo del rifugio apre il menu anche nelle prove, che ora lo controllano | `_prova_effetti_armi` (nuova), `_prova_rifugio` (controllo nuovo) |
 | 02/12 | Scorciatoia anche in un livello (argano sul ripiano dell'anticamera del cuore della cripta); la scelta all'altare ("Torna al rifugio" / "Riposa qui") c'è già | `_prova_elementi_nei_livelli` (controllo esteso), `_prova_riposo`; foto dell'anticamera |
 | 02/12 | Spedizioni: dal terzo grado di pericolo in ogni stanza ci sono più nemici; la leggenda ancora da incontrare può stare in fondo a una spedizione; dopo 12 notti il Dormiente parte già di un grado più agitato | `_prova_luoghi` (controllo nuovo), `_prova_sogno`, `_prova_ospiti` |
+| 02/12 | Alleanze: nella seconda fase del boss la nemesi più forte che ti conosce risponde alla chiamata e combatte con lui (non il boss segreto, mai due copie della stessa nemesi) | `_prova_boss` (controllo nuovo), `_prova_penitenza` |

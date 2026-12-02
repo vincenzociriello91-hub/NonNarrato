@@ -532,6 +532,31 @@ func _chiama_alleati() -> void:
 	if not elenco.is_empty():
 		get_tree().call_group("hud", "messaggio", "%s chiama i suoi fedeli." % Boss.nome(tipo), 2.5)
 		Rapporto.conta("alleati_boss", elenco.size())
+	# Controllo da capo (riga 37, idea 40 dell'issue #1): alleanze. La nemesi più forte che ti conosce risponde alla chiamata
+	# del boss e combatte con lui (una sola, e non per il boss segreto, che è solo).
+	if String(Boss.dati(tipo).get("grado", "")) != "segreto" and not Memoria.nemesi.is_empty():
+		var migliore: Dictionary = {}
+		for rec: Dictionary in Memoria.nemesi:
+			if not Nemico.TIPI.has(String(rec.get("tipo", ""))) or String(rec.get("tipo", "")) in VOLANTI:
+				continue
+			if migliore.is_empty() or int(rec.get("potere", 0)) > int(migliore.get("potere", 0)):
+				migliore = rec
+		for n: Node in get_tree().get_nodes_in_group("nemici"):
+			var gia := n as Nemico
+			if gia != null and gia.stato != Stato.MORTO and not migliore.is_empty() and str(gia.nemesi.get("id", "")) == str(migliore.get("id", "?")):
+				migliore = {}   # è già qui nella stanza: non si sdoppia
+		if not migliore.is_empty():
+			var alleata := Nemico.new()
+			alleata.tipo = String(migliore["tipo"])
+			alleata.nemesi = migliore
+			alleata.ondata = ondata
+			alleata.set_meta("alleata_del_boss", tipo)
+			alleata.position = global_position + Vector2(-verso * 110.0, -4.0)
+			alleata.add_to_group("nemici")
+			get_parent().add_child.call_deferred(alleata)
+			Effetti.scoppio(get_parent(), alleata.position + Vector2(0, -20), Color(0.9, 0.3, 0.3, 0.7), 12, 50.0, 0.7, -30.0)
+			get_tree().call_group("hud", "messaggio", "%s risponde alla chiamata." % Memoria.nome_completo(migliore).strip_edges(), 3.0, true)
+			Rapporto.conta("alleanze_boss_nemesi")
 
 
 func _ricompensa_boss() -> void:

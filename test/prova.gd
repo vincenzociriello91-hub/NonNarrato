@@ -8076,6 +8076,12 @@ func _prova_boss(g: Giocatore) -> void:
 	_verifica("boss: voci nei dati, virtù fatta vizio, fasi per soglie di vita", dati_ok, Boss.sottotitolo("penitenza"))
 	var abitudini_vere: Dictionary = Memoria.abitudini.duplicate()
 	var crescita_vera := Crescita.stato()
+	var memoria_boss := Memoria.stato()
+	# Controllo da capo (alleanze): una nemesi che ti conosce, perché risponda alla chiamata del boss.
+	var da_nemesi := _bersaglio_colpi("arciere", 300.0)
+	await _fotogrammi(2)
+	Memoria.nemico_ha_ucciso(da_nemesi)
+	da_nemesi.queue_free()
 	Memoria.abitudini["tiri"] = 100.0
 	await _sposta(Vector2(500, Stanza.PAVIMENTO), 1)
 	var p := st.chiama_penitenza()
@@ -8101,6 +8107,11 @@ func _prova_boss(g: Giocatore) -> void:
 		if (n as Nemico).evocato:
 			evocati += 1
 	await _scatta("boss_alleati")
+	var alleata := false
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).has_meta("alleata_del_boss") and not (n as Nemico).nemesi.is_empty():
+			alleata = true
+	_verifica("boss: nella seconda fase la nemesi più forte risponde alla sua chiamata (alleanza)", alleata)
 	_verifica("boss: si prepara alle tue abitudini (para parte dei tiri) e nella seconda fase chiama gli alleati",
 			preparato and parate > 5 and parate < 25 and evocati == 2 and p.fase_boss == 2,
 			"contromisura %s, parate %d su 30, alleati %d, fase %d" % [p.contromisura, parate, evocati, p.fase_boss])
@@ -8114,12 +8125,13 @@ func _prova_boss(g: Giocatore) -> void:
 			"grandi %d, sigillo %s" % [grandi, sigillo])
 	# Pulizia: alleati, pozioni ed essenza lasciati qui non devono toccare le prove dopo.
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
-		if (n as Nemico).evocato and is_instance_valid(n):
+		if ((n as Nemico).evocato or (n as Nemico).has_meta("alleata_del_boss")) and is_instance_valid(n):
 			n.remove_from_group("nemici")
 			n.queue_free()
 	for r: Node in get_tree().get_nodes_in_group("raccoglibili"):
 		if (r as Node2D).global_position.distance_to(p.global_position) < 300.0:
 			r.queue_free()
+	Memoria.ripristina_stato(memoria_boss)
 	Memoria.abitudini = abitudini_vere
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
