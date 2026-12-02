@@ -10,6 +10,11 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
   correzioni.
 - **Giudizi**: fatta bene / fatta a metà / non fatta / fatta male / dubbio (da verificare con foto o rapporto).
 - Questo file si aggiorna a ogni correzione (colonna "Stato").
+- **Stato al 02/12/2026 sera (versione 0.1.133)**: tutte le voci sono corrette, tranne quattro che restano "in parte" per
+  un motivo scritto. #16: gli FPS con 14 nemici svegli li misura il bot; i numeri veri arrivano col prossimo rapporto del
+  Pixel. Righe 49 e #1: cinque ritocchi d'aspetto passano alla Revisione Fable (riga 62, scritto nella roadmap). Voce 3: le
+  mosse dei nemici che il bot non vede dipendono da quanto sono cresciuti i nemici e restano nel rapporto. Riga 12: i resti
+  della stanza di prova vanno al Mondo 1 per decisione di Vincenzo.
 
 ## Domande per Vincenzo e risposte (02/12/2026)
 
