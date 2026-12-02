@@ -183,14 +183,23 @@ static func assegna(chiave: String) -> bool:
 	return true
 
 
-static func morte(dove: Vector2, sogno: int, nella_stanza_di_prova: bool) -> void:
+static func morte(dove: Vector2, sogno: int, nella_stanza_di_prova: bool, luogo: Dictionary = {}) -> void:
 	# L'essenza non spesa resta lì (una sola alla volta, come nei Souls: la vecchia si perde); il punto si ricorda.
+	# Controllo da capo (02/12/2026): anche nei livelli. Le stanze si rimescolano a ogni sogno, quindi il punto si ricorda
+	# come livello + stanza + posizione dentro la stanza (`luogo`: {"livello", "stanza", "locale"}); la stanza di prova
+	# (fissa) usa le coordinate del mondo come prima.
 	carica()
-	if nella_stanza_di_prova:
-		morti_passate.append([dove.x, dove.y])
+	if nella_stanza_di_prova or not luogo.is_empty():
+		var voce: Array = [dove.x, dove.y]
+		var r := {"x": dove.x, "y": dove.y, "quante": essenza, "sogno": sogno}
+		if not nella_stanza_di_prova:
+			var loc: Vector2 = luogo["locale"]
+			voce.append_array([String(luogo["livello"]), String(luogo["stanza"]), loc.x, loc.y])
+			r.merge({"livello": String(luogo["livello"]), "stanza": String(luogo["stanza"]), "lx": loc.x, "ly": loc.y})
+		morti_passate.append(voce)
 		while morti_passate.size() > MORTI_RICORDATE:
 			morti_passate.pop_front()
-		resto = {"x": dove.x, "y": dove.y, "quante": essenza, "sogno": sogno} if essenza > 0 else {}
+		resto = r if essenza > 0 else {}
 	essenza = 0
 	salva()
 
@@ -351,23 +360,49 @@ static func prendi_sigillo(id: String) -> void:
 		salva()
 
 
-static func esplora(punto: Vector2) -> bool:
-	# Segna la cella dove si trova chi gioca; vero se è nuova (si salva ogni tanto).
+static func esplora(punto: Vector2, luogo: String = "") -> bool:
+	# Segna la cella dove si trova chi gioca; vero se è nuova (si salva ogni tanto). Controllo da capo: `luogo` = ""
+	# per la stanza di prova (chiavi "cx,cy" come prima), "livello@seme" per un livello: le stanze si rimescolano a ogni
+	# sogno, quindi la mappa di un livello vale per la sua disposizione di adesso e quella vecchia si dimentica.
 	carica()
-	var chiave := "%d,%d" % [floori(punto.x / CELLA_MAPPA), floori(punto.y / CELLA_MAPPA)]
+	var chiave := chiave_mappa(punto, luogo)
 	if mappa.has(chiave):
 		return false
+	if luogo != "":
+		var nome := luogo.get_slice("@", 0) + "@"
+		var vecchie: Array = []
+		for c: String in mappa:
+			if c.begins_with(nome) and not c.begins_with(luogo + "|"):
+				vecchie.append(c)
+		for c: String in vecchie:
+			mappa.erase(c)
 	mappa.append(chiave)
 	if mappa.size() % 5 == 0:
 		salva()
 	return true
 
 
-static func vista(punto: Vector2) -> bool:
+static func chiave_mappa(punto: Vector2, luogo: String = "") -> String:
+	var cella := "%d,%d" % [floori(punto.x / CELLA_MAPPA), floori(punto.y / CELLA_MAPPA)]
+	return cella if luogo == "" else luogo + "|" + cella
+
+
+static func celle_mappa(luogo: String = "") -> Array:
+	# Le celle viste di un luogo, come Vector2i.
+	var celle: Array = []
+	for c: String in mappa:
+		var parti := c.split("|")
+		if (parti.size() == 1 and luogo == "") or (parti.size() == 2 and parti[0] == luogo):
+			var xy := parti[parti.size() - 1].split(",")
+			celle.append(Vector2i(int(xy[0]), int(xy[1])))
+	return celle
+
+
+static func vista(punto: Vector2, luogo: String = "") -> bool:
 	carica()
 	for dx in [-1, 0, 1]:
 		for dy in [-1, 0, 1]:
-			if mappa.has("%d,%d" % [floori(punto.x / CELLA_MAPPA) + dx, floori(punto.y / CELLA_MAPPA) + dy]):
+			if mappa.has(chiave_mappa(punto + Vector2(dx, dy) * CELLA_MAPPA, luogo)):
 				return true
 	return false
 

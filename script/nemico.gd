@@ -1498,9 +1498,12 @@ func _pattuglia(allerta: bool) -> void:
 		return
 	if _routine(get_physics_process_delta_time()):
 		return
+	if _di_guardia(get_physics_process_delta_time()):
+		return
 	velocity.x = verso * float(_dati["passo"])
 	var chiuso := false
 	if is_on_floor() and (is_on_wall() or _vuoto_davanti() or _corpo_davanti()):
+		_segna_svolta()
 		verso = -verso   # anche contro un compagno: si torna indietro invece di spingerlo sul posto
 		# Tre giri in un secondo e mezzo = ronda chiusa in pochi pixel (saltatore fra il bordo della balconata e il
 		# mago, 0.1.58; issue #12): si sta fermi invece di camminare sul posto girandosi avanti e indietro.
@@ -1522,6 +1525,50 @@ func _pattuglia(allerta: bool) -> void:
 			chiuso = true
 			_t_pausa = 1.0   # chiuso da due parti: resta fermo davvero, poi riprova
 	sprite.riproduci("fermo" if chiuso else "cammina")
+
+
+# Controllo da capo (02/12/2026): nella partita del bot sul Pixel 149-325 "incastri" a partita; sul computer 400, di cui
+# 271 di un solo balestriere su una balconata larga pochi passi: la ronda andava avanti e indietro su 36 px e la regola
+# anti-incastro (giusta per chi trema contro un ostacolo) la fermava di continuo. Chi ha uno spazio di ronda più corto
+# di RONDA_MINIMA sta di guardia: fermo, e ogni GUARDIA_GIRO secondi si gira a guardare dall'altra parte.
+const RONDA_MINIMA := 72.0
+const GUARDIA_GIRO := 2.6
+var _svolte_x: Array = []
+var _guardia := false
+var _t_guardia := 0.0
+var _x_guardia := 0.0
+
+
+func _segna_svolta() -> void:
+	_svolte_x.append(global_position.x)
+	if _svolte_x.size() > 4:
+		_svolte_x.pop_front()
+	if _svolte_x.size() >= 3:
+		var da: float = _svolte_x.min()
+		var a: float = _svolte_x.max()
+		if a - da < RONDA_MINIMA:
+			_guardia = true
+			_t_guardia = GUARDIA_GIRO
+			_x_guardia = (da + a) * 0.5   # di guardia nel mezzo del suo tratto, non sul bordo
+			Rapporto.conta("ronde_di_guardia")
+
+
+func _di_guardia(delta: float) -> bool:
+	if not _guardia:
+		return false
+	var dx := _x_guardia - global_position.x
+	if absf(dx) > 3.0:
+		verso = int(signf(dx))
+		velocity.x = verso * float(_dati["passo"]) * 0.6
+		sprite.riproduci("cammina")
+		return true
+	velocity.x = 0.0
+	_t_guardia -= delta
+	if _t_guardia <= 0.0:
+		_t_guardia = GUARDIA_GIRO + randf() * 1.2
+		verso = -verso
+	sprite.riproduci("fermo")
+	return true
 
 
 # ------------------------------------------------------------------ routine (riga 58, issue #25)
@@ -2012,6 +2059,7 @@ func _controlla_incastro(delta: float) -> void:
 		if _f_lungo > 54:
 			_f_lungo = 0
 			Rapporto.conta("nemici_incastrati")
+			_registra_incastro("lunga")
 			_t_pausa = maxf(_t_pausa, 1.5 if stato == Stato.PATTUGLIA else 0.8)
 			velocity.x = 0.0
 			sprite.riproduci("fermo")
@@ -2034,6 +2082,7 @@ func _controlla_incastro(delta: float) -> void:
 	if not fermo:
 		return
 	Rapporto.conta("nemici_incastrati")
+	_registra_incastro("breve")
 	var adesso := Engine.get_physics_frames()   # tempo di gioco (nelle prove il gioco va più veloce dell'orologio)
 	if stato == Stato.PATTUGLIA and adesso - _ultimo_incastro < 90:
 		# Incastrato anche dall'altra parte (Odin 0.1.53, issue #12: saltatore in ronda sul posto 2 s fra due ostacoli
@@ -2047,6 +2096,31 @@ func _controlla_incastro(delta: float) -> void:
 	_ultimo_incastro = adesso
 	velocity.x = 0.0
 	sprite.riproduci("fermo")
+
+
+func _registra_incastro(regola: String) -> void:
+	# Controllo da capo (Vincenzo, 01/12): 149-325 incastri per partita sul Pixel. Il rapporto dice chi, in che stato,
+	# dove (riquadri di 160 px) e contro cosa, per correggere la causa e non solo fermarli.
+	var cosa := "niente"
+	if _corpo_davanti():
+		cosa = "corpo"
+	elif is_on_wall():
+		var c := get_last_slide_collision()
+		var altro := c.get_collider() if c != null else null
+		var oggetto: bool = altro is CollisionObject2D and ((altro as CollisionObject2D).collision_layer & Effetti.S_OGGETTI) != 0
+		cosa = "oggetto" if oggetto else "muro"
+	elif is_on_floor() and not _pavimento_davanti():
+		cosa = "bordo"
+	var nome_stato: String = Stato.keys()[stato]
+	Rapporto.conta("incastro|%s|%s|%s|%s|%d,%d" % [tipo, nome_stato, regola, cosa,
+			int(floor(global_position.x / 160.0)) * 160, int(floor(global_position.y / 160.0)) * 160])
+
+
+func _pavimento_davanti() -> bool:
+	var spazio := get_world_2d().direct_space_state
+	var da := global_position + Vector2(float(verso) * (mezza_larghezza() + 6.0), -4.0)
+	var q := PhysicsRayQueryParameters2D.create(da, da + Vector2(0, 24), Effetti.S_MONDO | Effetti.S_PIATTAFORME)
+	return not spazio.intersect_ray(q).is_empty()
 
 
 func _corpo_davanti() -> bool:
@@ -3181,6 +3255,9 @@ func _vuoto_davanti() -> bool:
 
 
 func _cambia(nuovo: Stato) -> void:
+	if nuovo != Stato.PATTUGLIA:
+		_guardia = false   # la guardia vale per la ronda di quel posto: lasciata la ronda si ricomincia a misurare
+		_svolte_x.clear()
 	if routine != "" and nuovo != Stato.PATTUGLIA:
 		_fine_routine(6.0, false)   # visto, sentito, colpito o chiamato: la routine finisce subito
 	if aggrappato and nuovo not in [Stato.INSEGUE, Stato.ATTACCO]:

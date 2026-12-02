@@ -2338,6 +2338,8 @@ func _prova_mosse_nemici() -> void:
 	await _prova_rifiniture()
 	await _prova_materiali()
 	await _prova_percorso()
+	await _prova_elementi_nei_livelli()
+	await _prova_guardia()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -7462,6 +7464,102 @@ func _prova_dialoghi(g: Giocatore) -> void:
 	_verifica("dialoghi: una lapide con un indizio si legge nel riquadro", letta)
 
 
+func _prova_elementi_nei_livelli() -> void:
+	# Controllo da capo (02/12/2026): ciò che prima esisteva solo nella stanza di prova è un dato dei livelli. Il livello
+	# "cripta_cuore" riusa le stanze di cripta_prova e ha arena, stanza di riposo (altare, Velata, lapide) e mid boss in
+	# fondo (la Penitenza chiude le porte finché è viva); l'essenza persa e la mappa valgono anche nei livelli.
+	var def := Livello.carica("cripta_cuore")
+	var traccia: Array = def.get("traccia", [])
+	var difetti: Array = []
+	var fuori: Array = []
+	var l := {}
+	for seme in range(1, 21):
+		var x := Livello.costruisci(def, seme)
+		difetti.append_array(Livello.controlla(x))
+		if x.is_empty() or x["stanze"].map(func(st: Dictionary) -> String: return st["tipo"]) != traccia:
+			fuori.append(seme)
+		elif l.is_empty():
+			l = x
+	_verifica("livelli come dati: il cuore della cripta riusa le stanze e rispetta la traccia (arena, riposo, mid boss)",
+			traccia.has("mid_boss") and traccia.has("arena") and traccia.has("riposo") and fuori.is_empty() and difetti.is_empty(),
+			"fuori %s, difetti %s" % [fuori, difetti.slice(0, 4)])
+	var cose := {}
+	for e: Dictionary in l.get("elementi", []):
+		cose[String(e["cosa"])] = true
+	var custodi := (l.get("arene", []) as Array).filter(func(a: Dictionary) -> bool: return bool(a.get("custode", false)))
+	_verifica("livelli come dati: altare, Velata e lapide arrivano nel mondo; il mid boss ha la sua arena", cose.has("riposo")
+			and cose.has("npc") and cose.has("lapide") and custodi.size() == 1, "%s, custodi %d" % [cose.keys(), custodi.size()])
+	# Essenza persa in una stanza del livello: dopo il rimescolamento si ritrova nella stessa stanza.
+	var crescita := Crescita.stato()
+	var anticamera: Dictionary = (l["stanze"] as Array).filter(func(st: Dictionary) -> bool: return st["nome"] == "anticamera")[0]
+	Crescita.essenza = 40
+	Crescita.morte(Vector2.ZERO, 1, false, {"livello": "cripta_cuore", "stanza": "anticamera", "locale": Vector2(200, 432)})
+	var altro := Livello.costruisci(def, 99)
+	_principale.livello_attivo = altro
+	_principale.ricomincia_stanza()
+	await _fotogrammi(10)
+	var st: Stanza = _principale.stanza
+	var resti := st.find_children("*", "RestoEssenza", true, false)
+	var dove_atteso := Vector2.INF
+	for s2: Dictionary in altro["stanze"]:
+		if s2["nome"] == "anticamera":
+			dove_atteso = (s2["rett"] as Rect2).position + Vector2(200, 432)
+	_verifica("livelli come dati: l'essenza persa resta nella stessa stanza anche quando le stanze si rimescolano",
+			resti.size() == 1 and (resti[0] as Node2D).global_position.distance_to(dove_atteso) < 2.0,
+			"resti %d, atteso %s" % [resti.size(), dove_atteso])
+	_verifica("livelli come dati: nel livello ci sono l'altare di riposo, la Velata e la lapide",
+			not st.find_children("*", "Riposo", true, false).is_empty() and not st.find_children("*", "Npc", true, false).is_empty()
+			and not st.find_children("*", "Segreto", true, false).is_empty())
+	# Mappa del livello: celle del suo luogo; la disposizione vecchia dello stesso livello si dimentica.
+	var luogo := st.luogo_mappa()
+	Crescita.esplora(Vector2(100, 100), "cripta_cuore@1")
+	Crescita.esplora(Vector2(100, 100), luogo)
+	_verifica("livelli come dati: la mappa si disegna anche nei livelli, una per disposizione", luogo.begins_with("cripta_cuore@")
+			and not Crescita.celle_mappa(luogo).is_empty() and Crescita.celle_mappa("cripta_cuore@1").is_empty())
+	# Il mid boss: entrati nella sua stanza le porte si chiudono e compare la Penitenza.
+	var arena_boss: Arena = null
+	for a: Node in st.get_tree().get_nodes_in_group("arene"):
+		if (a as Arena).dati.get("custode", false):
+			arena_boss = a
+	var penitenza := false
+	if arena_boss != null:
+		await _sposta((arena_boss.dati["rett"] as Rect2).get_center() + Vector2(-200, 100))
+		for i in 120:
+			await _fotogrammi(1)
+			for n: Node in st.get_tree().get_nodes_in_group("nemici"):
+				if (n as Nemico).tipo == "penitenza":
+					penitenza = true
+			if penitenza:
+				break
+	_verifica("livelli come dati: nella stanza del mid boss le porte si chiudono e arriva la Penitenza",
+			arena_boss != null and penitenza and arena_boss.porte_chiuse(), "arena %s penitenza %s" % [arena_boss != null, penitenza])
+	Crescita.ripristina_stato(crescita)
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+
+
+func _prova_guardia() -> void:
+	# Controllo da capo: il balestriere sulla balconata (36 px di ronda) camminava avanti e indietro e la regola
+	# anti-incastro lo fermava di continuo (271 "incastri" su 400 in una partita). Ora sta di guardia, fermo nel mezzo.
+	_principale.ricomincia_stanza()
+	await _fotogrammi(5)
+	await _sposta(Vector2(300, Stanza.PAVIMENTO), 1)
+	var arciere: Nemico = null
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).tipo == "arciere" and (n as Node2D).global_position.distance_to(Vector2(2622, 352)) < 120:
+			arciere = n
+	var incastri := Rapporto.contatore("nemici_incastrati")
+	for i in 60 * 14:
+		await _fotogrammi(1)
+		if arciere != null and is_instance_valid(arciere) and arciere.get("_guardia") and absf(arciere.velocity.x) < 1.0 \
+				and arciere.sprite.animazione == "fermo":
+			break
+	_verifica("guardia: il balestriere della balconata sta di guardia invece di camminare sul posto", arciere != null
+			and bool(arciere.get("_guardia")) and Rapporto.contatore("nemici_incastrati") - incastri <= 3,
+			"guardia %s, incastri nuovi %d" % [arciere.get("_guardia") if arciere != null else null,
+			Rapporto.contatore("nemici_incastrati") - incastri])
+
+
 func _prova_percorso() -> void:
 	# Riga 36: livelli in fila, varco d'uscita, passaggio col nome del livello che porta con sé chi gioca, salvataggi
 	# vecchi convertiti, ritorno al primo livello.
@@ -7534,16 +7632,24 @@ func _prova_percorso() -> void:
 	var sogno_prima: int = _principale.sogno
 	var uscita2: Uscita = _principale.stanza.uscita
 	var finito := false
-	if uscita2 != null:
+	var livelli_visti: Array = [_principale.livello_attuale]
+	for giro in (Percorso.mondi()[0]["livelli"] as Array).size():   # uno per livello rimasto, fino a tornare al primo
+		uscita2 = _principale.stanza.uscita
+		if uscita2 == null:
+			break
 		passati = _principale.livelli_passati
 		uscita2.interagisci(_g())
 		attesa = 0
 		while (_principale.livelli_passati == passati or _principale._in_transizione) and attesa < 900:
 			await _fotogrammi(1)
 			attesa += 1
-		finito = _principale.livello_attuale == 0 and _principale.stanza.livello.is_empty() and _principale.sogno == sogno_prima + 1
+		livelli_visti.append(_principale.livello_attuale)
+		if _principale.livello_attuale == 0:
+			break
+	finito = _principale.livello_attuale == 0 and _principale.stanza.livello.is_empty() and _principale.sogno == sogno_prima + 1
 	_principale.sogno = sogno_prima
-	_verifica("percorso: dopo l'ultimo livello il sogno ricomincia dalla stanza di prova", finito, "uscita %s" % (uscita2 != null))
+	_verifica("percorso: dopo l'ultimo livello il sogno ricomincia dalla stanza di prova", finito,
+			"uscita %s, livelli %s" % [uscita2 != null, livelli_visti])
 	_principale.call("_al_primo_livello")
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)

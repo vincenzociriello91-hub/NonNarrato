@@ -1107,30 +1107,36 @@ var _mappa: Control
 
 
 func _disegna_mappa() -> void:
-	# Riga 33: la stanza di prova vista dall'alto, da x 0 a 2880 e da y -288 a 1300, celle viste in grigio.
+	# Riga 33: il posto dove si è, visto dall'alto, celle viste in grigio. Controllo da capo: misure prese dal posto
+	# (stanza di prova o livello, `Stanza.estensione()`), non più fisse sulla stanza di prova.
 	var area := _mappa.size
-	var k := minf(area.x / 2880.0, area.y / 1588.0)
-	var ox := (area.x - 2880.0 * k) * 0.5
-	var trasforma := func(p: Vector2) -> Vector2: return Vector2(ox + p.x * k, (p.y + 288.0) * k)
-	_mappa.draw_rect(Rect2(ox, 0, 2880.0 * k, 1588.0 * k), Color(0.05, 0.04, 0.07, 0.8))
-	for chiave: String in Crescita.mappa:
-		var parti := chiave.split(",")
-		var p: Vector2 = trasforma.call(Vector2(float(parti[0]), float(parti[1])) * Crescita.CELLA_MAPPA)
-		_mappa.draw_rect(Rect2(p, Vector2(Crescita.CELLA_MAPPA * k, Crescita.CELLA_MAPPA * k)), Color(0.45, 0.43, 0.5, 0.85))
 	var gioc := get_tree().get_first_node_in_group("giocatore") as Node
 	var stanza: Stanza = gioc.get_parent() as Stanza if gioc != null else null
+	var limiti := stanza.estensione() if stanza != null else Rect2(0, -288, 2880, 1588)
+	var luogo := stanza.luogo_mappa() if stanza != null else ""
+	var k := minf(area.x / limiti.size.x, area.y / limiti.size.y)
+	var ox := (area.x - limiti.size.x * k) * 0.5
+	var trasforma := func(p: Vector2) -> Vector2: return Vector2(ox + (p.x - limiti.position.x) * k, (p.y - limiti.position.y) * k)
+	_mappa.draw_rect(Rect2(ox, 0, limiti.size.x * k, limiti.size.y * k), Color(0.05, 0.04, 0.07, 0.8))
+	var celle := Crescita.celle_mappa(luogo)
+	for c: Vector2i in celle:
+		var p: Vector2 = trasforma.call(Vector2(c) * Crescita.CELLA_MAPPA)
+		_mappa.draw_rect(Rect2(p, Vector2(Crescita.CELLA_MAPPA * k, Crescita.CELLA_MAPPA * k)), Color(0.45, 0.43, 0.5, 0.85))
 	var font := ThemeDB.fallback_font
-	if stanza != null and stanza.livello.is_empty():
-		for s: Vector2 in stanza.sospetti():
-			_mappa.draw_string(font, trasforma.call(s) + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.95, 0.85, 0.5))
+	if stanza != null:
+		if stanza.livello.is_empty():
+			for s: Vector2 in stanza.sospetti():
+				_mappa.draw_string(font, trasforma.call(s) + Vector2(-4, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.95, 0.85, 0.5))
+			if Crescita.sigilli.has("sigillo_cripta"):
+				_mappa.draw_arc(trasforma.call(Vector2(110, 460)), 6.0, 0.0, TAU, 16, Color(1.0, 0.82, 0.45), 2.0)
 		if is_instance_valid(stanza.giocatore):
 			_mappa.draw_circle(trasforma.call(stanza.giocatore.global_position), 4.0, Color(0.85, 0.2, 0.25))
-	if Crescita.sigilli.has("sigillo_cripta"):
-		_mappa.draw_arc(trasforma.call(Vector2(110, 460)), 6.0, 0.0, TAU, 16, Color(1.0, 0.82, 0.45), 2.0)
-	if Crescita.mappa.is_empty():   # revisione: vuota sembrava una funzione rotta
-		var scritta := tr("Non hai ancora esplorato nulla in questo sogno.")
+	if celle.is_empty():   # revisione: vuota sembrava una funzione rotta
+		var scritta := tr("Non hai ancora esplorato nulla qui.")
 		var largo := font.get_string_size(scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 		_mappa.draw_string(font, Vector2((area.x - largo) * 0.5, area.y - 12.0), scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Stile.ARGENTO)
+
+
 var _oggetti_menu := {}
 
 

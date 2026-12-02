@@ -13,8 +13,11 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 
 ## Domande per Vincenzo e risposte (02/12/2026)
 
-1. **Pesce abissale** (oggi lo squalo di Mesh2Motion con gli occhi). Risposta: "trova qualcosa in più". Ricerca in corso
-   di un modello libero più inquietante e da abisso.
+1. **Pesce abissale** (oggi lo squalo di Mesh2Motion con gli occhi). Risposta: "trova qualcosa in più". Ricerca fatta
+   (più di 10 giri): pesci abissali CC0 pronti e animati non esistono. Scelta: il luccio animato CC0 di OpenGameArt
+   ("Esox", kooow: nuoto vero, mascella con le ossa) scurito, con denti lunghi, lanterna sulla fronte e occhi luminosi
+   fatti da Claude. Scartato "Angler Man 3D" (il più inquietante) perché è CC-BY e nel gioco va solo materiale CC0.
+   Da fare con le correzioni grafiche.
 2. **Ascia bipenne**: lancia anche lei? Risposta: "entrambi". Fatto: la bipenne lancia un'ascia più grande e pesante
    (un punto di danno in più, un po' più lenta); prova `_prova_tiri_con_arma` aggiornata.
 3. **Sfondo 3D in Alta**. Risposta: "così com'è": resta di serie solo in Ultra.
@@ -25,9 +28,9 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 |---|---|---|---|
 | Frase della Velata poco leggibile vicino alla torcia | Era scritta nel mondo, a metà risoluzione, sotto bagliore e nebbia | fatta male | Corretta: ora sta sullo strato dell'interfaccia, grande quanto lo schermo, a pixel interi (`Npc.Vita._segui_etichetta`) |
 | Spada puntata contro la Velata mentre saluta | La posa da fermo tiene la lama in avanti | fatta male | Corretta: posa "calmo" (spada abbassata, respiro lento) accanto a Velata, ospiti e viandanti, senza nemici che cacciano entro 320 px (`Giocatore._aggiorna_calmo`, composta `Riposo_Arma`) |
-| Partita del bot senza ondate per 25 minuti (una volta su tre) | Causa non trovata | non fatta | Da cercare |
+| Partita del bot senza ondate per 25 minuti (una volta su tre) | Non si ripete a comando (partita del 02/12: 3 ondate in 15 minuti) | dubbio | Il bot scrive nel rapporto chi resta vivo, dove e in che stato quando l'ondata non cambia per 3 minuti (`ondata_ferma`): la prossima volta la causa è nel rapporto |
 | Scatti all'avvio del bot (circa 126-201 effetti preparati insieme) | Nel rapporto 0.1.126: 20 fotogrammi sotto 30 FPS nei primi 80 s, foto della figura | fatta a metà | Da correggere |
-| Nemici incastrati (149 nella 0.1.121, 325 nella 0.1.126) | Il gioco li ferma (`_controlla_incastro`), la causa resta | fatta a metà | Da correggere alla causa |
+| Nemici incastrati (149 nella 0.1.121, 325 nella 0.1.126) | Il rapporto ora dice chi, dove e contro cosa (`incastro|tipo|stato|regola|cosa|zona`). Partita sul computer: 400 incastri, 271 di un solo balestriere su una balconata di 36 px | fatta a metà | Causa principale corretta: chi ha una ronda più corta di 72 px sta di guardia nel mezzo e si gira ogni tanto (`_di_guardia`, prova `_prova_guardia`). Da rimisurare con una partita intera |
 | Issue #28 verificata nei rapporti del Pixel | Rapporto 0.1.126: 0 errori del motore, 0 "schermo perso"; nessun aggiornamento interrotto da allora | dubbio | Da verificare quando capita (vedi #28 sotto) |
 
 ## Righe 21-40 e issue #13-#20
@@ -42,41 +45,41 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | #19 difficile ma giusto | Segnale leggibile, colpo evitabile, nemico scoperto dopo | Prove sparse mossa per mossa | fatta a metà | Una prova che scorre tutta la scheda delle mosse | aperto |
 | #20 colpo contato come chiodi | Leggere il segno all'inizio del colpo | Corretto, prova vera | fatta bene | — | — |
 | 21 riflessi, cose finte, veggente | Riflessi, inganni, oggetto che rivela | Fatti, stanza `sala_inganni` | fatta bene | Il bot non usa il veggente | aperto (bot) |
-| 22 arene | Porte, ondate, parete che stringe, custode | Sistema fatto; nessuna traccia di livello usa lo slot "arena"; il bot non conosce le arene | fatta a metà | Arena in una traccia vera; arene giocate dal bot | aperto |
+| 22 arene | Porte, ondate, parete che stringe, custode | Sistema fatto | fatta a metà | Arene giocate dal bot | arena ora nella traccia del Cuore della cripta; resta il bot |
 | 23 modalità che aiuta, batteria | Aiuto, batteria bassa | Fatte, prova vera | fatta bene | — | — |
 | 24 quaderni | Un quaderno per ognuno; il bestiario mostra le regole a parole | Quaderni fatti; il bestiario non mostra le regole; niente quaderni per Sogno, Dormiente, boss | fatta a metà | Regole nel bestiario; quaderni mancanti | aperto |
 | 25 nemici in gruppo | Dietro al compagno, cura, paura, osservatori che riferiscono, rivalità | Tutto tranne gli osservatori (rimandati alla 36, mai fatti) | fatta a metà | Osservatori che scappano a dare l'allarme | aperto |
 | 26 nemesi più profonde | Grado, ferite, leggenda, vendetta su misura ("evita il fuoco se l'hai bruciato") | Manca la vendetta su misura (rimandata alla 31, mai fatta) | fatta a metà | Vendetta su misura | aperto |
 | 27 il protagonista impara | Maestria, lampo, abitudini a parole | Fatti | fatta bene | — | — |
-| 28 essenza e fantasma | Essenza, resto, fantasmi; nei livelli con la riga 36 | Resto e fantasmi solo nella stanza di prova: morendo in un livello l'essenza si perde senza resto | fatta male | Resto e fantasmi in tutti i livelli | aperto |
+| 28 essenza e fantasma | Essenza, resto, fantasmi; nei livelli con la riga 36 | Resto e fantasmi solo nella stanza di prova | fatta male | — | corretto: anche nei livelli, ricordati per stanza (si ritrovano dopo il rimescolamento; `Stanza.dove_fu`); prova in `_prova_elementi_nei_livelli`. Resta il foglio vecchio dei fantasmi (riga 54) |
 | 29 albero delle abilità | Rami, effetti, armi che crescono; mosse in più per arma | Prova solo 2 effetti su 12; mosse in più per arma cadute; il bot non spende i punti | fatta a metà | Prove degli effetti; mosse per arma; bot che spende | aperto |
 | 30 oggetti | Armi da trovare, effetti delle armi, reliquie, bottino dei boss per grado, mercanti | Mancano effetti delle armi (fuoco, sanguinamento, veleno), sblocco portando l'oggetto al rifugio, ricompense uniche dei boss, mercanti oltre la Velata | fatta a metà | Le parti elencate | aperto |
 | 31 stati e rinascita | Stati, danni, resistenze, rinascita | Prova debole (seconda morte, danno da fuoco vero) | fatta a metà | Prove vere | aperto |
 | 32 La Penitenza | Mid boss; riflesso del Non Narrato con la 37 | Riflesso mai fatto; compare solo nella stanza di prova | fatta a metà | Riflesso; mid boss nei livelli | aperto |
-| 33 segreti, mappa, sfide | Frammento, mappa, sfide | Solo nella stanza di prova; il bot non li tocca | fatta a metà | Segreti come dati dei livelli | aperto |
-| 34 il sogno | Statistiche, diario, meteo, Dormiente | Meteo solo nella stanza di prova | fatta a metà | Meteo nei livelli | aperto |
+| 33 segreti, mappa, sfide | Frammento, mappa, sfide | Solo nella stanza di prova; il bot non li tocca | fatta a metà | Bot che li usa | segreti ora dati dei livelli (chiave "elementi": lapide, frammento, porta); resta il bot |
+| 34 il sogno | Statistiche, diario, meteo, Dormiente | Meteo solo nella stanza di prova | fatta a metà | — | corretto: meteo anche nei livelli (non nel rifugio) |
 | 35 testi e dialoghi | Dialoghi, introduzione | Fatti | fatta bene | — | — |
-| 36 struttura della partita | Livelli in fila, mid boss e boss come porte con la 37, soffitto che crolla | `Livello` non ha slot mid boss e boss; soffitto che resta come ostacolo mai fatto | fatta a metà | Slot "mid_boss" e "boss"; crollo che resta | aperto |
+| 36 struttura della partita | Livelli in fila, mid boss e boss come porte con la 37, soffitto che crolla | — | fatta a metà | Crollo che resta | slot "mid_boss" fatto: livello nuovo "Il cuore della cripta" (`livelli/cripta_cuore.json`, riusa le stanze con "stanze_da") con arena, riposo e la Penitenza a porte chiuse in fondo; prova. Resta il crollo |
 | 37 sistema dei boss | Fasi, barra, boss preparati dal quaderno, alleanze | Leggono solo l'abitudine principale; alleanza non fatta; niente posto nei livelli | fatta a metà | Quaderno del mondo; alleanza; slot | aperto |
 | 38 boss segreto | Tre frammenti, porta, area, pagina segreta del diario | Pagina segreta assente; solo stanza di prova; oggetto casuale e non leggendario | fatta a metà | Pagina, oggetto leggendario, livelli | aperto |
 | 39 NPC con memoria | Mercante, missione, voci, magie, aiuto | Fatti | fatta bene | — | — |
-| 40 finali | Due finali, ciclo più duro, formato cloud | Una prova ripete la logica del codice; soglia solo nella stanza di prova | fatta a metà | Prova vera; soglia come dato | aperto |
+| 40 finali | Due finali, ciclo più duro, formato cloud | Una prova ripete la logica del codice | fatta a metà | Prova vera | soglia ora dato dei livelli |
 
 ## Righe 41-48 e issue #21-#24
 
 | Voce | Cosa chiedeva | Cosa c'è | Giudizio | Cosa manca | Stato |
 |---|---|---|---|---|---|
 | 41 fiasca | Si ricarica agli altari | Fatta, prova vera | fatta bene | — | — |
-| 41 altari | Si salva e si sceglie dove ripartire | Un solo altare; nessun livello di gioco ne ha | fatta a metà | Altari nei livelli e scelta di dove ripartire | aperto |
-| 41 scorciatoie | Si aprono e restano | Solo la catena della stanza di prova; non è un dato dei livelli | fatta a metà | Chiave "scorciatoie" nei livelli | aperto |
+| 41 altari | Si salva e si sceglie dove ripartire | Un solo altare | fatta a metà | Scelta di dove ripartire | altari ora dati dei livelli (anticamera del Cuore della cripta); resta la scelta |
+| 41 scorciatoie | Si aprono e restano | Solo la catena della stanza di prova | fatta a metà | Una scorciatoia in un livello vero | ora dato dei livelli ("elementi": scorciatoia); resta metterne una in un livello |
 | 42 rifugio | Rifugio con monete, NPC, abilità, scelta del mondo | Fatto; il tavolo non ha prova | fatta bene | Prova del tavolo | aperto (prova) |
-| 43 mappa e diario | Mappa che si disegna esplorando | La mappa funziona solo nella stanza di prova (misure fisse), non si azzera a ogni sogno | fatta male | Mappa a dati per livello e mondo | aperto |
+| 43 mappa e diario | Mappa che si disegna esplorando | Solo stanza di prova, misure fisse | fatta male | — | corretto: mappa per luogo (stanza di prova o livello con la sua disposizione), misure dal posto; prova |
 | 44 consigli | Spariscono quando la mossa è imparata | "Tira" compare anche senza arma da tiro; tasti scritti fissi (non seguono la riassegnazione); mancano parata, scatto, arrampicata, nuoto, àncora, cambio arma | fatta male | Le tre cose | aperto |
 | 45a comandi, licenze, traguardi | — | Fatti | fatta bene | — | — |
 | 45b tasti, posti, lingua | Inglese con tutti i testi | Solo 13 frasi lunghe su 210 tradotte; posti senza prova vera; un `cfg.save()` diretto | fatta a metà | Traduzione completa, prova dei posti, salvataggio sicuro | aperto |
 | 46a rifugio a sezioni | — | Fatto | fatta bene | — | — |
-| 46b ospiti | Leggende da salvare | Usano i fogli dei nemici (Sepolto, Eremita) ritinti; solo nella stanza di prova | fatta male | Fogli propri; ospiti come dati dei livelli | aperto |
-| 46c scelte morali | Risparmiare, viandanti, crudeltà | Viandante solo nella stanza di prova | fatta a metà | Viandanti nei livelli | aperto |
+| 46b ospiti | Leggende da salvare | Usano i fogli dei nemici (Sepolto, Eremita) ritinti | fatta male | Fogli propri | ospiti ora dati dei livelli ("elementi": ospite); restano i fogli |
+| 46c scelte morali | Risparmiare, viandanti, crudeltà | — | fatta bene | — | corretto: viandante come dato dei livelli |
 | 46d racconto | Ricordi, diario, carboncino | Fatti | fatta bene | — | — |
 | 47a notti | Ritorno al rifugio, visite | Fatti; il bot non va mai al rifugio | fatta bene | Ciclo giocato dal bot | aperto (bot) |
 | 47b spedizioni | Raccogliere, salvare leggende, luoghi che cambiano, Dormiente più agitato | Nessuna leggenda da salvare; agitazione solo col tempo; pericolo solo come scritta | fatta a metà | Le tre cose | aperto |
@@ -151,3 +154,5 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 |---|---|---|
 | 02/12 | Frase della Velata sullo strato dell'interfaccia (nitida anche sopra la torcia); posa "calmo" con la spada abbassata accanto a Velata, ospiti e viandanti | foto nel formato del Pixel con Forward+; prove `_prova_npc_vivi` (due controlli nuovi), `_prova_npc`, `_prova_ospiti`, `_prova_scelte` |
 | 02/12 | La bipenne lancia un'ascia più grande e pesante (risposta 2 di Vincenzo) | `_prova_tiri_con_arma`, `_prova_proiettili`, `_prova_misure_proiettili` |
+| 02/12 | Elementi come dati dei livelli (segreti, altari di riposo, scorciatoie, soglia, Velata, ospiti, viandante); meteo, essenza persa e fantasmi nei livelli; mappa per luogo; livello "Il cuore della cripta" con arena, riposo e mid boss | `_prova_elementi_nei_livelli` (6 controlli), `_prova_livelli`, `_prova_crescita`, `_prova_segreti`, `_prova_riposo`, `_prova_percorso` (ora per tutti i livelli), `_prova_schermate`, `_prova_boss_segreto`, `_prova_finali`, `_prova_sogno`, `_prova_arena` |
+| 02/12 | Ronda troppo corta = di guardia (causa principale degli incastri); dettagli degli incastri e delle ondate ferme nel rapporto | `_prova_guardia`, partita del bot sul computer |

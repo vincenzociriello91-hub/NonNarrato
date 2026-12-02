@@ -423,6 +423,7 @@ func _costruisci_livello() -> void:
 		aggiungi_altare(al)
 	for po: Array in livello.get("postazioni", []):
 		_postazione(String(po[0]), po[1])
+	_metti_elementi(livello.get("elementi", []))   # controllo da capo: segreti, altari, NPC, ospiti... anche nei livelli
 	for ri: Array in livello.get("ricordi", []):
 		if not Crescita.ricordi.has(String(ri[0])):
 			var r := Ricordo.new()   # riga 47b
@@ -430,6 +431,9 @@ func _costruisci_livello() -> void:
 			r.position = ri[1]
 			add_child(r)
 	_crea_giocatore(livello["inizio"])
+	if String(livello.get("nome", "")) != "rifugio":
+		_meteo.call_deferred()   # controllo da capo: il meteo del sogno anche nei livelli (non nel rifugio, al coperto)
+		_resti_e_fantasmi()   # controllo da capo: essenza persa e fantasmi anche nei livelli
 	_atmosfera()
 	_primo_piano()
 	_corvi()
@@ -1942,54 +1946,29 @@ func _struttura(nome: String, tipo: String, dove: Vector2, misura: Vector2, vita
 
 
 func _segreti_della_cripta() -> void:
-	# Riga 33: un frammento di sigillo nella stanzetta dietro il muro crepato, l'indizio inciso sul pilastro accanto e la
-	# porta del sigillo nella galleria, che si accende quando il frammento è preso.
-	var indizio := Segreto.new()
-	indizio.tipo = "lapide"
-	indizio.murale = true
-	indizio.testo = "«Dove le candele non si spengono, dietro la pietra che suona vuota, dorme un pezzo del sigillo.»"
-	indizio.position = Vector2(560, PAVIMENTO)
-	add_child(indizio)
-	var frammento := Segreto.new()
-	frammento.tipo = "frammento"
-	frammento.position = Vector2(110, PAVIMENTO)
-	add_child(frammento)
-	# Riga 38: gli altri due frammenti, ognuno col suo indizio (oltre l'arco sommerso; in cima alla torre).
-	for voce: Array in [
-			["sigillo_sotto", Vector2(1240, PAVIMENTO_SOTTO), Vector2(400, PAVIMENTO_SOTTO),
-			"«Sotto l'acqua c'è un arco. Oltre l'arco, dove il buio finisce, il secondo pezzo.»"],
-			["sigillo_torre", Vector2(2180, 136), Vector2(1450, PAVIMENTO),
-			"«Il terzo pezzo sta dove la torre tocca il cielo. Ci arriva solo chi sale.»"]]:
-		var f := Segreto.new()
-		f.tipo = "frammento"
-		f.sigillo = String(voce[0])
-		f.position = voce[1]
-		add_child(f)
-		var l := Segreto.new()
-		l.tipo = "lapide"
-		l.murale = true
-		l.testo = String(voce[3])
-		l.position = voce[2]
-		add_child(l)
-	var riposo := Riposo.new()   # riga 41
-	riposo.position = POSTO_RIPOSO
-	add_child(riposo)
-	var catena := Scorciatoia.new()
-	catena.position = CATENA_TORRE
-	catena.fondo = PAVIMENTO - 10.0
-	add_child(catena)
-	var soglia := Soglia.new()   # riga 40: la soglia del Dormiente, dove si sceglie il finale
-	soglia.position = POSTO_SOGLIA
-	add_child(soglia)
-	var velata := Npc.new()   # riga 39: la Velata, sulla terrazza della cripta
-	velata.position = POSTO_VELATA
-	add_child(velata)
-	for id: String in Ospiti.ELENCO:   # riga 46b: le leggende da salvare, finché non si è deciso che fare di loro
-		if Ospiti.da_incontrare(id):
-			var o := Ospite.new()
-			o.id = id
-			o.position = Ospiti.ELENCO[id][3]
-			add_child(o)
+	# Righe 33, 38-41, 46b-46d: segreti, altare, scorciatoia, soglia, Velata, ospiti e viandante della stanza di prova.
+	# Controllo da capo (02/12/2026): sono gli stessi "elementi" che ogni livello può avere nei suoi dati
+	# (`_metti_elementi`): un solo sistema per la stanza di prova e per i mondi.
+	var elenco: Array = [
+		{"cosa": "lapide", "murale": true, "pos": Vector2(560, PAVIMENTO),
+			"testo": "«Dove le candele non si spengono, dietro la pietra che suona vuota, dorme un pezzo del sigillo.»"},
+		{"cosa": "frammento", "pos": Vector2(110, PAVIMENTO)},
+		{"cosa": "frammento", "sigillo": "sigillo_sotto", "pos": Vector2(1240, PAVIMENTO_SOTTO)},
+		{"cosa": "lapide", "murale": true, "pos": Vector2(400, PAVIMENTO_SOTTO),
+			"testo": "«Sotto l'acqua c'è un arco. Oltre l'arco, dove il buio finisce, il secondo pezzo.»"},
+		{"cosa": "frammento", "sigillo": "sigillo_torre", "pos": Vector2(2180, 136)},
+		{"cosa": "lapide", "murale": true, "pos": Vector2(1450, PAVIMENTO),
+			"testo": "«Il terzo pezzo sta dove la torre tocca il cielo. Ci arriva solo chi sale.»"},
+		{"cosa": "riposo", "pos": POSTO_RIPOSO},
+		{"cosa": "scorciatoia", "id": "catena_torre", "pos": CATENA_TORRE, "fondo": PAVIMENTO - 10.0},
+		{"cosa": "soglia", "pos": POSTO_SOGLIA},
+		{"cosa": "npc", "pos": POSTO_VELATA},
+		{"cosa": "viandante", "pos": Scelte.posto_viandante(Sogno.numero)},
+		{"cosa": "porta", "pos": Vector2(2030, PAVIMENTO)},
+	]
+	for id: String in Ospiti.ELENCO:
+		elenco.append({"cosa": "ospite", "id": id, "pos": Ospiti.ELENCO[id][3]})
+	_metti_elementi(elenco)
 	for chi: String in Ricordo.tutti():   # riga 46d: i ricordi di chi c'era prima, finché non si leggono
 		var posto: Array = Ricordo.dati(chi).get("posto", [])
 		if posto.size() == 2 and not Crescita.ricordi.has(chi):
@@ -1997,21 +1976,63 @@ func _segreti_della_cripta() -> void:
 			r.id = chi
 			r.position = Vector2(posto[0], posto[1])
 			add_child(r)
-	if Scelte.attive() and not Dispositivo.in_prova and Scelte.viandante_in_questo_sogno(Sogno.numero):
-		var v := Viandante.new()   # riga 46c: in certi sogni un viandante ferito (le prove lo mettono da sé)
-		v.position = Scelte.posto_viandante(Sogno.numero)
-		add_child(v)
-	var porta := Segreto.new()
-	porta.tipo = "porta"
-	porta.position = Vector2(2030, PAVIMENTO)
-	porta.z_index = -12
-	add_child(porta)
+
+
+func _metti_elementi(elenco: Array) -> void:
+	# Elementi di una stanza come dati: {"cosa", "pos", ...}. Nei livelli li porta nel mondo `Livello` (chiave
+	# "elementi" della stanza, coordinate locali "x", "y"; "fondo" per le scorciatoie).
+	for e: Dictionary in elenco:
+		var pos: Vector2 = e["pos"]
+		var nodo: Node2D = null
+		match String(e["cosa"]):
+			"lapide", "frammento", "porta":
+				var seg := Segreto.new()
+				seg.tipo = String(e["cosa"])
+				seg.testo = String(e.get("testo", ""))
+				seg.murale = bool(e.get("murale", false))
+				if e.has("sigillo"):
+					seg.sigillo = String(e["sigillo"])
+				if e.has("sigilli"):
+					seg.sigilli_richiesti = e["sigilli"]
+				if e.has("area"):
+					seg.area = String(e["area"])
+				if seg.tipo == "porta":
+					seg.z_index = -12
+				nodo = seg
+			"riposo":
+				nodo = Riposo.new()   # riga 41
+			"scorciatoia":
+				var sc := Scorciatoia.new()
+				sc.id = String(e.get("id", "scorciatoia_%d_%d" % [roundi(pos.x), roundi(pos.y)]))
+				sc.fondo = float(e.get("fondo", pos.y + 200.0))
+				sc.lato = int(e.get("lato", -1))
+				nodo = sc
+			"soglia":
+				nodo = Soglia.new()   # riga 40
+			"npc":
+				nodo = Npc.new()   # riga 39: la Velata
+			"ospite":
+				if Ospiti.da_incontrare(String(e["id"])):   # riga 46b: finché non si è deciso che fare di loro
+					var o := Ospite.new()
+					o.id = String(e["id"])
+					nodo = o
+			"viandante":
+				# Riga 46c: in certi sogni un viandante ferito (le prove lo mettono da sé).
+				if Scelte.attive() and not Dispositivo.in_prova and Scelte.viandante_in_questo_sogno(Sogno.numero):
+					nodo = Viandante.new()
+		if nodo != null:
+			nodo.position = pos
+			add_child(nodo)
 
 
 func esplora_mappa() -> void:
-	# Riga 33: la mappa dei segreti si disegna dove passa chi gioca (solo nella stanza di prova).
-	if livello.is_empty() and is_instance_valid(giocatore):
-		Crescita.esplora(giocatore.global_position + Vector2(0, -20))
+	# Riga 33: la mappa si disegna dove passa chi gioca. Controllo da capo: anche nei livelli (`luogo_mappa`).
+	if is_instance_valid(giocatore):
+		Crescita.esplora(giocatore.global_position + Vector2(0, -20), luogo_mappa())
+
+
+func luogo_mappa() -> String:
+	return "" if livello.is_empty() else "%s@%d" % [String(livello.get("nome", "")), int(livello.get("seme", 0))]
 
 
 func sospetti() -> Array:
@@ -2019,26 +2040,55 @@ func sospetti() -> Array:
 	var elenco: Array = []
 	for s: Node in get_tree().get_nodes_in_group("strutture"):
 		var st := s as Struttura
-		if st != null and st.integra and is_ancestor_of(st) and Crescita.vista(st.global_position):
+		if st != null and st.integra and is_ancestor_of(st) and Crescita.vista(st.global_position, luogo_mappa()):
 			elenco.append(st.global_position + st.misura * 0.5)
 	return elenco
 
 
 func _resti_e_fantasmi() -> void:
 	# Riga 28: dove sei morto resta l'essenza (RestoEssenza); dove sei morto le volte prima, una sagoma pallida che si
-	# sfalda avvicinandosi (i fantasmi delle partite passate).
+	# sfalda avvicinandosi (i fantasmi delle partite passate). Controllo da capo: anche nei livelli (`dove_fu`).
 	var resto: Dictionary = Crescita.resto
-	if int(resto.get("quante", 0)) > 0:
+	var punto_resto := dove_fu(resto) if int(resto.get("quante", 0)) > 0 else Vector2.INF
+	if punto_resto != Vector2.INF:
 		var r := RestoEssenza.new()
 		r.quante = int(resto["quante"])
-		r.position = Vector2(float(resto["x"]), float(resto["y"]))
+		r.position = punto_resto
 		add_child(r)
 	for p: Array in Crescita.morti_passate:
-		var dove := Vector2(float(p[0]), float(p[1]))
-		if int(resto.get("quante", 0)) > 0 and dove.distance_to(Vector2(float(resto["x"]), float(resto["y"]))) < 4.0:
+		var voce := {"x": p[0], "y": p[1]}
+		if p.size() >= 6:
+			voce.merge({"livello": p[2], "stanza": p[3], "lx": p[4], "ly": p[5]})
+		var dove := dove_fu(voce, false)
+		if dove == Vector2.INF or (punto_resto != Vector2.INF and dove.distance_to(punto_resto) < 4.0):
 			continue
 		var f := aggiungi_finto("figura", Rect2(dove, Vector2(-1 if (int(p[0]) % 2) == 0 else 1, 0)), "protagonista")
 		f.colore = Color(0.72, 0.78, 1.0, 0.32)
+
+
+func luogo_di(punto: Vector2) -> Dictionary:
+	# Dove si trova un punto in un livello: nome del livello, della stanza e posizione dentro la stanza ({} fuori).
+	if livello.is_empty():
+		return {}
+	var st := Livello.stanza_di(livello, punto)
+	if st.is_empty():
+		return {}
+	return {"livello": String(livello.get("nome", "")), "stanza": String(st["nome"]),
+			"locale": punto - (st["rett"] as Rect2).position}
+
+
+func dove_fu(voce: Dictionary, anche_altrove: bool = true) -> Vector2:
+	# Il punto di un resto o di una morte passata in questa stanza o livello (INF = non è qui). Nei livelli le stanze si
+	# rimescolano: si cerca la stessa stanza; se nel sogno di adesso non c'è, il resto (non i fantasmi) aspetta
+	# all'ingresso del livello, così l'essenza non si perde per un rimescolamento.
+	if livello.is_empty():
+		return Vector2(float(voce["x"]), float(voce["y"])) if not voce.has("livello") else Vector2.INF
+	if String(voce.get("livello", "")) != String(livello.get("nome", "")):
+		return Vector2.INF
+	for st: Dictionary in livello["stanze"]:
+		if String(st["nome"]) == String(voce.get("stanza", "")):
+			return (st["rett"] as Rect2).position + Vector2(float(voce["lx"]), float(voce["ly"]))
+	return (livello["inizio"] as Vector2) + Vector2(48, 0) if anche_altrove else Vector2.INF
 
 
 func _crea_giocatore(dove: Vector2 = INIZIO) -> void:

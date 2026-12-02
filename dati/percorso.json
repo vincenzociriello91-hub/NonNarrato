@@ -3,7 +3,8 @@
 	"mondi": [
 		{"nome": "Il sogno di prova", "livelli": [
 			{"nome": "La cripta", "stanza_di_prova": true},
-			{"nome": "Le gallerie sepolte", "livello": "cripta_prova"}
+			{"nome": "Le gallerie sepolte", "livello": "cripta_prova"},
+			{"nome": "Il cuore della cripta", "livello": "cripta_cuore"}
 		]}
 	]
 }

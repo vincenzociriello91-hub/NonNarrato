@@ -22,7 +22,14 @@ const TESTA := 48.0                # spazio libero sopra una superficie perché 
 static func carica(nome: String) -> Dictionary:
 	var testo := FileAccess.get_file_as_string(CARTELLA + nome + ".json")
 	var dati: Variant = JSON.parse_string(testo)
-	return dati if typeof(dati) == TYPE_DICTIONARY else {}
+	if typeof(dati) != TYPE_DICTIONARY:
+		return {}
+	# Controllo da capo: un livello può riusare le stanze di un altro ("stanze_da") e aggiungerne di sue (boss, riposo).
+	if dati.has("stanze_da"):
+		var base := carica(String(dati["stanze_da"]))
+		var proprie: Array = dati.get("stanze", [])
+		dati["stanze"] = (base.get("stanze", []) as Array) + proprie
+	return dati
 
 
 static func costruisci(def: Dictionary, seme: int) -> Dictionary:
@@ -63,7 +70,7 @@ static func _uscite_giuste(s: Dictionary, prima: bool, ultima: bool) -> bool:
 static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 	var l := {"nome": def.get("nome", ""), "tema": def.get("tema", ""), "seme": seme, "stanze": [], "blocchi": [],
 			"piattaforme": [], "torce": [], "arredi": [], "nemici": [], "forzieri": [], "superfici": [], "muro": [],
-			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": [], "altari": [], "postazioni": [], "ricordi": []}
+			"maree": [], "sacche": [], "acque": [], "forze": [], "eventi": [], "finti": [], "veggenti": [], "arene": [], "altari": [], "postazioni": [], "ricordi": [], "elementi": []}
 	for i in scelte.size():
 		var s: Dictionary = scelte[i]["def"]
 		var o: Vector2 = scelte[i]["origine"]
@@ -154,6 +161,12 @@ static func _in_mondo(def: Dictionary, scelte: Array, seme: int) -> Dictionary:
 			l["postazioni"].append([String(po[0]), o + Vector2(po[1], po[2])])   # riga 42
 		for ri: Array in s.get("ricordi", []):
 			l["ricordi"].append([String(ri[0]), o + Vector2(ri[1], ri[2])])   # riga 47b: ricordi nelle spedizioni
+		for el: Dictionary in s.get("elementi", []):   # controllo da capo: segreti, altari di riposo, NPC, ospiti...
+			var c := el.duplicate(true)
+			c["pos"] = o + Vector2(float(el["x"]), float(el["y"]))
+			if c.has("fondo"):
+				c["fondo"] = o.y + float(el["fondo"])
+			l["elementi"].append(c)
 		for vg: Array in s.get("veggenti", []):
 			l["veggenti"].append(o + Vector2(vg[0], vg[1]))
 		for sc: Array in s.get("sacche", []):

@@ -3667,6 +3667,7 @@ func _partita() -> void:
 			Rapporto.evento("bot_invincibile", {"secondi": roundi(secondi), "morti": Rapporto.contatore("morti") - morti_prima})
 			get_tree().call_group("hud", "messaggio", "Il bot non ce la fa: da qui è invincibile, per provare il resto.", 3.0)
 		_fiasca_se_serve()   # riga 41: come chi gioca, beve quando è ferito e nessuno gli è addosso
+		_osserva_ondata_ferma(secondi)
 		await _riposa_se_serve()
 		if _g().stato == Giocatore.Stato.MORTO or _principale._in_transizione:
 			# Chi l'ha ucciso? La prossima volta ci starà più attento (e ci ripenserà prima di affrontarlo).
@@ -3884,6 +3885,35 @@ func _atteso(gruppo: String, nome: String) -> void:
 
 func _coperto(gruppo: String, nome: String) -> bool:
 	return (_copertura.get(gruppo, {}) as Dictionary).has(nome)
+
+
+var _ondata_vista := -1
+var _ondata_da := 0.0
+const ONDATA_FERMA := 180.0
+
+
+func _osserva_ondata_ferma(secondi: float) -> void:
+	# Controllo da capo (Vincenzo, 01/12): una partita su tre restava 25 minuti senza ondate. Se l'ondata non cambia per
+	# 3 minuti, il rapporto dice chi resta vivo, dove e in che stato (la causa, non solo il fatto).
+	var st: Stanza = _principale.stanza
+	if st == null or st.sogno_completato:
+		return
+	if st.ondata != _ondata_vista:
+		_ondata_vista = st.ondata
+		_ondata_da = secondi
+		return
+	if secondi - _ondata_da < ONDATA_FERMA:
+		return
+	_ondata_da = secondi
+	var vivi: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var e := n as Nemico
+		if e != null and e.get_parent() == st and e.stato != Nemico.Stato.MORTO and not e.has_meta("sotterraneo") \
+				and not e.has_meta("arena"):
+			vivi.append("%s %s @%d,%d%s" % [e.tipo, Nemico.Stato.keys()[e.stato], roundi(e.global_position.x),
+					roundi(e.global_position.y), " ignorato" if _ignorati.has(e.get_instance_id()) else ""])
+	Rapporto.conta("ondate_ferme")
+	Rapporto.evento("ondata_ferma", {"ondata": st.ondata, "secondi": roundi(secondi), "vivi": vivi})
 
 
 func _osserva_copertura() -> void:

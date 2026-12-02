@@ -1742,7 +1742,8 @@ func _muori() -> void:
 	_t_stato = 0.0
 	var st_morte := get_parent() as Stanza
 	if not Dispositivo.bot_attivo and not Dispositivo.in_prova:   # col bot e nelle prove i resti cambierebbero gli interagibili vicini
-		Crescita.morte(global_position, Memoria.sogni, st_morte != null and st_morte.livello.is_empty())   # riga 28: l'essenza resta qui
+		Crescita.morte(global_position, Memoria.sogni, st_morte != null and st_morte.livello.is_empty(),
+				st_morte.luogo_di(global_position) if st_morte != null else {})   # riga 28: l'essenza resta qui (anche nei livelli)
 	if bool(Impostazioni.leggi("acc/aiuto")) and not Dispositivo.bot_attivo:
 		Memoria.morte_con_aiuto()   # la modalità che aiuta cresce a ogni morte
 	_bersaglio.set_deferred("monitorable", false)
