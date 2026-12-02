@@ -135,6 +135,33 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Regola di Vincenzo (29/11/2026): quando la coda arriva alla creazione del Mondo 1 (riga 64 della roadmap dal 01/12/2026 sera, prima 49, 48, 47, 46 e 45) Claude si
   ferma, lo avvisa e aspetta il suo ok. Il "via per tutta la coda" non vale per quella riga.
 
+## Linee rosse, priorità, "fatto", direzione artistica (Vincenzo, 02/12/2026, issue #30)
+
+- Valgono da subito (anche in controllo da capo, Revisione Fable e Grande Pulizia). Non è l'ok per il Mondo 1 e non cambia
+  l'ordine: 62 e 63 con le loro fermate (issue #26), 64 fermata e ok di Vincenzo. Vale sempre la decisione più nuova.
+- Linee rosse: niente licenze che vietano la ridistribuzione (Sonniss, Mixamo...); niente personaggi o nomi copiati da altri
+  giochi o opere; non si toglie ciò che funziona (si corregge il difetto); non si torna a decisioni vecchie; la memoria di
+  bot e nemici non si azzera mai; niente nemici resi più facili per far passare il bot; niente spese né cambi di account
+  senza Vincenzo; nessun mondo nuovo senza il suo ok.
+- Priorità quando due cose si scontrano: grafica prima della velocità; difficoltà prima della facilità (con l'aiuto
+  facoltativo); fatto bene prima di fatto in fretta; direzione artistica prima della comodità tecnica; la storia conta ma i
+  testi in combattimento restano brevi; prima si cerca il pronto e libero, poi si fa a mano, e si tiene il migliore; massimo
+  risultato col minimo costo.
+- Un lavoro è "fatto" solo con: tutti i dettagli decisi; una prova vera in `test/prova.gd`; foto critiche guardate da
+  giocatore esigente; una partita completa del bot pulita; i rapporti del Pixel della versione letti; coerenza con
+  direzione artistica e linee rosse; note in `distribuzione/NOVITA.md`; documento di stato aggiornato (finché non parte la
+  Conversazione Controllo: `docs/controllo_da_capo.md` e `ROADMAP.md`).
+- Direzione artistica, 20 giochi con tutta la loro serie (prequel, sequel, DLC): Blasphemous, Hades, Hollow Knight, Dead
+  Cells, Prince of Persia, Dark Souls, Elden Ring, Final Fantasy X, This War of Mine, Shadow of Mordor (nemesi), Minecraft
+  (il bot), Detroit: Become Human, Clair Obscur: Expedition 33, A Plague Tale, The Evil Within, MediEvil, Death Stranding,
+  Dredge, Legacy of Kain con Soul Reaver, Little Nightmares. Ispirazione, mai copia. Sette pilastri in ogni scelta: la
+  morte come tema e meccanica; sogno, incubo e realtà che si deformano; bellezza struggente dentro l'orrore; piccolezza e
+  minaccia; storie che restano e scelte che pesano; difficile ma giusto; mondi che vivono e ricordano.
+- Consumo: oggi abbonamento Max, Opus impegno Alto per chat e Code; alla scadenza Vincenzo passa a Pro e lo dice lui, poi si
+  decide insieme. Fino ad allora non si cambia nulla; i cambi di modello e impegno li fa Vincenzo (Code propone, aspetta "via").
+- Allo stop del Mondo 1 (riga 64) partono Conversazione Controllo, divisione dell'autonomia e riepilogo delle 21 (dettagli
+  nella riga 64 di `ROADMAP.md`). La "bibbia del gioco" è SOSPESA: non si scrive finché Vincenzo non lo dice.
+
 ## Procedura
 
 1. Godot 4.7.2 stable per Linux, in una cartella fuori dal repository. Schermo virtuale: `Xvfb :77 -screen 0 3008x1440x24 &` (dalla riga 54 le foto del Pixel sono a 2992×1344).

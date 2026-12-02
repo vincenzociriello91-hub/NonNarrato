@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — Il bottino ti segue sempre
+
+- **Tutto ciò che si raccoglie ti viene incontro**: anche le pozioni dei forzieri e i dardi del ripiano di legno volano verso
+  di te quando sei vicino (prima restavano fermi). Mai attraverso la pietra: i dardi sul ripiano intero aspettano che lo rompi.
+
 ## 0.1 — Nessun nemico si perde nel vuoto
 
 - **Ondate che finiscono sempre**: un nemico poteva cadere fuori dal mondo, sotto la galleria, e l'ondata restava aperta

@@ -2605,6 +2605,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_notti()
 	await _prova_luoghi()
 	await _prova_48a()
+	await _prova_attrazione_tutto()
 	await _prova_48d()
 	await _prova_avvio()
 	await _prova_schermate()
@@ -9677,6 +9678,59 @@ func _prova_48a() -> void:
 	await _fotogrammi(60)
 	var colpito := g.subisci(1, g.global_position + Vector2(20, 0), 100.0) and g.vita < v0
 	_verifica("bot: invincibile non subisce danni (solo il bot); chi gioca sì", intatto and colpito, "intatto %s, colpito %s" % [intatto, colpito])
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+
+
+func _prova_attrazione_tutto() -> void:
+	# Issue #29: tutto ciò che si raccoglie è attratto, anche ciò che non sparisce (pozioni dei forzieri, dardi del ripiano),
+	# ma mai attraverso la pietra. Prima `permanente` escludeva l'attrazione: le pozioni dei forzieri restavano ferme.
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	var st: Stanza = _principale.stanza
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		(n as Nemico).tregua(true)
+	var g := _g()
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 29
+	var voce := {"cosa": "pozione", "tipo": "salute", "taglia": "piccola"}
+	var vicina: Raccoglibile = Bottino.lascia(st, g.global_position + Vector2(30, -18), [voce], true, caso)[0]
+	var lontana: Raccoglibile = Bottino.lascia(st, g.global_position + Vector2(-170, -18), [voce], true, caso)[0]
+	await _fotogrammi(90)
+	var presa := not is_instance_valid(vicina) or bool(vicina.get("_preso"))
+	lontana.set("_t", 500.0)   # molto oltre la durata del bottino che sparisce
+	await _fotogrammi(30)
+	_verifica("una pozione uscita da un forziere vola verso chi gioca e si raccoglie; una lontana resta a terra e non sparisce",
+			presa and is_instance_valid(lontana) and not lontana.attirato and lontana.permanente,
+			"presa %s, lontana %s" % [presa, is_instance_valid(lontana)])
+	if is_instance_valid(lontana):
+		lontana.queue_free()
+	# Dardi del ripiano di legno: col ripiano intero chi gioca sotto non li attira (la pietra/il legno sta in mezzo); rotto
+	# il ripiano cadono e gli volano incontro.
+	var ripiano := st.meccanismi["ripiano_legno"] as Struttura
+	var dardi: Raccoglibile = null
+	for r: Node in st.get_children():
+		if r is Raccoglibile and (r as Raccoglibile).cosa == "dardi" and (r as Raccoglibile).permanente:
+			dardi = r
+	g.munizioni["dardi"] = 0
+	var sotto := Vector2(490, 1020)
+	for i in 40:
+		g.global_position = sotto   # in aria subito sotto il ripiano: entro 2 metri dai dardi, ma col legno in mezzo
+		g.velocity = Vector2.ZERO
+		await _fotogrammi(1)
+	var fermi := dardi != null and is_instance_valid(dardi) and not dardi.attirato and absf(dardi.global_position.y - 960.0) < 2.0
+	await _scatta("dardi_ripiano_intero")
+	ripiano.call("_rompi")
+	g.global_position = Vector2(525, Stanza.PAVIMENTO_SOTTO)
+	g.velocity = Vector2.ZERO
+	var foto := 0
+	for i in 120:
+		await _fotogrammi(1)
+		if i % 6 == 0 and foto < 6 and is_instance_valid(dardi) and dardi.attirato:
+			foto += 1
+			await _scatta("dardi_in_volo_%d" % foto)
+	_verifica("i dardi del ripiano non passano attraverso il ripiano intero; rotto, cadono e volano verso chi gioca",
+			fermi and int(g.munizioni["dardi"]) == 4, "fermi %s, dardi presi %d" % [fermi, int(g.munizioni["dardi"])])
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
 

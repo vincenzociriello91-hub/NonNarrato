@@ -696,6 +696,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 64. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
+    Partono a questo stop, prima di creare il Mondo 1 (issue #30, Vincenzo 02/12/2026; regole in `CLAUDE.md`):
+    (a) Conversazione Controllo fra Code e la chat di dialogo: issue "issuechat" e "issuecode" con risposte nei commenti,
+    e un documento di stato condiviso nel repository tenuto aggiornato da Code; (b) divisione dell'autonomia: a Vincenzo
+    restano direzione del gioco (storia, mondi, boss principali, finali), l'ok per ogni mondo, le regole fisse, i cambi di
+    modello e impegno, spese e account; (c) riepilogo per Vincenzo ogni sera alle 21 (fatto, deciso in autonomia, cosa
+    aspetta lui); fuori orario solo le urgenze.
 65. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
 66. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
 67. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.

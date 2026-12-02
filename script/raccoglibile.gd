@@ -88,17 +88,23 @@ func puo_essere_preso(g: Giocatore) -> bool:
 
 
 func _attira(delta: float) -> bool:
-	# Riga 48a: il bottino lasciato da nemici e forzieri (non quello messo nella stanza) entro RAGGIO_ATTRAZIONE vola
-	# verso chi gioca, sempre più veloce. Vero mentre lo sta seguendo.
-	if permanente or _preso or _t_attesa > 0.0:
+	# Riga 48a: tutto ciò che si raccoglie entro RAGGIO_ATTRAZIONE vola verso chi gioca, sempre più veloce. Vero mentre
+	# lo sta seguendo. Issue #29: anche ciò che non sparisce (pozioni dei forzieri, dardi del ripiano: `permanente`), ma
+	# mai attraverso la pietra (un ripiano intero, un muro): serve la strada libera fino a chi gioca.
+	if _preso or _t_attesa > 0.0:
 		return false
 	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
 	if g == null or g.vita <= 0:
 		return false
 	var meta := g.global_position + Vector2(0, -14)
 	var d := global_position.distance_to(meta)
-	if d > RAGGIO_ATTRAZIONE or not puo_essere_preso(g):
+	var strada := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -6), meta, Effetti.S_MONDO)
+	if d > RAGGIO_ATTRAZIONE or not puo_essere_preso(g) or not get_world_2d().direct_space_state.intersect_ray(strada).is_empty():
+		if _in_volo:
+			_in_volo = false
+			lancio = Vector2(0.0, 10.0)   # lasciato a metà volo (troppo lontano o dietro la pietra): ricade invece di restare sospeso
 		return false
+	_in_volo = true
 	lancio = Vector2.ZERO
 	global_position = global_position.move_toward(meta, VELOCITA_ATTRAZIONE * (1.6 - d / RAGGIO_ATTRAZIONE) * delta)
 	attirato = true
@@ -106,6 +112,7 @@ func _attira(delta: float) -> bool:
 
 
 var attirato := false   # per le prove
+var _in_volo := false
 
 
 func _physics_process(delta: float) -> void:
