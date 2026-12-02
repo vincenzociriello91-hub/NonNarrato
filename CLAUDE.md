@@ -1985,3 +1985,15 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Misura del bot sul Pixel con la 0.1.126 (02/12/2026, alta, 60 Hz, fuori carica): 59,8 FPS, 0 errori. Sfondo 3D 59 -> 45
   FPS: di serie solo in ultra. HDR 0,2 FPS: acceso di serie in alta dalla 0.1.127. Tabella in `docs/forward_plus.md`.
 
+## Controllo da capo (riga 61b, dal 02/12/2026)
+
+- Elenco e stato in `docs/controllo_da_capo.md` (la chat di Vincenzo lo legge dal progetto): si aggiorna, con commit e push,
+  a ogni correzione. Vale la decisione più nuova; si corregge solo in avanti.
+- Risposte di Vincenzo (02/12/2026): pesce abissale "trova qualcosa in più"; anche la bipenne lancia (`Armi.TIRO_DI`,
+  ascia più grande e pesante in `Giocatore._spara`); sfondo 3D "così com'è" (di serie solo in ultra).
+- Posa "calmo" (`Giocatore._aggiorna_calmo`, composta `Riposo_Arma`): accanto a NPC, ospiti e viandanti, senza nemici
+  che cacciano entro `CALMO_NEMICI` né svegli entro `CALMO_SVEGLI`, la spada si abbassa.
+- Frasi degli NPC sullo strato dell'interfaccia (`Npc.Vita._segui_etichetta`, si risale fino al nodo con
+  `schermo_da_mondo`): nel mondo erano a metà risoluzione e il bagliore delle torce le sbiadiva. Gli strumenti delle foto
+  non avviano il gioco come scena principale: mai cercare il gioco con `current_scene`.
+

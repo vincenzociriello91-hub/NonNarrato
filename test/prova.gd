@@ -6319,7 +6319,7 @@ func _prova_tiri_con_arma(g: Giocatore) -> void:
 	var arma_prima: String = Equipaggiamento.indossati.get("arma", "")
 	var mano_prima: String = Equipaggiamento.indossati.get("mano_sinistra", "")
 	var hud = _principale.hud
-	var attesi := {"spada_viandante": "", "spadone": "", "pugnale": "", "bipenne": "", "mani_nude": "", "ascia": "ascia",
+	var attesi := {"spada_viandante": "", "spadone": "", "pugnale": "", "bipenne": "ascia", "mani_nude": "", "ascia": "ascia",
 			"bastone": "magia", "bacchetta": "magia", "balestra": "dardi", "arco": "frecce"}
 	var sbagliati: Array = []
 	for id: String in attesi:

@@ -100,7 +100,9 @@ const FAMIGLIA_DI := {
 }
 # Riga 51 (issue #25): si tira solo con l'arma giusta in mano. Famiglia -> arma a distanza ("" = non si tira).
 # L'ascia da lancio solo con l'ascia a una mano (con la bipenne servono tutte e due le mani: scelta di Claude).
-const TIRO_DI := {"bastone": "magia", "bacchetta": "magia", "balestra": "dardi", "arco": "frecce", "ascia": "ascia"}
+# Anche la bipenne lancia (Vincenzo, 02/12/2026: "entrambi"): un'ascia più grande e pesante (Giocatore._spara).
+const TIRO_DI := {"bastone": "magia", "bacchetta": "magia", "balestra": "dardi", "arco": "frecce", "ascia": "ascia",
+		"bipenne": "ascia"}
 # Nome corto sul tasto Arma (revisione della riga 51: "Ascia bipenne" usciva grande la metà delle altre scritte).
 const NOMI_TASTO := {"spada": "Spada", "ascia": "Ascia", "pugnale": "Pugnale", "spadone": "Spadone", "bipenne": "Bipenne",
 		"bastone": "Bastone", "bacchetta": "Bacchetta", "mani_nude": "Pugni", "arco": "Arco", "balestra": "Balestra"}

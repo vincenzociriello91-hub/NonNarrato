@@ -11,14 +11,13 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 - **Giudizi**: fatta bene / fatta a metà / non fatta / fatta male / dubbio (da verificare con foto o rapporto).
 - Questo file si aggiorna a ogni correzione (colonna "Stato").
 
-## Domande per Vincenzo (decisioni non scritte)
+## Domande per Vincenzo e risposte (02/12/2026)
 
-1. **Pesce abissale**: dalla 0.1.107 è lo squalo di Mesh2Motion con gli occhi (scelta di Claude). Va bene così o lo vuoi
-   diverso?
-2. **Ascia bipenne**: hai scritto "quando si impugna un'ascia" si può lanciare l'ascia. Oggi si lancia solo con l'ascia a
-   una mano; la bipenne (a due mani) no. Anche la bipenne deve poter lanciare?
-3. **Sfondo 3D in Alta**: sul Pixel costa 15 FPS (da 59 a 45, misurato col limite a 60). Resta di serie solo in Ultra
-   (come deciso col tuo "Prima misuro"), oppure lo vuoi provare a 120 Hz e decidere di nuovo?
+1. **Pesce abissale** (oggi lo squalo di Mesh2Motion con gli occhi). Risposta: "trova qualcosa in più". Ricerca in corso
+   di un modello libero più inquietante e da abisso.
+2. **Ascia bipenne**: lancia anche lei? Risposta: "entrambi". Fatto: la bipenne lancia un'ascia più grande e pesante
+   (un punto di danno in più, un po' più lenta); prova `_prova_tiri_con_arma` aggiornata.
+3. **Sfondo 3D in Alta**. Risposta: "così com'è": resta di serie solo in Ultra.
 
 ## Punti aperti del 01/12 (visti da Claude)
 
@@ -93,13 +92,13 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 |---|---|---|---|---|---|
 | 49 armi al contrario | Causa, ogni arma, prova | Prova vera, ma solo sulla spada e sulle clip a mani vuote; le 5 cose minori mandate "alla 57" mai fatte (armi sul cappuccio arrampicando, scudi di taglio, bacchetta piccola, pugno del gigante davanti al viso, scudi trasparenti) | fatta a metà | Prova su tutte le armi e sugli attacchi; le 5 minori | aperto |
 | 50 dardi e frecce a misura | — | Fatto | fatta bene | — | — |
-| 51 tiri con l'arma giusta | — | Fatto; la prova ripete la tabella e non tira davvero | fatta bene, prova debole | Prova che tira; domanda 2 | aperto |
+| 51 tiri con l'arma giusta | — | Fatto; la prova ripete la tabella e non tira davvero | fatta bene, prova debole | Prova che tira | aperto (bipenne fatta, domanda 2) |
 | 52 scritte corte | — | Fatto | fatta bene | — | — |
 | 53 Forward+ | Forward+ ovunque, al massimo | Fatto e misurato; il confronto con Mobile non è alla pari; menu, HUD e luci 2D senza funzioni nuove; due prove leggono il testo invece del risultato | fatta a metà | Prove vere; documento allineato | aperto |
 | 54 scala ×2 | — | Fatto; resta un foglio senza `_x2`: `protagonista` (usato dai fantasmi delle morti passate, è il modello vecchio) | fatta a metà | Fantasmi dal manichino vero | aperto |
 | 55 profondità | — | Fatto | fatta bene | — | — |
 | 56 luce, acqua, riflessi | — | Fatto; la prova cerca parole nello shader invece di misurare | fatta bene, prova debole | Prova sull'immagine | aperto |
-| 56b sfondo 3D | — | Fatto, di serie solo in Ultra | fatta bene | Domanda 3 | — |
+| 56b sfondo 3D | — | Fatto, di serie solo in Ultra (confermato da Vincenzo il 02/12) | fatta bene | — | — |
 | 56c luce HDR | — | Fatto, in Alta dalla 0.1.127; la roadmap diceva ancora "solo ultra" | fatta bene | Testo della roadmap | aperto |
 | 57 animazioni a 30/60 | — | Tutti i fogli rifatti; la prova copre 9 voci su 16 | fatta bene, prova parziale | Prova su tutte | aperto |
 | 58 mondo vivo | Niente di fermo, particelle sulla scheda video | Restano 4 particelle sempre accese sulla CPU (bracieri, bolle, forze, gocce dell'ospite); le catene non oscillano; porta del sigillo, lapidi e tavolette ancora piatte | fatta a metà | Le tre cose | aperto |
@@ -151,3 +150,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | Quando | Cosa | Prove |
 |---|---|---|
 | 02/12 | Frase della Velata sullo strato dell'interfaccia (nitida anche sopra la torcia); posa "calmo" con la spada abbassata accanto a Velata, ospiti e viandanti | foto nel formato del Pixel con Forward+; prove `_prova_npc_vivi` (due controlli nuovi), `_prova_npc`, `_prova_ospiti`, `_prova_scelte` |
+| 02/12 | La bipenne lancia un'ascia più grande e pesante (risposta 2 di Vincenzo) | `_prova_tiri_con_arma`, `_prova_proiettili`, `_prova_misure_proiettili` |

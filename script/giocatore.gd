@@ -1353,6 +1353,10 @@ func _spara() -> void:
 			ascia_in_volo = true
 			_ascia_nodo = colpo
 			colpo.ritorna = true
+			if famiglia_arma() == "bipenne":   # più grande e pesante: un punto di danno in più, un po' più lenta
+				colpo.danno += 1
+				colpo.scale = Vector2(1.3, 1.3)
+				velocita *= 0.85
 		"dardi":
 			munizioni["dardi"] = int(munizioni["dardi"]) - 1
 			colpo.rimbalzi = 1   # riga 19: il dardo rimbalza una volta sui muri
