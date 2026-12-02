@@ -6159,7 +6159,13 @@ func _prova_fluidita(g: Giocatore) -> void:
 	# fotografa dal manichino in tempo reale); la durata di ogni animazione resta quella dei tempi di gioco.
 	var lente: Array = []
 	var voci := 0
-	for nome: String in ["scheletro", "mago", "arciere", "bestione", "saltatore", "gigante", "penitenza", "arpia", "granchio"]:
+	# Controllo da capo (riga 57): tutte le voci con figure animate (fps_minimo), non una lista scritta a mano.
+	var animate: Array = []
+	var tutte_voci: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/render_sprite.json"))
+	for v: Dictionary in (tutte_voci as Dictionary).get("voci", []):
+		if v.has("fps_minimo") and FileAccess.file_exists("res://arte/sprite/%s_x2.json" % String(v["nome"])):
+			animate.append(String(v["nome"]))
+	for nome: String in animate:
 		var dati: Dictionary = SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["dati"]
 		var anim: Dictionary = dati.get("animazioni", {})
 		if not anim.is_empty():
@@ -6168,7 +6174,8 @@ func _prova_fluidita(g: Giocatore) -> void:
 			var v: Dictionary = anim[a]
 			if (v["frame"] as Array).size() > 1 and float(v["fps"]) < 29.5:
 				lente.append("%s/%s %d" % [nome, a, int(v["fps"])])
-	_verifica("animazioni: mosse di nemici e boss ad almeno 30 fotogrammi al secondo", voci == 9 and lente.is_empty(), str(lente))
+	_verifica("animazioni: tutte le figure animate (%d) ad almeno 30 fotogrammi al secondo" % animate.size(),
+			voci == animate.size() and animate.size() >= 15 and lente.is_empty(), str(lente))
 	var figura: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://arte/figure/protagonista.json"))
 	_verifica("animazioni: il protagonista a 60 fotogrammi al secondo", float(figura.get("fps_minimo", 0)) >= 60.0
 			and g.sprite != null, str(figura.get("fps_minimo")))
@@ -6179,7 +6186,7 @@ func _prova_fluidita(g: Giocatore) -> void:
 	for v: Dictionary in (tutto as Dictionary).get("voci", []):
 		voci_json[String(v.get("nome", ""))] = v
 	var diverse: Array = []
-	for nome: String in ["scheletro", "bestione", "mago"]:
+	for nome: String in animate:
 		var anim: Dictionary = SpriteAnimato.foglio(nome + SpriteAnimato.SUFFISSO_DOPPIA)["dati"]["animazioni"]
 		for a: Dictionary in (voci_json.get(nome, {}) as Dictionary).get("animazioni", []):
 			if not (a.has("frame") and a.has("fps") and anim.has(a["nome"])) or int(a["frame"]) <= 1:

@@ -103,7 +103,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 56 luce, acqua, riflessi | — | Fatto; la prova cerca parole nello shader invece di misurare | fatta bene, prova debole | Prova sull'immagine | aperto |
 | 56b sfondo 3D | — | Fatto, di serie solo in Ultra (confermato da Vincenzo il 02/12) | fatta bene | — | — |
 | 56c luce HDR | — | Fatto, in Alta dalla 0.1.127 | fatta bene | — | testo della roadmap e di `docs/forward_plus.md` corretto |
-| 57 animazioni a 30/60 | — | Tutti i fogli rifatti; la prova copre 9 voci su 16 | fatta bene, prova parziale | Prova su tutte | aperto |
+| 57 animazioni a 30/60 | — | Tutti i fogli rifatti; la prova copre 9 voci su 16 | fatta bene, prova parziale | Prova su tutte | corretto (02/12: la prova copre tutte le 18 figure animate) |
 | 58 mondo vivo | Niente di fermo, particelle sulla scheda video | Le catene non oscillano; porta del sigillo, lapidi e tavolette ancora piatte | fatta a metà | Catene, porta, lapidi, tavolette | particelle corrette: fuoco dei bracieri, bolle, forze e gocce della lavandaia ora sulla scheda video |
 | 59 NPC vivi | — | Fatto | fatta bene | Ospiti (vedi 46b) | — |
 | 60 l'occhio | — | Fatto | fatta bene | — | — |
