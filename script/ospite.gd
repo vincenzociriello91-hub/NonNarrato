@@ -23,6 +23,7 @@ func _ready() -> void:
 	sprite.modulate = voce[2]
 	sprite.light_mask = Effetti.L_DAVANTI
 	add_child(sprite)
+	sprite.luce_di_taglio(0.6)   # controllo da capo (riga 48): inginocchiata al buio quasi spariva, come la Velata
 	Ombra.aggiungi(self, sprite, 16.0)
 	var candela := SpriteAnimato.new()   # revisione: una candela accesa accanto = chi non attacca (i nemici non ne hanno)
 	candela.carica("candele")

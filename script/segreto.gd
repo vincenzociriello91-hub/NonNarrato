@@ -76,9 +76,21 @@ func _ready() -> void:
 			var punti := PackedVector2Array([Vector2(-22, 0), Vector2(-22, -44), Vector2(-14, -58), Vector2(0, -64), Vector2(14, -58),
 					Vector2(22, -44), Vector2(22, 0)])
 			arco.polygon = punti
-			arco.color = Color(0.16, 0.14, 0.18)
+			# Controllo da capo (riga 48): conci veri della cripta al posto del colore piatto, come i blocchi di pietra.
+			arco.texture = SpriteAnimato.foglio("fondamenta")["texture"]
+			arco.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			var uv := PackedVector2Array()
+			for q: Vector2 in punti:
+				uv.append(q + Vector2(30, 70))
+			arco.uv = uv
+			arco.color = Color(0.62, 0.58, 0.66)
 			arco.light_mask = Effetti.L_DAVANTI
 			add_child(arco)
+			var bordo := Line2D.new()   # la cornice dell'arco, un filo più chiaro sopra e scuro ai lati
+			bordo.points = punti
+			bordo.width = 2.0
+			bordo.default_color = Color(0.1, 0.09, 0.11, 0.9)
+			add_child(bordo)
 			_segno = Polygon2D.new()
 			var cerchio := PackedVector2Array()
 			for k in 16:
@@ -89,6 +101,26 @@ func _ready() -> void:
 				[Vector2(-12, -50), Vector2(-9, -53), Vector2(-6, -50), Vector2(-9, -47)],
 				[Vector2(0, -57), Vector2(4, -50), Vector2(-4, -50)],
 				[Vector2(9, -54), Vector2(12, -50), Vector2(9, -46), Vector2(6, -50)]]
+			# Incisi nella pietra (riga 48: erano forme lisce): un solco scuro, il labbro chiaro sotto, il simbolo dentro.
+			for f: Array in forme + [Array(cerchio)]:
+				var solco := Polygon2D.new()
+				var largo := PackedVector2Array()
+				var centro := Vector2.ZERO
+				for q: Vector2 in f:
+					centro += q
+				centro /= f.size()
+				for q: Vector2 in f:
+					largo.append(centro + (q - centro) * 1.35 + (q - centro).normalized() * 0.6)
+				var labbro := Polygon2D.new()
+				labbro.polygon = largo
+				labbro.position = Vector2(0, 1)
+				labbro.color = Color(0.5, 0.47, 0.52)
+				labbro.material = Effetti.materiale_piatto()
+				add_child(labbro)
+				solco.polygon = largo
+				solco.color = Color(0.06, 0.05, 0.07)
+				solco.material = Effetti.materiale_piatto()
+				add_child(solco)
 			for f: Array in forme:
 				var sim := Polygon2D.new()
 				sim.polygon = PackedVector2Array(f)
@@ -114,8 +146,8 @@ func accesa() -> bool:
 			var preso := Crescita.sigilli.has(String(sigilli_richiesti[i]))
 			si = si and preso
 			if i < _simboli.size():
-				(_simboli[i] as Polygon2D).color = Color(1.0, 0.82, 0.45) if preso else Color(0.26, 0.24, 0.28)
-		_segno.color = Color(1.0, 0.82, 0.45) if si else Color(0.22, 0.2, 0.24)
+				(_simboli[i] as Polygon2D).color = Color(1.0, 0.82, 0.45) if preso else Color(0.15, 0.14, 0.17)
+		_segno.color = Color(1.0, 0.82, 0.45) if si else Color(0.13, 0.12, 0.15)
 		_luce.energy = 1.0 if si else 0.0
 	return si
 

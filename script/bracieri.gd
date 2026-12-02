@@ -138,6 +138,8 @@ func _crea_tavoletta() -> void:
 	s.set_process(false)
 	s.position = tavoletta
 	s.z_index = -40
+	# Controllo da capo (riga 48): accanto alla torcia la pietra chiara si bruciava di bianco e i segni sparivano.
+	s.modulate = Color(0.62, 0.6, 0.64)
 	add_child(s)
 	# Tre fiammelle incise, nell'ordine giusto, da sinistra a destra.
 	for i in 3:
@@ -147,18 +149,30 @@ func _crea_tavoletta() -> void:
 				Vector2(-3, -1), Vector2(-3, -4), Vector2(-1, -3)])   # tre lingue: una fiamma, non una goccia
 		# Fiammella incisa e dipinta, con la vernice sbiadita sulla pietra (revisione 0.1.48: colori troppo accesi): il
 		# colore resta riconoscibile, ma metà è il grigio della pietra.
-		segno.color = c.lerp(Color(0.34, 0.32, 0.37), 0.58).darkened(0.18)
-		segno.material = Effetti.materiale_luminoso()
+		# Riga 48: dipinte e non sommate alla luce (con la somma, accanto alla torcia diventavano bianche e il colore,
+		# che serve all'enigma, non si leggeva più).
+		segno.color = c.lerp(Color(0.34, 0.32, 0.37), 0.2)
+		segno.material = Effetti.materiale_piatto()
 		segno.light_mask = 0
 		segno.position = tavoletta + Vector2(-11.0 + 11.0 * i, -14.0)
 		segno.z_index = -39
+		var solco := Polygon2D.new()   # il solco scuro attorno: la forma si legge anche quando il colore si confonde
+		var largo := PackedVector2Array()
+		for q: Vector2 in segno.polygon:
+			largo.append(q * 1.45 + Vector2(0, -0.6))
+		solco.polygon = largo
+		solco.color = Color(0.08, 0.07, 0.09)
+		solco.material = Effetti.materiale_piatto()
+		solco.position = segno.position
+		solco.z_index = -39
+		add_child(solco)
 		add_child(segno)
 		# Sotto la fiammella il braciere inciso nella pietra: si legge come un segno, non come una pozione.
 		var coppa := Polygon2D.new()
 		coppa.polygon = PackedVector2Array([Vector2(-4, 0), Vector2(4, 0), Vector2(2, 3), Vector2(1, 3), Vector2(1, 5),
 				Vector2(3, 6), Vector2(-3, 6), Vector2(-1, 5), Vector2(-1, 3), Vector2(-2, 3)])
-		coppa.color = Color(0.3, 0.285, 0.32)
-		coppa.light_mask = Effetti.L_DAVANTI
+		coppa.color = Color(0.17, 0.16, 0.19)   # incisa e scura: sotto la torcia diventava bianca, al buio lilla
+		coppa.material = Effetti.materiale_piatto()
 		coppa.position = tavoletta + Vector2(-11.0 + 11.0 * i, -12.0)
 		coppa.z_index = -39
 		add_child(coppa)

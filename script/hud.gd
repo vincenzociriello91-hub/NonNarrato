@@ -163,6 +163,21 @@ class Barre extends Control:
 	func altezza() -> float:
 		return (PASSO * 2.0 + ALTO) * k
 
+	func altezza_visibile() -> float:
+		# Controllo da capo (riga 48, "vuoto nell'HUD"): stamina e respiro spenti non lasciano il loro posto vuoto; le
+		# righe accese scorrono su e giù con la loro trasparenza, e sotto le risorse le seguono.
+		var h := ALTO
+		for nome: String in ["stamina", "respiro"]:
+			h += PASSO * float(_voci[nome]["alfa"])
+		return h * k
+
+	func _y_riga(i: int) -> float:
+		var y := 0.0
+		var nomi := ["vita", "stamina", "respiro"]
+		for j in i:
+			y += PASSO * (1.0 if j == 0 else float(_voci[nomi[j]]["alfa"]))
+		return y
+
 	func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 		var righe := [["vita", ACCENTO], ["stamina", ACCENTO if esausto else OSSO], ["respiro", ACQUA]]
@@ -173,7 +188,7 @@ class Barre extends Control:
 			var alfa := float(v["alfa"])
 			if alfa <= 0.0:
 				continue
-			var y := i * PASSO
+			var y := _y_riga(i)
 			var critica := nome == "vita" and pulsa()
 			if critica:
 				colore = colore.lerp(Color(0.98, 0.22, 0.24), battito * (1.0 if vita <= 1 else 0.7))
@@ -560,7 +575,7 @@ func _disponi() -> void:
 	_barre.queue_redraw()
 	_risorse.k = kh
 	_risorse.ricalcola()
-	_risorse.position = Vector2(2.0, _barre.altezza() + 10.0 * kh)
+	_risorse.position = Vector2(2.0, _barre.altezza_visibile() + 10.0 * kh)
 	_pozioni.k = kh
 	_pozioni.size = Vector2(4 * 34.0, 30.0) * kh
 	_pozioni.position = Vector2((Barre.X + Barre.LARGO + 14.0) * kh, -2.0 * kh)
@@ -1058,6 +1073,11 @@ func tasto_trasparenza(azione: String) -> float:
 func _process(delta: float) -> void:
 	_scopri_sotto_i_tasti()
 	_barre.avanza(delta)
+	var kh_r := scala_hud()
+	var y_risorse := _barre.altezza_visibile() + 10.0 * kh_r
+	if absf(_risorse.position.y - y_risorse) > 0.01:
+		_risorse.position.y = y_risorse
+		_oggetto.position.y = y_risorse + 28.0 * kh_r
 	if is_instance_valid(_stanza) and is_instance_valid(_stanza.giocatore):
 		var g := _stanza.giocatore
 		_barre.imposta("stamina", g.stamina / Giocatore.STAMINA_MASSIMA)
