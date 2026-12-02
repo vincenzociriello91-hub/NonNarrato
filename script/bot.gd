@@ -5634,6 +5634,9 @@ func _misura_effetti() -> void:
 		if cambi.keys().any(func(k: String) -> bool: return not Impostazioni.PREDEFINITE.has(k)):
 			continue
 		var prima := {}
+		# Controllo da capo (rapporto del Pixel 0.1.126): le impostazioni si cambiano a velo già chiuso, altrimenti la
+		# preparazione degli effetti nuovi (scatti di 60-80 ms) si vedeva prima che il velo coprisse lo schermo.
+		await _principale.chiudi_velo()
 		for k: String in cambi:
 			prima[k] = Impostazioni.leggi(k)
 			Impostazioni.scrivi(k, cambi[k])
@@ -5653,6 +5656,7 @@ func _misura_effetti() -> void:
 		effetti_misurati[nome] = {"fps": snappedf(n / secondi, 0.1), "peggiore_ms": snappedf(peggiore, 0.1),
 				"qualita": String(Dispositivo.livello),
 				"stato_termico": Dispositivo.stato_termico}
+		await _principale.chiudi_velo()
 		for k: String in prima:
 			Impostazioni.scrivi(k, prima[k])
 	await _misura_molti_nemici()
