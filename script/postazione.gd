@@ -41,6 +41,18 @@ func _ready() -> void:
 			cassa.position = Vector2(30, 0)
 			cassa.light_mask = Effetti.L_DAVANTI
 			add_child(cassa)
+		"banco":
+			# Controllo da capo (riga 30): il mercante del rifugio, oltre la Velata. Un forziere aperto con la merce e una candela.
+			s.carica("forziere")
+			var candela := SpriteAnimato.new()
+			candela.carica("candele")
+			candela.position = Vector2(18, -22)
+			candela.scale = Vector2.ONE * candela.scala_base * 0.6
+			candela.light_mask = Effetti.L_DAVANTI
+			add_child(candela)
+			_luce = Effetti.luce(Color(1.0, 0.75, 0.45), 60.0, 0.6, 20.0)
+			_luce.position = Vector2(10, -28)
+			add_child(_luce)
 		"tavolo":
 			s.carica("braciere")   # il calderone della crescita (la tavoletta era un rettangolo scuro)
 			_luce = Effetti.luce(Color(1.0, 0.6, 0.3), 70.0, 0.8, 24.0)
@@ -86,6 +98,8 @@ func etichetta() -> String:
 	match tipo:
 		"focolare":
 			return "Scaldati"
+		"banco":
+			return "Compra"
 		"tavolo":
 			return "Cresci"
 		"leggio":
@@ -106,6 +120,8 @@ func interagisci(_g: Node) -> void:
 			if d != null:
 				await d.mostra([{"chi": "Il focolare", "verso": "verso_incisione",
 						"testo": "Il fuoco scoppietta. Finché arde, porti con te una fiasca in più."}])
+		"banco":
+			await _compra(d, _g as Giocatore)
 		"tavolo":
 			if p != null and "menu" in p and not Dispositivo.bot_attivo:   # controllo da capo: anche nelle prove (si verifica)
 				(p.get("menu") as Node).call("apri")
@@ -186,3 +202,41 @@ func _veglia(d: Dialogo) -> void:
 func _process(_delta: float) -> void:
 	if _luce != null:
 		_luce.energy = 0.8 + 0.15 * sin(Time.get_ticks_msec() * 0.0025)
+
+
+# Riga 30 (controllo da capo): il banco del mercante. [nome, prezzo in monete, cosa dà]
+const MERCE := [["Una fiasca riempita", 6, "fiasca"], ["Tre materiali", 8, "materiali"],
+	["Una pozione grande di salute", 10, "pozione"]]
+
+
+func _compra(d: Dialogo, g: Giocatore) -> void:
+	if d == null or g == null:
+		return
+	var opzioni: Array = []
+	for m: Array in MERCE:
+		opzioni.append("%s (%d monete)" % [m[0], int(m[1])])
+	opzioni.append("Niente")
+	var scelta := await d.scegli({"chi": "Il mercante", "verso": "verso_voce",
+			"testo": "Hai %d monete. Il sogno restituisce ciò che prende, a un prezzo." % g.monete}, opzioni)
+	if scelta < 0 or scelta >= MERCE.size():
+		return
+	var merce: Array = MERCE[scelta]
+	if g.monete < int(merce[1]):
+		await d.mostra([{"chi": "Il mercante", "verso": "verso_voce", "testo": "Non bastano. Torna quando il sogno ti avrà pagato."}])
+		return
+	g.monete -= int(merce[1])
+	match String(merce[2]):
+		"fiasca":
+			g.fiasche = mini(g.fiasche + 1, g.fiasche_massime())
+		"materiali":
+			Crescita.materiali += 3
+			Crescita.salva()
+		"pozione":
+			var r := Raccoglibile.new()
+			r.cosa = "pozione"
+			r.tipo_pozione = "salute"
+			r.taglia = "grande"
+			r.position = global_position + Vector2(0, -6)
+			get_parent().add_child(r)
+	Rapporto.conta("acquisti_mercante")
+	get_tree().call_group("hud", "messaggio", "Comprato: %s." % String(merce[0]).to_lower(), 2.5)

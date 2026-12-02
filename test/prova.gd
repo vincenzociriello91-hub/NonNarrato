@@ -8525,6 +8525,27 @@ func _prova_rifugio() -> void:
 			_principale.get_tree().paused = false
 		await _fotogrammi(3)
 	_verifica("rifugio: il tavolo apre il menu della crescita (voce 42)", aperto_dal_tavolo)
+	# Controllo da capo (riga 30): il mercante del rifugio vende per monete; senza monete non vende.
+	var banco: Postazione = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "banco":
+			banco = p
+	var venduto := false
+	var rifiutato := false
+	if banco != null:
+		var mat0 := Crescita.materiali
+		_g().monete = 20
+		d.prossime_scelte = [1]
+		await banco.interagisci(_g())
+		venduto = Crescita.materiali == mat0 + 3 and _g().monete == 12
+		_g().monete = 2
+		var fiasche0 := _g().fiasche
+		d.prossime_scelte = [0]
+		await banco.interagisci(_g())
+		rifiutato = _g().monete == 2 and _g().fiasche == fiasche0
+		Crescita.materiali = mat0
+	_verifica("rifugio: il mercante vende per monete (tre materiali per 8), senza monete no (riga 30)", banco != null and venduto
+			and rifiutato, "banco %s, venduto %s, rifiutato %s" % [banco != null, venduto, rifiutato])
 	_verifica("rifugio: altare, tavolo, leggio, portale e la Velata salvata; niente ondate; il diario si legge",
 			completo and letto, "postazioni %s, altare %s, velata %s" % [tipi.keys(), c_altare, c_velata])
 	d.prossime_scelte = [0]
