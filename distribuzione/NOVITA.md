@@ -1,5 +1,22 @@
 # Novità di NonNarrato
 
+## 0.1 — Il pesce degli abissi e le vedette
+
+- **Un pesce abissale nuovo**: lungo, scuro, con zanne su tutte e due le mascelle (quelle di sotto si aprono quando
+  morde), la lanterna su uno stelo curvo e occhi lattiginosi. Quando muore si gira a pancia in su.
+- **Le vedette**: a volte un nemico che ti vede per primo non attacca, ma corre ad avvisare i compagni lontani. Se lo
+  fermi prima che arrivi, gli altri non sanno niente.
+- **Il soffitto che crolla resta**: dopo un terremoto il masso grande resta a terra; lo scavalchi o lo rompi a colpi.
+- **Le nemesi imparano anche dalle trappole**: chi hai battuto spingendolo sugli spuntoni o giù di sotto torna e non ci
+  ricasca più.
+- **Il bestiario racconta**: per ogni nemico dice cosa ha capito di te e quale mossa gli conviene.
+- **Aggiornamenti più sicuri**: se lo scaricamento si interrompe riprende dal punto in cui era arrivato, aspettando un po'
+  di più a ogni tentativo.
+- **Più leggibile**: la tavoletta dei bracieri si legge anche accanto alla torcia, la porta segreta è di pietra con i
+  simboli incisi, gli ospiti si vedono al buio, la scala del rifugio ha la sua struttura, i corpi a terra non hanno più
+  il contorno chiaro, in alto a sinistra niente più spazio vuoto fra la vita e le risorse.
+- **Salvataggi**: cambiare posto di salvataggio non rischia più di cancellare i dati.
+
 ## 0.1 — Il cuore della cripta
 
 - **Un livello nuovo**: dopo "Le gallerie sepolte" arriva "Il cuore della cripta", con un'arena, una stanza di riposo con
