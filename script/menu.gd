@@ -306,6 +306,9 @@ func testo_bestiario() -> String:
 	for tipo: String in tipi:
 		righe.append("%s · battuti: %d · li conosci %s" % [Nemico.nome_tipo(tipo), int(Memoria.battuti_per_tipo[tipo]),
 				["poco", "abbastanza", "bene", "a memoria"][clampi(Memoria.maestria(tipo), 0, 3)]])
+		var regola := Memoria.regola_in_parole(tipo)   # riga 24: il loro quaderno, a parole
+		if regola != "":
+			righe.append("    " + regola + ".")
 	var parole_ferite := {"braccio": "braccio ferito", "occhio": "un occhio cieco", "ustione": "ustionato"}
 	for rec: Dictionary in Memoria.nemesi:
 		# Riga 52: qui i dettagli che non stanno più nelle scritte a comparsa.

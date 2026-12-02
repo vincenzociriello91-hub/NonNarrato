@@ -6870,6 +6870,15 @@ func _prova_quaderni() -> void:
 	Memoria.racconta("prova_q", {"esito": "battuto da chi gioca"})
 	var storia := (Memoria.quaderno("prova_q")["storia"] as Array).size() == 1 and int(Memoria.quaderno("prova_q")["incontri"]) == 1
 	var righe := Memoria.regole_lette("prova_q")
+	var in_parole := Memoria.regola_in_parole("prova_q")
+	Memoria.battuti_per_tipo["prova_q"] = 3
+	var nel_bestiario := (_principale.menu as Menu).testo_bestiario().contains(in_parole)
+	_verifica("quaderni: il bestiario dice a parole la regola che funziona meglio (riga 24)", in_parole.contains("rotoli spesso")
+			and in_parole.contains("«beta»") and nel_bestiario, in_parole)
+	Sogno.riassunto("Sepolto")
+	var quaderno_sogno := (Memoria.quaderno("sogno")["storia"] as Array).size() >= 1 \
+			and String((Memoria.quaderno("sogno")["storia"] as Array).back().get("caduto_per", "")) == "Sepolto"
+	_verifica("quaderni: anche il Sogno ha il suo quaderno (sogni finiti e chi li ha chiusi)", quaderno_sogno)
 	var salvato := Memoria.stato()
 	Memoria.ripristina_stato({})
 	Memoria.ripristina_stato(salvato)

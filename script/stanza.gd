@@ -2335,12 +2335,19 @@ func _meteo() -> void:
 		get_tree().call_group("hud", "messaggio", Sogno.NOMI_METEO[Sogno.meteo], 3.0)
 
 
+var _agitazione_raccontata := 0
+
+
 func _dormiente(delta: float) -> void:
 	# Riga 34: più si resta nel sogno, più il Dormiente si agita: il mondo trema (dal primo livello) e arrivano nemici
 	# strani, pallidi e più duri (dal secondo). Nelle prove no.
 	if Dispositivo.in_prova or not is_instance_valid(giocatore) or giocatore.stato == Giocatore.Stato.MORTO:
 		return
 	var livello_ag := Sogno.agitazione()
+	if livello_ag > _agitazione_raccontata:
+		# Riga 24: il quaderno del Dormiente ricorda quando si è agitato e in quale sogno.
+		_agitazione_raccontata = livello_ag
+		Memoria.racconta("dormiente", {"agitazione": livello_ag, "sogno": Sogno.numero, "minuto": int(Sogno.secondi() / 60.0)})
 	if livello_ag <= 0:
 		return
 	_t_tremito -= delta

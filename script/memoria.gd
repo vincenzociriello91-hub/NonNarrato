@@ -319,6 +319,30 @@ func regole_lette(chi: String) -> Array:
 	return righe
 
 
+func regola_in_parole(chi: String) -> String:
+	# Controllo da capo (riga 24): la regola che ha funzionato meglio, detta come la direbbe chi gioca, per il bestiario.
+	if not quaderni.has(chi):
+		return ""
+	var regole: Dictionary = quaderni[chi]["regole"]
+	var migliore := ""
+	var quota := -1.0
+	for chiave: String in regole:
+		var c: Array = regole[chiave]
+		if int(c[0]) < PROVE_PER_REGOLA:
+			continue
+		var q := float(c[1]) / float(c[0])
+		if q > quota:
+			quota = q
+			migliore = chiave
+	if migliore == "":
+		return ""
+	var parti := migliore.split("|")
+	var quando := "di solito" if parti[0] == "solito" else "quando %s" % String(NOMI_ABITUDINI.get(parti[0], parti[0])).to_lower()
+	var mossa := parti[1].trim_prefix("mossa:").replace("_", " ")
+	var c2: Array = regole[migliore]
+	return "Ha capito che %s gli conviene «%s» (riuscito %d volte su %d)" % [quando, mossa, int(c2[1]), int(c2[0])]
+
+
 # ------------------------------------------------------------------ nemesi
 
 func nemesi_per(tipo: String) -> Array:

@@ -40,6 +40,9 @@ static func riassunto(chi_ha_ucciso: String) -> String:
 	var minuti := int(secondi() / 60.0)
 	var durata := "meno di un minuto" if minuti < 1 else "%d min" % minuti
 	var righe: Array = ["Sogno %d · %s · nemici caduti: %d" % [numero, durata, uccisi()]]
+	# Controllo da capo (riga 24): anche il Sogno ha il suo quaderno, coi sogni finiti e chi li ha chiusi.
+	Memoria.racconta("sogno", {"sogno": numero, "minuti": minuti, "uccisi": uccisi(), "caduto_per": chi_ha_ucciso,
+			"agitazione": agitazione()})
 	if chi_ha_ucciso != "":
 		righe.append("Caduto per mano di: %s" % chi_ha_ucciso)
 	var lezione := Memoria.lezione_attuale()
