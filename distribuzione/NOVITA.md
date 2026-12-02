@@ -1,5 +1,10 @@
 # Novità di NonNarrato
 
+## 0.1 — Aggiornamenti che non si perdono
+
+- **L'aggiornamento riprende da solo**: se scarichi una versione nuova e il gioco va in secondo piano (o la rete salta),
+  lo scaricamento non resta più fermo su "errore": riparte da solo appena torni nel gioco.
+
 ## 0.1 — Fuochi che brillano
 
 - **Luce HDR**: in qualità Ultra fuochi, magie e scintille brillano oltre il bianco col bagliore vero della scheda video;

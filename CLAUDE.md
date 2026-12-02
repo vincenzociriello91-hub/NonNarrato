@@ -1964,3 +1964,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `grafica/hdr` nel menu Grafica; il caldo lo spegne. Prova `_prova_hdr` (con lo schermo vero: immagine uguale sotto il
   bianco, controllata con `Color.linear_to_srgb`).
 
+## Aggiornamento che riprende, schermo perso (0.1.125, issue #28)
+
+- `Aggiornatore`: se lo scaricamento fallisce per un errore di rete (`riprende_da_solo(esito)`: CONNECTION_ERROR,
+  CANT_CONNECT, NO_RESPONSE, TIMEOUT, TLS_HANDSHAKE_ERROR) lo stato è "interrotto", non "errore"; riparte da solo dopo
+  `RIPRESA_DOPO` s se il gioco è davanti, oppure 1 s dopo il ritorno (`_notification` PAUSED/RESUMED,
+  `_in_secondo_piano`). Lo scaricamento riparte da zero (niente Range): l'APK si controlla comunque con SHA-256 e firma.
+- `RegistroMotore.e_schermo_perso(riga)`: l'errore Vulkan "swap_chain_resize" con -1000000000 (VK_ERROR_SURFACE_LOST_KHR,
+  Android toglie la superficie quando l'app va in secondo piano o si chiude) si conta in `errori_motore_schermo_perso`;
+  resta nel registro, ma il controllo "nessun errore del motore" del bot non lo conta. È del motore, non del gioco.
