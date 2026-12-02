@@ -1,5 +1,21 @@
 # Novità di NonNarrato
 
+## 0.1 — Armi che lasciano il segno
+
+- **Armi con effetti**: la lama e l'ascia dei sepolti e il pugnale fanno sanguinare, il bastone dei sepolti avvelena (e
+  chi è avvelenato cammina più piano), l'esplosione della magia brucia.
+- **Gli oggetti si portano a casa**: un'arma o un'armatura trovata resta tua solo se arrivi a un altare (o al livello
+  dopo); se muori prima, resta nel sogno.
+- **Il mercante**: nel rifugio, accanto al portale, un banco dove spendere le monete (fiasca, materiali, pozioni).
+- **Boss più svegli**: nella seconda fase la nemesi più forte che ti conosce risponde alla chiamata del boss; e la
+  Penitenza copia le tue abitudini (se rotoli tanto, schiva; se attacchi per primo, para).
+- **Il Custode del Nome** lascia la Lama del Nome, che nessun forziere dà, e una pagina segreta del diario.
+- **Musica**: ogni livello ha il suo tono; quando arriva un boss, un attimo di silenzio, poi la musica torna più grave.
+- **Spedizioni più vive**: col passare delle notti più nemici, il Dormiente più inquieto, e a volte una leggenda da
+  salvare in fondo al luogo.
+- **Anche in inglese**: molte più scritte tradotte.
+- **Granelli tondi** negli effetti (scintille, polvere, sangue), al posto dei quadratini.
+
 ## 0.1 — Il pesce degli abissi e le vedette
 
 - **Un pesce abissale nuovo**: lungo, scuro, con zanne su tutte e due le mascelle (quelle di sotto si aprono quando
