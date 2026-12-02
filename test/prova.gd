@@ -4109,7 +4109,12 @@ func _prova_lama_avanti(m: Node, sk: Skeleton3D) -> void:
 	var lettore := m.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var rovesciate: Array = []
 	var clip_viste := 0
-	for coppia: Array in [["Cavaliere__1H_Sword", "hand_r"], ["Cavaliere__1H_Sword_Offhand", "hand_l"]]:
+	# Controllo da capo (riga 49): tutte le lame e le asce a una mano, non solo la spada.
+	var coppie: Array = []
+	for mi: MeshInstance3D in sk.find_children("*", "MeshInstance3D", true, false):
+		if mi.has_meta("punta") and String(mi.get_meta("fonte", "")) in ["spada", "stocco", "spada_bronzo", "pugnale", "ascia", "ascia_bronzo"]:
+			coppie.append([String(mi.name), "hand_l" if "Offhand" in String(mi.name) else "hand_r"])
+	for coppia: Array in coppie:
 		var spada := m.find_child(coppia[0], true, false) as MeshInstance3D
 		var mano := sk.find_bone(coppia[1])
 		var punta: Vector3 = spada.get_meta("punta")
@@ -4134,11 +4139,11 @@ func _prova_lama_avanti(m: Node, sk: Skeleton3D) -> void:
 				var in_mano := _posa_globale(sk, mano) * spada.transform
 				var verso := (in_mano * cima_l - in_mano * fondo_l).normalized()
 				if verso.z < 0.5 or verso.y < -0.4 or verso.y > 0.65 or absf(verso.x) > 0.55:
-					rovesciate.append("%s %s@%.2f %s" % [coppia[1], clip, t, verso.snapped(Vector3.ONE * 0.01)])
+					rovesciate.append("%s %s %s@%.2f %s" % [coppia[0], coppia[1], clip, t, verso.snapped(Vector3.ONE * 0.01)])
 					break
 	sk.reset_bone_poses()
-	_verifica("armi: nelle clip a mani vuote la lama punta in avanti in tutte e due le mani (mai indietro, di lato né a terra)",
-			clip_viste >= 20 and rovesciate.is_empty(), "%d clip, rovesciate %s" % [clip_viste, rovesciate.slice(0, 6)])
+	_verifica("armi: nelle clip a mani vuote la lama punta in avanti in tutte e due le mani, per ogni lama e ascia (%d armi)" % coppie.size(),
+			clip_viste >= 20 and coppie.size() >= 4 and rovesciate.is_empty(), "%d clip, rovesciate %s" % [clip_viste, rovesciate.slice(0, 8)])
 
 
 static func _posa_globale(sk: Skeleton3D, osso: int) -> Transform3D:

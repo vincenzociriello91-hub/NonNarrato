@@ -93,7 +93,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 
 | Voce | Cosa chiedeva | Cosa c'è | Giudizio | Cosa manca | Stato |
 |---|---|---|---|---|---|
-| 49 armi al contrario | Causa, ogni arma, prova | Prova vera, ma solo sulla spada e sulle clip a mani vuote; le 5 cose minori mandate "alla 57" mai fatte (armi sul cappuccio arrampicando, scudi di taglio, bacchetta piccola, pugno del gigante davanti al viso, scudi trasparenti) | fatta a metà | Prova su tutte le armi e sugli attacchi; le 5 minori | aperto |
+| 49 armi al contrario | Causa, ogni arma, prova | Prova vera, ma solo sulla spada e sulle clip a mani vuote; le 5 cose minori mandate "alla 57" mai fatte (armi sul cappuccio arrampicando, scudi di taglio, bacchetta piccola, pugno del gigante davanti al viso, scudi trasparenti) | fatta a metà | Prova su tutte le armi e sugli attacchi; le 5 minori | in parte (02/12: prova su tutte le 11 lame e asce; le 5 cose minori di aspetto passano alla Revisione Fable, riga 62) |
 | 50 dardi e frecce a misura | — | Fatto | fatta bene | — | — |
 | 51 tiri con l'arma giusta | — | Fatto; la prova ripete la tabella e non tira davvero | fatta bene, prova debole | Prova che tira | corretto (02/12: la prova tira davvero; bipenne fatta) |
 | 52 scritte corte | — | Fatto | fatta bene | — | — |
@@ -138,7 +138,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 18 colpi in acqua e aggrappati | Chi gioca e i nemici nuotano, scalano, si aggrappano ai bordi | I nemici non si aggrappano ai bordi saltando (rimandato alla 25, mai fatto) | fatta a metà | Nemici che si aggrappano ai bordi | aperto |
 | 19 proiettili | Rimbalzi, ritorno, grate, ascia | Fatti | fatta bene | — | — |
 | 20 eventi di livello | Terremoti, faro, beccheggio, soffitto che crolla e resta | Le macerie spariscono dopo 4 s | fatta a metà | Crollo che resta come ostacolo | corretto (02/12) |
-| #1 spada capovolta | Punta verso fuori in ogni animazione | Prova a riposo e nelle clip a mani vuote, non negli attacchi; armature controllate solo come "legate" | fatta a metà | Vedi riga 49 | aperto |
+| #1 spada capovolta | Punta verso fuori in ogni animazione | Prova a riposo e nelle clip a mani vuote, non negli attacchi; armature controllate solo come "legate" | fatta a metà | Vedi riga 49 | in parte (02/12: prova su tutte le 11 lame e asce; le 5 cose minori di aspetto passano alla Revisione Fable, riga 62) |
 | #1 C crescita | Armi con fuoco, sanguinamento, veleno | Solo resistenze, nessuna arma con effetti | fatta a metà | Vedi riga 30 | corretto (02/12) |
 | #1 D idee 37 e 40 | Osservatori che riferiscono, alleanze fra boss | Non fatte | non fatta | Vedi righe 25 e 37 | corretto (02/12: alleanza boss-nemesi, osservatori; il boss legge l'abitudine principale, i livelli hanno lo slot del mid boss) |
 | #1, #2, #4, #5, #6, #7 | Regole, struttura, Mondo 1, quadrati neri, sovrapposizioni, tasti | Fatti o messi in roadmap | fatta bene | — | — |
