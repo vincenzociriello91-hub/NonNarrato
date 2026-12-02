@@ -1025,7 +1025,8 @@ func _riscalda() -> void:
 	# Issue #22 (Pixel, 0.1.90: FPS a 36-46 nei primi 20 s di partita): anche i fogli e gli oggetti arrivati con le
 	# righe 11-45 (creature, boss, NPC, altari, monete, essenza, piume e ascia) si preparano qui, dietro il velo.
 	var fogli := ["penitenza", "granchio", "pesce_abissale", "medusa", "tentacolo", "collo_idra", "corpo_idra", "gigante",
-			"arpia", "corvo", "ascia_lancio", "monete", "braciere", "piedistallo", "candele", "libri", "libreria"]
+			"arpia", "corvo", "ascia_lancio", "monete", "braciere", "piedistallo", "candele", "libri", "libreria",
+			"velata", "protagonista", "munizioni_frecce", "munizioni_dardi", "ossa", "ossa_mucchio"]   # controllo da capo: fantasmi, resti, bottino
 	for i in fogli.size():
 		var f := SpriteAnimato.new()
 		f.carica(String(fogli[i]))

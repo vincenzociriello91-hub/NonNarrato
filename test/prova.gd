@@ -1094,6 +1094,17 @@ func _prova_riscaldo() -> void:
 	_verifica("avvio: giro delle zone finito e telecamera di nuovo sul personaggio",
 			bool(_principale.get("_riscaldo_finito")) and cam == _g().camera, str(cam))
 	_verifica("rapporto: sa quando il velo nero è chiuso", Rapporto.velo_chiuso.is_valid() and not _principale.velo_chiuso())
+	# Issue #22 (controllo da capo): ogni foglio del gioco è già pronto dopo la preparazione dietro il velo, anche quelli
+	# arrivati dopo (Velata, fantasmi...): la prima volta che compaiono non devono fermare il gioco.
+	var non_pronti: Array = []
+	for f: String in DirAccess.get_files_at("res://arte/sprite"):
+		if not f.ends_with(".json") or f.ends_with("_x2.json"):
+			continue
+		var nome_f := f.get_basename()
+		var fogli_pronti: Dictionary = SpriteAnimato._fogli
+		if not fogli_pronti.has(nome_f) and not fogli_pronti.has(nome_f + "_x2"):
+			non_pronti.append(nome_f)
+	_verifica("avvio: tutti i fogli sono preparati dietro il velo (issue #22)", non_pronti.is_empty(), str(non_pronti))
 	# Issue #9 (revisione di Gemini): bordi, contorni e maglie delle catene disegnati da pochi nodi (prima un nodo per
 	# rettangolo e per maglia: 2176 nodi nella stanza; dalla 0.1.55 circa 1400). Il controllo tiene il margine.
 	var nodi: int = _principale.stanza.find_children("*", "", true, false).size()
@@ -1229,6 +1240,28 @@ func _prova_avvio_bot() -> void:
 
 
 func _prova_hud() -> void:
+	# Issue #9.3 (Gemini): cambiando arma in fretta con le munizioni finite il lampo rosso è uno solo e alla fine il
+	# colore torna bianco (prima più tween insieme lo lasciavano rosso).
+	var hud_l := get_tree().get_first_node_in_group("hud")
+	var g_l := _g()
+	if hud_l != null and g_l != null:
+		var arma_prima: String = g_l.arma_distanza
+		var frecce_prima: int = int(g_l.munizioni.get("frecce", 0))
+		g_l.arma_distanza = "frecce"
+		g_l.munizioni["frecce"] = 0
+		var tween_prima := get_tree().get_processed_tweens().size()
+		for k in 4:
+			hud_l.call("_su_armi")
+			await _fotogrammi(2)
+		var tween_in_piu := get_tree().get_processed_tweens().size() - tween_prima
+		var rosso := (hud_l.get("_risorse") as CanvasItem).modulate.g < 0.9
+		await _fotogrammi(40)
+		var bianco := (hud_l.get("_risorse") as CanvasItem).modulate.is_equal_approx(Color.WHITE)
+		g_l.munizioni["frecce"] = frecce_prima
+		g_l.arma_distanza = arma_prima
+		hud_l.call("_su_armi")
+		_verifica("hud: un solo lampo rosso per le munizioni finite e poi il colore torna bianco (issue #9.3)", rosso and bianco
+				and tween_in_piu <= 1, "rosso %s bianco %s tween in più %d" % [rosso, bianco, tween_in_piu])
 	# Issue #8 (0.1.50): HUD rifatto. Con tutto acceso insieme (vita al minimo, stamina e respiro, quattro pozioni,
 	# didascalie, messaggio lungo, scritta del forziere, tasti a schermo) nessuna parte ne copre un'altra, tutto sta
 	# dentro lo schermo e nessuna scritta è tagliata; anche con l'HUD più grande e per chi è mancino.

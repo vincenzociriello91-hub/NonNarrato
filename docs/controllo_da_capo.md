@@ -74,7 +74,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 41 scorciatoie | Si aprono e restano | Solo la catena della stanza di prova | fatta a metà | Una scorciatoia in un livello vero | ora dato dei livelli ("elementi": scorciatoia); resta metterne una in un livello |
 | 42 rifugio | Rifugio con monete, NPC, abilità, scelta del mondo | Fatto; il tavolo non ha prova | fatta bene | Prova del tavolo | aperto (prova) |
 | 43 mappa e diario | Mappa che si disegna esplorando | Solo stanza di prova, misure fisse | fatta male | — | corretto: mappa per luogo (stanza di prova o livello con la sua disposizione), misure dal posto; prova |
-| 44 consigli | Spariscono quando la mossa è imparata | "Tira" compare anche senza arma da tiro; tasti scritti fissi (non seguono la riassegnazione); mancano parata, scatto, arrampicata, nuoto, àncora, cambio arma | fatta male | Le tre cose | aperto |
+| 44 consigli | Spariscono quando la mossa è imparata | "Tira" compare anche senza arma da tiro; tasti scritti fissi (non seguono la riassegnazione); mancano parata, scatto, arrampicata, nuoto, àncora, cambio arma | fatta male | Le tre cose | corretto (02/12) |
 | 45a comandi, licenze, traguardi | — | Fatti | fatta bene | — | — |
 | 45b tasti, posti, lingua | Inglese con tutti i testi | Solo 13 frasi lunghe su 210 tradotte; posti senza prova vera; un `cfg.save()` diretto | fatta a metà | Traduzione completa, prova dei posti, salvataggio sicuro | aperto |
 | 46a rifugio a sezioni | — | Fatto | fatta bene | — | — |
@@ -86,7 +86,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 48a-d restyling, avvio, creature | — | Fatti | fatta bene | Velo dell'HUD inutilizzato da togliere | aperto (pulizia) |
 | 48 "Restano" | Rimandati "al Mondo 1": simboli della porta lisci, ombra della statua lunga, corvi pallidi, stemma dello stendardo, scala senza pioli, coppe dei bracieri lilla, corpi stesi col contorno chiaro, ospite troppo scura, vuoto nell'HUD, voci del bot nel titolo | Non fatti (corvi forse) | non fatta | Tutti, adesso (sono basi, non stanze del Mondo 1) | aperto |
 | #21 animazioni | Pronte o a mano, la migliore | Fatto | fatta bene | — | — |
-| #22 cali all'avvio | Preparare dietro il velo le cose nuove | La lista non ha i fogli arrivati dopo (Velata, ospiti, topo, fantasma…) | fatta a metà | Lista completa e prova | aperto |
+| #22 cali all'avvio | Preparare dietro il velo le cose nuove | La lista non ha i fogli arrivati dopo (Velata, ospiti, topo, fantasma…) | fatta a metà | Lista completa e prova | corretto (02/12) |
 | #23/#24 colori per mondo | Colori calibrati per ogni mondo | I colori seguono le zone della stanza di prova; il tema dei livelli non è letto | fatta a metà | Tabella tema → colori | aperto |
 
 ## Righe 49-61 e issue #25-#28
@@ -98,7 +98,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 51 tiri con l'arma giusta | — | Fatto; la prova ripete la tabella e non tira davvero | fatta bene, prova debole | Prova che tira | aperto (bipenne fatta, domanda 2) |
 | 52 scritte corte | — | Fatto | fatta bene | — | — |
 | 53 Forward+ | Forward+ ovunque, al massimo | Fatto e misurato; il confronto con Mobile non è alla pari; menu, HUD e luci 2D senza funzioni nuove; due prove leggono il testo invece del risultato | fatta a metà | Prove vere; documento allineato | aperto |
-| 54 scala ×2 | — | Fatto; resta un foglio senza `_x2`: `protagonista` (usato dai fantasmi delle morti passate, è il modello vecchio) | fatta a metà | Fantasmi dal manichino vero | aperto |
+| 54 scala ×2 | — | Fatto; resta un foglio senza `_x2`: `protagonista` (usato dai fantasmi delle morti passate, è il modello vecchio) | fatta a metà | Fantasmi dal manichino vero | corretto (02/12: fantasmi dal manichino) |
 | 55 profondità | — | Fatto | fatta bene | — | — |
 | 56 luce, acqua, riflessi | — | Fatto; la prova cerca parole nello shader invece di misurare | fatta bene, prova debole | Prova sull'immagine | aperto |
 | 56b sfondo 3D | — | Fatto, di serie solo in Ultra (confermato da Vincenzo il 02/12) | fatta bene | — | — |
@@ -121,7 +121,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 2 difetti dei rapporti | Scatti ai cambi di stanza, navigatore, trappole, strumenti nel progetto | Scatti contati a parte; la stanza di prova si costruisce intera (i pezzi solo nei livelli): sul Pixel ancora 100-280 ms; 4 strumenti di controllo persi e ancora citati | fatta a metà | Scatti ai cambi di stanza; strumenti rifatti o tolti dalle note | aperto |
 | 3 partita completa del bot (#3) | Il bot usa tutto; ciò che non raggiunge è un difetto | Copertura nel rapporto, ma ciò che manca non fa mai fallire niente | fatta a metà | "Mancano" che diventano controlli | aperto |
 | 4 cosa il bot non raggiunge | Quarta ondata, ripiano, lastra `crollo1`, armi e mosse | Nessun obiettivo per la lastra che crolla; sogno finito solo con il bot invincibile (scelta di Vincenzo, 48a) | fatta a metà | Obiettivo "lastra" | aperto |
-| 5 Gemini (#9, #11) | Prova porte, nodi, tween delle munizioni, numeri FPS | Tutto fatto tranne la prova del tween e i numeri FPS prima/dopo | fatta a metà | Prova del tween | aperto |
+| 5 Gemini (#9, #11) | Prova porte, nodi, tween delle munizioni, numeri FPS | Tutto fatto tranne la prova del tween e i numeri FPS prima/dopo | fatta a metà | Prova del tween | corretto (02/12: prova del tween; numeri FPS nei rapporti) |
 | 6 arredi e armi | Difetti minori | Fatti; composizione al Mondo 1 per scelta di Vincenzo | fatta bene | — | — |
 | 7 bot della Odin solo partita | Avvio con la sola partita | Fatto | fatta bene | — | — |
 | 8 livelli come dati | Livelli, telecamera, bot; partita vera su un livello con la 36 | Il bot attraversa i livelli ma la partita vera resta nella stanza di prova: maree, forze, eventi, arene, finti, uscite mai giocati dal bot | fatta a metà | Partita del bot che passa dall'uscita e gioca un livello | aperto |
@@ -143,7 +143,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | #1 D idee 37 e 40 | Osservatori che riferiscono, alleanze fra boss | Non fatte | non fatta | Vedi righe 25 e 37 | aperto |
 | #1, #2, #4, #5, #6, #7 | Regole, struttura, Mondo 1, quadrati neri, sovrapposizioni, tasti | Fatti o messi in roadmap | fatta bene | — | — |
 | #3 proporzioni e armonia | Scala unica; stesso stile | Fatte; la prova dell'armonia misura colori, non lo stile; misure mancanti per Custode e NPC | fatta bene | Misure per Custode e NPC | aperto |
-| #9.3 tween munizioni | Correzione e prova | Correzione sì, prova no | fatta a metà | Prova | aperto |
+| #9.3 tween munizioni | Correzione e prova | Correzione sì, prova no | fatta a metà | Prova | corretto (02/12) |
 | #10 Odin inclusa | — | Superata dalla decisione del 30/11 | fatta bene | — | testo della roadmap allineato alla decisione del 30/11 |
 | #12 saltatore sul posto, FPS all'avvio | Correggere | Il gioco ferma chi resta incastrato; avvio del bot ancora con scatti | fatta a metà | Vedi punti aperti | aperto |
 | Pulizia | — | `docs/comandi/` senza le issue 12-28; cartella `prova_m2m/` lasciata nella radice | — | Copie delle issue; pulizia (riga 63) | aperto |
@@ -161,3 +161,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Le prove non lasciano più un'essenza finta nei dati salvati (`Crescita.ripristina_stato` salva) | `_prova_elementi_nei_livelli` |
 | 02/12 | Nemico che alternava camminata e posa da fermo senza spostarsi (scheletro in "attesa", 2 s sul posto nella prova completa): la regola anti-incastro non si azzera più per un fotogramma da fermo | `_prova_incastro_alterno` (nuova), `_prova_guardia`, `_prova_da_giocatore`, `_prova_movimenti` |
 | 02/12 | Pesce abissale nuovo (risposta 1 di Vincenzo): il luccio CC0 di CDmir scurito, con zanne sulle due mascelle (quelle di sotto si aprono col morso), lanterna su uno stelo curvo e occhi lattiginosi; muore a pancia in su. Consigli che non dicono di scattare o rotolare sott'acqua | `_prova_creature`, `_prova_proporzioni`, `_prova_armonia`, `_prova_48d`, `_prova_consigli`; foto nel sotterraneo |
+| 02/12 | Preparazione dietro il velo completa: la prova controlla che ogni foglio del gioco sia pronto (mancavano protagonista e munizioni di frecce); prova del lampo delle munizioni (un solo tween) | `_prova_riscaldo`, `_prova_hud` |
