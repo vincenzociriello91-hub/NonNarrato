@@ -7102,6 +7102,29 @@ func _prova_nemesi_profonde(g: Giocatore) -> void:
 	var leggenda1 := Memoria.leggenda()
 	for n: Node in [s3, normale]:
 		n.queue_free()
+	# Controllo da capo (riga 26, "evita il fuoco se l'hai bruciato"): battuta spingendola sugli spuntoni, torna e lì il
+	# colpo non è più critico (un normale ne prende 3).
+	var s4 := _nemesi_di_prova(rec.duplicate(), 80.0)
+	await _fotogrammi(2)
+	s4.vita = 50
+	s4.critico_ambiente(3, s4.global_position, "spuntoni")
+	s4.set("_t_protetto", 0.0)
+	s4.vita = 1
+	s4.critico_ambiente(3, s4.global_position, "spuntoni")
+	await _fotogrammi(2)
+	var rec4: Dictionary = Memoria.nemesi_per("scheletro")[0] if not Memoria.nemesi_per("scheletro").is_empty() else {}
+	var evita := String(rec4.get("evita", "")) == "spuntoni"
+	var s5 := _nemesi_di_prova(rec4.duplicate(), 120.0)
+	await _fotogrammi(2)
+	var vita5 := s5.vita
+	var vendette := Rapporto.contatore("vendette_ambiente")
+	s5.critico_ambiente(3, s5.global_position, "spuntoni")
+	var non_ci_ricasca := s5.vita == vita5 - 1 and Rapporto.contatore("vendette_ambiente") == vendette + 1
+	var detto := Memoria.dettagli_nemesi(rec4).contains("spuntoni")
+	s5.queue_free()
+	_verifica("nemesi profonde: battuta sugli spuntoni torna e non ci ricasca, e il bestiario lo dice (riga 26)",
+			evita and non_ci_ricasca and detto, "evita %s, non ci ricasca %s (vita %d -> %d), detto %s" % [evita, non_ci_ricasca,
+			vita5, s5.vita, detto])
 	Memoria.ripristina_stato(vera)
 	_verifica("nemesi profonde: tre vittorie fanno un capobanda, la ferita resta (cicatrice, para a volte i tiri), la leggenda sale",
 			capo and occhio and piu_vita and segno and parati > 3 and parati < 30 and leggenda1 == leggenda0 + 1,

@@ -3465,6 +3465,7 @@ func esposto() -> bool:
 
 
 var _ultimo_colpo := ""   # riga 26: con che colpo è stato battuto (la ferita che resta alla nemesi)
+var _causa_ambiente := ""   # riga 26: l'ultimo critico d'ambiente subito (la nemesi battuta così poi lo evita)
 
 func _colpito_da_chi_gioca() -> bool:
 	# Riga 46c: l'ultimo colpo era di chi gioca (non una trappola o l'ambiente da sé).
@@ -3473,6 +3474,8 @@ func _colpito_da_chi_gioca() -> bool:
 
 func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", dettagli: Dictionary = {}) -> bool:
 	_ultimo_colpo = tipo_colpo
+	if tipo_colpo != "trappola":
+		_causa_ambiente = ""
 	if has_meta("solo_arco") and String(dettagli.get("munizione", "")) != "frecce" and stato != Stato.MORTO:
 		Effetti.impatto(get_parent(), centro(), "metallo", signf(global_position.x - da.x), 0.6)   # riga 33: sfida con l'arco
 		return false
@@ -5062,6 +5065,12 @@ func spinto_da_chi_gioca() -> bool:
 func critico_ambiente(danno: int, dove: Vector2, causa: String) -> void:
 	# Spinto in una trappola, in acqua o giù di sotto da un tuo colpo: fa molto più male, e si vede e si sente.
 	_t_spinto = 0.0
+	if String(nemesi.get("evita", "")) == causa:
+		# Riga 26: la nemesi che ci è già morta non ci ricasca: un colpo qualunque, niente critico.
+		Rapporto.conta("vendette_ambiente")
+		subisci(1, dove, 30.0, "trappola")
+		return
+	_causa_ambiente = causa
 	Rapporto.conta("critici_ambiente")
 	Rapporto.conta("critici_" + causa)
 	Effetti.scoppio(get_parent(), dove, Color(0.95, 0.85, 0.6, 0.95), 12, 90.0, 0.35, 120.0, true, 1.4)

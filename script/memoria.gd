@@ -418,6 +418,11 @@ func nemico_sconfitto(n: Node, famiglia_arma: String = "") -> String:
 		rec["lezione"] = lezione_attuale()
 		if famiglia_arma != "":
 			rec["arma_nemica"] = famiglia_arma
+		# Controllo da capo (riga 26, "evita il fuoco se l'hai bruciato"): battuta spingendola in una trappola, in acqua
+		# o giù di sotto, torna e non ci ricasca più (il colpo dell'ambiente non è più critico per lei).
+		var causa := String(n.get("_causa_ambiente")) if "_causa_ambiente" in n else ""
+		if causa != "":
+			rec["evita"] = causa
 		_nuova_capacita(rec)
 		Rapporto.evento("nemesi_sconfitta", {"nome": nome_completo(rec), "capacita": rec.get("capacita", []),
 				"resiste_a": rec.get("arma_nemica", "")})
@@ -470,7 +475,15 @@ func dettagli_nemesi(rec: Dictionary) -> String:
 		righe.append("Si difende meglio da: %s." % String(Armi.FAMIGLIE[arma_nemica]["nome"]).to_lower())
 	for c: String in rec.get("capacita", []):
 		righe.append(String(SPIEGA_CAPACITA.get(c, "")))
+	var evita: String = rec.get("evita", "")
+	if SPIEGA_EVITA.has(evita):
+		righe.append(SPIEGA_EVITA[evita])
 	return " ".join(righe.filter(func(r: String) -> bool: return r != ""))
+
+
+const SPIEGA_EVITA := {"spuntoni": "Non si fa più spingere sugli spuntoni.", "pendolo": "Sta alla larga dal pendolo.",
+	"acqua": "Non si fa più buttare in acqua.", "caduta": "Non si fa più buttare giù di sotto.",
+	"detriti": "Sa quando il soffitto sta per crollare."}
 
 
 func incontro(rec: Dictionary) -> String:
