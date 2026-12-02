@@ -6030,6 +6030,31 @@ func _prova_bordi_nemici() -> void:
 		s2.queue_free()
 	muro.queue_free()
 	await _fotogrammi(2)
+	# 4) Salito, deve anche saper scendere: sul gradino con chi gioca sotto, scende e lo insegue (prima restava lassù per
+	# sempre e la sua ondata non finiva più).
+	var gradino2 := _blocco_di_prova(st, 700.0, 120.0, 70.0)
+	await _fotogrammi(2)
+	var s3 := _bersaglio_colpi("scheletro", 0.0)
+	s3.global_position = Vector2(780.0, Stanza.PAVIMENTO - 70.0)
+	s3.verso = -1
+	await _fotogrammi(2)
+	s3.set_physics_process(true)
+	s3.call("_cambia", Nemico.Stato.INSEGUE)
+	var sceso := false
+	for i in 300:
+		await _fotogrammi(1)
+		g.global_position = Vector2(560, Stanza.PAVIMENTO)
+		g.velocity = Vector2.ZERO
+		g.vita = Giocatore.VITA_MASSIMA
+		s3.set("_ultimo_visto", g.global_position)
+		s3.set("_ha_ricordo", true)
+		if s3.is_on_floor() and s3.global_position.y > Stanza.PAVIMENTO - 4.0:
+			sceso = true
+			break
+	_verifica("nemici e bordi: salito su un gradino, inseguendo chi sta sotto ne scende", sceso, str(s3.global_position.round()))
+	s3.queue_free()
+	gradino2.queue_free()
+	await _fotogrammi(2)
 	for n: Variant in fermati:
 		if is_instance_valid(n):
 			(n as Nemico).tregua(false)

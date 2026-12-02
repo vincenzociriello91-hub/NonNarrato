@@ -2247,7 +2247,7 @@ func _cammina(velocita_voluta: float) -> void:
 		_t_salto_cassa = 0.8
 		Rapporto.conta("casse_saltate_dai_nemici")
 		return
-	if _t_pausa > 0.0 or muro_davanti or (is_on_floor() and (_vuoto_davanti() or _corpo_davanti())):
+	if _t_pausa > 0.0 or muro_davanti or (is_on_floor() and ((_vuoto_davanti() and not _puo_scendere()) or _corpo_davanti())):
 		velocity.x = 0.0
 		sprite.riproduci("fermo")
 		if _t_pausa <= 0.0:
@@ -3512,6 +3512,24 @@ func _erutta() -> void:
 	var g := get_tree().get_first_node_in_group("giocatore") as Giocatore
 	if g != null and g.global_position.distance_to(p) < 200.0:
 		g.scuoti(3.0)
+
+
+func _puo_scendere() -> bool:
+	# Controllo da capo (riga 18): chi sale sui bordi deve anche saperne scendere. Inseguendo chi sta più in basso, il
+	# Sepolto e il ghoul scendono da un bordo se sotto c'è un pavimento non troppo lontano (prima uno scheletro salito su una
+	# piattaforma ci restava per sempre e l'ondata non finiva).
+	if tipo not in SCALANO or stato != Stato.INSEGUE:
+		return false
+	var g := get_tree().get_first_node_in_group("giocatore") as Node2D
+	if g == null or g.global_position.y - global_position.y < 30.0:
+		return false
+	var da := global_position + Vector2(verso * (_corpo.x * 0.5 + 6.0), -4.0)
+	var giu := PhysicsRayQueryParameters2D.create(da, da + Vector2(0.0, BORDO_SALTO[1] + 60.0), Effetti.S_MONDO | Effetti.S_PIATTAFORME)
+	var esito := get_world_2d().direct_space_state.intersect_ray(giu)
+	if esito.is_empty() or (esito["normal"] as Vector2).y > -0.7:
+		return false
+	var st := get_parent() as Stanza
+	return st == null or st.acqua_in((esito["position"] as Vector2) + Vector2(0, 4)).is_empty()
 
 
 func _vuoto_davanti() -> bool:
