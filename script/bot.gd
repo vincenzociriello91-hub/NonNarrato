@@ -2340,7 +2340,7 @@ func _livello() -> void:
 	# all'uscita con il navigatore costruito sulle sue superfici. I nemici ci sono e si affrontano come sempre.
 	_nuova_fase("livello")
 	var def := Livello.carica("cripta_prova")
-	var seme := _caso.randi()
+	var seme := _caso.randi() if seme_livello < 0 else seme_livello
 	var l := Livello.costruisci(def, seme)
 	var difetti := Livello.controlla(l)
 	_verifica("livello: la traccia si riempie e il livello non ha difetti", difetti.is_empty(), "seme %d, %s" % [seme, difetti])
@@ -2357,6 +2357,18 @@ func _livello() -> void:
 	_livello_attivo_bot = l
 	_cose_livello = {}
 	_in_livello = true
+	# Controllo da capo (riga 21): passando accanto a una pietra veggente il bot la guarda, come chi gioca (rivela le cose
+	# finte). Il livello va da sinistra a destra: le pietre si visitano in quell'ordine, poi si va all'uscita.
+	var pietre: Array = (l.get("veggenti", []) as Array).duplicate()
+	pietre.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	for posto: Vector2 in pietre:
+		await _vai_a(posto + Vector2(-14, 0), 16.0)
+		for n: Node in get_tree().get_nodes_in_group("interagibili"):
+			if n is Veggente and (n as Node2D).global_position.distance_to(posto) < 8.0 and (n as Veggente).puo_interagire():
+				var prima := Rapporto.contatore("pietre_veggenti")
+				await _usa(n as Node2D)
+				if Rapporto.contatore("pietre_veggenti") > prima:
+					_cose_livello["veggenti"] = true
 	for giro in 4:   # morendo si riparte dall'ingresso: si riprova
 		await _vai_a(l["uscita"], 16.0)
 		if _g().global_position.distance_to(l["uscita"]) < 32.0:
@@ -2371,8 +2383,10 @@ func _livello() -> void:
 				or (c as Dictionary).has("pos") or (c as Dictionary).has("centro") or (c as Dictionary).has("stanza")))
 		if not con_posto.is_empty():
 			presenti[chiave] = bool(_cose_livello.get(chiave, false))
+	if not (l.get("veggenti", []) as Array).is_empty():
+		presenti["veggenti"] = bool(_cose_livello.get("veggenti", false))
 	Rapporto.sezione("livello_cose", {"presenti": presenti, "uscita": _principale.stanza.uscita != null})
-	_verifica("livello: attraversa le cose speciali che il livello ha (maree, forze, eventi, arene, cose finte)",
+	_verifica("livello: attraversa le cose speciali che il livello ha (maree, forze, eventi, arene, cose finte, pietre veggenti)",
 			not arrivato or presenti.values().all(func(v: bool) -> bool: return v), str(presenti))
 	var stanze := Rapporto.contatore("stanze_attraversate") - stanze_prima
 	_verifica("livello: il bot va dall'ingresso all'uscita attraversando le stanze", arrivato and stanze >= l["stanze"].size() - 1,
@@ -2386,6 +2400,7 @@ func _livello() -> void:
 
 
 var _in_livello := false
+var seme_livello := -1   # solo le prove sul computer (--seme-livello=N): -1 = a caso
 var _livello_attivo_bot := {}
 var _cose_livello := {}
 

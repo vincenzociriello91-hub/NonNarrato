@@ -606,8 +606,20 @@ var _t_cura_giuramento := 0.0
 
 
 func _barra_boss() -> void:
+	_con_barra = stato != Stato.MORTO
 	get_tree().call_group("hud", "barra_boss", Boss.nome(tipo), float(vita) / float(maxi(1, _vita_massima)) if stato != Stato.MORTO else -1.0,
 			Boss.sottotitolo(tipo))
+
+
+var _con_barra := false   # la barra del boss è accesa per questo nemico
+
+
+func _exit_tree() -> void:
+	# Controllo da capo (riga 14): un boss che sparisce senza morire (stanza nuova, area segreta lasciata) spegne la sua
+	# barra; altrimenti restava accesa e la musica restava quella del boss.
+	if _con_barra and is_inside_tree():
+		_con_barra = false
+		get_tree().call_group("hud", "barra_boss", "", -1.0)
 
 
 const RIFLESSI := {"rotolate": "schivata", "scatti_indietro": "schivata", "scatti_avanti": "schivata", "salti": "schivata",

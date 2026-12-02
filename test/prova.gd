@@ -291,6 +291,8 @@ func _esegui() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--fasi="):
 			bot.solo_fasi = arg.trim_prefix("--fasi=").split(",")
+		elif arg.begins_with("--seme-livello="):   # per provare una stanza precisa del livello (es. la pietra veggente)
+			bot.seme_livello = int(arg.trim_prefix("--seme-livello="))
 	bot.avvia()
 	var falliti_bot: int = await bot.finito
 	_falliti += falliti_bot
@@ -5563,6 +5565,11 @@ func _prova_forze(g: Giocatore) -> void:
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 	_rilascia_tutto()
 	await _fotogrammi(10)
+	var fermi: Array = []   # un nemico accanto (lo scheletro a x 640) fermava la spinta e falsava il confronto
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).global_position.distance_to(g.global_position) < 260.0 and not (n as Nemico).in_tregua:
+			(n as Nemico).tregua(true)
+			fermi.append(n)
 	st.forze_extra = [{"tipo": "corrente", "rett": Rect2(300, 300, 600, 220), "verso": Vector2(1, 0), "forza": 600.0}]
 	var x0 := g.global_position.x
 	await _fotogrammi(40)
@@ -5585,6 +5592,9 @@ func _prova_forze(g: Giocatore) -> void:
 			"spinto %.0f, con l'àncora %.0f, stamina %.0f" % [spinto, con_ancora, stamina])
 	_verifica("forze: fuori dalle forze niente àncora", not g.in_forza)
 	g.stamina = Giocatore.STAMINA_MASSIMA
+	for n: Variant in fermi:
+		if is_instance_valid(n):
+			(n as Nemico).tregua(false)
 
 
 func _prova_figure_composte(g: Giocatore) -> void:
@@ -8169,6 +8179,17 @@ func _prova_boss(g: Giocatore) -> void:
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
 	await _fotogrammi(4)
+	# Controllo da capo (riga 14): un boss che sparisce senza morire (stanza nuova) spegne la barra e la musica del boss.
+	var via := st.chiama_penitenza()
+	await _fotogrammi(20)
+	var hud_b := get_tree().get_first_node_in_group("hud")
+	var accesa := float(hud_b.get("boss_vita")) >= 0.0
+	via.remove_from_group("nemici")
+	via.queue_free()
+	await _fotogrammi(20)
+	_verifica("boss: se sparisce senza morire la barra si spegne e la musica del boss finisce", accesa
+			and float(hud_b.get("boss_vita")) < 0.0 and not Suoni.boss_attivo, "accesa %s, vita barra %.2f, musica del boss %s"
+			% [accesa, float(hud_b.get("boss_vita")), Suoni.boss_attivo])
 
 
 func _prova_boss_segreto() -> void:
