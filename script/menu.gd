@@ -1082,6 +1082,8 @@ func _testi_informativi() -> void:
 		_mappa.queue_redraw()
 	var pagine: Array = Crescita.diario.slice(-8)
 	pagine.reverse()
+	if Crescita.pagina_segreta != "":
+		pagine.push_front(Crescita.pagina_segreta)   # riga 38: la pagina del Custode sta sempre in cima
 	(_info["diario"] as Label).text = "\n".join(pagine) if not pagine.is_empty() else "Ancora nessuna pagina: il diario si scrive da solo, sogno dopo sogno."
 	(_info["inventario"] as Label).text = testo_inventario()   # riga 43
 	(_info["statistiche"] as Label).text = Traguardi.statistiche()   # riga 45

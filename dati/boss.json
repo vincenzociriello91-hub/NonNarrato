@@ -63,6 +63,8 @@
 			"essenza": 90
 		},
 		"sigillo": "custode",
-		"fine": "Il Custode dimentica, finalmente. Il suo nome resta a te."
+		"fine": "Il Custode dimentica, finalmente. Il suo nome resta a te.",
+		"oggetto_unico": "lama_del_nome",
+		"pagina": "pagina_segreta"
 	}
 }

@@ -8067,6 +8067,20 @@ func _prova_boss_segreto() -> void:
 	await _fotogrammi(20)
 	var battuto := custode != null and custode.stato == Nemico.Stato.MORTO and Crescita.sigilli.has("custode")
 	var riaperta: bool = _principale.stanza.uscita != null and _principale.stanza.uscita.aperta
+	# Controllo da capo (riga 38): la ricompensa leggendaria (solo dal Custode, mai dai forzieri) e la pagina segreta.
+	var leggendaria := Crescita.sbloccato("lama_del_nome")
+	var pagina := Crescita.pagina_segreta != "" and (_principale.menu as Menu).has_method("apri")
+	var mai_nei_forzieri := true
+	var caso_f := RandomNumberGenerator.new()
+	var sbloccati_prima: Array = Crescita.sbloccati.duplicate()
+	Crescita.sbloccati = Crescita.sbloccati.filter(func(x: String) -> bool: return x != "lama_del_nome")
+	for i in 80:
+		caso_f.seed = i
+		if Crescita.trova_oggetto(caso_f) == "lama_del_nome":
+			mai_nei_forzieri = false
+	Crescita.sbloccati = sbloccati_prima
+	_verifica("boss segreto: lascia la Lama del Nome (che i forzieri non danno) e la pagina segreta del diario",
+			leggendaria and pagina and mai_nei_forzieri, "lama %s, pagina %s, mai nei forzieri %s" % [leggendaria, pagina, mai_nei_forzieri])
 	_verifica("boss segreto: oltre la porta l'area segreta col Custode; battuto, spezza il suo sigillo e il varco si riapre",
 			area_ok and battuto and riaperta, "area %s, battuto %s, riaperta %s" % [area_ok, battuto, riaperta])
 	var tornato := false

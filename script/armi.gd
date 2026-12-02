@@ -92,7 +92,7 @@ const FAMIGLIE := {
 
 # Arma indossata -> famiglia.
 const FAMIGLIA_DI := {
-	"spada_viandante": "spada", "spada_cavaliere": "spada", "lama_sepolti": "spada",
+	"spada_viandante": "spada", "spada_cavaliere": "spada", "lama_sepolti": "spada", "lama_del_nome": "spada",
 	"ascia": "ascia", "ascia_sepolti": "ascia", "pugnale": "pugnale",
 	"spadone": "spadone", "bipenne": "bipenne",
 	"bastone": "bastone", "bastone_sepolti": "bastone", "bacchetta": "bacchetta",

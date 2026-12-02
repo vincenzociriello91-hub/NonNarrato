@@ -62,6 +62,8 @@ static var dono_in_arrivo := 0       # riga 46c: materiali che i viandanti aiuta
 static var ricordi: Array = []        # riga 46d: i ricordi trovati nel sogno (si rileggono al leggio)
 static var notti := 0                 # riga 47a: notti passate al rifugio (come i giorni di This War of Mine)
 static var luoghi := {}               # riga 47b: le spedizioni fatte ({id: {"visite": n}})
+static var pagina_segreta := ""       # riga 38: la pagina del diario che lascia il Custode del Nome
+const OGGETTI_UNICI := ["lama_del_nome"]   # riga 38: non escono dai forzieri, solo dal loro boss
 static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (le armi si evolvono con l'uso)
 static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati (restano per sempre)
 static var reliquia := ""             # riga 30: la reliquia di questo sogno
@@ -119,7 +121,7 @@ static func stato() -> Dictionary:
 			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
 			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate(),
 			"riparate": riparate.duplicate(), "zaino": zaino, "veglia": veglia, "ospiti": ospiti.duplicate(true),
-			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true)}
+			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true), "pagina_segreta": pagina_segreta}
 
 
 static func ripristina_stato(s: Dictionary, salva_dopo: bool = true) -> void:
@@ -157,6 +159,7 @@ static func ripristina_stato(s: Dictionary, salva_dopo: bool = true) -> void:
 	ricordi = (s.get("ricordi", []) as Array).duplicate()
 	notti = int(s.get("notti", 0))
 	luoghi = (s.get("luoghi", {}) as Dictionary).duplicate(true)
+	pagina_segreta = String(s.get("pagina_segreta", ""))
 	if salva_dopo:
 		salva()   # senza, ciò che bot e prove hanno scritto nel file (un resto finto) restava fino al salvataggio dopo
 
@@ -320,7 +323,7 @@ static func trova_oggetto(caso: RandomNumberGenerator) -> String:
 	carica()
 	var mancano: Array = []
 	for id: String in Equipaggiamento.OGGETTI:
-		if not sbloccato(id):
+		if not sbloccato(id) and id not in OGGETTI_UNICI:
 			mancano.append(id)
 	if mancano.is_empty():
 		return ""

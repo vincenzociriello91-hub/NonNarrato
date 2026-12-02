@@ -64,6 +64,7 @@ const OGGETTI := {
 	"bastone": ["arma", "Bastone dell'eremita", ["Mago__2H_Staff"]],
 	"bacchetta": ["arma", "Bacchetta", ["Mago__1H_Wand"]],
 	"lama_sepolti": ["arma", "Lama dei sepolti", ["Sepolto__Lama"]],
+	"lama_del_nome": ["arma", "Lama del Nome", ["Cavaliere__1H_Sword"]],   # controllo da capo (riga 38): solo dal Custode del Nome
 	"ascia_sepolti": ["arma", "Ascia dei sepolti", ["Sepolto__Ascia"]],
 	"bastone_sepolti": ["arma", "Bastone dei sepolti", ["Sepolto__Bastone"]],
 	"arco": ["arma", "Arco", ["Viandante__Arco"]],
@@ -94,6 +95,7 @@ const EFFETTI := {
 	"mantello_barbaro": {"stamina": 0.1, "res_schiacciamento": 0.2}, "mantello_eremita": {"magia": 0.05, "res_fuoco": 0.2},
 	"mantello_sepolti": {"respiro": 0.3, "res_annegamento": 0.3},
 	"mantello_cavaliere": {"riduzione": 0.05},
+	"lama_del_nome": {"riduzione": 0.1, "stamina": 0.15, "magia": 0.15},   # leggendaria: un po' di tutto
 }
 var effetti_in_prova := false   # nelle prove gli effetti valgono solo se la prova li chiede (i danni esatti cambierebbero)
 

@@ -552,10 +552,20 @@ func _ricompensa_boss() -> void:
 		e.lancio = Vector2(_caso.randf_range(-30.0, 30.0), -200.0)
 		get_parent().add_child.call_deferred(e)
 	var testo := String(d.get("fine", ""))
-	if bool(r.get("oggetto", false)):
+	var unico := String(d.get("oggetto_unico", ""))
+	if unico != "" and not Crescita.sbloccato(unico):
+		# Controllo da capo (riga 38): il boss segreto lascia la sua ricompensa leggendaria, che non esce dai forzieri.
+		Crescita.sbloccati.append(unico)
+		Crescita.salva()
+		testo += " · Leggendario: %s" % Equipaggiamento.nome(unico)
+		Rapporto.conta("oggetti_leggendari")
+	elif bool(r.get("oggetto", false)):
 		var id := Crescita.trova_oggetto(_caso)
 		if id != "":
 			testo += " · Trovato: %s" % Equipaggiamento.nome(id)
+	if d.has("pagina") and Crescita.pagina_segreta == "":
+		Crescita.pagina_segreta = String(Dialogo.testi().get(String(d["pagina"]), ""))   # riga 38: la pagina segreta del diario
+		Crescita.salva()
 	var mat := int(Crescita.MATERIALI_BOSS.get(String(d.get("grado", "mid")), 5))   # riga 30b: bottino per grado
 	Crescita.materiali += mat
 	Crescita.salva()
