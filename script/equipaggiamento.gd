@@ -97,6 +97,9 @@ const EFFETTI := {
 	"mantello_cavaliere": {"riduzione": 0.05},
 	"lama_del_nome": {"riduzione": 0.1, "stamina": 0.15, "magia": 0.15},   # leggendaria: un po' di tutto
 }
+# Controllo da capo (riga 30): armi con un effetto sul nemico colpito (fuoco, sanguinamento, veleno). La magia brucia.
+const EFFETTI_ARMA := {"lama_sepolti": "sanguinamento", "ascia_sepolti": "sanguinamento", "pugnale": "sanguinamento",
+	"bastone_sepolti": "veleno", "secondo_pugnale": "veleno", "lama_del_nome": "fuoco"}
 var effetti_in_prova := false   # nelle prove gli effetti valgono solo se la prova li chiede (i danni esatti cambierebbero)
 
 # Colori: tingono la texture nello shader della figura. id -> [nome, colore, saturazione, luminosità]

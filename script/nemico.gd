@@ -1264,7 +1264,54 @@ func barcolla(durata: float) -> void:
 	Rapporto.conta("nemici_barcollano")
 
 
+# Controllo da capo (riga 30): effetti che restano dopo il colpo: [danno ogni, durata, colore]. Il veleno rallenta.
+const EFFETTI_COLPO := {"fuoco": [0.8, 2.4, Color(1.0, 0.55, 0.2)], "sanguinamento": [1.2, 3.6, Color(0.75, 0.08, 0.1)],
+	"veleno": [2.0, 6.0, Color(0.45, 0.8, 0.3)]}
+var effetti_colpo := {}   # nome -> {"t": durata rimasta, "prossimo": secondi al prossimo danno}
+
+
+func applica_effetto_colpo(nome: String) -> void:
+	if not EFFETTI_COLPO.has(nome) or stato == Stato.MORTO or tipo in RADICATI or tipo in CAPI:
+		return
+	var d: Array = EFFETTI_COLPO[nome]
+	if effetti_colpo.has(nome):
+		effetti_colpo[nome]["t"] = float(d[1])   # un altro colpo rinnova la durata, non la raddoppia
+	else:
+		effetti_colpo[nome] = {"t": float(d[1]), "prossimo": float(d[0])}
+	Rapporto.conta("effetti_" + nome)
+
+
+func _aggiorna_effetti_colpo(delta: float) -> void:
+	if effetti_colpo.is_empty():
+		return
+	for nome: String in effetti_colpo.keys():
+		var e: Dictionary = effetti_colpo[nome]
+		var d: Array = EFFETTI_COLPO[nome]
+		e["t"] = float(e["t"]) - delta
+		e["prossimo"] = float(e["prossimo"]) - delta
+		if Engine.get_physics_frames() % 6 == 0:
+			Effetti.scoppio(get_parent(), centro() + Vector2(randf_range(-6, 6), randf_range(-8, 8)), Color(d[2], 0.85), 2, 18.0, 0.4,
+					-40.0 if nome == "fuoco" else 60.0, true, 0.8)
+		if float(e["prossimo"]) <= 0.0 and stato != Stato.MORTO:
+			e["prossimo"] = float(d[0])
+			# Danno senza barcollare (altrimenti un veleno terrebbe il nemico fermo per sempre); l'ultimo punto passa da
+			# subisci, così la morte è quella di sempre (bottino, memoria, cenere).
+			if vita > 1:
+				vita -= 1
+				Effetti.lampo(sprite)
+			else:
+				subisci(1, global_position, 0.0, "effetto")
+			Rapporto.conta("danni_da_effetto")
+		if float(e["t"]) <= 0.0 or stato == Stato.MORTO:
+			effetti_colpo.erase(nome)
+
+
+func lento_per_veleno() -> float:
+	return 0.75 if effetti_colpo.has("veleno") else 1.0
+
+
 func _physics_process(delta: float) -> void:
+	_aggiorna_effetti_colpo(delta)
 	if _t_stordito > 0.0:
 		_t_stordito = maxf(0.0, _t_stordito - delta) if stato == Stato.COLPITO else 0.0
 	_aggiorna_stelle()
@@ -2075,7 +2122,7 @@ func _cammina(velocita_voluta: float) -> void:
 			_t_pausa = minf(PAUSA_OSTACOLO * (1.0 + _blocchi_di_fila), 2.0)
 			_t_ultimo_blocco = _t_vivo + _t_pausa
 		return
-	velocity.x = verso * velocita_voluta
+	velocity.x = verso * velocita_voluta * lento_per_veleno()   # riga 30: avvelenato cammina più piano
 	sprite.riproduci("cammina", false, 1.6 if velocita_voluta > float(_dati["passo"]) * 1.2 else 1.0)
 
 
@@ -3621,6 +3668,10 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 		danno += 1   # stordito: incassa di più
 		Rapporto.conta("colpi_su_storditi")
 	vita -= danno
+	# Riga 30 (controllo da capo): l'effetto dell'arma (o il fuoco della magia caricata) resta dopo il colpo.
+	var effetto := String(dettagli.get("effetto", ""))
+	if effetto != "" and vita > 0:
+		applica_effetto_colpo(effetto)
 	if _giuramento > 0.0 and tipo_colpo in ["mischia", "tiro", "magia"]:
 		_giuramento = 0.0   # giuramento interrotto: resta scoperta
 		_dati["corsa"] = float(_dati["corsa"]) * 1.3

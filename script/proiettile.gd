@@ -343,7 +343,7 @@ static func _esplodi(dove: Node, punto: Vector2, danno_esplosione: int, raggio: 
 		if nemico == null or esclusi.has(nemico) or not nemico.bersagliabile():
 			continue
 		if nemico.centro().distance_to(punto) <= raggio:
-			if nemico.subisci(danno_esplosione, punto, 160.0, "magia"):
+			if nemico.subisci(danno_esplosione, punto, 160.0, "magia", {"effetto": "fuoco"}):   # riga 30: l'esplosione brucia
 				colpiti += 1
 	Rapporto.conta("esplosioni")
 	Suoni.suona("esplosione", punto)

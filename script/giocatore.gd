@@ -777,7 +777,8 @@ func _colpisci() -> void:
 				danno *= int(_arma["alle_spalle"])
 				Rapporto.conta("colpi_alle_spalle")
 			var dettagli := {"famiglia": _arma.get("famiglia", "spada"), "rompe": _colpo_ora.get("rompe", false),
-					"stordisce": float(_colpo_ora.get("stordisce", 0.0)), "caricato": caricato}
+					"stordisce": float(_colpo_ora.get("stordisce", 0.0)), "caricato": caricato,
+					"effetto": String(Equipaggiamento.EFFETTI_ARMA.get(String(Equipaggiamento.indossati.get("arma", "")), ""))}
 			# Deviazione: il tuo colpo arriva mentre il suo sta per partire (lo guarda in faccia): il suo si annulla.
 			if not spalle and nemico.colpo_imminente():
 				nemico.devia()

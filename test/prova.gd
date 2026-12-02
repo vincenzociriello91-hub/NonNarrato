@@ -2386,6 +2386,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_crescita(g)
 	await _prova_abilita(g)
 	await _prova_abilita_effetti(g)
+	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
 	await _prova_penitenza(g)
@@ -7386,6 +7387,42 @@ func _prova_abilita_effetti(g: Giocatore) -> void:
 	var mancati: Array = esiti.keys().filter(func(k: String) -> bool: return not esiti[k])
 	_verifica("abilità: rotolata lunga, scatto rapido, riserva, sfera veloce e mira ferma si sentono davvero nel gioco",
 			mancati.is_empty(), "mancano %s (strade %s, pause %s, ricarica %s, velocità %s)" % [mancati, strade, pause, ricarica, velocita])
+
+
+func _prova_effetti_armi(g: Giocatore) -> void:
+	# Controllo da capo (riga 30): la lama dei sepolti fa sanguinare, il bastone dei sepolti avvelena (e rallenta),
+	# l'esplosione della magia brucia; i danni arrivano nel tempo senza far barcollare il nemico.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	var aspetto := Equipaggiamento.stato()
+	var esiti := {}
+	for coppia: Array in [["lama_sepolti", "sanguinamento"], ["bastone_sepolti", "veleno"]]:
+		Equipaggiamento.indossa("arma", String(coppia[0]))
+		var n := _bersaglio_colpi("scheletro", 30.0)
+		n.set_physics_process(true)
+		await _fotogrammi(3)
+		n.vita = 20
+		var stato_prima := n.stato
+		_rilascia_tutto()
+		await _tocca("attacca")
+		await _fotogrammi(25)
+		var vita_dopo_colpo := n.vita
+		var attivo := n.effetti_colpo.has(String(coppia[1]))
+		var lento := n.lento_per_veleno() < 1.0
+		await _fotogrammi(60 * 4)
+		var tick := vita_dopo_colpo - n.vita
+		esiti[coppia[1]] = attivo and tick >= 1 and (lento if coppia[1] == "veleno" else true)
+		n.queue_free()
+		await _fotogrammi(2)
+	Equipaggiamento.ripristina_stato(aspetto)
+	var m := _bersaglio_colpi("scheletro", 90.0)
+	await _fotogrammi(2)
+	m.vita = 20
+	Proiettile._esplodi(_principale.stanza, m.centro(), 1, 40.0, g, [])
+	esiti["fuoco"] = m.effetti_colpo.has("fuoco")
+	m.queue_free()
+	var mancati: Array = esiti.keys().filter(func(k: String) -> bool: return not esiti[k])
+	_verifica("armi: sanguinamento, veleno (che rallenta) e fuoco della magia fanno danno nel tempo (riga 30)", mancati.is_empty(),
+			"mancano %s" % [mancati])
 
 
 func _prova_oggetti(g: Giocatore) -> void:
