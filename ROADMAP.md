@@ -39,11 +39,9 @@ rilegge per intero il testo da cui viene, e se un dettaglio manca qui vale il te
   nuova; si controllano le issue aperte, e le issue nuove entrano in questo elenco in ordine di numero, dopo aver
   controllato che il punto non ci sia già; nel commento di chiusura si scrive punto per punto "fatto", "messo in roadmap"
   o "già presente, saltato".
-- Dal 29/11/2026 la Odin è di nuovo inclusa (issue #10): a ogni versione la chat di dialogo aggiorna l'app sulla Odin, fa
-  girare il bot e passa il rapporto con un'issue; i rapporti sono anche su Drive in `Odin2_report/NonNarrato`
-  (`odin_rapporto_AAAAMMGG_HHMMSS.json`) e si leggono come quelli del Pixel (ciò che mostrano entra nella fase 11.5). Da
-  riverificare sulla Odin tutto ciò che è arrivato dopo la 0.1.4: Vulkan, figure in doppia definizione, bagliore e raggi,
-  livello "ultra" (pensato per GPU Adreno come la sua), plugin, e i tasti fisici del controller integrato (mai premuti).
+- Odin: dal 30/11/2026 (Vincenzo: "Non fare più prove sulla Odin", sostituisce la regola del 29/11, issue #10) Claude non
+  installa l'app, non lancia il bot e non fa prove sulla Odin. Se arrivano rapporti della Odin (issue o Drive,
+  `Odin2_report/NonNarrato`) si leggono come dati, ma non si chiedono e non si aspettano.
 - Regola di Vincenzo (29/11/2026): le basi (tutti i sistemi e i pilastri del gioco) devono essere le più solide e complete
   possibili; ogni meccanica di un mondo diventa prima un sistema generico delle basi; nessun punto delle issue resta
   indietro; il Mondo 1 si crea per ultimo, poi i mondi successivi uno alla volta.
@@ -597,7 +595,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
 56b. [x] Sfondi 3D con Forward+ (issue #27). Fatta nella 0.1.119: `Sfondo3D` (`script/sfondo_3d.gd`), sala di colonne in
     prospettiva su gallerie sovrapposte ogni 9 m (dal pavimento più basso alla cima della stanza), nebbia volumetrica accesa
     da torce lontane, SSAO, bagliore, SDFGI solo in "ultra"; telecamera 3D legata a quella 2D (parallasse vera); su un
-    CanvasLayer sotto il mondo, visto da archi, grate e brecce. Profilo `sfondo_3d` (dal 01/12/2026 sera di serie solo in ultra, issue #27; il caldo lo spegne),
+    CanvasLayer sotto il mondo, visto da archi, grate e brecce. Profilo `sfondo_3d` (dal 01/12/2026 sera di serie solo in ultra, confermato da Vincenzo il 02/12: "così com'è"; il caldo lo spegne),
     impostazione "Sfondo lontano in 3D"; con Compatibility o "no" restano gli strati 2D della riga 55. Modelli CC0 in
     `arte/sfondo3d/` (2,5 MB). Prova `_prova_sfondo_3d`.
 56c. [x] Luce HDR con Forward+ (issue #27, tocca le luci; scelta di Claude, che Vincenzo può cambiare: si fa dopo la
@@ -613,7 +611,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     pilastri e tavoletta spente, aloni a disco). Ora il mondo si disegna come sempre e l'HDR è un passaggio dopo
     (`Principale._applica_hdr`, `shader/luce_hdr.gdshader`): solo i pixel quasi bianchi (fuochi, magie, scintille) vanno
     oltre il bianco e il motore ci fa il glow (mondo 3D vuoto con una Camera3D, sfondo "canvas"); la vista torna allo
-    schermo con la codifica sRGB esatta. Profilo `hdr` (di serie solo in ultra finché la misura del bot sul Pixel non decide, issue #27; il caldo lo spegne), `grafica/hdr` nel menu
+    schermo con la codifica sRGB esatta. Profilo `hdr` (di serie in alta e ultra dalla 0.1.127, dopo la misura del bot sul Pixel: 0,2 FPS; il caldo lo spegne), `grafica/hdr` nel menu
     Grafica; il bagliore a mano resta (l'alone arancio di sempre), il glow si aggiunge sopra. Foto di tutte le zone nello
     stesso fotogramma: differenza sotto il bianco 0,19-0,47/255, pixel cambiati 0-3,7% (gli aloni dei fuochi), saturazione
     e neri uguali entro 0,4/255. Prova `_prova_hdr` (con lo schermo vero confronta i pixel con un conto suo).
@@ -1096,7 +1094,7 @@ degli altri mondi dopo il Mondo 1 e solo col sì di Vincenzo punto per punto, un
 - NPC con memoria: mercanti (prezzi che cambiano se torni spesso), missioni (sanno se li hai traditi), NPC salvati che
   aiutano contro un boss, voci di corridoio su chi ti dà la caccia, mercante della nemesi che vende informazioni, magie
   insegnate (fase 7.3).
-- Salvataggio nel cloud fra dispositivi: per ora solo predisposizione (la Odin non si considera).
+- Salvataggio nel cloud fra dispositivi: per ora solo predisposizione (Odin esclusa dalle prove dal 30/11/2026).
 
 ## 10. Guida di stile (issue #2, decisione di Vincenzo del 28/11/2026)
 Riferimento: 52 brevi clip dark fantasy mandate da Vincenzo (non nel repository e mai da mettere: sono di altri). Solo

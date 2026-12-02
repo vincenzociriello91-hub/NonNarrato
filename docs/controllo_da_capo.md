@@ -102,9 +102,9 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 55 profondità | — | Fatto | fatta bene | — | — |
 | 56 luce, acqua, riflessi | — | Fatto; la prova cerca parole nello shader invece di misurare | fatta bene, prova debole | Prova sull'immagine | aperto |
 | 56b sfondo 3D | — | Fatto, di serie solo in Ultra (confermato da Vincenzo il 02/12) | fatta bene | — | — |
-| 56c luce HDR | — | Fatto, in Alta dalla 0.1.127; la roadmap diceva ancora "solo ultra" | fatta bene | Testo della roadmap | aperto |
+| 56c luce HDR | — | Fatto, in Alta dalla 0.1.127 | fatta bene | — | testo della roadmap e di `docs/forward_plus.md` corretto |
 | 57 animazioni a 30/60 | — | Tutti i fogli rifatti; la prova copre 9 voci su 16 | fatta bene, prova parziale | Prova su tutte | aperto |
-| 58 mondo vivo | Niente di fermo, particelle sulla scheda video | Restano 4 particelle sempre accese sulla CPU (bracieri, bolle, forze, gocce dell'ospite); le catene non oscillano; porta del sigillo, lapidi e tavolette ancora piatte | fatta a metà | Le tre cose | aperto |
+| 58 mondo vivo | Niente di fermo, particelle sulla scheda video | Le catene non oscillano; porta del sigillo, lapidi e tavolette ancora piatte | fatta a metà | Catene, porta, lapidi, tavolette | particelle corrette: fuoco dei bracieri, bolle, forze e gocce della lavandaia ora sulla scheda video |
 | 59 NPC vivi | — | Fatto | fatta bene | Ospiti (vedi 46b) | — |
 | 60 l'occhio | — | Fatto | fatta bene | — | — |
 | 61 schermo veloce, FSR, Ultra | — | Fatto; la prova dell'FSR cerca il testo; il 90 Hz non è provato | fatta bene, prova debole | Prova sull'immagine | aperto |
@@ -144,7 +144,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | #1, #2, #4, #5, #6, #7 | Regole, struttura, Mondo 1, quadrati neri, sovrapposizioni, tasti | Fatti o messi in roadmap | fatta bene | — | — |
 | #3 proporzioni e armonia | Scala unica; stesso stile | Fatte; la prova dell'armonia misura colori, non lo stile; misure mancanti per Custode e NPC | fatta bene | Misure per Custode e NPC | aperto |
 | #9.3 tween munizioni | Correzione e prova | Correzione sì, prova no | fatta a metà | Prova | aperto |
-| #10 Odin inclusa | — | Superata dalla decisione del 30/11; la roadmap dice ancora di riverificare sulla Odin | fatta a metà | Testo della roadmap allineato | aperto |
+| #10 Odin inclusa | — | Superata dalla decisione del 30/11 | fatta bene | — | testo della roadmap allineato alla decisione del 30/11 |
 | #12 saltatore sul posto, FPS all'avvio | Correggere | Il gioco ferma chi resta incastrato; avvio del bot ancora con scatti | fatta a metà | Vedi punti aperti | aperto |
 | Pulizia | — | `docs/comandi/` senza le issue 12-28; cartella `prova_m2m/` lasciata nella radice | — | Copie delle issue; pulizia (riga 63) | aperto |
 
@@ -156,3 +156,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | La bipenne lancia un'ascia più grande e pesante (risposta 2 di Vincenzo) | `_prova_tiri_con_arma`, `_prova_proiettili`, `_prova_misure_proiettili` |
 | 02/12 | Elementi come dati dei livelli (segreti, altari di riposo, scorciatoie, soglia, Velata, ospiti, viandante); meteo, essenza persa e fantasmi nei livelli; mappa per luogo; livello "Il cuore della cripta" con arena, riposo e mid boss | `_prova_elementi_nei_livelli` (6 controlli), `_prova_livelli`, `_prova_crescita`, `_prova_segreti`, `_prova_riposo`, `_prova_percorso` (ora per tutti i livelli), `_prova_schermate`, `_prova_boss_segreto`, `_prova_finali`, `_prova_sogno`, `_prova_arena` |
 | 02/12 | Ronda troppo corta = di guardia (causa principale degli incastri); dettagli degli incastri e delle ondate ferme nel rapporto | `_prova_guardia`, partita del bot sul computer |
+| 02/12 | Ultime particelle sempre accese sulla scheda video; roadmap e `docs/forward_plus.md` allineati (Odin, HDR, sfondo 3D, particelle); prova del forziere indipendente dall'arma lasciata dalle prove prima | `_prova_mondo_vivo`, `_prova_marea`, `_prova_forze`, `_prova_ospiti`, `_prova_meccanismi` |

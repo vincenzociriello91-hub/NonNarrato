@@ -29,7 +29,7 @@ class Braciere extends Area2D:
 	var colore := Color.WHITE
 	var acceso := false
 	var enigma: Node
-	var _fuoco: CPUParticles2D
+	var _fuoco: GPUParticles2D
 	var _luce: PointLight2D
 	var _alone: Sprite2D
 	var _sprite: SpriteAnimato
@@ -52,26 +52,27 @@ class Braciere extends Area2D:
 		_sprite.set_process(false)
 		add_child(_sprite)
 		Effetti.occlusore(self, Rect2(-6, -38, 12, 36), false)   # oggetti: niente ombra (strisce dalle torce)
-		_fuoco = CPUParticles2D.new()
-		_fuoco.position = Vector2(0, -40)
-		_fuoco.amount = Effetti.quantita(36)
-		_fuoco.lifetime = 0.6
-		_fuoco.direction = Vector2.UP
-		_fuoco.spread = 16.0
-		_fuoco.initial_velocity_min = 20.0
-		_fuoco.initial_velocity_max = 56.0
-		_fuoco.gravity = Vector2(0, -40)
-		_fuoco.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-		_fuoco.emission_sphere_radius = 6.0
-		_fuoco.scale_amount_min = 1.0   # riga 54: metà grandezza (quadrettoni con la scala ×2)
-		_fuoco.scale_amount_max = 2.3
+		var fuoco := CPUParticles2D.new()   # controllo da capo: configurato sul processore, mosso dalla scheda video (riga 58)
+		fuoco.position = Vector2(0, -40)
+		fuoco.amount = Effetti.quantita(36)
+		fuoco.lifetime = 0.6
+		fuoco.direction = Vector2.UP
+		fuoco.spread = 16.0
+		fuoco.initial_velocity_min = 20.0
+		fuoco.initial_velocity_max = 56.0
+		fuoco.gravity = Vector2(0, -40)
+		fuoco.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+		fuoco.emission_sphere_radius = 6.0
+		fuoco.scale_amount_min = 1.0   # riga 54: metà grandezza (quadrettoni con la scala ×2)
+		fuoco.scale_amount_max = 2.3
 		var sfuma := Gradient.new()
 		sfuma.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
 		sfuma.colors = PackedColorArray([Color(1, 1, 1, 1), colore, Color(colore.r * 0.4, colore.g * 0.4, colore.b * 0.4, 0.0)])
-		_fuoco.color_ramp = sfuma
-		_fuoco.material = Effetti.materiale_luminoso()
-		_fuoco.light_mask = 0
-		_fuoco.emitting = false
+		fuoco.color_ramp = sfuma
+		fuoco.material = Effetti.materiale_luminoso()
+		fuoco.light_mask = 0
+		fuoco.emitting = false
+		_fuoco = Effetti.su_scheda_video(fuoco)
 		add_child(_fuoco)
 		_alone = Sprite2D.new()
 		_alone.texture = Effetti.texture_luce()

@@ -669,6 +669,7 @@ func _prova_meccanismi() -> void:
 	await _fotogrammi(80)
 	_verifica("la leva apre la grata dell'alcova", (m["porta_alcova"] as Porta).del_tutto_aperta())
 	g.vita = 3
+	g.arma_distanza = "frecce"   # dalla riga 51 il forziere ridà le munizioni dell'arma in mano: si impugna l'arco
 	g.munizioni["frecce"] = 0
 	var forziere := m["forziere_alcova"] as Forziere
 	forziere.interagisci(g)

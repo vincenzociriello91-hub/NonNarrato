@@ -8,7 +8,7 @@ var id := "cantore"
 var nel_rifugio := false
 var sprite: SpriteAnimato
 var _luce: PointLight2D
-var _gocce: CPUParticles2D
+var _gocce: GPUParticles2D
 var _in_corso := false
 var vita: Npc.Vita   # riga 59
 
@@ -35,19 +35,20 @@ func _ready() -> void:
 	add_child(_luce)
 	if id == "lavandaia":
 		# Panni bagnati: gocce che cadono dall'orlo della veste (la si riconosce anche al buio).
-		_gocce = CPUParticles2D.new()
-		_gocce.amount = 6
-		_gocce.lifetime = 0.9
-		_gocce.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		_gocce.emission_rect_extents = Vector2(8, 1)
-		_gocce.position = Vector2(0, -6)
-		_gocce.gravity = Vector2(0, 220)
-		_gocce.direction = Vector2(0, 1)
-		_gocce.initial_velocity_min = 5.0
-		_gocce.initial_velocity_max = 15.0
-		_gocce.scale_amount_min = 1.0
-		_gocce.scale_amount_max = 1.5
-		_gocce.color = Color(0.7, 0.85, 1.0, 0.8)
+		var gocce := CPUParticles2D.new()   # controllo da capo: sulla scheda video (riga 58)
+		gocce.amount = 6
+		gocce.lifetime = 0.9
+		gocce.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		gocce.emission_rect_extents = Vector2(8, 1)
+		gocce.position = Vector2(0, -6)
+		gocce.gravity = Vector2(0, 220)
+		gocce.direction = Vector2(0, 1)
+		gocce.initial_velocity_min = 5.0
+		gocce.initial_velocity_max = 15.0
+		gocce.scale_amount_min = 1.0
+		gocce.scale_amount_max = 1.5
+		gocce.color = Color(0.7, 0.85, 1.0, 0.8)
+		_gocce = Effetti.su_scheda_video(gocce)
 		add_child(_gocce)
 	_prepara_vita(voce)
 

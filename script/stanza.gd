@@ -727,7 +727,7 @@ func _maree() -> void:
 		bolle.color = Color(0.75, 0.85, 0.9, 0.7)
 		bolle.material = Effetti.materiale_luminoso()
 		bolle.z_index = 16
-		add_child(bolle)
+		add_child(Effetti.su_scheda_video(bolle))   # controllo da capo: sulla scheda video (riga 58)
 
 
 var forze_extra: Array = []   # forze aggiunte da codice (prove, stanza di prova); quelle dei livelli stanno in livello["forze"]
@@ -792,7 +792,7 @@ func _forze_visibili() -> void:
 				p.radial_accel_max = -40.0
 				p.tangential_accel_min = 40.0 if String(z["tipo"]) == "gorgo" else 0.0
 				p.tangential_accel_max = 60.0 if String(z["tipo"]) == "gorgo" else 0.0
-		add_child(p)
+		add_child(Effetti.su_scheda_video(p))   # controllo da capo: sulla scheda video (riga 58)
 
 
 var _caso_rete := RandomNumberGenerator.new()

@@ -26,7 +26,7 @@ migliori; **Riga N** = si fa lì (scritto nella roadmap).
 | Fogli di nemici, oggetti, muri, arredi | `strumenti/render_sprite.gd` `SHADER_COLORE`, `ambiente_forward` | **Fatto**: stessa luce ambiente e SSAO; i fogli si rendono con Vulkan Forward+ (con opengl3 l'SSAO non c'è) | SSAO |
 | Ombre e luci dirette nel 3D | manichino e fogli | Va bene: la luce la danno le luci 2D del gioco tramite le normali; una luce 3D fissa nei fogli litigherebbe con le torce | — |
 | Illuminazione globale (SDFGI, VoxelGI, SSIL) | manichino e fogli | Valutata: su una figura sola senza ambiente intorno non porta niente (non c'è luce da rimbalzare) | SDFGI nello sfondo 3D (riga 56b, in "ultra") |
-| Sfondi come scene 3D vere | `script/sfondo_3d.gd` (riga 56b) | **Fatto**: sala di colonne in prospettiva su gallerie sovrapposte, nebbia volumetrica accesa dalle torce lontane, telecamera legata a quella 2D (parallasse vera); in "alta" e "ultra"; gli strati 2D restano per Compatibility e per chi lo spegne | Nebbia volumetrica, SSAO, glow, SDFGI (ultra) |
+| Sfondi come scene 3D vere | `script/sfondo_3d.gd` (riga 56b) | **Fatto**: sala di colonne in prospettiva su gallerie sovrapposte, nebbia volumetrica accesa dalle torce lontane, telecamera legata a quella 2D (parallasse vera); di serie in "ultra", in "alta" a mano (misura del Pixel: 59 -> 45 FPS; Vincenzo 02/12: "così com'è"); gli strati 2D restano per Compatibility e per chi lo spegne | Nebbia volumetrica, SSAO, glow, SDFGI (ultra) |
 
 ## Luci e ombre 2D
 
@@ -51,7 +51,7 @@ migliori; **Riga N** = si fa lì (scritto nella roadmap).
 | Foschia attorno ai fuochi | `shader/foschia.gdshader` | Nuova nella riga 56; identica anche con l'HDR acceso (riga 56c) | — |
 | Strati lontani | `script/profondita.gd` | Riga 55 (mappe a gradiente, sfocatura, raggi); ripiego dello sfondo 3D | 3D vero: riga 56b, fatto |
 | Contorno, ombre, luce di taglio, figura | `Effetti.materiale_contorno`, `ombra.gd`, `sprite_animato.gd`, `figura_viva.gd` `SHADER_SPRITE` | Va bene: disegno di pixel, nessuna funzione di Forward+ li migliora | — |
-| Particelle (tutte CPUParticles2D) | `stanza.gd`, `effetti.gd`, `bracieri.gd`, `giocatore.gd`, `nemico.gd`, `proiettile.gd`, `ospite.gd` | Valutate: oggi una ventina di emettitori da circa 50 particelle, il processore le regge senza fatica e GPUParticles2D non cambierebbe niente che si veda. Diventano GPUParticles2D (le muove la scheda video) nella **riga 58**, dove il mondo vivo ne aggiunge molte (gocce, polvere, braci nei menu) | GPUParticles2D: riga 58 |
+| Particelle | `stanza.gd`, `effetti.gd`, `bracieri.gd`, `giocatore.gd`, `nemico.gd`, `proiettile.gd`, `ospite.gd` | **Fatto** (righe 58 e 61b): tutte quelle sempre accese sono GPUParticles2D (`Effetti.su_scheda_video`: cenere, pulviscolo, scintille, raggi, pioggia, gocce, fuoco dei bracieri, bolle delle sacche, forze, gocce della lavandaia); restano sul processore solo le esplosioni brevi | GPUParticles2D |
 | Raggi delle finestre | `stanza.gd` `_raggi` | Va bene: identici anche con l'HDR acceso (riga 56c) | — |
 
 ## Sfondi, menu, HUD
@@ -68,7 +68,7 @@ migliori; **Riga N** = si fa lì (scritto nella roadmap).
 
 | Voce | Dove | Stato | Forward+ |
 |---|---|---|---|
-| Passaggio HDR dopo il mondo | `principale.gd` `_applica_hdr` (`luce_hdr`), `shader/luce_hdr.gdshader`, profilo `hdr` (di serie solo in ultra, issue #27; il caldo lo spegne), `grafica/hdr` | **Fatto**: l'immagine del mondo entra in un viewport con `use_hdr_2d` (il motore la porta in lineare); solo i pixel quasi bianchi (fuochi, magie, scintille) vanno oltre il bianco, coi canali forti spinti di più (il glow di una fiamma resta arancio); mondo 3D vuoto con una Camera3D ed Environment a sfondo "canvas" col glow (soglia 1, livelli piccoli). La vista torna allo schermo con la codifica sRGB esatta: sotto il bianco identico (provato: 0/255 su una sfumatura, 0,2-0,5/255 nelle zone, solo gli aloni dei fuochi cambiano) | HDR 2D, glow |
+| Passaggio HDR dopo il mondo | `principale.gd` `_applica_hdr` (`luce_hdr`), `shader/luce_hdr.gdshader`, profilo `hdr` (di serie in alta e ultra dalla 0.1.127, misura del Pixel: 0,2 FPS; il caldo lo spegne), `grafica/hdr` | **Fatto**: l'immagine del mondo entra in un viewport con `use_hdr_2d` (il motore la porta in lineare); solo i pixel quasi bianchi (fuochi, magie, scintille) vanno oltre il bianco, coi canali forti spinti di più (il glow di una fiamma resta arancio); mondo 3D vuoto con una Camera3D ed Environment a sfondo "canvas" col glow (soglia 1, livelli piccoli). La vista torna allo schermo con la codifica sRGB esatta: sotto il bianco identico (provato: 0/255 su una sfumatura, 0,2-0,5/255 nelle zone, solo gli aloni dei fuochi cambiano) | HDR 2D, glow |
 
 Fatti verificati con sonde sul motore (Godot 4.7.2, Vulkan con lavapipe), utili per chi tocca la luce:
 - Disegnare tutto il mondo con `use_hdr_2d` (primo tentativo della riga 56c) cambia ogni cosa mezza trasparente o
