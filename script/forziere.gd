@@ -76,7 +76,7 @@ func interagisci(g: Node) -> void:
 	if contenuto.has("colore"):
 		oggetti.append("nuovo colore: %s" % Equipaggiamento.COLORI[contenuto["colore"]][0])
 	if contenuto.has("oggetto"):
-		oggetti.append("trovato: %s" % Equipaggiamento.nome(String(contenuto["oggetto"])))
+		oggetti.append("trovato: %s (portalo a un altare)" % Equipaggiamento.nome(String(contenuto["oggetto"])))
 	if contenuto.has("reliquia"):
 		oggetti.append("reliquia: %s (%s)" % Crescita.RELIQUIE[String(contenuto["reliquia"])])
 	var righe: Array = []

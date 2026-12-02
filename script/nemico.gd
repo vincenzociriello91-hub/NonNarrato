@@ -587,7 +587,7 @@ func _ricompensa_boss() -> void:
 	elif bool(r.get("oggetto", false)):
 		var id := Crescita.trova_oggetto(_caso)
 		if id != "":
-			testo += " · Trovato: %s" % Equipaggiamento.nome(id)
+			testo += " · Trovato: %s (portalo a un altare)" % Equipaggiamento.nome(id)
 	if d.has("pagina") and Crescita.pagina_segreta == "":
 		Crescita.pagina_segreta = String(Dialogo.testi().get(String(d["pagina"]), ""))   # riga 38: la pagina segreta del diario
 		Crescita.salva()

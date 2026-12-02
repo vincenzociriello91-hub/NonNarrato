@@ -7506,7 +7506,15 @@ func _prova_oggetti(g: Giocatore) -> void:
 	var caso := RandomNumberGenerator.new()
 	caso.seed = 7
 	var trovato := Crescita.trova_oggetto(caso)
-	var resta := trovato != "" and Crescita.sbloccato(trovato)
+	# Controllo da capo (riga 30): in tasca finché non arriva a un altare; morendo prima si perde.
+	var in_tasca := trovato != "" and not Crescita.sbloccato(trovato) and Crescita.in_tasca.has(trovato)
+	Rifugio.deposita()
+	var resta := trovato != "" and Crescita.sbloccato(trovato) and Crescita.in_tasca.is_empty()
+	var perso_trovato := Crescita.trova_oggetto(caso)
+	Rifugio.perdi_zaino()
+	var perso := perso_trovato != "" and not Crescita.sbloccato(perso_trovato) and Crescita.in_tasca.is_empty()
+	_verifica("oggetti: il trovato resta in tasca, si salva a un altare e si perde morendo prima (riga 30)", in_tasca and resta and perso,
+			"in tasca %s, resta %s, perso %s" % [in_tasca, resta, perso])
 	Equipaggiamento.effetti_in_prova = true
 	Equipaggiamento.indossa("busto", "corazza_cavaliere")
 	var rid := Equipaggiamento.effetto("riduzione")

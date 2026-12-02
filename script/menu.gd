@@ -1153,7 +1153,8 @@ func _aggiorna_sbloccati() -> void:
 			var id := String(o.get_item_metadata(i))
 			var libero := Crescita.sbloccato(id) or Dispositivo.bot_attivo
 			var effetti := Equipaggiamento.descrivi_effetti(id)
-			o.set_item_text(i, (Equipaggiamento.nome(id) + (" (%s)" % effetti if effetti != "" else "")) if libero else "— da trovare nel sogno —")
+			var testo_chiuso := "— da portare a un altare —" if Crescita.in_tasca.has(id) else "— da trovare nel sogno —"
+			o.set_item_text(i, (Equipaggiamento.nome(id) + (" (%s)" % effetti if effetti != "" else "")) if libero else testo_chiuso)
 			o.set_item_disabled(i, not libero)
 
 

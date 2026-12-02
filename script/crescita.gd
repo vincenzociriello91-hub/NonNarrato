@@ -63,6 +63,7 @@ static var ricordi: Array = []        # riga 46d: i ricordi trovati nel sogno (s
 static var notti := 0                 # riga 47a: notti passate al rifugio (come i giorni di This War of Mine)
 static var luoghi := {}               # riga 47b: le spedizioni fatte ({id: {"visite": n}})
 static var pagina_segreta := ""       # riga 38: la pagina del diario che lascia il Custode del Nome
+static var in_tasca: Array = []         # riga 30: oggetti trovati ma non ancora portati a un altare (si perdono morendo)
 const OGGETTI_UNICI := ["lama_del_nome"]   # riga 38: non escono dai forzieri, solo dal loro boss
 static var usi_armi := {}             # riga 29: attacchi per famiglia d'arma (le armi si evolvono con l'uso)
 static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati (restano per sempre)
@@ -121,7 +122,7 @@ static func stato() -> Dictionary:
 			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
 			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate(),
 			"riparate": riparate.duplicate(), "zaino": zaino, "veglia": veglia, "ospiti": ospiti.duplicate(true),
-			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true), "pagina_segreta": pagina_segreta}
+			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true), "pagina_segreta": pagina_segreta, "in_tasca": in_tasca.duplicate()}
 
 
 static func ripristina_stato(s: Dictionary, salva_dopo: bool = true) -> void:
@@ -160,6 +161,7 @@ static func ripristina_stato(s: Dictionary, salva_dopo: bool = true) -> void:
 	notti = int(s.get("notti", 0))
 	luoghi = (s.get("luoghi", {}) as Dictionary).duplicate(true)
 	pagina_segreta = String(s.get("pagina_segreta", ""))
+	in_tasca = (s.get("in_tasca", []) as Array).duplicate()
 	if salva_dopo:
 		salva()   # senza, ciò che bot e prove hanno scritto nel file (un resto finto) restava fino al salvataggio dopo
 
@@ -323,12 +325,14 @@ static func trova_oggetto(caso: RandomNumberGenerator) -> String:
 	carica()
 	var mancano: Array = []
 	for id: String in Equipaggiamento.OGGETTI:
-		if not sbloccato(id) and id not in OGGETTI_UNICI:
+		if not sbloccato(id) and id not in OGGETTI_UNICI and id not in in_tasca:
 			mancano.append(id)
 	if mancano.is_empty():
 		return ""
 	var id: String = mancano[caso.randi() % mancano.size()]
-	sbloccati.append(id)
+	# Controllo da capo (riga 30, come i progetti di Dead Cells): resta in tasca finché non lo porti a un altare (o al
+	# livello dopo); morendo prima si perde nel sogno.
+	in_tasca.append(id)
 	salva()
 	return id
 

@@ -135,6 +135,14 @@ static func deposita() -> int:
 		Crescita.zaino = 0
 		Crescita.salva()
 		Rapporto.conta("materiali_al_sicuro", n)
+	if not Crescita.in_tasca.is_empty():
+		# Riga 30: gli oggetti trovati, portati fin qui, restano per sempre.
+		for id: Variant in Crescita.in_tasca:
+			if not Crescita.sbloccati.has(id):
+				Crescita.sbloccati.append(id)
+		Rapporto.conta("oggetti_al_sicuro", Crescita.in_tasca.size())
+		Crescita.in_tasca.clear()
+		Crescita.salva()
 	return n
 
 
@@ -146,6 +154,10 @@ static func perdi_zaino() -> int:
 		Crescita.zaino = 0
 		Crescita.salva()
 		Rapporto.conta("materiali_persi", n)
+	if not Crescita.in_tasca.is_empty():
+		Rapporto.conta("oggetti_persi", Crescita.in_tasca.size())
+		Crescita.in_tasca.clear()
+		Crescita.salva()
 	return n
 
 
