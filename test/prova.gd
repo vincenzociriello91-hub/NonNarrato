@@ -8425,6 +8425,23 @@ func _prova_rifugio() -> void:
 	var r0 := d.righe_mostrate
 	await leggio.interagisci(_g())
 	var letto := d.righe_mostrate > r0
+	# Controllo da capo (voce 42): il tavolo apre il menu della crescita.
+	var tavolo: Postazione = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "tavolo":
+			tavolo = p
+	var menu_r: Menu = _principale.menu
+	var aperto_dal_tavolo := false
+	if tavolo != null:
+		await tavolo.interagisci(_g())
+		for k in 3:
+			await get_tree().process_frame
+		aperto_dal_tavolo = menu_r.aperto
+		if menu_r.aperto:
+			menu_r.chiudi()
+			_principale.get_tree().paused = false
+		await _fotogrammi(3)
+	_verifica("rifugio: il tavolo apre il menu della crescita (voce 42)", aperto_dal_tavolo)
 	_verifica("rifugio: altare, tavolo, leggio, portale e la Velata salvata; niente ondate; il diario si legge",
 			completo and letto, "postazioni %s, altare %s, velata %s" % [tipi.keys(), c_altare, c_velata])
 	d.prossime_scelte = [0]

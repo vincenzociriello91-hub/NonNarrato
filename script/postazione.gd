@@ -107,7 +107,7 @@ func interagisci(_g: Node) -> void:
 				await d.mostra([{"chi": "Il focolare", "verso": "verso_incisione",
 						"testo": "Il fuoco scoppietta. Finché arde, porti con te una fiasca in più."}])
 		"tavolo":
-			if p != null and "menu" in p and not Dispositivo.in_prova and not Dispositivo.bot_attivo:
+			if p != null and "menu" in p and not Dispositivo.bot_attivo:   # controllo da capo: anche nelle prove (si verifica)
 				(p.get("menu") as Node).call("apri")
 			Rapporto.conta("rifugio_tavolo")
 		"leggio":
