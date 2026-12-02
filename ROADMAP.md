@@ -664,6 +664,22 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     MIT in `CREDITS.md`); a scala intera (il ×2 di oggi) il filtro resta "nitido" perché il pixel pieno è già perfetto:
     FSR serve con la risoluzione interna sotto il 100%. "Ultra" ha ogni voce almeno come "alta" (prova). Prova
     `_prova_schermo_veloce`.
+61b. [ ] Controllo da capo (Vincenzo, 01/12/2026 alle 12:51 e 13:16; partito il 02/12/2026 dopo le righe 53, 56c, 60, 61
+    e l'issue #28). Parole di Vincenzo: "quando arriva al punto finale, voglio che scrivi un messaggio che debba controllare
+    tutti i lavori lasciati a metà o non fatti o fatti male e ricontrollarli da capo". Regola delle 13:16: il controllo
+    non riporta il gioco com'era all'inizio; quando una decisione più nuova ha cambiato una più vecchia vale la più nuova;
+    si completa o si corregge solo in avanti; nel dubbio su quale decisione valga si chiede a Vincenzo prima di toccare.
+    Passi: (1) stato salvato: commit 4038e02, versione `prova-0.1.127`; (2) rilettura delle righe 1-61 (con 56b e 56c) e
+    delle issue #1-#28, anche chiuse; (3) confronto di ogni richiesta (nella decisione più recente) con codice, prove,
+    foto e partite del bot; (4) in particolare lavori a metà o rimandati, righe chiuse prima di un'issue che le cambiava,
+    cose rimandate al Mondo 1 che andavano fatte prima, righe fatte senza partita del bot o prove, prove che non
+    controllano davvero, difetti dei rapporti mai corretti (verifica dell'issue #28 nei rapporti del Pixel), e i punti
+    rimasti aperti il 01/12 (partita del bot senza ondate, scatti all'avvio del bot per gli effetti preparati tutti
+    insieme, nemici incastrati, frase della Velata poco leggibile vicino alla torcia, spada puntata contro la Velata);
+    (5) elenco completo in `docs/controllo_da_capo.md`, salvato subito e aggiornato a ogni correzione (commit e push: la
+    chat di Vincenzo lo legge dal progetto); (6) correzioni una per volta con prove, foto, controllo da giocatore e alla
+    fine una partita completa del bot; (7) solo con tutto "fatta bene" si manda l'elenco e ci si ferma per la riga 62.
+    Valgono tutte le regole fisse. Non è l'ok per il Mondo 1.
 62. [ ] FERMARSI PRIMA (issue #26, Vincenzo 01/12/2026: "Prima di passare al punto della revisione e poi della grande
     pulizia, Code mi deve chiedere di cambiare modello e impegno"): finita la riga 61, chiedere a Vincenzo di passare a
     Fable 5.2, impegno Alto (più alto solo sulle parti delicate), e dire se la Ricerca va accesa o spenta; poi aspettare
