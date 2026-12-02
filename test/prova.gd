@@ -3068,6 +3068,11 @@ func _prova_colpi() -> void:
 	var aspetto := Equipaggiamento.stato()
 	var regia_prima: Variant = Impostazioni.leggi("gioco/regia")
 	Impostazioni.scrivi("gioco/regia", true)
+	# I danni si contano da uno stato neutro: forza, abilità, migliorie e maestria salvate sul computer li cambiavano
+	# (prova che falliva girando da sola). Alla fine si rimette tutto com'era.
+	var crescita_prima := Crescita.stato()
+	Crescita.ripristina_stato({}, false)
+	Memoria.battuti_per_tipo = {}
 	_principale.ricomincia_stanza()
 	await _fotogrammi(20)
 	var stanza: Stanza = _principale.stanza
@@ -3362,6 +3367,7 @@ func _prova_colpi() -> void:
 	Equipaggiamento.ripristina_stato(aspetto)
 	Impostazioni.scrivi("gioco/regia", regia_prima)
 	Memoria.ripristina_stato(memoria)
+	Crescita.ripristina_stato(crescita_prima)
 	_rilascia_tutto()
 	_verifica("colpi: tutto rimesso com'era (aspetto, memoria, velocità del gioco)", Equipaggiamento.stato() == aspetto
 			and Memoria.stato() == memoria and is_equal_approx(Engine.time_scale, 1.0) and is_equal_approx(Effetti.fattore_regia, 1.0))
