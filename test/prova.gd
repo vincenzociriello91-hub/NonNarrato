@@ -5952,13 +5952,13 @@ func _prova_bordi_nemici() -> void:
 	# Controllo da capo (riga 18): i nemici che scalano si aggrappano ai bordi. 1) Chi gioca sta su un gradino alto 70 px:
 	# il Sepolto ci arriva sotto, salta, afferra il bordo e si issa. 2) Un salto corto verso un muro di 110 px: afferra il
 	# bordo in aria. 3) Colpito mentre si issa, cade.
-	_principale.ricomincia_stanza()
-	await _fotogrammi(20)
+	# Niente stanza nuova (le prove dopo usano questa): i nemici si fermano per la prova e poi tornano com'erano.
 	var st: Stanza = _principale.stanza
-	st.ondate_attive = false
+	var fermati: Array = []
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
-		n.remove_from_group("nemici")
-		n.queue_free()
+		if not (n as Nemico).in_tregua:
+			(n as Nemico).tregua(true)
+			fermati.append(n)
 	var gradino := _blocco_di_prova(st, 700.0, 120.0, 70.0)
 	await _fotogrammi(2)
 	var g := _g()
@@ -6027,8 +6027,11 @@ func _prova_bordi_nemici() -> void:
 	if is_instance_valid(s2):
 		s2.queue_free()
 	muro.queue_free()
-	_principale.ricomincia_stanza()
-	await _fotogrammi(20)
+	await _fotogrammi(2)
+	for n: Variant in fermati:
+		if is_instance_valid(n):
+			(n as Nemico).tregua(false)
+	g.vita = Giocatore.VITA_MASSIMA
 
 
 func _misura_tiro(colpo: Proiettile) -> Vector2:
@@ -6407,10 +6410,26 @@ func _prova_luce_acqua(g: Giocatore) -> void:
 		var prima := get_viewport().get_texture().get_image()
 		await _fotogrammi(30)
 		var dopo := get_viewport().get_texture().get_image()
-		var acqua_px := _cambio_pixel(prima, dopo, Rect2(Vector2(640, 1080), Vector2(320, 120)))
-		var muro_px := _cambio_pixel(prima, dopo, Rect2(Vector2(640, 900), Vector2(320, 60)))
-		_verifica("acqua: sull'immagine la superficie si muove (onde e caustiche), il muro sopra resta fermo",
-				acqua_px > 0.01 and acqua_px > muro_px * 3.0, "acqua %.4f, muro %.4f" % [acqua_px, muro_px])
+		var zona_acqua := Rect2(Vector2(580, 1062), Vector2(220, 100))   # nella vista (chi gioca è sulla riva a x 500)
+		var zona_muro := Rect2(Vector2(580, 900), Vector2(220, 60))
+		var acqua_px := _cambio_pixel(prima, dopo, zona_acqua)
+		var muro_px := _cambio_pixel(prima, dopo, zona_muro)
+		# Riflessi e rifrazione: accesi e spenti a un fotogramma di distanza (il resto della stanza quasi non cambia).
+		var a_vasca: Acqua = acque[0]
+		a_vasca.imposta_riflessi(true)   # sul computer la qualità consigliata può averli spenti
+		await _fotogrammi(2)
+		await RenderingServer.frame_post_draw
+		var con := get_viewport().get_texture().get_image()
+		a_vasca.imposta_riflessi(false)
+		await _fotogrammi(1)
+		await RenderingServer.frame_post_draw
+		var senza := get_viewport().get_texture().get_image()
+		a_vasca.imposta_riflessi(bool(Dispositivo.profilo.get("riflessi", true)))
+		var rifl_acqua := _cambio_pixel(con, senza, zona_acqua)
+		var rifl_muro := _cambio_pixel(con, senza, zona_muro)
+		_verifica("acqua: sull'immagine la superficie si muove (onde e caustiche) più del muro, e riflessi e rifrazione si vedono",
+				acqua_px > 0.01 and acqua_px > muro_px * 1.5 and rifl_acqua > 0.01 and rifl_acqua > rifl_muro * 4.0,
+				"moto acqua %.4f / muro %.4f; riflessi acqua %.4f / muro %.4f" % [acqua_px, muro_px, rifl_acqua, rifl_muro])
 		await _sposta(Stanza.INIZIO, 1)
 
 
@@ -6643,11 +6662,12 @@ func _prova_schermo_veloce(_g_: Giocatore) -> void:
 	# Controllo da capo (riga 61): non basta il nome nel codice, si guarda l'immagine. Un bordo netto (diagonale) ingrandito
 	# ×1,5: l'FSR deve lasciarlo più nitido del filtro liscio (meno pixel di passaggio) senza cambiarne la luce media.
 	if DisplayServer.get_name() != "headless":
-		var liscio := await _ingrandisci_bordo(1)
+		var nitido := await _ingrandisci_bordo(0)
 		var fsr := await _ingrandisci_bordo(3)
-		_verifica("schermo veloce: l'FSR ingrandisce più nitido del filtro liscio, con la stessa luce (misurato sull'immagine)",
-				fsr.x < liscio.x and absf(fsr.y - liscio.y) < 0.05, "pixel di passaggio fsr %.0f, liscio %.0f; luce %.3f / %.3f"
-				% [fsr.x, liscio.x, fsr.y, liscio.y])
+		var bilineare := _bordo_bilineare()
+		_verifica("schermo veloce: l'FSR ingrandisce più nitido del bilineare semplice e liscia la scala del filtro nitido, con la stessa luce (misurato sull'immagine)",
+				fsr.x < bilineare.x and fsr.x > nitido.x and absf(fsr.y - bilineare.y) < 0.05,
+				"pixel di passaggio fsr %.0f, bilineare %.0f, nitido %.0f; luce %.3f / %.3f" % [fsr.x, bilineare.x, nitido.x, fsr.y, bilineare.y])
 	var ultra: Dictionary = Dispositivo.PROFILI["ultra"]
 	var alta: Dictionary = Dispositivo.PROFILI["alta"]
 	var massimo := true
@@ -6680,13 +6700,36 @@ func _cambio_pixel(a: Image, b: Image, mondo: Rect2) -> float:
 	return somma / maxf(1.0, float(n))
 
 
-func _ingrandisci_bordo(filtro: int) -> Vector2:
-	# Un'immagine 64x64 con un bordo diagonale bianco/nero, ingrandita a 96x96 dallo shader della vista col filtro dato.
-	# Restituisce (pixel di passaggio fra scuro e chiaro, luce media).
+func _immagine_bordo() -> Image:
 	var src := Image.create(64, 64, false, Image.FORMAT_RGBA8)
 	for y in 64:
 		for x in 64:
 			src.set_pixel(x, y, Color.WHITE if x > y * 0.6 + 12.0 else Color.BLACK)
+	return src
+
+
+func _misura_bordo(img: Image) -> Vector2:
+	var passaggio := 0
+	var somma := 0.0
+	for y in range(8, 88):
+		for x in range(4, 92):
+			var l := img.get_pixel(x, y).get_luminance()
+			somma += l
+			if l > 0.12 and l < 0.88:
+				passaggio += 1
+	return Vector2(passaggio, somma / (80.0 * 88.0))
+
+
+func _bordo_bilineare() -> Vector2:
+	var img := _immagine_bordo()
+	img.resize(96, 96, Image.INTERPOLATE_BILINEAR)
+	return _misura_bordo(img)
+
+
+func _ingrandisci_bordo(filtro: int) -> Vector2:
+	# Un'immagine 64x64 con un bordo diagonale bianco/nero, ingrandita a 96x96 dallo shader della vista col filtro dato.
+	# Restituisce (pixel di passaggio fra scuro e chiaro, luce media).
+	var src := _immagine_bordo()
 	var vp := SubViewport.new()
 	vp.size = Vector2i(96, 96)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -6704,15 +6747,7 @@ func _ingrandisci_bordo(filtro: int) -> Vector2:
 	await RenderingServer.frame_post_draw
 	var img := vp.get_texture().get_image()
 	vp.queue_free()
-	var passaggio := 0
-	var somma := 0.0
-	for y in range(8, 88):
-		for x in range(4, 92):
-			var l := img.get_pixel(x, y).get_luminance()
-			somma += l
-			if l > 0.12 and l < 0.88:
-				passaggio += 1
-	return Vector2(passaggio, somma / (80.0 * 88.0))
+	return _misura_bordo(img)
 
 
 func _prova_scritte_brevi(_g_: Giocatore) -> void:

@@ -4364,7 +4364,7 @@ func _da_rompere() -> Struttura:
 	return migliore
 
 
-func _arma_da_provare() -> String:
+func _arma_da_provare(solo_mai_provate: bool = false) -> String:
 	# Un'arma della famiglia che nella partita non ha ancora colpito (copertura), oppure l'arma che permette un tiro mai fatto
 	# (l'ascia da lancio si tira solo con un'ascia in mano). Prima quelle mai provate, poi a caso fra le altre.
 	var mai: Array = []
@@ -4379,6 +4379,8 @@ func _arma_da_provare() -> String:
 	if mai.is_empty():
 		return ""
 	var nuove := mai.filter(func(id: String) -> bool: return not _armi_provate.has(Armi.famiglia(id)))
+	if solo_mai_provate and nuove.is_empty():
+		return ""   # prima del sogno completato ogni arma una volta sola: con quelle deboli in mano il sogno non finiva
 	return String((nuove if not nuove.is_empty() else mai)[_caso.randi() % (nuove if not nuove.is_empty() else mai).size()])
 
 
@@ -4542,7 +4544,7 @@ func _decidi(ultimi: Array) -> Dictionary:
 	if minaccia == null and (not _coperto("mosse", "parata") or not _coperto("mosse", "presa")) \
 			and int(_tentativi_scoperta.get("mosse", 0)) < 3:
 		candidati.append({"nome": "prova_mossa", "punti": 30.0 * _umore["curiosita"]})
-	if minaccia == null and _arma_da_provare() != "":
+	if minaccia == null and _arma_da_provare(not stanza.sogno_completato) != "":
 		# Controllo da capo (voce 3): a sogno completato le armi mai usate diventano la cosa da fare (prima restavano
 		# arco, balestra, bacchetta, pugnale e mani nude mai provati: la partita finiva senza).
 		candidati.append({"nome": "prova_arma", "punti": 34.0 - 2.5 * _armi_provate.size() + (70.0 if stanza.sogno_completato else 0.0)})
@@ -4673,7 +4675,7 @@ func _agisci(scelta: Dictionary) -> bool:
 			await _fotogrammi(20)
 			return not is_instance_valid(barile)
 		"prova_arma":
-			var arma := _arma_da_provare()
+			var arma := _arma_da_provare(not (stanza_prima as Stanza).sogno_completato)
 			if arma == "":
 				return false
 			_tentativi_scoperta["arma:" + arma] = int(_tentativi_scoperta.get("arma:" + arma, 0)) + 1

@@ -100,14 +100,14 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 53 Forward+ | Forward+ ovunque, al massimo | Fatto e misurato; il confronto con Mobile non è alla pari; menu, HUD e luci 2D senza funzioni nuove; due prove leggono il testo invece del risultato | fatta a metà | Prove vere; documento allineato | aperto |
 | 54 scala ×2 | — | Fatto; resta un foglio senza `_x2`: `protagonista` (usato dai fantasmi delle morti passate, è il modello vecchio) | fatta a metà | Fantasmi dal manichino vero | corretto (02/12: fantasmi dal manichino) |
 | 55 profondità | — | Fatto | fatta bene | — | — |
-| 56 luce, acqua, riflessi | — | Fatto; la prova cerca parole nello shader invece di misurare | fatta bene, prova debole | Prova sull'immagine | aperto |
+| 56 luce, acqua, riflessi | — | Fatto; la prova cerca parole nello shader invece di misurare | fatta bene, prova debole | Prova sull'immagine | corretto (02/12: prova sull'immagine: l'acqua si muove più del muro, riflessi accesi e spenti cambiano l'acqua e non il muro) |
 | 56b sfondo 3D | — | Fatto, di serie solo in Ultra (confermato da Vincenzo il 02/12) | fatta bene | — | — |
 | 56c luce HDR | — | Fatto, in Alta dalla 0.1.127 | fatta bene | — | testo della roadmap e di `docs/forward_plus.md` corretto |
 | 57 animazioni a 30/60 | — | Tutti i fogli rifatti; la prova copre 9 voci su 16 | fatta bene, prova parziale | Prova su tutte | corretto (02/12: la prova copre tutte le 18 figure animate) |
 | 58 mondo vivo | Niente di fermo, particelle sulla scheda video | Le catene non oscillano; porta del sigillo, lapidi e tavolette ancora piatte | fatta a metà | Catene, porta, lapidi, tavolette | particelle corrette: fuoco dei bracieri, bolle, forze e gocce della lavandaia ora sulla scheda video |
 | 59 NPC vivi | — | Fatto | fatta bene | Ospiti (vedi 46b) | — |
 | 60 l'occhio | — | Fatto | fatta bene | — | — |
-| 61 schermo veloce, FSR, Ultra | — | Fatto; la prova dell'FSR cerca il testo; il 90 Hz non è provato | fatta bene, prova debole | Prova sull'immagine | aperto |
+| 61 schermo veloce, FSR, Ultra | — | Fatto; la prova dell'FSR cerca il testo; il 90 Hz non è provato | fatta bene, prova debole | Prova sull'immagine | in parte (02/12: FSR misurato sull'immagine, più nitido del bilineare; il 90 Hz si prova solo su un telefono che lo ha) |
 | #26 fermate | — | Scritte | fatta bene | — | — |
 | #27 Forward+ completo | Confronto pulito, elenco, massimo ovunque | Vedi riga 53; documento in parte vecchio (sfondo 3D, particelle, HDR) | fatta a metà | Documento; prove | aperto |
 | #28 errore Vulkan | Correggere la causa | Il messaggio è contato a parte; nessuna misura del gioco alla pausa | dubbio | Fermare il disegno quando l'app va in secondo piano, poi verificare nei rapporti | aperto |
@@ -119,7 +119,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 |---|---|---|---|---|---|
 | 1 HUD (#8) | Barre coerenti, icone, tasti interi, trasparenza | Fatto, prova in 4 casi; sovrapposizioni controllate solo con lo schermo vero (non nella compilazione) | fatta bene | Controlli con lo schermo vero anche in compilazione | aperto |
 | 2 difetti dei rapporti | Scatti ai cambi di stanza, navigatore, trappole, strumenti nel progetto | Scatti contati a parte; la stanza di prova si costruisce intera (i pezzi solo nei livelli): sul Pixel ancora 100-280 ms; 4 strumenti di controllo persi e ancora citati | fatta a metà | Scatti ai cambi di stanza; strumenti rifatti o tolti dalle note | in parte (02/12: strumenti rifatti; restano gli scatti ai cambi di stanza nella stanza di prova) |
-| 3 partita completa del bot (#3) | Il bot usa tutto; ciò che non raggiunge è un difetto | Copertura nel rapporto, ma ciò che manca non fa mai fallire niente | fatta a metà | "Mancano" che diventano controlli | aperto |
+| 3 partita completa del bot (#3) | Il bot usa tutto; ciò che non raggiunge è un difetto | Copertura nel rapporto, ma ciò che manca non fa mai fallire niente | fatta a metà | "Mancano" che diventano controlli | in parte (02/12: le armi mancanti diventano un controllo a sogno completato; le mosse dei nemici dipendono dalla loro crescita e restano nel rapporto) |
 | 4 cosa il bot non raggiunge | Quarta ondata, ripiano, lastra `crollo1`, armi e mosse | Nessun obiettivo per la lastra che crolla; sogno finito solo con il bot invincibile (scelta di Vincenzo, 48a) | fatta a metà | Obiettivo "lastra" | in parte (02/12: obiettivo per la lastra crollo1; sogno finito ancora col bot invincibile, scelta di Vincenzo) |
 | 5 Gemini (#9, #11) | Prova porte, nodi, tween delle munizioni, numeri FPS | Tutto fatto tranne la prova del tween e i numeri FPS prima/dopo | fatta a metà | Prova del tween | corretto (02/12: prova del tween; numeri FPS nei rapporti) |
 | 6 arredi e armi | Difetti minori | Fatti; composizione al Mondo 1 per scelta di Vincenzo | fatta bene | — | — |
@@ -193,3 +193,5 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Corvi: il posto si sceglie lontano da tutte le cose insieme (spostandolo da una alla volta poteva finire dentro il forziere della torre) | `_prova_disposizione` |
 | 02/12 | Inglese: tradotte tutte le frasi dei testi (dialoghi, pagine, ricordi, sussurri, epiloghi): 519 voci; restano fuori solo due frasi con un nome che cambia (%s) | `_prova_rifiniture` (controllo nuovo) |
 | 02/12 | Strumenti di controllo persi rifatti nel repository: `sul_posto.gd` e `tremolio.gd` (nemici che camminano sul posto o tremano), `foto_punto.gd`, `foto_avvio.sh` | provati a mano |
+| 02/12 | Prove sull'immagine al posto delle parole nel codice: FSR (bordo ingrandito più nitido del bilineare, stessa luce) e acqua (onde e caustiche si muovono più del muro; riflessi accesi/spenti cambiano l'acqua) | `_prova_schermo_veloce`, `_prova_luce_acqua` (controlli nuovi, con lo schermo vero) |
+| 02/12 | Partita del bot: a sogno completato prova ogni arma (prima arco, balestra, bacchetta, pugnale, mani nude e l'ascia da lancio restavano mai usati); prima del sogno ogni arma una volta sola | controllo nuovo nella partita del bot |
