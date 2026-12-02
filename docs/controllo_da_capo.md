@@ -1,0 +1,153 @@
+# Controllo da capo (riga 61b)
+
+Chiesto da Vincenzo il 01/12/2026 alle 12:51 e alle 13:16; cominciato il 02/12/2026, dopo le righe 53, 56c, 60, 61 e
+l'issue #28. Parole di Vincenzo: "controllare tutti i lavori lasciati a metà o non fatti o fatti male e ricontrollarli da
+capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubbio si chiede a Vincenzo prima di toccare.
+
+- **Stato salvato prima delle correzioni**: commit `4038e02` su `main`, versione pubblicata `prova-0.1.127`.
+- **Come è fatto**: quattro revisori separati hanno riletto le righe 1-61 (con 11b, 56b, 56c) e le issue #1-#28 contro
+  codice, prove e note; poi Claude ha ricontrollato i punti dubbi. Le foto e le partite del bot si fanno durante le
+  correzioni.
+- **Giudizi**: fatta bene / fatta a metà / non fatta / fatta male / dubbio (da verificare con foto o rapporto).
+- Questo file si aggiorna a ogni correzione (colonna "Stato").
+
+## Domande per Vincenzo (decisioni non scritte)
+
+1. **Pesce abissale**: dalla 0.1.107 è lo squalo di Mesh2Motion con gli occhi (scelta di Claude). Va bene così o lo vuoi
+   diverso?
+2. **Ascia bipenne**: hai scritto "quando si impugna un'ascia" si può lanciare l'ascia. Oggi si lancia solo con l'ascia a
+   una mano; la bipenne (a due mani) no. Anche la bipenne deve poter lanciare?
+3. **Sfondo 3D in Alta**: sul Pixel costa 15 FPS (da 59 a 45, misurato col limite a 60). Resta di serie solo in Ultra
+   (come deciso col tuo "Prima misuro"), oppure lo vuoi provare a 120 Hz e decidere di nuovo?
+
+## Punti aperti del 01/12 (visti da Claude)
+
+| Punto | Cosa c'è | Giudizio | Stato |
+|---|---|---|---|
+| Frase della Velata poco leggibile vicino alla torcia | Era scritta nel mondo, a metà risoluzione, sotto bagliore e nebbia | fatta male | Corretta: ora sta sullo strato dell'interfaccia, grande quanto lo schermo, a pixel interi (`Npc.Vita._segui_etichetta`) |
+| Spada puntata contro la Velata mentre saluta | La posa da fermo tiene la lama in avanti | fatta male | Corretta: posa "calmo" (spada abbassata, respiro lento) accanto a Velata, ospiti e viandanti, senza nemici che cacciano entro 320 px (`Giocatore._aggiorna_calmo`, composta `Riposo_Arma`) |
+| Partita del bot senza ondate per 25 minuti (una volta su tre) | Causa non trovata | non fatta | Da cercare |
+| Scatti all'avvio del bot (circa 126-201 effetti preparati insieme) | Nel rapporto 0.1.126: 20 fotogrammi sotto 30 FPS nei primi 80 s, foto della figura | fatta a metà | Da correggere |
+| Nemici incastrati (149 nella 0.1.121, 325 nella 0.1.126) | Il gioco li ferma (`_controlla_incastro`), la causa resta | fatta a metà | Da correggere alla causa |
+| Issue #28 verificata nei rapporti del Pixel | Rapporto 0.1.126: 0 errori del motore, 0 "schermo perso"; nessun aggiornamento interrotto da allora | dubbio | Da verificare quando capita (vedi #28 sotto) |
+
+## Righe 21-40 e issue #13-#20
+
+| Voce | Cosa chiedeva | Cosa c'è | Giudizio | Cosa manca | Stato |
+|---|---|---|---|---|---|
+| #13 bot solo partita | Avvio dalla Odin con la sola partita, tasto, prova | `argomenti_bot`, plugin `avvioBot`, tasto «Bot: solo partita», `_prova_avvio_bot`; visto sulla Odin (#17) | fatta bene | — | — |
+| #14 rapporto Odin 0.1.54 e Gemini | Ferite registrate nel colpo, `crollo1` e `presa` mai usati | Ferite lette ogni fotogramma (due colpi insieme ne contano uno); `crollo1`/`presa` ancora aperti in roadmap | fatta a metà | Segnale dal colpo al bot; verificare `crollo1`/`presa` nella copertura | aperto |
+| #15 riapertura dalle recenti, ordine plugin | Bot che non riparte da solo; ordine giusto | Java corretto e visto sulla Odin; l'ordine reale non è provato | fatta bene / rischio basso | — | — |
+| #16 mosse dei nemici a gradi | Mosse base e firma, sblocchi, tetti, tappe | Scheda dati, prove per tipo; FPS col massimo dei nemici mai misurato sul Pixel | fatta a metà | Misura di FPS sul Pixel con 12-16 nemici svegli | aperto |
+| #17-#19 mosse mai viste in partita | Ogni mossa deve comparire in una partita normale (veterani fino al livello 7) | La prova forza le mosse nel nemico, non passa da livello e ondata | fatta a metà | Prova dalla via vera (livello 7 → sblocchi → scelta) per tutti i tipi | aperto |
+| #19 difficile ma giusto | Segnale leggibile, colpo evitabile, nemico scoperto dopo | Prove sparse mossa per mossa | fatta a metà | Una prova che scorre tutta la scheda delle mosse | aperto |
+| #20 colpo contato come chiodi | Leggere il segno all'inizio del colpo | Corretto, prova vera | fatta bene | — | — |
+| 21 riflessi, cose finte, veggente | Riflessi, inganni, oggetto che rivela | Fatti, stanza `sala_inganni` | fatta bene | Il bot non usa il veggente | aperto (bot) |
+| 22 arene | Porte, ondate, parete che stringe, custode | Sistema fatto; nessuna traccia di livello usa lo slot "arena"; il bot non conosce le arene | fatta a metà | Arena in una traccia vera; arene giocate dal bot | aperto |
+| 23 modalità che aiuta, batteria | Aiuto, batteria bassa | Fatte, prova vera | fatta bene | — | — |
+| 24 quaderni | Un quaderno per ognuno; il bestiario mostra le regole a parole | Quaderni fatti; il bestiario non mostra le regole; niente quaderni per Sogno, Dormiente, boss | fatta a metà | Regole nel bestiario; quaderni mancanti | aperto |
+| 25 nemici in gruppo | Dietro al compagno, cura, paura, osservatori che riferiscono, rivalità | Tutto tranne gli osservatori (rimandati alla 36, mai fatti) | fatta a metà | Osservatori che scappano a dare l'allarme | aperto |
+| 26 nemesi più profonde | Grado, ferite, leggenda, vendetta su misura ("evita il fuoco se l'hai bruciato") | Manca la vendetta su misura (rimandata alla 31, mai fatta) | fatta a metà | Vendetta su misura | aperto |
+| 27 il protagonista impara | Maestria, lampo, abitudini a parole | Fatti | fatta bene | — | — |
+| 28 essenza e fantasma | Essenza, resto, fantasmi; nei livelli con la riga 36 | Resto e fantasmi solo nella stanza di prova: morendo in un livello l'essenza si perde senza resto | fatta male | Resto e fantasmi in tutti i livelli | aperto |
+| 29 albero delle abilità | Rami, effetti, armi che crescono; mosse in più per arma | Prova solo 2 effetti su 12; mosse in più per arma cadute; il bot non spende i punti | fatta a metà | Prove degli effetti; mosse per arma; bot che spende | aperto |
+| 30 oggetti | Armi da trovare, effetti delle armi, reliquie, bottino dei boss per grado, mercanti | Mancano effetti delle armi (fuoco, sanguinamento, veleno), sblocco portando l'oggetto al rifugio, ricompense uniche dei boss, mercanti oltre la Velata | fatta a metà | Le parti elencate | aperto |
+| 31 stati e rinascita | Stati, danni, resistenze, rinascita | Prova debole (seconda morte, danno da fuoco vero) | fatta a metà | Prove vere | aperto |
+| 32 La Penitenza | Mid boss; riflesso del Non Narrato con la 37 | Riflesso mai fatto; compare solo nella stanza di prova | fatta a metà | Riflesso; mid boss nei livelli | aperto |
+| 33 segreti, mappa, sfide | Frammento, mappa, sfide | Solo nella stanza di prova; il bot non li tocca | fatta a metà | Segreti come dati dei livelli | aperto |
+| 34 il sogno | Statistiche, diario, meteo, Dormiente | Meteo solo nella stanza di prova | fatta a metà | Meteo nei livelli | aperto |
+| 35 testi e dialoghi | Dialoghi, introduzione | Fatti | fatta bene | — | — |
+| 36 struttura della partita | Livelli in fila, mid boss e boss come porte con la 37, soffitto che crolla | `Livello` non ha slot mid boss e boss; soffitto che resta come ostacolo mai fatto | fatta a metà | Slot "mid_boss" e "boss"; crollo che resta | aperto |
+| 37 sistema dei boss | Fasi, barra, boss preparati dal quaderno, alleanze | Leggono solo l'abitudine principale; alleanza non fatta; niente posto nei livelli | fatta a metà | Quaderno del mondo; alleanza; slot | aperto |
+| 38 boss segreto | Tre frammenti, porta, area, pagina segreta del diario | Pagina segreta assente; solo stanza di prova; oggetto casuale e non leggendario | fatta a metà | Pagina, oggetto leggendario, livelli | aperto |
+| 39 NPC con memoria | Mercante, missione, voci, magie, aiuto | Fatti | fatta bene | — | — |
+| 40 finali | Due finali, ciclo più duro, formato cloud | Una prova ripete la logica del codice; soglia solo nella stanza di prova | fatta a metà | Prova vera; soglia come dato | aperto |
+
+## Righe 41-48 e issue #21-#24
+
+| Voce | Cosa chiedeva | Cosa c'è | Giudizio | Cosa manca | Stato |
+|---|---|---|---|---|---|
+| 41 fiasca | Si ricarica agli altari | Fatta, prova vera | fatta bene | — | — |
+| 41 altari | Si salva e si sceglie dove ripartire | Un solo altare; nessun livello di gioco ne ha | fatta a metà | Altari nei livelli e scelta di dove ripartire | aperto |
+| 41 scorciatoie | Si aprono e restano | Solo la catena della stanza di prova; non è un dato dei livelli | fatta a metà | Chiave "scorciatoie" nei livelli | aperto |
+| 42 rifugio | Rifugio con monete, NPC, abilità, scelta del mondo | Fatto; il tavolo non ha prova | fatta bene | Prova del tavolo | aperto (prova) |
+| 43 mappa e diario | Mappa che si disegna esplorando | La mappa funziona solo nella stanza di prova (misure fisse), non si azzera a ogni sogno | fatta male | Mappa a dati per livello e mondo | aperto |
+| 44 consigli | Spariscono quando la mossa è imparata | "Tira" compare anche senza arma da tiro; tasti scritti fissi (non seguono la riassegnazione); mancano parata, scatto, arrampicata, nuoto, àncora, cambio arma | fatta male | Le tre cose | aperto |
+| 45a comandi, licenze, traguardi | — | Fatti | fatta bene | — | — |
+| 45b tasti, posti, lingua | Inglese con tutti i testi | Solo 13 frasi lunghe su 210 tradotte; posti senza prova vera; un `cfg.save()` diretto | fatta a metà | Traduzione completa, prova dei posti, salvataggio sicuro | aperto |
+| 46a rifugio a sezioni | — | Fatto | fatta bene | — | — |
+| 46b ospiti | Leggende da salvare | Usano i fogli dei nemici (Sepolto, Eremita) ritinti; solo nella stanza di prova | fatta male | Fogli propri; ospiti come dati dei livelli | aperto |
+| 46c scelte morali | Risparmiare, viandanti, crudeltà | Viandante solo nella stanza di prova | fatta a metà | Viandanti nei livelli | aperto |
+| 46d racconto | Ricordi, diario, carboncino | Fatti | fatta bene | — | — |
+| 47a notti | Ritorno al rifugio, visite | Fatti; il bot non va mai al rifugio | fatta bene | Ciclo giocato dal bot | aperto (bot) |
+| 47b spedizioni | Raccogliere, salvare leggende, luoghi che cambiano, Dormiente più agitato | Nessuna leggenda da salvare; agitazione solo col tempo; pericolo solo come scritta | fatta a metà | Le tre cose | aperto |
+| 48a-d restyling, avvio, creature | — | Fatti | fatta bene | Velo dell'HUD inutilizzato da togliere | aperto (pulizia) |
+| 48 "Restano" | Rimandati "al Mondo 1": simboli della porta lisci, ombra della statua lunga, corvi pallidi, stemma dello stendardo, scala senza pioli, coppe dei bracieri lilla, corpi stesi col contorno chiaro, ospite troppo scura, vuoto nell'HUD, voci del bot nel titolo | Non fatti (corvi forse) | non fatta | Tutti, adesso (sono basi, non stanze del Mondo 1) | aperto |
+| #21 animazioni | Pronte o a mano, la migliore | Fatto | fatta bene | — | — |
+| #22 cali all'avvio | Preparare dietro il velo le cose nuove | La lista non ha i fogli arrivati dopo (Velata, ospiti, topo, fantasma…) | fatta a metà | Lista completa e prova | aperto |
+| #23/#24 colori per mondo | Colori calibrati per ogni mondo | I colori seguono le zone della stanza di prova; il tema dei livelli non è letto | fatta a metà | Tabella tema → colori | aperto |
+
+## Righe 49-61 e issue #25-#28
+
+| Voce | Cosa chiedeva | Cosa c'è | Giudizio | Cosa manca | Stato |
+|---|---|---|---|---|---|
+| 49 armi al contrario | Causa, ogni arma, prova | Prova vera, ma solo sulla spada e sulle clip a mani vuote; le 5 cose minori mandate "alla 57" mai fatte (armi sul cappuccio arrampicando, scudi di taglio, bacchetta piccola, pugno del gigante davanti al viso, scudi trasparenti) | fatta a metà | Prova su tutte le armi e sugli attacchi; le 5 minori | aperto |
+| 50 dardi e frecce a misura | — | Fatto | fatta bene | — | — |
+| 51 tiri con l'arma giusta | — | Fatto; la prova ripete la tabella e non tira davvero | fatta bene, prova debole | Prova che tira; domanda 2 | aperto |
+| 52 scritte corte | — | Fatto | fatta bene | — | — |
+| 53 Forward+ | Forward+ ovunque, al massimo | Fatto e misurato; il confronto con Mobile non è alla pari; menu, HUD e luci 2D senza funzioni nuove; due prove leggono il testo invece del risultato | fatta a metà | Prove vere; documento allineato | aperto |
+| 54 scala ×2 | — | Fatto; resta un foglio senza `_x2`: `protagonista` (usato dai fantasmi delle morti passate, è il modello vecchio) | fatta a metà | Fantasmi dal manichino vero | aperto |
+| 55 profondità | — | Fatto | fatta bene | — | — |
+| 56 luce, acqua, riflessi | — | Fatto; la prova cerca parole nello shader invece di misurare | fatta bene, prova debole | Prova sull'immagine | aperto |
+| 56b sfondo 3D | — | Fatto, di serie solo in Ultra | fatta bene | Domanda 3 | — |
+| 56c luce HDR | — | Fatto, in Alta dalla 0.1.127; la roadmap diceva ancora "solo ultra" | fatta bene | Testo della roadmap | aperto |
+| 57 animazioni a 30/60 | — | Tutti i fogli rifatti; la prova copre 9 voci su 16 | fatta bene, prova parziale | Prova su tutte | aperto |
+| 58 mondo vivo | Niente di fermo, particelle sulla scheda video | Restano 4 particelle sempre accese sulla CPU (bracieri, bolle, forze, gocce dell'ospite); le catene non oscillano; porta del sigillo, lapidi e tavolette ancora piatte | fatta a metà | Le tre cose | aperto |
+| 59 NPC vivi | — | Fatto | fatta bene | Ospiti (vedi 46b) | — |
+| 60 l'occhio | — | Fatto | fatta bene | — | — |
+| 61 schermo veloce, FSR, Ultra | — | Fatto; la prova dell'FSR cerca il testo; il 90 Hz non è provato | fatta bene, prova debole | Prova sull'immagine | aperto |
+| #26 fermate | — | Scritte | fatta bene | — | — |
+| #27 Forward+ completo | Confronto pulito, elenco, massimo ovunque | Vedi riga 53; documento in parte vecchio (sfondo 3D, particelle, HDR) | fatta a metà | Documento; prove | aperto |
+| #28 errore Vulkan | Correggere la causa | Il messaggio è contato a parte; nessuna misura del gioco alla pausa | dubbio | Fermare il disegno quando l'app va in secondo piano, poi verificare nei rapporti | aperto |
+| #28 aggiornamento interrotto | Riprendere da solo, dove si era fermato | Riprende da solo ma da capo, senza limite di tentativi; il ciclo non è provato | fatta a metà | Ripresa dal punto (Range), attese crescenti con un limite, prova del ciclo | aperto |
+
+## Righe 1-20 e issue #1-#12
+
+| Voce | Cosa chiedeva | Cosa c'è | Giudizio | Cosa manca | Stato |
+|---|---|---|---|---|---|
+| 1 HUD (#8) | Barre coerenti, icone, tasti interi, trasparenza | Fatto, prova in 4 casi; sovrapposizioni controllate solo con lo schermo vero (non nella compilazione) | fatta bene | Controlli con lo schermo vero anche in compilazione | aperto |
+| 2 difetti dei rapporti | Scatti ai cambi di stanza, navigatore, trappole, strumenti nel progetto | Scatti contati a parte; la stanza di prova si costruisce intera (i pezzi solo nei livelli): sul Pixel ancora 100-280 ms; 4 strumenti di controllo persi e ancora citati | fatta a metà | Scatti ai cambi di stanza; strumenti rifatti o tolti dalle note | aperto |
+| 3 partita completa del bot (#3) | Il bot usa tutto; ciò che non raggiunge è un difetto | Copertura nel rapporto, ma ciò che manca non fa mai fallire niente | fatta a metà | "Mancano" che diventano controlli | aperto |
+| 4 cosa il bot non raggiunge | Quarta ondata, ripiano, lastra `crollo1`, armi e mosse | Nessun obiettivo per la lastra che crolla; sogno finito solo con il bot invincibile (scelta di Vincenzo, 48a) | fatta a metà | Obiettivo "lastra" | aperto |
+| 5 Gemini (#9, #11) | Prova porte, nodi, tween delle munizioni, numeri FPS | Tutto fatto tranne la prova del tween e i numeri FPS prima/dopo | fatta a metà | Prova del tween | aperto |
+| 6 arredi e armi | Difetti minori | Fatti; composizione al Mondo 1 per scelta di Vincenzo | fatta bene | — | — |
+| 7 bot della Odin solo partita | Avvio con la sola partita | Fatto | fatta bene | — | — |
+| 8 livelli come dati | Livelli, telecamera, bot; partita vera su un livello con la 36 | Il bot attraversa i livelli ma la partita vera resta nella stanza di prova: maree, forze, eventi, arene, finti, uscite mai giocati dal bot | fatta a metà | Partita del bot che passa dall'uscita e gioca un livello | aperto |
+| 9 livelli grandi | Pezzi, oggetti riusati, limiti per telefono, FPS per stanza | Riuso di proiettili ed effetti non fatto; il limite cambia solo in Ultra; la prova controlla solo che le misure esistano | fatta a metà | Misura e decisione; limiti per livello di qualità | aperto |
+| 10 mosse dei nemici | Scheda, sblocchi, segnali, bot che impara | Fatto; 60 FPS con tanti nemici misurato solo sul computer | fatta bene | Misura sul Pixel (vedi #16) | — |
+| 11a-d creature | Acquatici, granchio, kraken, idra, gigante, arpia | Fatti; restano le particelle a quadretti negli effetti; un commento vecchio nel bot sui pesci | fatta bene | Particelle tonde | aperto |
+| 11b ripasso delle animazioni | Pronta o a mano, la migliore | Fatto per i nemici; per il protagonista solo arrampicata e appeso confrontati | dubbio | Confronto delle altre mosse del protagonista | aperto |
+| 12 atmosfera (10.1) | Atmosfera per zona | Fatto; i resti minori di 10.1 rimandati al Mondo 1 (alone squadrato, griglia calda sui conci, sarcofago) | fatta bene | Resti minori | aperto |
+| 13 figure (10.2) | Ginocchio, cenere, luce di taglio | Fatte; i "Restano" mai corretti: volti quasi uguali, pelliccia liscia, "nessun copricapo" mostra il cappuccio, scudo torre chiaro/scuro, spadone e bipenne sul petto nell'ultimo fotogramma, pugnale e bacchetta piccoli | fatta a metà | I "Restano" | aperto |
+| 14 suoni e musica | Suoni veri, musica che segue le azioni, anche per livello e fase dei boss, silenzi prima dei momenti forti | Musica solo per zona; niente per livello né per boss; nessun brano nuovo nello stile della guida | fatta a metà | Musica per livello e boss; silenzi; brani | aperto |
+| 15 ambiente come arma | Critici d'ambiente, torce, vista al buio | Fatti; il bot non usa mai l'ambiente (rimandato alla 27, mai fatto) | fatta a metà | Bot che usa l'ambiente | aperto |
+| 16 marea | Acqua che sale, sacche d'aria | Fatta; il bot non sa aspettare l'acqua bassa (rimandato, mai fatto) | fatta a metà | Bot che aspetta la marea | aperto |
+| 17 forze e àncora | Trazione, corrente, gorgo, rete, àncora | Fatte; il bot non usa l'àncora | fatta a metà | Bot con l'àncora | aperto |
+| 18 colpi in acqua e aggrappati | Chi gioca e i nemici nuotano, scalano, si aggrappano ai bordi | I nemici non si aggrappano ai bordi saltando (rimandato alla 25, mai fatto) | fatta a metà | Nemici che si aggrappano ai bordi | aperto |
+| 19 proiettili | Rimbalzi, ritorno, grate, ascia | Fatti | fatta bene | — | — |
+| 20 eventi di livello | Terremoti, faro, beccheggio, soffitto che crolla e resta | Le macerie spariscono dopo 4 s | fatta a metà | Crollo che resta come ostacolo | aperto |
+| #1 spada capovolta | Punta verso fuori in ogni animazione | Prova a riposo e nelle clip a mani vuote, non negli attacchi; armature controllate solo come "legate" | fatta a metà | Vedi riga 49 | aperto |
+| #1 C crescita | Armi con fuoco, sanguinamento, veleno | Solo resistenze, nessuna arma con effetti | fatta a metà | Vedi riga 30 | aperto |
+| #1 D idee 37 e 40 | Osservatori che riferiscono, alleanze fra boss | Non fatte | non fatta | Vedi righe 25 e 37 | aperto |
+| #1, #2, #4, #5, #6, #7 | Regole, struttura, Mondo 1, quadrati neri, sovrapposizioni, tasti | Fatti o messi in roadmap | fatta bene | — | — |
+| #3 proporzioni e armonia | Scala unica; stesso stile | Fatte; la prova dell'armonia misura colori, non lo stile; misure mancanti per Custode e NPC | fatta bene | Misure per Custode e NPC | aperto |
+| #9.3 tween munizioni | Correzione e prova | Correzione sì, prova no | fatta a metà | Prova | aperto |
+| #10 Odin inclusa | — | Superata dalla decisione del 30/11; la roadmap dice ancora di riverificare sulla Odin | fatta a metà | Testo della roadmap allineato | aperto |
+| #12 saltatore sul posto, FPS all'avvio | Correggere | Il gioco ferma chi resta incastrato; avvio del bot ancora con scatti | fatta a metà | Vedi punti aperti | aperto |
+| Pulizia | — | `docs/comandi/` senza le issue 12-28; cartella `prova_m2m/` lasciata nella radice | — | Copie delle issue; pulizia (riga 63) | aperto |
+
+## Correzioni fatte
+
+| Quando | Cosa | Prove |
+|---|---|---|
+| 02/12 | Frase della Velata sullo strato dell'interfaccia; posa "calmo" con la spada abbassata accanto agli amici | foto, prove brevi (in corso) |
