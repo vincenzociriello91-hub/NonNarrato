@@ -7875,8 +7875,9 @@ func _prova_elementi_nei_livelli() -> void:
 	for e: Dictionary in l.get("elementi", []):
 		cose[String(e["cosa"])] = true
 	var custodi := (l.get("arene", []) as Array).filter(func(a: Dictionary) -> bool: return bool(a.get("custode", false)))
-	_verifica("livelli come dati: altare, Velata e lapide arrivano nel mondo; il mid boss ha la sua arena", cose.has("riposo")
-			and cose.has("npc") and cose.has("lapide") and custodi.size() == 1, "%s, custodi %d" % [cose.keys(), custodi.size()])
+	_verifica("livelli come dati: altare, Velata, lapide e scorciatoia arrivano nel mondo; il mid boss ha la sua arena", cose.has("riposo")
+			and cose.has("npc") and cose.has("lapide") and cose.has("scorciatoia") and custodi.size() == 1, "%s, custodi %d" % [cose.keys(),
+			custodi.size()])
 	# Essenza persa in una stanza del livello: dopo il rimescolamento si ritrova nella stessa stanza.
 	var crescita := Crescita.stato()
 	var anticamera: Dictionary = (l["stanze"] as Array).filter(func(st: Dictionary) -> bool: return st["nome"] == "anticamera")[0]

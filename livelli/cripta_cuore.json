@@ -5,7 +5,7 @@
 	"stanze_da": "cripta_prova",
 	"traccia": ["ingresso", "normale", "arena", "riposo", "normale", "mid_boss", "uscita"],
 	"stanze": [
-		{"nome": "anticamera", "tipo": "riposo", "largo": 960, "alto": 480, "uscite": {"sx": 432, "dx": 432}, "blocchi": [[0, 432, 960, 96], [380, 336, 200, 16]], "piattaforme": [], "torce": [[200, 360], [760, 360]], "arredi": [], "nemici": [], "forzieri": [], "elementi": [{"cosa": "riposo", "x": 300, "y": 432}, {"cosa": "npc", "x": 640, "y": 432}, {"cosa": "lapide", "murale": true, "x": 480, "y": 432, "testo": "«Oltre questa soglia una giustizia che non perdona. Riposa, se ti serve.»"}]},
+		{"nome": "anticamera", "tipo": "riposo", "largo": 960, "alto": 480, "uscite": {"sx": 432, "dx": 432}, "blocchi": [[0, 432, 960, 96], [380, 336, 200, 16]], "piattaforme": [], "torce": [[200, 360], [760, 360]], "arredi": [], "nemici": [], "forzieri": [], "elementi": [{"cosa": "riposo", "x": 300, "y": 432}, {"cosa": "npc", "x": 640, "y": 432}, {"cosa": "scorciatoia", "id": "cuore_anticamera", "x": 572, "y": 336, "fondo": 432, "lato": 1}, {"cosa": "lapide", "murale": true, "x": 480, "y": 432, "testo": "«Oltre questa soglia una giustizia che non perdona. Riposa, se ti serve.»"}]},
 		{"nome": "sala_penitenza", "tipo": "mid_boss", "largo": 1056, "alto": 480, "uscite": {"sx": 432, "dx": 432}, "blocchi": [[0, 432, 1056, 96]], "piattaforme": [[180, 330, 96], [780, 330, 96]], "torce": [[150, 360], [528, 290], [906, 360]], "arredi": [], "nemici": [], "forzieri": [], "arena": {"rett": [96, 192, 864, 240], "porte": [[60, 432, 80], [996, 432, 80]], "ondate": [[["penitenza", 620, 432]]], "custode": true}}
 	]
 }
