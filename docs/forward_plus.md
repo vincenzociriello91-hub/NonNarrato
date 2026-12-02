@@ -84,7 +84,10 @@ Fatti verificati con sonde sul motore (Godot 4.7.2, Vulkan con lavapipe), utili 
   vero, nello stesso fotogramma, il mondo contro il passaggio HDR riportato allo schermo con `Color.linear_to_srgb` (non con
   lo shader): sotto il bianco uguale, e qualche pixel dei fuochi oltre il bianco.
 - `_prova_forward_plus`: Forward+ su computer e telefoni; manichino con luce ambiente e SSAO secondo il profilo, armi sopra;
-  fogli resi con SSAO.
+  fogli resi con SSAO; con lo schermo vero, la foto del manichino con l'occlusione accesa è diversa da quella spenta
+  (misurata sull'immagine, controllo da capo del 02/12).
+- `_prova_schermo_veloce` (FSR misurato sull'immagine: più nitido del bilineare, stessa luce) e `_prova_luce_acqua`
+  (acqua che si muove e riflessi accesi/spenti misurati sull'immagine), con lo schermo vero.
 - Partita completa del bot con Forward+ e con Mobile: numeri qui sotto e nel commento della issue #27.
 
 ## Partita completa del bot

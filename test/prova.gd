@@ -6347,6 +6347,35 @@ func _prova_forward_plus(_g_: Giocatore) -> void:   # issue #27: anche la parte 
 	_verifica("grafica: il manichino del protagonista con luce ambiente e SSAO (Forward+), armi sempre sopra",
 			con_ssao >= 1 and not FiguraViva.SHADER_COLORE.contains("unshaded") and sopra.contains("depth_test_disabled"),
 			"%d camere con SSAO su %d" % [con_ssao, camere.size()])
+	# Controllo da capo (riga 53): non solo il testo. Con lo schermo vero e Forward+, la foto del manichino con l'occlusione
+	# ambientale accesa è diversa da quella con l'occlusione spenta (le pieghe e le giunture si scuriscono).
+	if DisplayServer.get_name() != "headless" and RenderingServer.get_current_rendering_method() == "forward_plus" and not camere.is_empty():
+		var cam: Camera3D = camere[0]
+		var env_prima := cam.environment
+		var fig := _g_.sprite
+		cam.environment = FiguraViva.ambiente_forward(true)
+		fig.call("_ridisegna")
+		await _fotogrammi(3)
+		var con: Image = fig.call("immagine")
+		cam.environment = FiguraViva.ambiente_forward(false)
+		fig.call("_ridisegna")
+		await _fotogrammi(3)
+		var senza: Image = fig.call("immagine")
+		cam.environment = env_prima
+		fig.call("_ridisegna")
+		var diversi := 0
+		var pieni := 0
+		for y in range(0, con.get_height(), 2):
+			for x in range(0, con.get_width(), 2):
+				var a := con.get_pixel(x, y)
+				if a.a < 0.5:
+					continue
+				pieni += 1
+				var b := senza.get_pixel(x, y)
+				if absf(a.get_luminance() - b.get_luminance()) > 0.02:
+					diversi += 1
+		_verifica("grafica: sull'immagine del manichino l'occlusione ambientale (SSAO) si vede davvero",
+				pieni > 50 and diversi > pieni / 50, "%d pixel diversi su %d" % [diversi, pieni])
 	var strumento := FileAccess.get_file_as_string("res://strumenti/render_sprite.gd")
 	_verifica("grafica: i fogli si fotografano con luce ambiente e SSAO (Forward+), armi sempre sopra",
 			strumento.contains("ssao_enabled = true") and strumento.contains("cull_back, depth_test_disabled, specular_disabled"),
