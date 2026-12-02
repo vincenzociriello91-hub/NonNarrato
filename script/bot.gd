@@ -4703,6 +4703,13 @@ func _agisci(scelta: Dictionary) -> bool:
 			if cambiata and _minaccia() == null:
 				await _tocca("attacca")   # come chi prova un'arma nuova: un colpo a vuoto per sentirla
 				await _fotogrammi(30)
+				# E il suo tiro, se non l'ha mai fatto (a sogno completato può non restare nessuno a cui tirarlo).
+				var tiro_nuovo: String = _g().arma_distanza
+				if tiro_nuovo != "" and not _coperto("armi_a_distanza", tiro_nuovo) and _g().puo_tirare(tiro_nuovo):
+					Input.action_press("tira")
+					await _fotogrammi(40)
+					Input.action_release("tira")
+					await _fotogrammi(50)   # l'ascia torna in mano
 			return cambiata
 		"prova_mossa":
 			_tentativi_scoperta["mosse"] = int(_tentativi_scoperta.get("mosse", 0)) + 1
