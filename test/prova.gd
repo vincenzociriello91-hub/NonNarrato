@@ -1896,6 +1896,8 @@ func _prova_sensazioni() -> void:
 		Effetti.impatto(banco, Vector2(0, -20), m, 1.0, 1.0)
 		conteggi[m] = banco.get_child_count() - prima
 		var p0 := banco.get_child(prima) as CPUParticles2D
+		if p0.texture != Effetti.punto_tondo():
+			luminosi.append("quadratini:" + m)   # riga 11a: i granelli sono tondi (fa fallire il controllo sotto)
 		primi[m] = p0.color.to_html()
 		if p0.material == Effetti.materiale_luminoso():
 			luminosi.append(m)

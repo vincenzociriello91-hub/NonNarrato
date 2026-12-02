@@ -147,6 +147,21 @@ static func quantita(base: int) -> int:
 	return maxi(1, roundi(base * fattore))
 
 
+static var _punto: ImageTexture
+
+
+static func punto_tondo() -> ImageTexture:
+	# Un granello tondo e sfumato ai bordi, 6×6 px (bianco: lo colora la particella).
+	if _punto == null:
+		var img := Image.create(6, 6, false, Image.FORMAT_RGBA8)
+		for y in 6:
+			for x in 6:
+				var d := Vector2(x - 2.5, y - 2.5).length() / 3.0
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(1.3 - d * 1.3, 0.0, 1.0)))
+		_punto = ImageTexture.create_from_image(img)
+	return _punto
+
+
 static func scoppio(genitore: Node, dove: Vector2, colore: Color, quanti: int, velocita: float,
 		durata: float = 0.4, gravita: float = 300.0, luminoso: bool = true, grandezza: float = 1.0,
 		direzione: Vector2 = Vector2.UP, apertura: float = 180.0) -> CPUParticles2D:
@@ -162,8 +177,11 @@ static func scoppio(genitore: Node, dove: Vector2, colore: Color, quanti: int, v
 	p.initial_velocity_min = velocita * 0.35
 	p.initial_velocity_max = velocita
 	p.gravity = Vector2(0.0, gravita)
-	p.scale_amount_min = grandezza
-	p.scale_amount_max = grandezza * 2.0
+	# Controllo da capo (riga 11a): granelli tondi, non quadratini. Il punto è largo 6 px: la scala lo riporta alla
+	# grandezza di prima (1-2 px per grandezza 1).
+	p.texture = punto_tondo()
+	p.scale_amount_min = grandezza * 0.25
+	p.scale_amount_max = grandezza * 0.5
 	p.color = colore
 	p.color_ramp = sfumatura()
 	p.material = materiale_luminoso() if luminoso else materiale_piatto()
