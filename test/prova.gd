@@ -7400,12 +7400,17 @@ func _prova_abilita_effetti(g: Giocatore) -> void:
 	var strade := []
 	for con in [false, true]:
 		Crescita.abilita = ["rotolata_lunga"] if con else []
+		# Prova completa della 0.1.130: a x 600 la rotolata finiva contro qualcosa lasciato dalle prove prima (57 contro 59
+		# px): si rotola dove il pavimento è libero e verso il centro della sala.
 		await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 		g.set("_t_pausa_rotolata", 0.0)
-		var x0 := g.global_position.x
 		await _tocca("rotola")
-		await _fotogrammi(40)
-		strade.append(absf(g.global_position.x - x0))
+		var v_max := 0.0
+		for i in 20:
+			await _fotogrammi(1)
+			if g.stato == Giocatore.Stato.ROTOLATA:
+				v_max = maxf(v_max, absf(g.velocity.x))
+		strade.append(v_max)   # la spinta della rotolata (la strada fatta dipende da cosa c'è davanti)
 	esiti["rotolata_lunga"] = strade[1] > strade[0] * 1.08
 	# Scatto rapido: dopo la schivata si è pronti prima.
 	var pause := []

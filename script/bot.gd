@@ -2023,9 +2023,13 @@ func _contro_pipistrello(n: Nemico, puo_tirare: bool) -> bool:
 
 
 func _pezzi_attesi() -> Array:
+	# Come la figura: con l'arco la sinistra tiene l'arco (riga 51), e un pezzo usato da due oggetti conta una volta.
 	var attesi: Array = []
 	for posto in Equipaggiamento.POSTI:
-		attesi.append_array(Equipaggiamento.pezzi(Equipaggiamento.indossati[posto]))
+		var id: String = Equipaggiamento.mano_sinistra() if posto == "mano_sinistra" else Equipaggiamento.indossati[posto]
+		for p: String in Equipaggiamento.pezzi(id):
+			if not attesi.has(p):
+				attesi.append(p)
 	attesi.sort()
 	return attesi
 
