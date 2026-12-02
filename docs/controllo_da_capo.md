@@ -133,7 +133,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 13 figure (10.2) | Ginocchio, cenere, luce di taglio | Fatte; i "Restano" mai corretti: volti quasi uguali, pelliccia liscia, "nessun copricapo" mostra il cappuccio, scudo torre chiaro/scuro, spadone e bipenne sul petto nell'ultimo fotogramma, pugnale e bacchetta piccoli | fatta a metà | I "Restano" | aperto |
 | 14 suoni e musica | Suoni veri, musica che segue le azioni, anche per livello e fase dei boss, silenzi prima dei momenti forti | Musica solo per zona; niente per livello né per boss; nessun brano nuovo nello stile della guida | fatta a metà | Musica per livello e boss; silenzi; brani | in parte (02/12: livello e boss fatti; brani nuovi no) |
 | 15 ambiente come arma | Critici d'ambiente, torce, vista al buio | Fatti; il bot non usa mai l'ambiente (rimandato alla 27, mai fatto) | fatta a metà | Bot che usa l'ambiente | aperto |
-| 16 marea | Acqua che sale, sacche d'aria | Fatta; il bot non sa aspettare l'acqua bassa (rimandato, mai fatto) | fatta a metà | Bot che aspetta la marea | aperto |
+| 16 marea | Acqua che sale, sacche d'aria | Fatta; il bot non sa aspettare l'acqua bassa (rimandato, mai fatto) | fatta a metà | Bot che aspetta la marea | corretto (02/12: il bot aspetta la marea bassa davanti a un pozzo pericoloso o allagato) |
 | 17 forze e àncora | Trazione, corrente, gorgo, rete, àncora | Fatte; il bot non usa l'àncora | fatta a metà | Bot con l'àncora | corretto (02/12: il bot tiene l'àncora contro le correnti) |
 | 18 colpi in acqua e aggrappati | Chi gioca e i nemici nuotano, scalano, si aggrappano ai bordi | I nemici non si aggrappano ai bordi saltando (rimandato alla 25, mai fatto) | fatta a metà | Nemici che si aggrappano ai bordi | aperto |
 | 19 proiettili | Rimbalzi, ritorno, grate, ascia | Fatti | fatta bene | — | — |
@@ -142,7 +142,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | #1 C crescita | Armi con fuoco, sanguinamento, veleno | Solo resistenze, nessuna arma con effetti | fatta a metà | Vedi riga 30 | corretto (02/12) |
 | #1 D idee 37 e 40 | Osservatori che riferiscono, alleanze fra boss | Non fatte | non fatta | Vedi righe 25 e 37 | corretto (02/12: alleanza boss-nemesi, osservatori; il boss legge l'abitudine principale, i livelli hanno lo slot del mid boss) |
 | #1, #2, #4, #5, #6, #7 | Regole, struttura, Mondo 1, quadrati neri, sovrapposizioni, tasti | Fatti o messi in roadmap | fatta bene | — | — |
-| #3 proporzioni e armonia | Scala unica; stesso stile | Fatte; la prova dell'armonia misura colori, non lo stile; misure mancanti per Custode e NPC | fatta bene | Misure per Custode e NPC | aperto |
+| #3 proporzioni e armonia | Scala unica; stesso stile | Fatte; la prova dell'armonia misura colori, non lo stile; misure mancanti per Custode e NPC | fatta bene | Misure per Custode e NPC | corretto (02/12: misure anche per Velata e corvo; il Custode è la Penitenza ×1,15) |
 | #9.3 tween munizioni | Correzione e prova | Correzione sì, prova no | fatta a metà | Prova | corretto (02/12) |
 | #10 Odin inclusa | — | Superata dalla decisione del 30/11 | fatta bene | — | testo della roadmap allineato alla decisione del 30/11 |
 | #12 saltatore sul posto, FPS all'avvio | Correggere | Il gioco ferma chi resta incastrato; avvio del bot ancora con scatti | fatta a metà | Vedi punti aperti | aperto |
