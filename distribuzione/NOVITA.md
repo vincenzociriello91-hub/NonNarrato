@@ -1,5 +1,13 @@
 # Novità di NonNarrato
 
+## 0.1 — Ronde più naturali, schermo che riposa
+
+- **Ronde più naturali**: i nemici di ronda non si fermano più di colpo a fine giro (il gioco li credeva incastrati).
+- **In secondo piano** il gioco smette di disegnare e riprende appena torni: meno lavoro per il telefono e niente errori
+  dello schermo quando Android lo toglie.
+- **Il bot di prova** misura gli effetti cambiando le impostazioni a schermo coperto (niente scatti visibili) e la
+  compilazione controlla anche l'HUD con uno schermo virtuale.
+
 ## 0.1 — Mosse delle armi, nemici che salgono, musica dei boss
 
 - **Una mossa in più per ogni arma**: giù + Attacca, da terra. Affondo con la spada, spaccaguardia con l'ascia, passo
