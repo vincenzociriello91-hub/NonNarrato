@@ -961,6 +961,22 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	_verifica("aggiornamento: impronta giusta accettata, sbagliata rifiutata", Aggiornatore.impronta_valida(prova_apk, giusta)
 			and not Aggiornatore.impronta_valida(prova_apk, "0".repeat(64)))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prova_apk))
+	# Issue #28: l'errore del motore di quando Android toglie lo schermo si riconosce dal codice di Vulkan, gli altri no.
+	_verifica("rapporto: lo schermo tolto da Android si conta a parte, gli altri errori no",
+			Rapporto.RegistroMotore.e_schermo_perso("ERRORE rendering_device_driver_vulkan.cpp:3692 (swap_chain_resize) Couldn't get Vulkan surface capabilities (VkResult error -1000000000).")
+			and not Rapporto.RegistroMotore.e_schermo_perso("ERRORE rendering_device_driver_vulkan.cpp:3692 (swap_chain_resize) Couldn't get Vulkan surface capabilities (VkResult error -4).")
+			and not Rapporto.RegistroMotore.e_schermo_perso("ERRORE rid_owner.h:250 (free) Attempted to free invalid ID"))
+	# Issue #28: lo scaricamento tagliato andando in secondo piano (esito 4 sul Pixel) riprende da solo; un file
+	# sbagliato o un server che risponde male no (quelli restano errori da mostrare).
+	_verifica("aggiornamento: una connessione caduta riprende da sola, gli altri errori no",
+			Aggiornatore.riprende_da_solo(HTTPRequest.RESULT_CONNECTION_ERROR) and Aggiornatore.riprende_da_solo(HTTPRequest.RESULT_TIMEOUT)
+			and not Aggiornatore.riprende_da_solo(HTTPRequest.RESULT_SUCCESS) and not Aggiornatore.riprende_da_solo(HTTPRequest.RESULT_DOWNLOAD_FILE_WRITE_ERROR)
+			and not Aggiornatore.riprende_da_solo(HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED))
+	var stato_prima: String = Aggiornatore.stato
+	Aggiornatore.stato = "interrotto"
+	var pulsante_interrotto := Aggiornatore.testo_pulsante()
+	Aggiornatore.stato = stato_prima
+	_verifica("aggiornamento: interrotto, il tasto resta \"Aggiorna\"", pulsante_interrotto.begins_with("Aggiorna") or pulsante_interrotto.begins_with("Cerca"), pulsante_interrotto)
 	_verifica("aggiornamento: senza plugin sul computer (Android lo ha)", Aggiornatore.plugin == null and Aggiornatore.testo_pulsante() != "")
 	Impostazioni.ripristina()
 

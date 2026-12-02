@@ -5421,7 +5421,9 @@ func _concludi(motivo: String) -> void:
 	_verifica("rapporto salvato e leggibile", typeof(dati) == TYPE_DICTIONARY and dati.has("bot") and dati.has("aspetto")
 			and FileAccess.file_exists(Rapporto.ultimo_percorso), "%d caratteri" % testo.length())
 	if typeof(dati) == TYPE_DICTIONARY:
-		_verifica("nessun errore del motore", int(dati["errori_motore"]) == 0, "errori: %d" % int(dati["errori_motore"]))
+		var persi := int(dati.get("errori_motore_schermo_perso", 0))
+		_verifica("nessun errore del motore", int(dati["errori_motore"]) - persi == 0,
+				"errori: %d (più %d di schermo tolto da Android, contati a parte)" % [int(dati["errori_motore"]) - persi, persi])
 		for riga: String in dati["registro_motore"]:
 			print("PROVA registro: ", riga)
 	# Il rapporto definitivo contiene anche questi ultimi due controlli.

@@ -194,8 +194,16 @@ func _process(_delta: float) -> void:
 func _su_scaricato(esito: int, codice: int, _intestazioni: PackedStringArray, _corpo: PackedByteArray) -> void:
 	set_process(false)
 	if esito != HTTPRequest.RESULT_SUCCESS or codice != 200:
+		var riprende := riprende_da_solo(esito)
+		Rapporto.evento("aggiornamento_errore", {"fase": "scarico", "esito": esito, "codice": codice, "riprende": riprende})
+		if riprende:
+			# Issue #28: passando a un'altra app Android taglia la connessione (esito 4 sul Pixel). Non è un errore di chi
+			# gioca: lo scaricamento riparte da solo al ritorno nel gioco, o fra poco se il gioco è già davanti.
+			_imposta("interrotto", "Scaricamento interrotto: riprende da solo quando torni nel gioco.")
+			if not _in_secondo_piano:
+				get_tree().create_timer(RIPRESA_DOPO).timeout.connect(_riprendi_scaricamento)
+			return
 		_imposta("errore", "Scaricamento non riuscito (%d/%d). Riprova." % [esito, codice])
-		Rapporto.evento("aggiornamento_errore", {"fase": "scarico", "esito": esito, "codice": codice})
 		return
 	progresso = 1.0
 	var cfg := ConfigFile.new()
@@ -279,7 +287,28 @@ func _su_stato_installazione(codice: int, testo: String) -> void:
 			_imposta("errore", "Installazione non riuscita (%d). %s" % [codice, testo.left(120)])
 
 
+const RIPRESA_DOPO := 3.0
+var _in_secondo_piano := false
+
+
+static func riprende_da_solo(esito: int) -> bool:
+	# Esiti di una connessione caduta (non di un file sbagliato o di un server che dice no): si riprova da soli.
+	return esito in [HTTPRequest.RESULT_CONNECTION_ERROR, HTTPRequest.RESULT_CANT_CONNECT, HTTPRequest.RESULT_NO_RESPONSE,
+			HTTPRequest.RESULT_TIMEOUT, HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR]
+
+
+func _riprendi_scaricamento() -> void:
+	if stato == "interrotto" and not _in_secondo_piano:
+		aggiorna()
+
+
 func _notification(cosa: int) -> void:
+	if cosa == NOTIFICATION_APPLICATION_PAUSED:
+		_in_secondo_piano = true
+	elif cosa == NOTIFICATION_APPLICATION_RESUMED:
+		_in_secondo_piano = false
+		if stato == "interrotto":
+			get_tree().create_timer(1.0).timeout.connect(_riprendi_scaricamento)   # la rete torna un attimo dopo la finestra
 	if cosa == NOTIFICATION_APPLICATION_RESUMED and stato == "permesso" and plugin != null:
 		if bool(plugin.call("puoInstallare")):
 			_installa.call_deferred()
@@ -295,7 +324,7 @@ func _imposta(nuovo: String, testo: String) -> void:
 
 func testo_pulsante() -> String:
 	match stato:
-		"disponibile", "errore", "conferma":
+		"disponibile", "errore", "conferma", "interrotto":
 			return "Aggiorna alla %s" % versione_nuova if versione_nuova != "" else "Cerca aggiornamenti"
 		"scarico":
 			return "Scarico… %d%%" % roundi(progresso * 100.0)

@@ -16,6 +16,10 @@ class RegistroMotore extends Logger:
 	const TIPI: Array[String] = ["ERRORE", "AVVISO", "SCRIPT", "SHADER"]
 	var righe: PackedStringArray = []
 	var totale := 0
+	# Issue #28: VK_ERROR_SURFACE_LOST_KHR (-1000000000) in swap_chain_resize = Android ha tolto lo schermo al gioco
+	# (secondo piano, schermo spento, installatore) mentre il motore rifaceva la catena delle immagini. Viene dal motore
+	# su Android, non dal codice del gioco, e il gioco riprende da solo: resta nel registro ma si conta a parte.
+	var schermo_perso := 0
 	var _blocco := Mutex.new()
 
 	func _log_message(message: String, error: bool) -> void:
@@ -28,9 +32,14 @@ class RegistroMotore extends Logger:
 		var testo := rationale if rationale != "" else code
 		_aggiungi("%s %s:%d (%s) %s" % [tipo, file.get_file(), line, function, testo.left(300)])
 
+	static func e_schermo_perso(riga: String) -> bool:
+		return riga.contains("swap_chain_resize") and riga.contains("-1000000000")
+
 	func _aggiungi(riga: String) -> void:
 		_blocco.lock()
 		totale += 1
+		if e_schermo_perso(riga):
+			schermo_perso += 1
 		if righe.size() < MASSIMO:
 			righe.append(riga)
 		_blocco.unlock()
@@ -245,6 +254,7 @@ func _componi(motivo: String) -> Dictionary:
 		"eventi": _eventi,
 		"eventi_scartati": _eventi_scartati,
 		"errori_motore": _registro.totale,
+		"errori_motore_schermo_perso": _registro.schermo_perso,
 		"registro_motore": _registro.copia(),
 	}
 	var grafica_ora := _grafica.duplicate()
