@@ -122,12 +122,12 @@ var _sotto_tiro: Array = []       # riga 46: [tiratore, fotogramma] dell'ultimo 
 var _tempo_inizio_partita := 0.0
 # Prove tecniche: l'ordine cambia a ogni giro (ordine_prove), il bot non ripete mai la stessa sequenza.
 const PROVE := ["movimento", "oggetti", "tasti_a_schermo", "qualita", "menu_e_aspetto", "mosse_in_partita",
-		"ambiente", "sotterraneo", "bottino", "armi_da_mischia", "armi_a_distanza", "colpi", "livello"]
+		"ambiente", "sotterraneo", "bottino", "armi_da_mischia", "armi_a_distanza", "colpi", "livello", "rifugio"]
 const NOMI_PROVE := {"movimento": "movimento", "oggetti": "casse e barili", "tasti_a_schermo": "tasti a schermo",
 		"qualita": "grafica", "menu_e_aspetto": "menu e aspetto", "mosse_in_partita": "gruppi di mosse",
 		"ambiente": "trappole e passaggi", "sotterraneo": "sotterraneo", "bottino": "forzieri e bottino",
 		"armi_da_mischia": "armi da mischia", "armi_a_distanza": "armi a distanza", "colpi": "colpi caricati e parate",
-		"livello": "livello costruito"}
+		"livello": "livello costruito", "rifugio": "ritorno al rifugio"}
 # Colpi che si sentono (0.1.43): quanto spesso il bot prova le mosse nuove (poi conta com'è andata, per tipo di nemico).
 const CONTATORI_MOSSE_NEMICI := {"schivata": "balzi_nemici", "parata": "parate_nemici", "fendente": "mossa_fendente",
 		"rotolata": "mossa_rotolata", "stoccata": "mossa_stoccata", "carica di spalla": "preparazioni_carica",
@@ -2376,6 +2376,56 @@ func _esegui() -> void:
 	_verifica("i nemici non vanno mai in pausa durante il bot", _pause_viste == 0, "viste %d" % _pause_viste)
 	_chiudi_fase()
 	await _concludi("bot")
+
+
+func _rifugio() -> void:
+	# Controllo da capo (riga 47a): il ciclo del rifugio come chi gioca. Dall'altare del riposo "Torna al rifugio" (il sogno
+	# finisce, passa una notte, lo zaino arriva a casa); nel rifugio si va al portale e si riparte nel primo mondo.
+	_nuova_fase("rifugio")
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var altare: Node2D = null
+	for r: Node in get_tree().get_nodes_in_group("riposi"):
+		altare = r as Node2D
+	_verifica("rifugio: c'è un altare del riposo", altare != null and d != null)
+	if altare == null or d == null:
+		return
+	var ritorni := Rapporto.contatore("ritorni_al_rifugio")
+	d.prossime_scelte = [0]   # "Torna al rifugio"
+	await _usa(altare)
+	for i in 300:
+		if _principale.in_rifugio and not bool(_principale.get("_in_transizione")):
+			break
+		await _fotogrammi(1)
+	d.prossime_scelte = []
+	await _fotogrammi(90)   # il velo si toglie
+	_verifica("rifugio: dall'altare il bot torna al rifugio (il sogno finisce, lo zaino arriva a casa)",
+			_principale.in_rifugio and Rapporto.contatore("ritorni_al_rifugio") > ritorni)
+	if not _principale.in_rifugio:
+		return
+	var nav_prima := _nav
+	_nav = Navigatore.new(_principale.stanza.superfici_qui(), _principale.stanza.passaggi_qui())
+	_nav.condizione = func(nome: String) -> bool: return _principale.stanza.condizione(nome)
+	var portale: Node2D = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if String(p.get("tipo")) == "portale":
+			portale = p as Node2D
+	var partenze := Rapporto.contatore("partenze_dal_rifugio")
+	var trovato := portale != null   # salvato subito: ripartendo il portale si libera (e un nodo liberato risulta null)
+	if portale != null:
+		d.prossime_scelte = [0]   # il primo mondo della mappa dei sogni; la veglia prende l'ultima opzione ("Parti subito")
+		await _usa(portale)
+		for i in 300:
+			if not _principale.in_rifugio and not bool(_principale.get("_in_transizione")):
+				break
+			await _fotogrammi(1)
+		d.prossime_scelte = []
+	_nav = nav_prima
+	await _fotogrammi(40)
+	_verifica("rifugio: dal portale il bot riparte nel sogno", trovato and not _principale.in_rifugio
+			and Rapporto.contatore("partenze_dal_rifugio") > partenze, "portale %s" % trovato)
+	if _principale.in_rifugio:
+		_principale.parti_dal_rifugio(0)   # non deve restare nel rifugio: le prove dopo vogliono la stanza di prova
+		await _fotogrammi(120)
 
 
 func _livello() -> void:

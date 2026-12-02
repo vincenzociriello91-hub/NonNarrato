@@ -1996,13 +1996,13 @@ func _segreti_della_cripta() -> void:
 	# Controllo da capo (02/12/2026): sono gli stessi "elementi" che ogni livello può avere nei suoi dati
 	# (`_metti_elementi`): un solo sistema per la stanza di prova e per i mondi.
 	var elenco: Array = [
-		{"cosa": "lapide", "murale": true, "pos": Vector2(560, PAVIMENTO),
+		{"cosa": "lapide", "murale": true, "pos": Vector2(516, PAVIMENTO),   # a 60 px dall'altare: a 16 Afferra le confondeva
 			"testo": "«Dove le candele non si spengono, dietro la pietra che suona vuota, dorme un pezzo del sigillo.»"},
 		{"cosa": "frammento", "pos": Vector2(110, PAVIMENTO)},
 		{"cosa": "frammento", "sigillo": "sigillo_sotto", "pos": Vector2(1240, PAVIMENTO_SOTTO)},
 		{"cosa": "lapide", "murale": true, "pos": Vector2(400, PAVIMENTO_SOTTO),
 			"testo": "«Sotto l'acqua c'è un arco. Oltre l'arco, dove il buio finisce, il secondo pezzo.»"},
-		{"cosa": "frammento", "sigillo": "sigillo_torre", "pos": Vector2(2180, 136)},
+		{"cosa": "frammento", "sigillo": "sigillo_torre", "pos": Vector2(2100, 136)},   # non fra il forziere e la catena
 		{"cosa": "lapide", "murale": true, "pos": Vector2(1450, PAVIMENTO),
 			"testo": "«Il terzo pezzo sta dove la torre tocca il cielo. Ci arriva solo chi sale.»"},
 		{"cosa": "riposo", "pos": POSTO_RIPOSO},
@@ -2171,11 +2171,24 @@ func _corvi() -> void:
 		adatti.append(sup)
 	for k in mini(CORVI, adatti.size()):
 		var sup: Dictionary = adatti.pop_at(caso.randi() % adatti.size())
+		# Non sopra un oggetto: si provano più punti della sporgenza e si prende il primo lontano da tutti (spostarlo da un
+		# oggetto alla volta poteva metterlo sopra il vicino: corvo dentro il forziere della torre).
+		var oggetti: Array = get_tree().get_nodes_in_group("interagibili") + get_tree().get_nodes_in_group("casse")
+		var posto := Vector2.INF
+		for tentativo in 10:
+			var p := Vector2(caso.randf_range(float(sup["x0"]) + 16.0, float(sup["x1"]) - 16.0), float(sup["y"]))
+			var libero := true
+			for cosa: Node in oggetti:
+				if cosa is Node2D and (cosa as Node2D).global_position.distance_to(p) < 40.0:
+					libero = false
+					break
+			if libero:
+				posto = p
+				break
+		if posto == Vector2.INF:
+			continue
 		var corvo := Corvo.new()
-		corvo.position = Vector2(caso.randf_range(float(sup["x0"]) + 16.0, float(sup["x1"]) - 16.0), float(sup["y"]))
-		for cosa: Node in get_tree().get_nodes_in_group("interagibili") + get_tree().get_nodes_in_group("casse"):
-			if cosa is Node2D and (cosa as Node2D).global_position.distance_to(corvo.position) < 40.0:
-				corvo.position.x += 50.0 if corvo.position.x < (float(sup["x0"]) + float(sup["x1"])) * 0.5 else -50.0   # non sopra un oggetto
+		corvo.position = posto
 		corvo.verso = 1 if caso.randf() < 0.5 else -1
 		add_child(corvo)
 

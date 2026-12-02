@@ -81,7 +81,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 46b ospiti | Leggende da salvare | Usano i fogli dei nemici (Sepolto, Eremita) ritinti | fatta male | Fogli propri | ospiti ora dati dei livelli ("elementi": ospite); restano i fogli |
 | 46c scelte morali | Risparmiare, viandanti, crudeltà | — | fatta bene | — | corretto: viandante come dato dei livelli |
 | 46d racconto | Ricordi, diario, carboncino | Fatti | fatta bene | — | — |
-| 47a notti | Ritorno al rifugio, visite | Fatti; il bot non va mai al rifugio | fatta bene | Ciclo giocato dal bot | aperto (bot) |
+| 47a notti | Ritorno al rifugio, visite | Fatti; il bot non va mai al rifugio | fatta bene | Ciclo giocato dal bot | corretto (02/12) |
 | 47b spedizioni | Raccogliere, salvare leggende, luoghi che cambiano, Dormiente più agitato | Nessuna leggenda da salvare; agitazione solo col tempo; pericolo solo come scritta | fatta a metà | Le tre cose | corretto (02/12) |
 | 48a-d restyling, avvio, creature | — | Fatti | fatta bene | Velo dell'HUD inutilizzato da togliere | aperto (pulizia) |
 | 48 "Restano" | Rimandati "al Mondo 1": simboli della porta lisci, ombra della statua lunga, corvi pallidi, stemma dello stendardo, scala senza pioli, coppe dei bracieri lilla, corpi stesi col contorno chiaro, ospite troppo scura, vuoto nell'HUD, voci del bot nel titolo | Non fatti (corvi forse) | non fatta | Tutti, adesso (sono basi, non stanze del Mondo 1) | corretto (02/12) |
@@ -188,3 +188,6 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Prova delle correnti: i nemici accanto si fermano durante la misura (lo scheletro a x 640 bloccava la spinta e la prova falliva a caso) | `_prova_forze` |
 | 02/12 | Nemici che si aggrappano ai bordi: il Sepolto e il ghoul, inseguendo chi sta su un bordo poco più alto (fino a circa 1,2 m sopra di loro), saltano, afferrano il bordo e si issano; un salto corto si salva afferrando il bordo in aria; colpiti mentre si issano, cadono | `_prova_bordi_nemici` (controllo nuovo) |
 | 02/12 | Il bot usa l'ambiente: combattendo guarda cosa c'è dietro al nemico (spuntoni o scure, acqua, un salto di più di 4 metri) e prova a spingercelo con un colpo caricato; impara quanto funziona contro ogni tipo (contatori `bot_spinte_ambiente`, `bot_critici_ambiente` nel rapporto) | `_prova_bot_ambiente` (controllo nuovo) |
+| 02/12 | Il bot gioca il ciclo del rifugio: dall'altare del riposo sceglie "Torna al rifugio", poi dal portale riparte nel sogno (prova tecnica nuova "ritorno al rifugio") | prova tecnica `rifugio` del bot (controlli nuovi) |
+| 02/12 | Cose da usare con Afferra troppo vicine (trovato col bot: la lapide a 16 px dall'altare prendeva il posto dell'altare): spostate la lapide della sala, il frammento della torre (non più fra il forziere e la catena) e la tavoletta del guardiano (accanto al forziere) | `_prova_interagibili_distanti` (controllo nuovo) |
+| 02/12 | Corvi: il posto si sceglie lontano da tutte le cose insieme (spostandolo da una alla volta poteva finire dentro il forziere della torre) | `_prova_disposizione` |

@@ -390,6 +390,7 @@ func _esegui() -> void:
 	await _prova_colpi()
 	await _prova_mosse_nemici()
 	await _prova_disposizione()
+	await _prova_interagibili_distanti()
 	_prova_proporzioni()
 	_prova_armonia()
 	_prova_quaternius()
@@ -1129,6 +1130,26 @@ func _prova_ritirata_bot() -> void:
 			"riuscita %s, posto %s" % [riuscita, str(_g().global_position.round())])
 	n.queue_free()
 	await _fotogrammi(10)
+
+
+func _prova_interagibili_distanti() -> void:
+	# Controllo da capo (02/12): due cose da usare con Afferra troppo vicine si confondono (la lapide a 16 px dall'altare del
+	# riposo: Afferra prendeva la lapide e il bot non tornava mai al rifugio). Fra due cose alla stessa quota ci vuole la
+	# distanza d'uso più mezzo corpo: stando accanto a una (a 14 px) l'altra resta più lontana.
+	var vicine: Array = []
+	var cose: Array = []
+	for n: Node in get_tree().get_nodes_in_group("interagibili"):   # (una lambda su più righe non si legge: ciclo)
+		if n is Node2D and not n is Raccoglibile and n.get_parent() == _principale.stanza:
+			cose.append(n)
+	for i in cose.size():
+		for j in range(i + 1, cose.size()):
+			var a: Node2D = cose[i]
+			var b: Node2D = cose[j]
+			if absf(a.global_position.y - b.global_position.y) < 14.0 \
+					and absf(a.global_position.x - b.global_position.x) < Giocatore.USO_DISTANZA + 14.0:
+				vicine.append("%s@%s / %s@%s" % [(a.get_script() as Script).resource_path.get_file().get_basename(), a.global_position,
+						(b.get_script() as Script).resource_path.get_file().get_basename(), b.global_position])
+	_verifica("stanza: due cose da usare con Afferra non stanno così vicine da confondersi", vicine.is_empty(), str(vicine))
 
 
 func _prova_bot_ambiente() -> void:
@@ -2413,6 +2434,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_marea(g)
 	await _prova_colpi_in_stato(g)
 	await _prova_nemici_acqua_parete(g)
+	g = _g()   # la prova dei bordi ricomincia la stanza: il personaggio è nuovo
 	await _prova_proiettili(g)
 	await _prova_misure_proiettili(g)
 	await _prova_tiri_con_arma(g)
