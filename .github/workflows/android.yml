@@ -95,6 +95,17 @@ jobs:
           timeout 900 godot --headless --fixed-fps 60 --path . -- --prova 2>&1 | tee build/registro_prova.txt
           grep -q "PROVA FINE falliti: 0" build/registro_prova.txt
 
+      - name: Prova con lo schermo (HUD)
+        shell: bash
+        run: |
+          set -o pipefail
+          # Controllo da capo (voce 1): sovrapposizioni, bordi e scritte tagliate dell'HUD si misurano solo con uno
+          # schermo vero, nel formato del Pixel. Schermo virtuale e disegno software (opengl3).
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq xvfb > /dev/null
+          xvfb-run -a -s "-screen 0 1600x900x24" timeout 300 godot --rendering-driver opengl3 --fixed-fps 60 \
+            --resolution 1496x672 --path . -- --prova --solo-prova=_prova_hud 2>&1 | tee build/registro_schermo.txt
+          grep -q "PROVA FINE falliti: 0" build/registro_schermo.txt
+
       - name: Compila il plugin Android
         shell: bash
         run: |
