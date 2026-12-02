@@ -410,6 +410,33 @@ func _cassa_sotto() -> RigidBody2D:
 	return null
 
 
+func _aspetta_marea(v: int, x: float) -> bool:
+	# Vero se ha dovuto aspettare: c'è una marea non bassa il cui pozzo sta fra qui e la meta, ed è pericolosa o allaga la
+	# stanza (sopra il pavimento). Si aspetta fermi, lontani dal bordo, al massimo 25 s.
+	var g := _g()
+	for n: Node in get_tree().get_nodes_in_group("maree"):
+		var m := n as Marea
+		if m == null or m.bassa():
+			continue
+		var pozzo: Array = m.dati.get("pozzo", [0, 0])
+		var x0 := float(pozzo[0]) - 20.0
+		var x1 := float(pozzo[1]) + 20.0
+		var davanti := (v > 0 and g.global_position.x < x0 and x > x0) or (v < 0 and g.global_position.x > x1 and x < x1)
+		var stanza_r: Rect2 = m.dati.get("stanza", Rect2())
+		if not davanti or not stanza_r.has_point(g.global_position):
+			continue
+		if float(m.dati.get("danno", 0)) <= 0.0 and m.livello_acqua > float(m.dati.get("pavimento", 0.0)) + 8.0:
+			continue   # acqua non pericolosa sotto il pavimento: si passa (anche a nuoto)
+		_rilascia_tutto()
+		Rapporto.conta("maree_aspettate")
+		for i in 60 * 25:
+			await _fotogrammi(1)
+			if m == null or not is_instance_valid(m) or m.bassa() or _g().stato == Giocatore.Stato.MORTO:
+				break
+		return true
+	return false
+
+
 func _cammina_verso(x: float, tolleranza: float = 6.0, massimo: int = 600, scavalca: bool = true) -> bool:
 	var fermo := 0
 	var ultimo := _g().global_position.x
@@ -458,6 +485,9 @@ func _cammina_verso(x: float, tolleranza: float = 6.0, massimo: int = 600, scava
 			continue
 		# Una trappola sulla strada: ci si ferma prima e si passa al momento giusto.
 		if g.is_on_floor() and await _aspetta_trappola(v, x):
+			continue
+		# Controllo da capo (riga 16): una marea pericolosa (fuoco) o alta fra qui e la meta: si aspetta che torni bassa.
+		if g.is_on_floor() and await _aspetta_marea(v, x):
 			continue
 		# Una piastra che fa scattare una trappola: la si salta (a meno che non sia proprio la meta).
 		if g.is_on_floor() and g.stato == Giocatore.Stato.NORMALE and _piastra_davanti(v, x):
