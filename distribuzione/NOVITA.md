@@ -1,5 +1,18 @@
 # Novità di NonNarrato
 
+## 0.1 — Nemici che salgono, bot che usa la stanza
+
+- **I nemici si aggrappano ai bordi**: il Sepolto e il ghoul saltano verso il bordo dove sei salito, lo afferrano e ci si
+  issano; se il salto è corto lo prendono al volo. Se li colpisci mentre si tirano su, cadono. E per inseguirti sanno
+  anche scendere.
+- **Cose da usare più distanti**: la lapide della sala, il frammento della torre e la tavoletta del guardiano non stanno
+  più attaccati all'altare o ai forzieri (Afferra prendeva la cosa sbagliata).
+- **Corvi** sempre lontani da forzieri e oggetti.
+- **Musica del boss**: se un boss sparisce senza essere battuto, la sua barra e la sua musica finiscono.
+- **Inglese**: tradotte tutte le frasi dei dialoghi, delle pagine e dei ricordi.
+- **Il bot di prova** ora spinge i nemici su trappole, acqua e vuoti, usa la pietra veggente, fa il giro del rifugio, prova
+  ogni arma e misura gli FPS con molti nemici svegli.
+
 ## 0.1 — Armi che lasciano il segno
 
 - **Armi con effetti**: la lama e l'ascia dei sepolti e il pugnale fanno sanguinare, il bastone dei sepolti avvelena (e
