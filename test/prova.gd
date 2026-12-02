@@ -7447,8 +7447,26 @@ func _prova_stati(g: Giocatore) -> void:
 	Equipaggiamento.effetti_in_prova = true
 	Equipaggiamento.indossa("copricapo", "cappello_eremita")
 	var res := g.resistenza("fuoco")
+	# Controllo da capo (riga 31): il danno da fuoco vero (come la marea di fuoco) pesa davvero meno col cappello.
+	var persi_con := 0
+	for i in 10:
+		var v := g.vita
+		g.set("_t_protetto", 0.0)
+		g.ferita_ambiente(1, "fuoco")
+		persi_con += v - g.vita
+		g.vita = g.vita_massima()
 	Equipaggiamento.effetti_in_prova = false
 	Equipaggiamento.ripristina_stato(aspetto)
+	g.set("_resto_danni", 0.0)
+	var persi_senza := 0
+	for i in 10:
+		var v := g.vita
+		g.set("_t_protetto", 0.0)
+		g.ferita_ambiente(1, "fuoco")
+		persi_senza += v - g.vita
+		g.vita = g.vita_massima()
+	g.set("_resto_danni", 0.0)
+	g.set("_t_protetto", 0.0)
 	# Giuramento: la prima morte non arriva, la seconda sì (la vita si rimette subito).
 	var vera := Crescita.stato()
 	Crescita.reliquia = "giuramento"
@@ -7458,13 +7476,15 @@ func _prova_stati(g: Giocatore) -> void:
 	g.subisci(5, g.global_position + Vector2(20, 0), 0.0, null)
 	var rinato := g.stato != Giocatore.Stato.MORTO and g.vita > 0
 	var una_volta := bool(g.get("_rinascita_usata"))
+	var seconda_no: bool = not g.call("_rinasci_se_puoi")   # la seconda morte del sogno arriva davvero
 	g.vita = Giocatore.VITA_MASSIMA
 	g.set("_t_protetto", 0.0)
 	Crescita.ripristina_stato(vera)
 	Crescita.salva()
 	_verifica("stati: rallentato, confuso, fermo e trascinato funzionano; la resistenza al fuoco toglie la sua parte; il Giuramento fa rinascere",
-			lento and confuso and fermo and trascinato and is_equal_approx(res, 0.8) and rinato and una_volta,
-			"lento %s, confuso %s, fermo %s, trascinato %s, resistenza %.2f, rinato %s" % [lento, confuso, fermo, trascinato, res, rinato])
+			lento and confuso and fermo and trascinato and is_equal_approx(res, 0.8) and rinato and una_volta and seconda_no
+			and persi_con < persi_senza, "lento %s, confuso %s, fermo %s, trascinato %s, resistenza %.2f, fuoco %d contro %d, rinato %s, seconda %s"
+			% [lento, confuso, fermo, trascinato, res, persi_con, persi_senza, rinato, seconda_no])
 	g.set("_rinascita_usata", false)
 
 
