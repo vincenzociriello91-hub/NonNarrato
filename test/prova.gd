@@ -7401,6 +7401,7 @@ func _prova_abilita(g: Giocatore) -> void:
 func _prova_abilita_effetti(g: Giocatore) -> void:
 	# Controllo da capo (riga 29): ogni abilità si misura nel gioco (con e senza), non leggendo la tabella.
 	var vera := Crescita.stato()
+	var aspetto_prima := Equipaggiamento.stato()   # le frecce mettono l'arco in mano: alla fine si rimette tutto com'era
 	var arma_prima: String = g.arma_distanza
 	var esiti := {}
 	# Rotolata lunga: più strada nella stessa rotolata.
@@ -7464,7 +7465,7 @@ func _prova_abilita_effetti(g: Giocatore) -> void:
 	Crescita.abilita = ["mira_ferma"]
 	var carica1: float = g.call("_carica_arma", dati)
 	esiti["mira_ferma"] = carica1 < carica0
-	g.arma_distanza = arma_prima
+	Equipaggiamento.ripristina_stato(aspetto_prima)
 	Crescita.ripristina_stato(vera)
 	var mancati: Array = esiti.keys().filter(func(k: String) -> bool: return not esiti[k])
 	_verifica("abilità: rotolata lunga, scatto rapido, riserva, sfera veloce e mira ferma si sentono davvero nel gioco",

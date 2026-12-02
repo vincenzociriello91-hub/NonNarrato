@@ -425,6 +425,16 @@ func _cammina_verso(x: float, tolleranza: float = 6.0, massimo: int = 600, scava
 		var v := 1 if dx > 0.0 else -1
 		Input.action_release("sinistra" if v > 0 else "destra")
 		Input.action_press("destra" if v > 0 else "sinistra")
+		# Controllo da capo (riga 17): una corrente o una trazione contro la strada: si tiene l'àncora finché c'è stamina.
+		var stanza_c := g.get_parent() as Stanza
+		var contro := false
+		if g.in_forza and stanza_c != null:
+			contro = stanza_c.forza_su(g.global_position, g.in_acqua).x * float(v) < -20.0 and g.stamina > 15.0
+		if contro and not Input.is_action_pressed("ancora"):
+			Input.action_press("ancora")
+			Rapporto.conta("ancora_bot")
+		elif not contro and Input.is_action_pressed("ancora"):
+			Input.action_release("ancora")
 		# Un barile sulla strada (ora è solido): lo si rompe con un colpo.
 		var barile := _barile_davanti(v)
 		if barile != null and g.is_on_floor() and g.stato == Giocatore.Stato.NORMALE:
@@ -2190,6 +2200,8 @@ func _process(delta: float) -> void:
 	if _in_partita and Engine.get_process_frames() % 15 == 0 and not get_tree().paused:
 		_controlla_sovrapposti()
 		_osserva_copertura()
+	if _in_livello and Engine.get_process_frames() % 10 == 0 and not get_tree().paused:
+		_osserva_livello()
 	if _in_partita:
 		_osserva_ferite()   # a ogni fotogramma (revisione di Gemini, issue #14: ogni 15 due colpi vicini contavano uno)
 	if foto_ogni > 0 and in_corso and Engine.get_physics_frames() % foto_ogni == 0 and not get_tree().paused:
@@ -2312,11 +2324,26 @@ func _livello() -> void:
 	_nav.condizione = func(nome: String) -> bool: return _principale.stanza.condizione(nome)
 	var stanze_prima := Rapporto.contatore("stanze_attraversate")
 	var arrivato := false
+	_livello_attivo_bot = l
+	_cose_livello = {}
+	_in_livello = true
 	for giro in 4:   # morendo si riparte dall'ingresso: si riprova
 		await _vai_a(l["uscita"], 16.0)
 		if _g().global_position.distance_to(l["uscita"]) < 32.0:
 			arrivato = true
 			break
+	_in_livello = false
+	Input.action_release("ancora")
+	# Controllo da capo (voce 8): cosa c'era nel livello e cosa il bot ha attraversato davvero.
+	var presenti := {}
+	for chiave: String in ["maree", "forze", "eventi", "arene", "finti"]:
+		var con_posto := (l.get(chiave, []) as Array).filter(func(c: Variant) -> bool: return c is Dictionary and ((c as Dictionary).has("rett")
+				or (c as Dictionary).has("pos") or (c as Dictionary).has("centro") or (c as Dictionary).has("stanza")))
+		if not con_posto.is_empty():
+			presenti[chiave] = bool(_cose_livello.get(chiave, false))
+	Rapporto.sezione("livello_cose", {"presenti": presenti, "uscita": _principale.stanza.uscita != null})
+	_verifica("livello: attraversa le cose speciali che il livello ha (maree, forze, eventi, arene, cose finte)",
+			not arrivato or presenti.values().all(func(v: bool) -> bool: return v), str(presenti))
 	var stanze := Rapporto.contatore("stanze_attraversate") - stanze_prima
 	_verifica("livello: il bot va dall'ingresso all'uscita attraversando le stanze", arrivato and stanze >= l["stanze"].size() - 1,
 			"seme %d, stanze %s, attraversate %d, qui %s" % [seme, l["stanze"].map(func(st: Dictionary) -> String: return st["nome"]),
@@ -2326,6 +2353,32 @@ func _livello() -> void:
 	_principale.livello_attivo = {}
 	await _principale.ricomincia_con_velo("Torno alla stanza di prova")
 	await _fotogrammi(20)
+
+
+var _in_livello := false
+var _livello_attivo_bot := {}
+var _cose_livello := {}
+
+
+func _osserva_livello() -> void:
+	# Nel livello: segna le cose speciali dentro cui il bot è passato (il centro del corpo nel loro rettangolo).
+	var qui := _g().global_position + Vector2(0, -16)
+	for chiave: String in ["maree", "forze", "eventi", "arene", "finti"]:
+		if bool(_cose_livello.get(chiave, false)):
+			continue
+		for c: Variant in _livello_attivo_bot.get(chiave, []):
+			var r := Rect2()
+			if c is Dictionary and (c as Dictionary).has("rett"):
+				r = (c as Dictionary)["rett"]
+			elif c is Dictionary and (c as Dictionary).has("pos"):
+				r = Rect2((c as Dictionary)["pos"] - Vector2(60, 80), Vector2(120, 100))
+			elif c is Dictionary and (c as Dictionary).has("centro"):
+				r = Rect2((c as Dictionary)["centro"] - Vector2(160, 160), Vector2(320, 320))
+			elif c is Dictionary and (c as Dictionary).has("stanza"):
+				r = (c as Dictionary)["stanza"]
+			if r.size != Vector2.ZERO and r.grow(24.0).has_point(qui):
+				_cose_livello[chiave] = true
+				break
 
 
 func _movimento() -> void:
