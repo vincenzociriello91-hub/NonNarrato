@@ -1638,6 +1638,30 @@ func _alle_spalle_contro(n: Nemico) -> void:
 	_ricorda_mossa(tipo, "alle_spalle", ok)
 
 
+const VOGLIA_AMBIENTE := 0.7
+
+
+func _ambiente_dietro(n: Nemico, v: int) -> String:
+	# Cosa c'è subito dietro al nemico, dalla parte opposta al bot: "trappola", "acqua", "caduta" oppure "".
+	var st: Stanza = _principale.stanza
+	var piedi := n.global_position
+	for t: Node in get_tree().get_nodes_in_group("trappole"):
+		if not (t is Spuntoni or t is Pendolo):   # solo queste danno il critico (Spuntoni.ferisci)
+			continue
+		var z: Rect2 = t.call("zona")
+		var oltre := (z.position.x - piedi.x) if v > 0 else (piedi.x - z.end.x)
+		if oltre > -6.0 and oltre < 60.0 and piedi.y > z.position.y - 8.0 and piedi.y - 30.0 < z.end.y:
+			return "trappola"
+	if n.tipo not in Nemico.NUOTANO and not st.acqua_in(piedi + Vector2(v * 46.0, 12.0)).is_empty():
+		return "acqua"
+	var da := piedi + Vector2(v * (n.mezza_larghezza() + 24.0), -4.0)
+	var giu := PhysicsRayQueryParameters2D.create(da, da + Vector2(0.0, Nemico.CADUTA_CRITICA + 4.0),   # niente sotto per più di tanto = critico
+			Effetti.S_MONDO | Effetti.S_PIATTAFORME)
+	if st.get_world_2d().direct_space_state.intersect_ray(giu).is_empty():
+		return "caduta"
+	return ""
+
+
 func _caricato_contro(n: Nemico, mossa: String = "caricato", pieno: bool = true) -> void:
 	# Un colpo caricato in combattimento: riuscito se ferisce o stordisce senza che il bot sia colpito.
 	var tipo := n.tipo
@@ -1828,6 +1852,25 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 			await _colpisci_stordito(n)
 			continue
 		var scegli := Engine.get_physics_frames() >= prossima_scelta
+		# Controllo da capo (riga 15): come chi gioca, se dietro al nemico c'è una trappola, l'acqua o un salto nel vuoto,
+		# un colpo caricato ce lo spinge dentro (critico d'ambiente). Scelto secondo com'è andata contro quel tipo.
+		if scegli and absf(d.x) < 80.0 and n.tipo in Nemico.CORPO_A_CORPO and not n.sta_parando():
+			var ambiente := _ambiente_dietro(n, 1 if d.x > 0.0 else -1)
+			if ambiente != "" and _voglia(n.tipo, "ambiente", VOGLIA_AMBIENTE):
+				prossima_scelta = Engine.get_physics_frames() + 75
+				var critici := Rapporto.contatore("critici_ambiente")
+				Rapporto.conta("bot_spinte_ambiente")
+				await _caricato_contro(n, "spinta")
+				for k in 50:   # lo spinto vola: si aspetta di vedere dove cade
+					if not is_instance_valid(n) or Rapporto.contatore("critici_ambiente") > critici:
+						break
+					await _fotogrammi(1)
+				var riuscita := Rapporto.contatore("critici_ambiente") > critici
+				_ricorda_mossa(n.tipo if is_instance_valid(n) else _bersaglio_ora, "ambiente", riuscita)
+				if riuscita:
+					Rapporto.conta("bot_critici_ambiente")
+					Rapporto.conta("bot_critici_" + ambiente)
+				continue
 		var v := 1 if d.x > 0.0 else -1
 		var avanti := "destra" if v > 0 else "sinistra"
 		Input.action_release("sinistra" if v > 0 else "destra")

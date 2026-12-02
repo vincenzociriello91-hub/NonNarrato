@@ -379,6 +379,7 @@ func _esegui() -> void:
 	await _prova_riscaldo()
 	await _prova_trappole_bot()
 	await _prova_ritirata_bot()
+	await _prova_bot_ambiente()
 	_prova_navigatore_impara()
 	await _prova_riparo_bot()
 	await _prova_ombre()
@@ -1128,6 +1129,55 @@ func _prova_ritirata_bot() -> void:
 			"riuscita %s, posto %s" % [riuscita, str(_g().global_position.round())])
 	n.queue_free()
 	await _fotogrammi(10)
+
+
+func _prova_bot_ambiente() -> void:
+	# Controllo da capo (riga 15): il bot usa l'ambiente come chi gioca. Sa cosa c'è dietro al nemico (trappola, acqua, vuoto)
+	# e, combattendo davanti agli spuntoni, prova a spingerci il nemico con un colpo caricato.
+	var bot: Bot = _principale.bot
+	var bot_di_prova := bot == null   # girando da sola (--solo-prova) non c'è il bot: uno minimo, senza avviarlo
+	if bot_di_prova:
+		bot = Bot.new()
+		_principale.add_child(bot)
+		bot.set("_nav", Navigatore.new(Stanza.superfici(), Stanza.passaggi_speciali()))
+		(bot.get("_nav") as Navigatore).condizione = func(nome: String) -> bool: return _principale.stanza.condizione(nome)
+		(bot.get("_caso") as RandomNumberGenerator).seed = 4242
+	var punte: Spuntoni = _principale.stanza.meccanismi["spuntoni"]
+	var z := punte.zona()
+	var finto := _bersaglio_colpi("scheletro", 40.0)
+	finto.global_position = Vector2(z.position.x - 20.0, Stanza.PAVIMENTO)
+	var davanti_trappola: String = bot.call("_ambiente_dietro", finto, 1)
+	finto.global_position = Vector2(600, Stanza.PAVIMENTO)
+	var aperto: String = bot.call("_ambiente_dietro", finto, 1)
+	finto.global_position = Vector2(2492, 352)
+	var bordo: String = bot.call("_ambiente_dietro", finto, -1)
+	finto.queue_free()
+	_verifica("bot e ambiente: sa cosa c'è dietro al nemico (trappola, niente, vuoto)", davanti_trappola == "trappola"
+			and aperto == "" and bordo == "caduta", "%s, %s, %s" % [davanti_trappola, aperto, bordo])
+	# Combattendo davanti agli spuntoni ci prova davvero (la voglia di base è alta; qui la si mette al massimo).
+	var mosse_prima: Dictionary = (bot.get("_mosse") as Dictionary).duplicate(true)
+	(bot.get("_mosse") as Dictionary)["scheletro"] = {"ambiente": [0, 40]}
+	await _sposta(Vector2(z.position.x - 70.0, Stanza.PAVIMENTO), 1)
+	var g := _g()
+	g.vita = Giocatore.VITA_MASSIMA
+	var n := _bersaglio_colpi("scheletro", 40.0)
+	n.global_position = Vector2(z.position.x - 22.0, Stanza.PAVIMENTO)
+	n.verso = -1
+	await _fotogrammi(2)
+	n.set_physics_process(true)
+	n.call("_cambia", Nemico.Stato.INSEGUE)
+	var spinte := Rapporto.contatore("bot_spinte_ambiente")
+	await bot.call("_combatti_contro", n, 420)
+	_rilascia_tutto()
+	_verifica("bot e ambiente: davanti agli spuntoni prova a spingerci il nemico", Rapporto.contatore("bot_spinte_ambiente") > spinte,
+			"spinte +%d, critici del bot %d" % [Rapporto.contatore("bot_spinte_ambiente") - spinte, Rapporto.contatore("bot_critici_ambiente")])
+	bot.set("_mosse", mosse_prima)
+	if bot_di_prova:
+		bot.queue_free()
+	if is_instance_valid(n):
+		n.queue_free()
+	g.vita = Giocatore.VITA_MASSIMA
+	await _fotogrammi(20)
 
 
 func _prova_riscaldo() -> void:
