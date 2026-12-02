@@ -161,7 +161,10 @@ const MURO_FONDO := "muro_fondo"   # gruppo: ciò che riceve le ombre corte di m
 var _nebbie: Array = []
 # Riga 12b (guida di stile): una sola tinta d'accento per zona, nella nebbia e nel pulviscolo. La cripta è blu notte, la
 # galleria (le fiaccole, il tesoro) arancio di brace spenta, il sotterraneo (l'acqua ferma, il Dormiente vicino) verde malato.
-const COLORI_ZONA := {"cripta": Color(0.30, 0.36, 0.58), "galleria": Color(0.66, 0.36, 0.17), "sotterraneo": Color(0.22, 0.52, 0.30)}
+const COLORI_ZONA := {"cripta": Color(0.30, 0.36, 0.58), "galleria": Color(0.66, 0.36, 0.17), "sotterraneo": Color(0.22, 0.52, 0.30),
+	# Controllo da capo (#23/#24): il tema di ogni livello ha i suoi colori (il Mondo 1 aggiungerà i suoi qui).
+	"cuore": Color(0.42, 0.24, 0.36), "rifugio": Color(0.6, 0.42, 0.26), "ossario": Color(0.5, 0.48, 0.42),
+	"pozzo": Color(0.26, 0.42, 0.36), "cappella": Color(0.36, 0.32, 0.56)}
 var zona_tinta := ""
 var _colore_strati: Color = COLORI_ZONA["cripta"]
 var sfondo_3d: Sfondo3D   # riga 56b: lo sfondo lontano in 3D (se c'è, niente strati 2D)
@@ -271,7 +274,8 @@ func _process(delta: float) -> void:
 
 func zona_di(punto: Vector2) -> String:
 	if not livello.is_empty():
-		return "cripta"   # i livelli hanno il loro tema (oggi tutti cripta)
+		var tema := String(livello.get("tema", "cripta"))
+		return tema if COLORI_ZONA.has(tema) else "cripta"   # ogni livello ha il suo tema (#23/#24)
 	if sotto_terra or (punto.y > float(PAVIMENTO) + 20.0 and punto.x < LARGHEZZA_SOTTO):
 		return "sotterraneo"
 	return "cripta" if punto.x < CRIPTA else "galleria"

@@ -38,7 +38,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | Voce | Cosa chiedeva | Cosa c'è | Giudizio | Cosa manca | Stato |
 |---|---|---|---|---|---|
 | #13 bot solo partita | Avvio dalla Odin con la sola partita, tasto, prova | `argomenti_bot`, plugin `avvioBot`, tasto «Bot: solo partita», `_prova_avvio_bot`; visto sulla Odin (#17) | fatta bene | — | — |
-| #14 rapporto Odin 0.1.54 e Gemini | Ferite registrate nel colpo, `crollo1` e `presa` mai usati | Ferite lette ogni fotogramma (due colpi insieme ne contano uno); `crollo1`/`presa` ancora aperti in roadmap | fatta a metà | Segnale dal colpo al bot; verificare `crollo1`/`presa` nella copertura | aperto |
+| #14 rapporto Odin 0.1.54 e Gemini | Ferite registrate nel colpo, `crollo1` e `presa` mai usati | Ferite lette ogni fotogramma (due colpi insieme ne contano uno); `crollo1`/`presa` ancora aperti in roadmap | fatta a metà | Segnale dal colpo al bot; verificare `crollo1`/`presa` nella copertura | in parte (02/12: obiettivo crollo1; ferite già lette a ogni fotogramma dalla 0.1.55) |
 | #15 riapertura dalle recenti, ordine plugin | Bot che non riparte da solo; ordine giusto | Java corretto e visto sulla Odin; l'ordine reale non è provato | fatta bene / rischio basso | — | — |
 | #16 mosse dei nemici a gradi | Mosse base e firma, sblocchi, tetti, tappe | Scheda dati, prove per tipo; FPS col massimo dei nemici mai misurato sul Pixel | fatta a metà | Misura di FPS sul Pixel con 12-16 nemici svegli | aperto |
 | #17-#19 mosse mai viste in partita | Ogni mossa deve comparire in una partita normale (veterani fino al livello 7) | La prova forza le mosse nel nemico, non passa da livello e ondata | fatta a metà | Prova dalla via vera (livello 7 → sblocchi → scelta) per tutti i tipi | corretto (02/12: ogni mossa si sblocca per la via normale; la prova in partita sceglie dal cervello) |
@@ -52,16 +52,16 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 26 nemesi più profonde | Grado, ferite, leggenda, vendetta su misura ("evita il fuoco se l'hai bruciato") | Manca la vendetta su misura (rimandata alla 31, mai fatta) | fatta a metà | Vendetta su misura | corretto (02/12) |
 | 27 il protagonista impara | Maestria, lampo, abitudini a parole | Fatti | fatta bene | — | — |
 | 28 essenza e fantasma | Essenza, resto, fantasmi; nei livelli con la riga 36 | Resto e fantasmi solo nella stanza di prova | fatta male | — | corretto: anche nei livelli, ricordati per stanza (si ritrovano dopo il rimescolamento; `Stanza.dove_fu`); prova in `_prova_elementi_nei_livelli`. Resta il foglio vecchio dei fantasmi (riga 54) |
-| 29 albero delle abilità | Rami, effetti, armi che crescono; mosse in più per arma | Prova solo 2 effetti su 12; mosse in più per arma cadute; il bot non spende i punti | fatta a metà | Prove degli effetti; mosse per arma; bot che spende | aperto |
+| 29 albero delle abilità | Rami, effetti, armi che crescono; mosse in più per arma | Prova solo 2 effetti su 12; mosse in più per arma cadute; il bot non spende i punti | fatta a metà | Prove degli effetti; mosse per arma; bot che spende | in parte (02/12: 7 effetti misurati nel gioco, il bot spende i punti; restano le mosse in più per arma) |
 | 30 oggetti | Armi da trovare, effetti delle armi, reliquie, bottino dei boss per grado, mercanti | Mancano effetti delle armi (fuoco, sanguinamento, veleno), sblocco portando l'oggetto al rifugio, ricompense uniche dei boss, mercanti oltre la Velata | fatta a metà | Le parti elencate | corretto (02/12) |
-| 31 stati e rinascita | Stati, danni, resistenze, rinascita | Prova debole (seconda morte, danno da fuoco vero) | fatta a metà | Prove vere | aperto |
+| 31 stati e rinascita | Stati, danni, resistenze, rinascita | Prova debole (seconda morte, danno da fuoco vero) | fatta a metà | Prove vere | corretto (02/12) |
 | 32 La Penitenza | Mid boss; riflesso del Non Narrato con la 37 | Riflesso mai fatto; compare solo nella stanza di prova | fatta a metà | Riflesso; mid boss nei livelli | corretto (02/12: riflesso; mid boss anche nel livello del cuore della cripta) |
 | 33 segreti, mappa, sfide | Frammento, mappa, sfide | Solo nella stanza di prova; il bot non li tocca | fatta a metà | Bot che li usa | segreti ora dati dei livelli (chiave "elementi": lapide, frammento, porta); resta il bot |
 | 34 il sogno | Statistiche, diario, meteo, Dormiente | Meteo solo nella stanza di prova | fatta a metà | — | corretto: meteo anche nei livelli (non nel rifugio) |
 | 35 testi e dialoghi | Dialoghi, introduzione | Fatti | fatta bene | — | — |
 | 36 struttura della partita | Livelli in fila, mid boss e boss come porte con la 37, soffitto che crolla | — | fatta a metà | Crollo che resta | slot "mid_boss" fatto: livello nuovo "Il cuore della cripta" (`livelli/cripta_cuore.json`, riusa le stanze con "stanze_da") con arena, riposo e la Penitenza a porte chiuse in fondo; prova. Resta il crollo |
 | 37 sistema dei boss | Fasi, barra, boss preparati dal quaderno, alleanze | Leggono solo l'abitudine principale; alleanza non fatta; niente posto nei livelli | fatta a metà | Quaderno del mondo; alleanza; slot | corretto (02/12: alleanza boss-nemesi, osservatori; il boss legge l'abitudine principale, i livelli hanno lo slot del mid boss) |
-| 38 boss segreto | Tre frammenti, porta, area, pagina segreta del diario | Pagina segreta assente; solo stanza di prova; oggetto casuale e non leggendario | fatta a metà | Pagina, oggetto leggendario, livelli | aperto |
+| 38 boss segreto | Tre frammenti, porta, area, pagina segreta del diario | Pagina segreta assente; solo stanza di prova; oggetto casuale e non leggendario | fatta a metà | Pagina, oggetto leggendario, livelli | corretto (02/12: pagina segreta, Lama del Nome) |
 | 39 NPC con memoria | Mercante, missione, voci, magie, aiuto | Fatti | fatta bene | — | — |
 | 40 finali | Due finali, ciclo più duro, formato cloud | Una prova ripete la logica del codice | fatta a metà | Prova vera | soglia ora dato dei livelli |
 
@@ -87,7 +87,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 48 "Restano" | Rimandati "al Mondo 1": simboli della porta lisci, ombra della statua lunga, corvi pallidi, stemma dello stendardo, scala senza pioli, coppe dei bracieri lilla, corpi stesi col contorno chiaro, ospite troppo scura, vuoto nell'HUD, voci del bot nel titolo | Non fatti (corvi forse) | non fatta | Tutti, adesso (sono basi, non stanze del Mondo 1) | corretto (02/12) |
 | #21 animazioni | Pronte o a mano, la migliore | Fatto | fatta bene | — | — |
 | #22 cali all'avvio | Preparare dietro il velo le cose nuove | La lista non ha i fogli arrivati dopo (Velata, ospiti, topo, fantasma…) | fatta a metà | Lista completa e prova | corretto (02/12) |
-| #23/#24 colori per mondo | Colori calibrati per ogni mondo | I colori seguono le zone della stanza di prova; il tema dei livelli non è letto | fatta a metà | Tabella tema → colori | aperto |
+| #23/#24 colori per mondo | Colori calibrati per ogni mondo | I colori seguono le zone della stanza di prova; il tema dei livelli non è letto | fatta a metà | Tabella tema → colori | corretto (02/12) |
 
 ## Righe 49-61 e issue #25-#28
 
@@ -120,7 +120,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 1 HUD (#8) | Barre coerenti, icone, tasti interi, trasparenza | Fatto, prova in 4 casi; sovrapposizioni controllate solo con lo schermo vero (non nella compilazione) | fatta bene | Controlli con lo schermo vero anche in compilazione | aperto |
 | 2 difetti dei rapporti | Scatti ai cambi di stanza, navigatore, trappole, strumenti nel progetto | Scatti contati a parte; la stanza di prova si costruisce intera (i pezzi solo nei livelli): sul Pixel ancora 100-280 ms; 4 strumenti di controllo persi e ancora citati | fatta a metà | Scatti ai cambi di stanza; strumenti rifatti o tolti dalle note | aperto |
 | 3 partita completa del bot (#3) | Il bot usa tutto; ciò che non raggiunge è un difetto | Copertura nel rapporto, ma ciò che manca non fa mai fallire niente | fatta a metà | "Mancano" che diventano controlli | aperto |
-| 4 cosa il bot non raggiunge | Quarta ondata, ripiano, lastra `crollo1`, armi e mosse | Nessun obiettivo per la lastra che crolla; sogno finito solo con il bot invincibile (scelta di Vincenzo, 48a) | fatta a metà | Obiettivo "lastra" | aperto |
+| 4 cosa il bot non raggiunge | Quarta ondata, ripiano, lastra `crollo1`, armi e mosse | Nessun obiettivo per la lastra che crolla; sogno finito solo con il bot invincibile (scelta di Vincenzo, 48a) | fatta a metà | Obiettivo "lastra" | in parte (02/12: obiettivo per la lastra crollo1; sogno finito ancora col bot invincibile, scelta di Vincenzo) |
 | 5 Gemini (#9, #11) | Prova porte, nodi, tween delle munizioni, numeri FPS | Tutto fatto tranne la prova del tween e i numeri FPS prima/dopo | fatta a metà | Prova del tween | corretto (02/12: prova del tween; numeri FPS nei rapporti) |
 | 6 arredi e armi | Difetti minori | Fatti; composizione al Mondo 1 per scelta di Vincenzo | fatta bene | — | — |
 | 7 bot della Odin solo partita | Avvio con la sola partita | Fatto | fatta bene | — | — |
@@ -146,7 +146,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | #9.3 tween munizioni | Correzione e prova | Correzione sì, prova no | fatta a metà | Prova | corretto (02/12) |
 | #10 Odin inclusa | — | Superata dalla decisione del 30/11 | fatta bene | — | testo della roadmap allineato alla decisione del 30/11 |
 | #12 saltatore sul posto, FPS all'avvio | Correggere | Il gioco ferma chi resta incastrato; avvio del bot ancora con scatti | fatta a metà | Vedi punti aperti | aperto |
-| Pulizia | — | `docs/comandi/` senza le issue 12-28; cartella `prova_m2m/` lasciata nella radice | — | Copie delle issue; pulizia (riga 63) | aperto |
+| Pulizia | — | `docs/comandi/` senza le issue 12-28; cartella `prova_m2m/` lasciata nella radice | — | Copie delle issue; pulizia (riga 63) | corretto (02/12: copie delle issue 12-28; prova_m2m/ non è nel repository) |
 
 ## Correzioni fatte
 
@@ -182,3 +182,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Oggetti trovati come i progetti di Dead Cells: restano in tasca finché non arrivi a un altare o al livello dopo (poi per sempre); morendo prima si perdono. Il menu li mostra "da portare a un altare" | `_prova_oggetti` (controllo nuovo) |
 | 02/12 | Riflesso del Non Narrato: dalla seconda fase la Penitenza (e il Custode) copia la difesa da chi gioca: chi rotola, scatta o salta la trova che schiva, chi attacca per primo o tira la trova che para (pose di schivata e parata aggiunte al suo foglio) | `_prova_boss` (controllo nuovo), `_prova_penitenza`, `_prova_proporzioni`, `_prova_armonia`, `_prova_fluidita` |
 | 02/12 | Bot nei livelli: nella prova del livello si segna cosa c'era (maree, forze, eventi, arene, cose finte) e cosa ha attraversato davvero, con un controllo; tiene l'àncora quando una corrente o una trazione gli va contro (finché ha stamina). La prova delle abilità ora rimette l'aspetto (lasciava l'arco in mano) | prova tecnica `livello` (controllo nuovo: nel giro di oggi maree, forze e arene attraversate), `_prova_abilita_effetti` |
+| 02/12 | Colori per tema: ogni livello ha la sua tinta (cuore della cripta violaceo, rifugio caldo, ossario osso, pozzo verde, cappella viola freddo); il Mondo 1 aggiungerà i suoi temi nella stessa tabella | `_prova_atmosfera_zone` (controllo nuovo), `_prova_livelli`; foto della sala della Penitenza |

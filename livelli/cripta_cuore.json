@@ -1,6 +1,6 @@
 {
 	"nome": "cripta_cuore",
-	"tema": "cripta",
+	"tema": "cuore",
 	"nota": "Controllo da capo (02/12/2026): livello che riusa le stanze di cripta_prova e aggiunge le sue. Prova che un livello ha come dati l'arena, l'altare di riposo, i segreti, la Velata e il mid boss in fondo (stanza 'mid_boss' con un'arena chiusa da lui: le porte si aprono quando cade).",
 	"stanze_da": "cripta_prova",
 	"traccia": ["ingresso", "normale", "arena", "riposo", "normale", "mid_boss", "uscita"],

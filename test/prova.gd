@@ -5366,6 +5366,15 @@ func _prova_taglio(g: Giocatore) -> void:
 func _prova_atmosfera_zone(g: Giocatore) -> void:
 	# Riga 12b: una tinta d'accento per zona nella nebbia, cenere che cade, corvi che volano via quando ti avvicini.
 	var st: Stanza = _principale.stanza
+	# Controllo da capo (#23/#24): nei livelli la tinta viene dal tema (cuore della cripta, rifugio, spedizioni).
+	var temi_ok := true
+	for nome: String in ["cripta_cuore", "spedizione_pozzo", "cripta_prova"]:
+		var finto := Stanza.new()
+		finto.livello = {"tema": String(Livello.carica(nome).get("tema", ""))}
+		var z := finto.zona_di(Vector2.ZERO)
+		temi_ok = temi_ok and Stanza.COLORI_ZONA.has(z) and (z != "cripta" or nome == "cripta_prova")
+		finto.free()
+	_verifica("atmosfera: ogni livello ha la tinta del suo tema (#23/#24)", temi_ok)
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 	await _fotogrammi(20)
 	var cripta := st.zona_tinta

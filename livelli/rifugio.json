@@ -1,6 +1,6 @@
 {
 	"nome": "rifugio",
-	"tema": "cripta",
+	"tema": "rifugio",
 	"nota": "Riga 42 (fase 14.4) e riga 46a: il rifugio fra un sogno e l'altro, in sezione su due piani. Sotto: altare del riposo, il focolare (da riparare), il tavolo della crescita, il leggio col diario, la Velata se salvata, il portale dei mondi. La scala crollata (da riparare) porta al piano di sopra: la dispensa (da riparare) e le stanze degli ospiti. 'riparazioni' le legge Rifugio.definizione(): con la riparazione fatta le sue parti entrano nella stanza, altrimenti al posto di 'macerie' c'è il mucchio da riparare.",
 	"traccia": ["rifugio"],
 	"stanze": [
