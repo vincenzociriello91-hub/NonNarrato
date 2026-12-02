@@ -15,6 +15,7 @@ const SHA := "https://github.com/vincenzociriello91-hub/NonNarrato/releases/late
 const CARTELLA := "user://aggiornamento"
 const FILE_APK := "user://aggiornamento/NonNarrato.apk"
 const FILE_STATO := "user://aggiornamento/stato.cfg"
+const FILE_PARTE := "user://aggiornamento/NonNarrato.apk.parte"   # il pezzo che manca, quando si riprende (Range)
 
 # Stati: fermo, controllo, aggiornato, disponibile, scarico, verifica, permesso, installo, conferma, errore, offline
 var stato := "fermo"
@@ -158,6 +159,8 @@ func aggiorna() -> void:
 		return
 	if stato in ["scarico", "verifica", "installo"]:
 		return
+	if stato != "interrotto":
+		_tentativi = 0   # premuto a mano: si riparte da capo (la ripresa automatica arriva qui con stato "interrotto")
 	if FileAccess.file_exists(FILE_APK) and _versione_salvata() == versione_nuova:
 		_verifica_e_installa()  # già scaricato (per esempio prima di dare il permesso)
 		return
@@ -174,8 +177,19 @@ func aggiorna() -> void:
 func _avvia_scaricamento() -> void:
 	progresso = 0.0
 	_scarica.cancel_request()
-	_scarica.download_file = FILE_APK
-	if _scarica.request(APK, ["User-Agent: NonNarrato"]) != OK:
+	# Issue #28 (controllo da capo): dopo un'interruzione si chiede solo il pezzo che manca (intestazione Range) e lo si
+	# attacca in fondo; il controllo SHA-256 dopo dice comunque se il file intero è giusto.
+	var intestazioni := ["User-Agent: NonNarrato"]
+	_gia_scaricati = 0
+	if _tentativi > 0 and _versione_parziale == versione_nuova and FileAccess.file_exists(FILE_APK):
+		_gia_scaricati = _dimensione(FILE_APK)
+	if _gia_scaricati > 0:
+		intestazioni.append("Range: bytes=%d-" % _gia_scaricati)
+		_scarica.download_file = FILE_PARTE
+	else:
+		_scarica.download_file = FILE_APK
+	_versione_parziale = versione_nuova
+	if _scarica.request(APK, intestazioni) != OK:
 		_imposta("errore", "Scaricamento non partito.")
 		return
 	set_process(true)
@@ -184,7 +198,7 @@ func _avvia_scaricamento() -> void:
 func _process(_delta: float) -> void:
 	var totale := _scarica.get_body_size()
 	if totale > 0:
-		var nuovo := clampf(float(_scarica.get_downloaded_bytes()) / float(totale), 0.0, 1.0)
+		var nuovo := clampf(float(_gia_scaricati + _scarica.get_downloaded_bytes()) / float(_gia_scaricati + totale), 0.0, 1.0)
 		if absf(nuovo - progresso) >= 0.01:
 			progresso = nuovo
 			messaggio = "Scarico la versione %s… %d%%" % [versione_nuova, roundi(progresso * 100.0)]
@@ -193,18 +207,30 @@ func _process(_delta: float) -> void:
 
 func _su_scaricato(esito: int, codice: int, _intestazioni: PackedStringArray, _corpo: PackedByteArray) -> void:
 	set_process(false)
-	if esito != HTTPRequest.RESULT_SUCCESS or codice != 200:
-		var riprende := riprende_da_solo(esito)
-		Rapporto.evento("aggiornamento_errore", {"fase": "scarico", "esito": esito, "codice": codice, "riprende": riprende})
+	if esito != HTTPRequest.RESULT_SUCCESS or codice not in [200, 206]:
+		if _gia_scaricati > 0 and FileAccess.file_exists(FILE_PARTE):
+			_unisci_quel_che_c_e()   # anche un pezzo arrivato a metà vale: la prossima volta si riparte da lì
+		var riprende := riprende_da_solo(esito) and _tentativi < TENTATIVI_MASSIMI
+		Rapporto.evento("aggiornamento_errore", {"fase": "scarico", "esito": esito, "codice": codice, "riprende": riprende,
+				"tentativo": _tentativi, "da_byte": _gia_scaricati})
 		if riprende:
 			# Issue #28: passando a un'altra app Android taglia la connessione (esito 4 sul Pixel). Non è un errore di chi
-			# gioca: lo scaricamento riparte da solo al ritorno nel gioco, o fra poco se il gioco è già davanti.
+			# gioca: lo scaricamento riparte da solo al ritorno nel gioco, o fra poco se il gioco è già davanti, ogni volta
+			# aspettando un po' di più, fino a TENTATIVI_MASSIMI.
+			_tentativi += 1
 			_imposta("interrotto", "Scaricamento interrotto: riprende da solo quando torni nel gioco.")
 			if not _in_secondo_piano:
-				get_tree().create_timer(RIPRESA_DOPO).timeout.connect(_riprendi_scaricamento)
+				get_tree().create_timer(attesa_ripresa(_tentativi)).timeout.connect(_riprendi_scaricamento)
 			return
+		_tentativi = 0
 		_imposta("errore", "Scaricamento non riuscito (%d/%d). Riprova." % [esito, codice])
 		return
+	if _gia_scaricati > 0:
+		if not unisci_parti(ProjectSettings.globalize_path(FILE_APK), ProjectSettings.globalize_path(FILE_PARTE), codice):
+			_tentativi = 0
+			_imposta("errore", "Scaricamento non riuscito (file incompleto). Riprova.")
+			return
+	_tentativi = 0
 	progresso = 1.0
 	var cfg := ConfigFile.new()
 	cfg.set_value("aggiornamento", "scaricata", versione_nuova)
@@ -288,7 +314,44 @@ func _su_stato_installazione(codice: int, testo: String) -> void:
 
 
 const RIPRESA_DOPO := 3.0
+const TENTATIVI_MASSIMI := 6   # poi "Riprova" a mano (prima si riprovava per sempre)
 var _in_secondo_piano := false
+var _tentativi := 0
+var _gia_scaricati := 0
+var _versione_parziale := ""
+
+
+static func attesa_ripresa(tentativo: int) -> float:
+	# 3, 6, 12, 24, 48 s...: la rete che non torna non viene martellata.
+	return RIPRESA_DOPO * pow(2.0, float(maxi(0, tentativo - 1)))
+
+
+static func _dimensione(percorso: String) -> int:
+	var f := FileAccess.open(percorso, FileAccess.READ)
+	return f.get_length() if f != null else 0
+
+
+static func unisci_parti(apk: String, parte: String, codice: int) -> bool:
+	# 206 = il server ha mandato solo il pezzo chiesto: va in coda al file. 200 = ha ignorato Range e mandato tutto: il
+	# pezzo prende il posto del file. Il pezzo poi si cancella.
+	if not FileAccess.file_exists(parte):
+		return false
+	if codice == 200:
+		DirAccess.remove_absolute(apk)
+		return DirAccess.rename_absolute(parte, apk) == OK
+	var dati := FileAccess.get_file_as_bytes(parte)
+	var f := FileAccess.open(apk, FileAccess.READ_WRITE)
+	if f == null:
+		return false
+	f.seek_end()
+	f.store_buffer(dati)
+	f.close()
+	DirAccess.remove_absolute(parte)
+	return true
+
+
+func _unisci_quel_che_c_e() -> void:
+	unisci_parti(ProjectSettings.globalize_path(FILE_APK), ProjectSettings.globalize_path(FILE_PARTE), 206)
 
 
 static func riprende_da_solo(esito: int) -> bool:

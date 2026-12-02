@@ -979,6 +979,47 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	Aggiornatore.stato = stato_prima
 	_verifica("aggiornamento: interrotto, il tasto resta \"Aggiorna\"", pulsante_interrotto.begins_with("Aggiorna") or pulsante_interrotto.begins_with("Cerca"), pulsante_interrotto)
 	_verifica("aggiornamento: senza plugin sul computer (Android lo ha)", Aggiornatore.plugin == null and Aggiornatore.testo_pulsante() != "")
+	# Issue #28 (controllo da capo): ripresa dal punto in cui si era fermato e un limite di tentativi con attese crescenti.
+	var cartella := OS.get_user_data_dir() + "/prova_ripresa"
+	DirAccess.make_dir_recursive_absolute(cartella)
+	var apk := cartella + "/a.apk"
+	var parte := cartella + "/a.apk.parte"
+	var f1 := FileAccess.open(apk, FileAccess.WRITE)
+	f1.store_buffer("ABCDE".to_utf8_buffer())
+	f1.close()
+	var f2 := FileAccess.open(parte, FileAccess.WRITE)
+	f2.store_buffer("FGH".to_utf8_buffer())
+	f2.close()
+	var unito_206 := Aggiornatore.unisci_parti(apk, parte, 206) and FileAccess.get_file_as_string(apk) == "ABCDEFGH" \
+			and not FileAccess.file_exists(parte)
+	f2 = FileAccess.open(parte, FileAccess.WRITE)
+	f2.store_buffer("TUTTO".to_utf8_buffer())
+	f2.close()
+	var unito_200 := Aggiornatore.unisci_parti(apk, parte, 200) and FileAccess.get_file_as_string(apk) == "TUTTO"
+	DirAccess.remove_absolute(apk)
+	DirAccess.remove_absolute(cartella)
+	var attese_crescono := Aggiornatore.attesa_ripresa(1) < Aggiornatore.attesa_ripresa(2) \
+			and Aggiornatore.attesa_ripresa(2) < Aggiornatore.attesa_ripresa(4)
+	# Il ciclo: con la rete che cade sempre si riprova TENTATIVI_MASSIMI volte, poi resta un errore da mostrare.
+	var in_secondo := bool(Aggiornatore.get("_in_secondo_piano"))
+	Aggiornatore.set("_in_secondo_piano", true)   # niente timer veri (sul computer riaprirebbero la pagina)
+	Aggiornatore.set("_tentativi", 0)
+	Aggiornatore.set("_gia_scaricati", 0)
+	var interrotti := 0
+	for i in Aggiornatore.TENTATIVI_MASSIMI + 2:
+		Aggiornatore.call("_su_scaricato", HTTPRequest.RESULT_CONNECTION_ERROR, 0, PackedStringArray(), PackedByteArray())
+		if Aggiornatore.stato == "interrotto":
+			interrotti += 1
+		else:
+			break
+	var finito_in_errore: bool = Aggiornatore.stato == "errore"
+	Aggiornatore.set("_in_secondo_piano", in_secondo)
+	Aggiornatore.set("_tentativi", 0)
+	Aggiornatore.stato = stato_prima
+	_verifica("aggiornamento: riprende dal punto giusto (Range), attese crescenti, al massimo %d tentativi poi un errore" %
+			Aggiornatore.TENTATIVI_MASSIMI, unito_206 and unito_200 and attese_crescono and interrotti == Aggiornatore.TENTATIVI_MASSIMI
+			and finito_in_errore, "206 %s 200 %s attese %s interrotti %d errore %s" % [unito_206, unito_200, attese_crescono,
+			interrotti, finito_in_errore])
 	Impostazioni.ripristina()
 
 

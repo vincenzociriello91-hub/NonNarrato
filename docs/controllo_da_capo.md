@@ -76,7 +76,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 43 mappa e diario | Mappa che si disegna esplorando | Solo stanza di prova, misure fisse | fatta male | — | corretto: mappa per luogo (stanza di prova o livello con la sua disposizione), misure dal posto; prova |
 | 44 consigli | Spariscono quando la mossa è imparata | "Tira" compare anche senza arma da tiro; tasti scritti fissi (non seguono la riassegnazione); mancano parata, scatto, arrampicata, nuoto, àncora, cambio arma | fatta male | Le tre cose | corretto (02/12) |
 | 45a comandi, licenze, traguardi | — | Fatti | fatta bene | — | — |
-| 45b tasti, posti, lingua | Inglese con tutti i testi | Solo 13 frasi lunghe su 210 tradotte; posti senza prova vera; un `cfg.save()` diretto | fatta a metà | Traduzione completa, prova dei posti, salvataggio sicuro | aperto |
+| 45b tasti, posti, lingua | Inglese con tutti i testi | Solo 13 frasi lunghe su 210 tradotte; posti senza prova vera; un `cfg.save()` diretto | fatta a metà | Traduzione completa, prova dei posti, salvataggio sicuro | in parte (02/12: posti e salvataggio sicuro; resta la traduzione) |
 | 46a rifugio a sezioni | — | Fatto | fatta bene | — | — |
 | 46b ospiti | Leggende da salvare | Usano i fogli dei nemici (Sepolto, Eremita) ritinti | fatta male | Fogli propri | ospiti ora dati dei livelli ("elementi": ospite); restano i fogli |
 | 46c scelte morali | Risparmiare, viandanti, crudeltà | — | fatta bene | — | corretto: viandante come dato dei livelli |
@@ -111,7 +111,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | #26 fermate | — | Scritte | fatta bene | — | — |
 | #27 Forward+ completo | Confronto pulito, elenco, massimo ovunque | Vedi riga 53; documento in parte vecchio (sfondo 3D, particelle, HDR) | fatta a metà | Documento; prove | aperto |
 | #28 errore Vulkan | Correggere la causa | Il messaggio è contato a parte; nessuna misura del gioco alla pausa | dubbio | Fermare il disegno quando l'app va in secondo piano, poi verificare nei rapporti | aperto |
-| #28 aggiornamento interrotto | Riprendere da solo, dove si era fermato | Riprende da solo ma da capo, senza limite di tentativi; il ciclo non è provato | fatta a metà | Ripresa dal punto (Range), attese crescenti con un limite, prova del ciclo | aperto |
+| #28 aggiornamento interrotto | Riprendere da solo, dove si era fermato | Riprende da solo ma da capo, senza limite di tentativi; il ciclo non è provato | fatta a metà | Ripresa dal punto (Range), attese crescenti con un limite, prova del ciclo | corretto (02/12) |
 
 ## Righe 1-20 e issue #1-#12
 
@@ -164,3 +164,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Preparazione dietro il velo completa: la prova controlla che ogni foglio del gioco sia pronto (mancavano protagonista e munizioni di frecce); prova del lampo delle munizioni (un solo tween) | `_prova_riscaldo`, `_prova_hud` |
 | 02/12 | Terremoto: il masso grande resta a terra come maceria (foglio `maceria` dalle rocce CC0), ostacolo basso che si scavalca o si rompe in due colpi; al massimo 3 per terremoto, mai una sopra l'altra | `_prova_eventi` (controllo nuovo), `_prova_riscaldo`, `_prova_proporzioni`, `_prova_armonia` |
 | 02/12 | Posti di salvataggio: prova vera che cambia posto e controlla che i dati di ciascuno restino suoi (trovato e corretto un difetto: cambiando posto si sarebbe scritto uno stato vuoto nel posto nuovo); niente più salvataggi diretti su `user://` (aggiornamento e posto scelto passano da `Salvataggio`) | `_prova_rifiniture` (provata col difetto rimesso: fallisce), `_prova_crescita`, `_prova_elementi_nei_livelli` |
+| 02/12 | Aggiornamento interrotto: riprende dal punto in cui si era fermato (chiede solo il pezzo che manca e lo attacca in fondo; se il server manda tutto, prende quello), attese crescenti (3, 6, 12, 24... s), al massimo 6 tentativi poi "Riprova" | `_prova_impostazioni_suoni_aggiornamenti` (unione dei pezzi con 206 e 200, attese, ciclo dei tentativi) |
