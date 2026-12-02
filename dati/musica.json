@@ -1,8 +1,42 @@
 {
-	"nota": "Musica come dati (ROADMAP riga 14, fase 5.1). Per zona: gli strati (base, presenza, lotta: suonano sempre insieme e a tempo) e il tono (1 = com'è; sotto 1 più grave). I livelli dei mondi e le fasi dei boss aggiungono le loro voci qui (\"livelli\", \"boss\") quando ci saranno.",
+	"nota": "Musica come dati (ROADMAP riga 14, fase 5.1). Per zona: gli strati (base, presenza, lotta: suonano sempre insieme e a tempo) e il tono (1 = com'è; sotto 1 più grave). Per livello: il tono che si somma a quello della zona. Per i boss: tono, lotta piena e un silenzio prima che cominci (controllo da capo, 02/12/2026).",
 	"zone": {
-		"cripta": {"strati": ["musica_base", "musica_presenza", "musica_lotta"], "tono": 1.0},
-		"sotto": {"strati": ["musica_base", "musica_presenza", "musica_lotta"], "tono": 0.94}
+		"cripta": {
+			"strati": [
+				"musica_base",
+				"musica_presenza",
+				"musica_lotta"
+			],
+			"tono": 1.0
+		},
+		"sotto": {
+			"strati": [
+				"musica_base",
+				"musica_presenza",
+				"musica_lotta"
+			],
+			"tono": 0.94
+		}
 	},
-	"pericolo": {"vita": 2, "battito_ogni": 1.05, "musica_ovattata_hz": 900}
+	"pericolo": {
+		"vita": 2,
+		"battito_ogni": 1.05,
+		"musica_ovattata_hz": 900
+	},
+	"livelli": {
+		"cripta_prova": {
+			"tono": 0.97
+		},
+		"cripta_cuore": {
+			"tono": 0.92
+		},
+		"rifugio": {
+			"tono": 1.04,
+			"tensione_massima": 0
+		}
+	},
+	"boss": {
+		"tono": 0.89,
+		"silenzio_s": 1.2
+	}
 }

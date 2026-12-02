@@ -165,7 +165,8 @@ func _crea_musica() -> void:
 
 
 func imposta_tensione(livello: int) -> void:
-	tensione = clampi(livello, 0, 2)
+	var massima := int((((musica_dati().get("livelli", {}) as Dictionary).get(livello_musica, {})) as Dictionary).get("tensione_massima", 2))
+	tensione = clampi(2 if boss_attivo else livello, 0, massima)
 
 
 func imposta_zona(sotto: bool) -> void:
@@ -173,11 +174,48 @@ func imposta_zona(sotto: bool) -> void:
 	if nuova != zona:
 		zona = nuova
 		_applica_eco()
-		# Riga 14: la musica come dati (dati/musica.json): ogni zona ha il suo tono.
-		var voce: Dictionary = (musica_dati().get("zone", {}) as Dictionary).get(zona, {})
-		if is_instance_valid(_musica):
-			var tw := create_tween()
-			tw.tween_property(_musica, "pitch_scale", float(voce.get("tono", 1.0)), 2.0)
+		_applica_tono()
+
+
+# Riga 14 (controllo da capo): tono per zona × livello × boss, dai dati di dati/musica.json.
+var livello_musica := ""
+var boss_attivo := false
+
+
+func imposta_livello(nome: String) -> void:
+	if nome != livello_musica:
+		livello_musica = nome
+		_applica_tono()
+
+
+func imposta_boss(si: bool) -> void:
+	if si == boss_attivo:
+		return
+	boss_attivo = si
+	if si and is_instance_valid(_musica):
+		# Un silenzio prima del momento forte: la musica si ritira, poi torna più grave e piena.
+		var silenzio := float((musica_dati().get("boss", {}) as Dictionary).get("silenzio_s", 1.2))
+		var tw := create_tween()
+		tw.tween_property(_musica, "volume_db", -40.0, 0.25)
+		tw.tween_interval(silenzio)
+		tw.tween_property(_musica, "volume_db", 0.0, 0.6)
+		Rapporto.conta("silenzi_prima_del_boss")
+	_applica_tono()
+
+
+func tono_voluto() -> float:
+	var d := musica_dati()
+	var t := float(((d.get("zone", {}) as Dictionary).get(zona, {}) as Dictionary).get("tono", 1.0))
+	t *= float(((d.get("livelli", {}) as Dictionary).get(livello_musica, {}) as Dictionary).get("tono", 1.0))
+	if boss_attivo:
+		t *= float((d.get("boss", {}) as Dictionary).get("tono", 1.0))
+	return t
+
+
+func _applica_tono() -> void:
+	if is_instance_valid(_musica):
+		var tw := create_tween()
+		tw.tween_property(_musica, "pitch_scale", tono_voluto(), 2.0)
 
 
 var _musica_dati := {}
@@ -417,6 +455,7 @@ func stanza_tolta() -> void:
 	# La stanza nuova parte dalla cripta, fuori dall'acqua e senza nemici svegli.
 	imposta_zona(false)
 	imposta_sott_acqua(false)
+	imposta_boss(false)
 	imposta_tensione(0)
 	imposta_pericolo(false)
 	for p in _effetti:

@@ -5399,6 +5399,25 @@ func _prova_suoni_14() -> void:
 	var zone: Dictionary = Suoni.musica_dati().get("zone", {})
 	_verifica("suoni: la musica è descritta come dati per zona", zone.has("cripta") and zone.has("sotto")
 			and (zone["sotto"] as Dictionary).has("strati"), str(zone.keys()))
+	# Controllo da capo (riga 14): anche per livello e per boss. Il livello cambia il tono; un boss lo abbassa ancora, mette
+	# la lotta piena e prima fa un silenzio.
+	var tono_base := Suoni.tono_voluto()
+	Suoni.imposta_livello("cripta_cuore")
+	var tono_livello := Suoni.tono_voluto()
+	var silenzi := Rapporto.contatore("silenzi_prima_del_boss")
+	Suoni.imposta_boss(true)
+	Suoni.imposta_tensione(0)
+	var tono_boss := Suoni.tono_voluto()
+	var lotta := Suoni.tensione == 2
+	await _fotogrammi(20)
+	var zitta: bool = (Suoni.get("_musica") as AudioStreamPlayer).volume_db < -20.0
+	Suoni.imposta_boss(false)
+	Suoni.imposta_livello("")
+	await _fotogrammi(150)
+	var tornata: bool = (Suoni.get("_musica") as AudioStreamPlayer).volume_db > -1.0
+	_verifica("suoni: tono per livello e per boss, lotta piena e un silenzio prima del boss (riga 14)", tono_livello < tono_base
+			and tono_boss < tono_livello and lotta and zitta and tornata and Rapporto.contatore("silenzi_prima_del_boss") == silenzi + 1,
+			"toni %.2f %.2f %.2f, lotta %s, silenzio %s, tornata %s" % [tono_base, tono_livello, tono_boss, lotta, zitta, tornata])
 
 
 func _prova_ambiente_arma(g: Giocatore) -> void:
