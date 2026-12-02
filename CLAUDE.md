@@ -1973,3 +1973,12 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - `RegistroMotore.e_schermo_perso(riga)`: l'errore Vulkan "swap_chain_resize" con -1000000000 (VK_ERROR_SURFACE_LOST_KHR,
   Android toglie la superficie quando l'app va in secondo piano o si chiude) si conta in `errori_motore_schermo_perso`;
   resta nel registro, ma il controllo "nessun errore del motore" del bot non lo conta. È del motore, non del gioco.
+
+## Ultra per i telefoni di punta di oggi (0.1.126, riga 53, issue #27)
+
+- Vincenzo (02/12/2026): "il Pixel è solo un banco di prova", il gioco è per tutti i telefoni di ultima generazione. Il
+  Pixel 8 Pro (2023, Mali-G715) è un telefono da "alta": le sue misure decidono solo cosa resta acceso in Alta, mai Ultra.
+- `Dispositivo.GPU_ULTRA` ha anche Mali-G1/G2 (Dimensity 9500 e dopo), Xclipse 950/960/970, PowerVR D (DXT-48, Tensor G5);
+  `CLASSE_ULTRA` 35: classe di prestazioni di Android >= 35 con almeno 11 GB = ultra anche con una scheda sconosciuta.
+  Le sigle esatte dei driver di quelle schede non le abbiamo viste su un telefono vero: se un rapporto ne mostra una che
+  sfugge, si aggiunge. Prova "i telefoni di punta di oggi hanno ultra" in `_prova_atmosfera`.

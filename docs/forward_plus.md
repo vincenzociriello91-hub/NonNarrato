@@ -111,3 +111,9 @@ Decisione (Vincenzo, 01/12/2026: "Prima misuro"): lo sfondo 3D passa di serie so
 accendibile dal menu) e il bot, prima della partita, misura gli FPS della stessa stanza col profilo consigliato e con
 ogni effetto pesante acceso o spento (`Bot.EFFETTI_DA_MISURARE`, rapporto `bot.effetti_misurati`). Con la prossima
 partita sul Pixel si decide coi numeri quali effetti tenere in "alta".
+
+Il Pixel 8 Pro è solo un banco di prova (Vincenzo, 02/12/2026): il gioco è per tutti i telefoni di ultima generazione.
+Il Pixel (2023, Mali-G715) riceve "alta", quindi le sue misure decidono solo cosa resta acceso in "alta". I telefoni di
+punta di oggi (Snapdragon 8 Gen 3 ed Elite, Dimensity 9300-9500, Exynos 2500-2600, Tensor G5, o Android con classe di
+prestazioni 35 e oltre) ricevono "ultra", con tutto acceso: sfondo 3D, luce HDR, schermo a 90-120 Hz (0.1.126,
+`Dispositivo.GPU_ULTRA` e `CLASSE_ULTRA`).

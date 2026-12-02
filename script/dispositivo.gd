@@ -25,10 +25,18 @@ const PROFILI := {
 	"ultra": {"luci_con_ombra": 1, "ombre_corpi": 2, "ombre_morbide": true, "luci_doppie": true, "particelle": 1.4, "nebbia": true, "figura_normali": true, "bagliore": 2, "raggi": true, "toni": true, "figure": true, "campo_largo": true, "riflessi": true, "sfondo_3d": true, "hdr": true, "stanze_vicine": 2},
 }
 # Grafica da "ultra": più potente di quella del Pixel 8 Pro (Mali-G715), con molta memoria.
-const GPU_ULTRA: Array[String] = ["adreno (tm) 75", "adreno 75", "adreno (tm) 8", "adreno 8", "immortalis-g72", "immortalis-g92", "immortalis-g93"]
+# Schede dei telefoni di punta dal 2024 (Snapdragon 8 Gen 3 e successivi, Dimensity 9300 e successivi, Exynos 2500 e
+# 2600, Tensor G5). shortcut: nomi commerciali, la sigla esatta che danno i driver di Mali-G1, Xclipse 9x0 e PowerVR non
+# l'abbiamo vista su un telefono vero; per chi sfugge resta la classe di prestazioni di Android (CLASSE_ULTRA).
+const GPU_ULTRA: Array[String] = ["adreno (tm) 75", "adreno 75", "adreno (tm) 8", "adreno 8", "immortalis-g72",
+		"immortalis-g92", "immortalis-g93", "mali-g1", "mali-g2", "xclipse 95", "xclipse 96", "xclipse 97", "dxt-48",
+		"powervr d"]
+# Classe di prestazioni di Android dei telefoni usciti con Android 15 o successivo (il Pixel 8 Pro dichiara 34).
+const CLASSE_ULTRA := 35
 const GPU_FORTI: Array[String] = [
 	"adreno (tm) 7", "adreno (tm) 8", "adreno 7", "adreno 8", "immortalis",
-	"mali-g71", "mali-g72", "mali-g78", "mali-g9", "xclipse 9", "apple", "nvidia", "geforce", "radeon rx",
+	"mali-g71", "mali-g72", "mali-g78", "mali-g9", "mali-g1", "mali-g2", "xclipse 9", "powervr d", "dxt-",
+	"apple", "nvidia", "geforce", "radeon rx",
 ]
 # Nomi commerciali dei processori più comuni (Android dà solo la sigla).
 const NOMI_PROCESSORI := {
@@ -290,6 +298,8 @@ static func consiglia_da(dati: Dictionary) -> Array:
 	for chiave in GPU_ULTRA:
 		if gpu.contains(chiave) and ram >= 11000:
 			return ["ultra", "grafica molto potente (%s), %.0f GB" % [dati.get("gpu", "?"), ram / 1024.0]]
+	if classe >= CLASSE_ULTRA and ram >= 11000:
+		return ["ultra", "Android lo dichiara di classe prestazioni %d, %.0f GB" % [classe, ram / 1024.0]]
 	for chiave in GPU_FORTI:
 		if gpu.contains(chiave) and memoria_ok:
 			return ["alta", "grafica potente (%s)%s" % [dati.get("gpu", "?"), (", %.0f GB" % (ram / 1024.0)) if ram > 0 else ""]]

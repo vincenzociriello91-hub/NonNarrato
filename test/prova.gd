@@ -1761,6 +1761,18 @@ func _prova_atmosfera() -> void:
 			and d.consiglia_da({"gpu": "Mali-G715", "ram_mb": 11570, "core": 9, "classe_prestazioni": 34})[0] == "alta"
 			and d.consiglia_da({"gpu": "Adreno (TM) 740", "ram_mb": 12000, "core": 8})[0] == "alta"
 			and d.consiglia_da({"gpu": "Adreno (TM) 750", "ram_mb": 8000, "core": 8})[0] == "alta")
+	# Telefoni di punta del 2025-2026, non solo il Pixel (Vincenzo, 02/12/2026: "il Pixel è solo un banco di prova").
+	var punta := {"Mali-G1-Ultra MC12": "ultra", "Xclipse 960": "ultra", "Xclipse 950": "ultra", "Adreno (TM) 840": "ultra",
+			"PowerVR D-Series DXT-48-1536": "ultra", "Immortalis-G925": "ultra", "Xclipse 920": "alta", "Mali-G715": "alta"}
+	var sbagliati := []
+	for gpu in punta:
+		if d.consiglia_da({"gpu": gpu, "ram_mb": 12000, "core": 8})[0] != punta[gpu]:
+			sbagliati.append(gpu)
+	if d.consiglia_da({"gpu": "Sconosciuta", "ram_mb": 12000, "core": 8, "classe_prestazioni": 36})[0] != "ultra":
+		sbagliati.append("classe 36")
+	if d.consiglia_da({"gpu": "Sconosciuta", "ram_mb": 12000, "core": 8, "classe_prestazioni": 34})[0] != "alta":
+		sbagliati.append("classe 34")
+	_verifica("atmosfera: i telefoni di punta di oggi hanno ultra", sbagliati.is_empty(), str(sbagliati))
 	var vecchia: String = Impostazioni.leggi("grafica/qualita")
 	Impostazioni.scegli_qualita("alta")
 	await _fotogrammi(6)

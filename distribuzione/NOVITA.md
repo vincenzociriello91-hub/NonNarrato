@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Ultra sui telefoni di oggi
+
+- **Riconosciuti i telefoni di punta più recenti**: con le schede video Mali-G1, Xclipse 950 e 960 (Exynos) e PowerVR
+  (Tensor G5) il gioco ora sceglie da solo la qualità Ultra, con tutti gli effetti accesi. Prima sceglieva Alta o Media.
+  Ultra viene scelta anche quando Android dice che il telefono è di ultima generazione.
+
 ## 0.1 — Aggiornamenti che non si perdono
 
 - **L'aggiornamento riprende da solo**: se scarichi una versione nuova e il gioco va in secondo piano (o la rete salta),
