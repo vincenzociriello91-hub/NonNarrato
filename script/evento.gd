@@ -175,6 +175,8 @@ func _terremoto(delta: float) -> void:
 							false, 1.4, Vector2.UP, 70.0)
 					Suoni.suona("crollo", Vector2(float(c["x"]), float(c["terra"])), -6.0, 1.3 if not bool(c["grande"]) else 0.8)
 					Rapporto.conta("detriti_caduti")
+					if bool(c["grande"]):
+						_lascia_maceria(c)
 				else:
 					tutti_giu = false
 			if tutti_giu:
@@ -193,6 +195,39 @@ func _terremoto(delta: float) -> void:
 				_fase = "quieto"
 				_t = 0.0
 				_prossimo = _caso.randf_range(float(dati["ogni"][0]), float(dati["ogni"][1]))
+
+
+const MACERIE_MASSIME := 3   # per terremoto: il soffitto crolla e resta, ma la stanza non si chiude del tutto
+
+
+func _lascia_maceria(c: Dictionary) -> void:
+	# Riga 20 (controllo da capo): il masso grande resta a terra come maceria, un ostacolo basso che si scavalca o si
+	# rompe a colpi (come un barile, ma di pietra). Prima tutte le macerie sparivano dopo 4 s.
+	if not bool(dati.get("resta", true)):
+		return
+	var dove := Vector2(float(c["x"]), float(c["terra"]))
+	var vive := get_tree().get_nodes_in_group("macerie").filter(func(m: Node) -> bool: return m.get_meta("evento", null) == self)
+	if vive.size() >= MACERIE_MASSIME:
+		return
+	for m: Node in get_tree().get_nodes_in_group("macerie"):
+		if (m as Node2D).global_position.distance_to(dove) < 40.0:
+			return   # mai una sopra l'altra
+	var r := Rompibile.new()
+	r.foglio = "maceria"
+	r.vita = 2
+	r.materiale = "pietra"
+	r.con_munizioni = false
+	r.position = dove
+	r.set_meta("evento", self)
+	r.add_to_group("rompibili")
+	r.add_to_group("macerie")
+	get_parent().add_child(r)
+	(c["sasso"] as Node2D).visible = false
+	Rapporto.conta("macerie_rimaste")
+
+
+func macerie() -> Array:
+	return get_tree().get_nodes_in_group("macerie").filter(func(m: Node) -> bool: return m.get_meta("evento", null) == self)
 
 
 func _prepara_cadute(r: Rect2) -> void:

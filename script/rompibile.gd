@@ -6,6 +6,8 @@ extends Area2D
 var foglio := "barile"
 var vita := 1
 var silenzioso := false   # per il preriscaldamento all'avvio: niente rapporto né vibrazione
+var materiale := "legno"   # "pietra" per le macerie dei terremoti (riga 20)
+var con_munizioni := true  # le macerie non lasciano frecce
 var sprite: SpriteAnimato
 var _corpo: StaticBody2D
 
@@ -15,7 +17,7 @@ func _ready() -> void:
 	collision_mask = 0
 	monitoring = false
 	set_meta("bersaglio", self)
-	set_meta("materiale", "legno")
+	set_meta("materiale", materiale)
 	z_index = 2
 
 	sprite = SpriteAnimato.new()
@@ -110,10 +112,11 @@ func _rompi(da: Vector2) -> void:
 			tw.tween_callback(pezzo.queue_free)
 	Effetti.scoppio(get_parent(), global_position + Vector2(0.0, -misura.y * 0.5), Color(0.52, 0.43, 0.33, 0.8),
 			14, 90.0, 0.5, 220.0, false)
-	Effetti.impatto(get_parent(), global_position + Vector2(0.0, -misura.y * 0.5), "legno", lato, 1.4)   # schegge di legno
+	Effetti.impatto(get_parent(), global_position + Vector2(0.0, -misura.y * 0.5), materiale, lato, 1.4)   # schegge di legno o di pietra
 	if not silenzioso:
 		Controlli.vibra(0.5, 0.1)
-		_lascia_munizioni()
+		if con_munizioni:
+			_lascia_munizioni()
 	queue_free()
 
 

@@ -137,7 +137,7 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 17 forze e àncora | Trazione, corrente, gorgo, rete, àncora | Fatte; il bot non usa l'àncora | fatta a metà | Bot con l'àncora | aperto |
 | 18 colpi in acqua e aggrappati | Chi gioca e i nemici nuotano, scalano, si aggrappano ai bordi | I nemici non si aggrappano ai bordi saltando (rimandato alla 25, mai fatto) | fatta a metà | Nemici che si aggrappano ai bordi | aperto |
 | 19 proiettili | Rimbalzi, ritorno, grate, ascia | Fatti | fatta bene | — | — |
-| 20 eventi di livello | Terremoti, faro, beccheggio, soffitto che crolla e resta | Le macerie spariscono dopo 4 s | fatta a metà | Crollo che resta come ostacolo | aperto |
+| 20 eventi di livello | Terremoti, faro, beccheggio, soffitto che crolla e resta | Le macerie spariscono dopo 4 s | fatta a metà | Crollo che resta come ostacolo | corretto (02/12) |
 | #1 spada capovolta | Punta verso fuori in ogni animazione | Prova a riposo e nelle clip a mani vuote, non negli attacchi; armature controllate solo come "legate" | fatta a metà | Vedi riga 49 | aperto |
 | #1 C crescita | Armi con fuoco, sanguinamento, veleno | Solo resistenze, nessuna arma con effetti | fatta a metà | Vedi riga 30 | aperto |
 | #1 D idee 37 e 40 | Osservatori che riferiscono, alleanze fra boss | Non fatte | non fatta | Vedi righe 25 e 37 | aperto |
@@ -162,3 +162,4 @@ capo". Vale sempre la decisione più nuova; si corregge solo in avanti; nel dubb
 | 02/12 | Nemico che alternava camminata e posa da fermo senza spostarsi (scheletro in "attesa", 2 s sul posto nella prova completa): la regola anti-incastro non si azzera più per un fotogramma da fermo | `_prova_incastro_alterno` (nuova), `_prova_guardia`, `_prova_da_giocatore`, `_prova_movimenti` |
 | 02/12 | Pesce abissale nuovo (risposta 1 di Vincenzo): il luccio CC0 di CDmir scurito, con zanne sulle due mascelle (quelle di sotto si aprono col morso), lanterna su uno stelo curvo e occhi lattiginosi; muore a pancia in su. Consigli che non dicono di scattare o rotolare sott'acqua | `_prova_creature`, `_prova_proporzioni`, `_prova_armonia`, `_prova_48d`, `_prova_consigli`; foto nel sotterraneo |
 | 02/12 | Preparazione dietro il velo completa: la prova controlla che ogni foglio del gioco sia pronto (mancavano protagonista e munizioni di frecce); prova del lampo delle munizioni (un solo tween) | `_prova_riscaldo`, `_prova_hud` |
+| 02/12 | Terremoto: il masso grande resta a terra come maceria (foglio `maceria` dalle rocce CC0), ostacolo basso che si scavalca o si rompe in due colpi; al massimo 3 per terremoto, mai una sopra l'altra | `_prova_eventi` (controllo nuovo), `_prova_riscaldo`, `_prova_proporzioni`, `_prova_armonia` |

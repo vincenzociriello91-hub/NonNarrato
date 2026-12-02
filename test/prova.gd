@@ -6572,6 +6572,23 @@ func _prova_eventi(g: Giocatore) -> void:
 			break
 	_verifica("eventi: il terremoto si annuncia per più di un secondo, poi il sasso cade dove c'era l'ombra e ferisce",
 			avviso_f >= 60 and g.vita < vita0, "avviso %d fotogrammi, vita %d -> %d" % [avviso_f, vita0, g.vita])
+	# Controllo da capo (riga 20): il masso grande resta a terra come maceria (prima tutto spariva dopo 4 s); a colpi si rompe.
+	g.global_position = Vector2(480, Stanza.PAVIMENTO)
+	for i in 120:
+		await _fotogrammi(1)
+		if not t.macerie().is_empty():
+			break
+	await _fotogrammi(60 * 6)
+	var rimaste: Array = t.macerie()
+	var rotta := false
+	if not rimaste.is_empty():
+		var m := rimaste[0] as Rompibile
+		m.subisci(1, m.global_position + Vector2(-20, 0), 0.0)
+		m.subisci(1, m.global_position + Vector2(-20, 0), 0.0)
+		await _fotogrammi(3)
+		rotta = not is_instance_valid(m)
+	_verifica("eventi: il soffitto crollato resta come maceria e si rompe a colpi", rimaste.size() == 1 and rotta,
+			"macerie %d, rotta %s" % [rimaste.size(), rotta])
 	st.eventi.erase(t)
 	t.queue_free()
 	g.vita = Giocatore.VITA_MASSIMA
