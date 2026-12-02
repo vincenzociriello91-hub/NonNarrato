@@ -242,6 +242,13 @@ const BARCOLLA_SPINTA := {"leggero": 0.5, "medio": 1.0, "pesante": 1.5}
 
 func _ready() -> void:
 	_dati = (TIPI.get(tipo, TIPI["scheletro"]) as Dictionary).duplicate()
+	_nascita = position
+	var stanza_mia := get_parent() as Stanza
+	if stanza_mia != null and tipo not in RADICATI and tipo not in CAPI:
+		var fondo := stanza_mia.estensione().end.y
+		if stanza_mia.livello.is_empty():
+			fondo = maxf(fondo, Stanza.FONDO_SOTTO)   # la stanza di prova ha il sotterraneo sotto la telecamera della cripta
+		_limite_basso = fondo + SOTTO_IL_FONDO
 	_caso.seed = hash(Vector2i(position)) + int(Memoria.sogni) * 7919
 	if not nemesi.is_empty():
 		potere = int(nemesi.get("potere", 1))
@@ -525,7 +532,7 @@ func _chiama_alleati() -> void:
 		a.tipo = String(elenco[i])
 		a.evocato = true
 		a.ondata = ondata
-		a.position = global_position + Vector2((70.0 + 30.0 * i) * (1.0 if i % 2 == 0 else -1.0), -4.0)
+		a.position = posto_vicino(Vector2((70.0 + 30.0 * i) * (1.0 if i % 2 == 0 else -1.0), -4.0), a.tipo in VOLANTI)
 		a.add_to_group("nemici")
 		get_parent().add_child.call_deferred(a)
 		Effetti.scoppio(get_parent(), a.position + Vector2(0, -20), Color(1.0, 0.85, 0.55, 0.7), 10, 40.0, 0.6, -30.0)
@@ -551,7 +558,7 @@ func _chiama_alleati() -> void:
 			alleata.nemesi = migliore
 			alleata.ondata = ondata
 			alleata.set_meta("alleata_del_boss", tipo)
-			alleata.position = global_position + Vector2(-verso * 110.0, -4.0)
+			alleata.position = posto_vicino(Vector2(-verso * 110.0, -4.0), false)
 			alleata.add_to_group("nemici")
 			get_parent().add_child.call_deferred(alleata)
 			Effetti.scoppio(get_parent(), alleata.position + Vector2(0, -20), Color(0.9, 0.3, 0.3, 0.7), 12, 50.0, 0.7, -30.0)
@@ -1051,6 +1058,59 @@ func _inizia_issata(arrivo: Vector2) -> void:
 	Rapporto.conta("bordi_presi_dai_nemici")
 
 
+# Controllo dei rapporti (Pixel 0.1.133): uno scheletro dell'ondata 2 è uscito dal mondo (caduto per sempre sotto la galleria)
+# e l'ondata non poteva più finire. Chi nasce accanto a un altro nasce dalla parte giusta del muro e su un pavimento
+# (posto_vicino); chi cade sotto il fondo della stanza torna dove stava in piedi l'ultima volta e il rapporto dice da dove.
+var _limite_basso := INF
+var _ultima_terra := Vector2.INF
+var _nascita := Vector2.ZERO
+var _ritorni_dal_vuoto := 0
+const SOTTO_IL_FONDO := 160.0
+
+
+func posto_vicino(spostamento: Vector2, volante: bool) -> Vector2:
+	var spazio := get_world_2d().direct_space_state
+	var meta := global_position + Vector2(0.0, -20.0)
+	var x := global_position.x + spazio_libero_fino(spazio, meta, spostamento.x)
+	if volante:
+		return Vector2(x, global_position.y + spostamento.y)
+	var giu := PhysicsRayQueryParameters2D.create(Vector2(x, meta.y), Vector2(x, meta.y + 260.0),
+			Effetti.S_MONDO | Effetti.S_PIATTAFORME, [get_rid()])
+	var terra := spazio.intersect_ray(giu)
+	if terra.is_empty() or (terra["normal"] as Vector2).y > -0.7:
+		return global_position + Vector2(0.0, -4.0)   # oltre c'è un vuoto: nasce accanto a chi lo chiama
+	return (terra["position"] as Vector2) + Vector2(0.0, -4.0)
+
+
+func spazio_libero_fino(spazio: PhysicsDirectSpaceState2D, da: Vector2, dx: float) -> float:
+	# Quanto ci si può spostare di lato da "da" prima di un muro, con mezzo corpo di margine.
+	if absf(dx) < 1.0:
+		return dx
+	var muro := spazio.intersect_ray(PhysicsRayQueryParameters2D.create(da, da + Vector2(dx + signf(dx) * 12.0, 0.0),
+			Effetti.S_MONDO, [get_rid()]))
+	if muro.is_empty():
+		return dx
+	return signf(dx) * maxf(0.0, absf((muro["position"] as Vector2).x - da.x) - 12.0)
+
+
+func _torna_dal_vuoto() -> void:
+	_ritorni_dal_vuoto += 1
+	Rapporto.conta("nemici_fuori_dal_mondo")
+	Rapporto.evento("fuori_dal_mondo", {"tipo": tipo, "stato": Stato.keys()[stato], "evocato": evocato, "posto": id_posto,
+			"ultima_terra": [roundi(_ultima_terra.x), roundi(_ultima_terra.y)] if _ultima_terra != Vector2.INF else [],
+			"nascita": [roundi(_nascita.x), roundi(_nascita.y)], "volte": _ritorni_dal_vuoto})
+	if _ritorni_dal_vuoto > 3:
+		stato = Stato.MORTO   # cade ancora: non conta più per le ondate (niente bottino né esperienza)
+		queue_free()
+		return
+	_lascia_parete()
+	_t_issata = 0.0
+	velocity = Vector2.ZERO
+	_y_terra = INF
+	global_position = _ultima_terra if _ultima_terra != Vector2.INF and _ritorni_dal_vuoto == 1 else _nascita
+	Effetti.scoppio(get_parent(), global_position + Vector2(0, -10), Color(0.6, 0.55, 0.75, 0.8), 14, 60.0, 0.6, -40.0, false)
+
+
 func issata_in_corso() -> bool:
 	return _t_issata > 0.0
 
@@ -1474,6 +1534,8 @@ func _physics_process(delta: float) -> void:
 	_t_cura = maxf(0.0, _t_cura - delta)
 	if stato != Stato.MORTO:
 		_t_vivo += delta
+	if global_position.y > _limite_basso and stato != Stato.MORTO:
+		_torna_dal_vuoto()
 	_controlla_acqua_nemico()
 	var vola := (tipo in VOLANTI and stato != Stato.MORTO) or tipo in ACQUATICI or tipo in RADICATI or tipo in CAPI \
 			or (in_acqua and stato != Stato.MORTO) or aggrappato   # morto, il pesce sale a galla
@@ -1635,6 +1697,8 @@ func _physics_process(delta: float) -> void:
 	var a_terra_prima := is_on_floor()
 	move_and_slide()
 	_vx_passo = velocity.x
+	if is_on_floor():
+		_ultima_terra = global_position
 	# Altezza della caduta: dal punto più alto in aria a dove si atterra (non da zero: un nemico appena nato in aria
 	# sembrava caduto da 480 px).
 	if a_terra_prima or _y_terra == INF:
@@ -3628,7 +3692,7 @@ func _chiama_compagni(g: Giocatore) -> void:
 		aiuto.tipo = "saltatore" if tipo != "saltatore" else "scheletro"
 		aiuto.evocato = true
 		aiuto.ondata = ondata
-		aiuto.position = global_position + Vector2(-verso * 30.0, -4.0 if tipo not in VOLANTI else 30.0)
+		aiuto.position = posto_vicino(Vector2(-verso * 30.0, -4.0 if tipo not in VOLANTI else 30.0), false)
 		aiuto.add_to_group("nemici")
 		get_parent().add_child.call_deferred(aiuto)
 		Rapporto.conta("rinforzi")

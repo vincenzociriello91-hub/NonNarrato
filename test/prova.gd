@@ -6062,6 +6062,46 @@ func _prova_nemici_acqua_parete(g: Giocatore) -> void:
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(30)
 	await _prova_bordi_nemici()
+	await _prova_fuori_dal_mondo()
+
+
+func _prova_fuori_dal_mondo() -> void:
+	# Controllo dei rapporti (Pixel 0.1.133): 1) i rinforzi chiamati accanto a un muro sottile nascono dalla parte di chi li
+	# chiama, su un pavimento (prima a 30 px fissi, anche oltre la parete est del sotterraneo, larga 44 px, dove c'è il
+	# vuoto); 2) un nemico che finisce sotto il fondo della stanza torna dove stava in piedi e il rapporto lo conta.
+	var fermati: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if not (n as Nemico).in_tregua:
+			(n as Nemico).tregua(true)
+			fermati.append(n)
+	var s := _bersaglio_colpi("saltatore", 0.0)
+	s.global_position = Vector2(1290.0, Stanza.PAVIMENTO_SOTTO)   # camera est del sotterraneo, contro la parete est
+	await _fotogrammi(2)
+	var dietro := s.posto_vicino(Vector2(30.0, -4.0), false)   # verso la parete: oltre c'è il vuoto
+	var davanti := s.posto_vicino(Vector2(-30.0, -4.0), false)
+	_verifica("i rinforzi nascono dalla parte giusta del muro, su un pavimento",
+			dietro.x < 1300.0 and absf(dietro.y - (Stanza.PAVIMENTO_SOTTO - 4.0)) < 2.0
+			and absf(davanti.x - 1260.0) < 1.0 and absf(davanti.y - (Stanza.PAVIMENTO_SOTTO - 4.0)) < 2.0,
+			"verso la parete %s, verso la stanza %s" % [dietro, davanti])
+	s.queue_free()
+	var c := _bersaglio_colpi("scheletro", 0.0)
+	c.global_position = Vector2(1500.0, Stanza.PAVIMENTO)
+	await _fotogrammi(1)
+	c.set_physics_process(true)
+	await _fotogrammi(20)   # in piedi sul pavimento della galleria
+	var prima := Rapporto.contatore("nemici_fuori_dal_mondo")
+	c.global_position = Vector2(1500.0, Stanza.FONDO_SOTTO + 400.0)   # sotto il fondo, dove non c'è più niente
+	await _fotogrammi(3)
+	var tornato := is_instance_valid(c) and c.global_position.y <= Stanza.PAVIMENTO + 1.0 and absf(c.global_position.x - 1500.0) < 40.0
+	_verifica("un nemico caduto fuori dal mondo torna dove stava in piedi, e il rapporto lo dice",
+			tornato and Rapporto.contatore("nemici_fuori_dal_mondo") == prima + 1,
+			"posizione %s, conteggio %d -> %d" % [c.global_position if is_instance_valid(c) else Vector2.INF, prima,
+			Rapporto.contatore("nemici_fuori_dal_mondo")])
+	if is_instance_valid(c):
+		c.queue_free()
+	for n: Node in fermati:
+		if is_instance_valid(n):
+			(n as Nemico).tregua(false)
 
 
 func _blocco_di_prova(st: Stanza, x: float, largo: float, alto: float) -> StaticBody2D:

@@ -3872,6 +3872,7 @@ func _partita() -> void:
 	var morti_prima := Rapporto.contatore("morti")
 	var ondate_prima := Rapporto.contatore("ondate")
 	var colpi_prima := {}
+	var fuori_prima := Rapporto.contatore("nemici_fuori_dal_mondo")
 	for nome: String in CONTATORI_COLPI:
 		colpi_prima[nome] = Rapporto.contatore(nome)
 	var bot_prima := _colpi_bot.duplicate()
@@ -3963,6 +3964,10 @@ func _partita() -> void:
 			"%.1f s di fila (%s)" % [_sovrapposti_massimo, _sovrapposti_chi])
 	_verifica("partita: nessun nemico cammina sul posto", _sul_posto_massimo < 1.5,
 			"%.2f s di fila (%s)" % [_sul_posto_massimo, _sul_posto_chi])
+	# Controllo dei rapporti (Pixel 0.1.133): uno scheletro uscito dal mondo teneva aperta l'ondata per 900 s. Ora torna
+	# al suo posto (Nemico._torna_dal_vuoto), ma ogni uscita è un difetto da trovare: l'evento "fuori_dal_mondo" dice dove.
+	var fuori := Rapporto.contatore("nemici_fuori_dal_mondo") - fuori_prima
+	_verifica("partita: nessun nemico cade fuori dal mondo", fuori == 0, "%d volte" % fuori)
 	# Colpi che si sentono (0.1.43): il combattimento normale usa le mosse nuove (quanto, lo decide da sé).
 	var colpi_partita := {}
 	for nome: String in CONTATORI_COLPI:
