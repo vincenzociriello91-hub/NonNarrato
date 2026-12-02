@@ -5632,10 +5632,54 @@ func _misura_effetti() -> void:
 				"stato_termico": Dispositivo.stato_termico}
 		for k: String in prima:
 			Impostazioni.scrivi(k, prima[k])
+	await _misura_molti_nemici()
 	Rapporto.evento("effetti_misurati", effetti_misurati)
 	_verifica("misura degli effetti: ogni caso ha i suoi FPS", not effetti_misurati.is_empty()
 			and effetti_misurati.values().all(func(e: Dictionary) -> bool: return float(e["fps"]) > 0.0),
 			str(effetti_misurati))
+
+
+const MOLTI_NEMICI := 14
+
+
+func _misura_molti_nemici() -> void:
+	# Controllo da capo (issue #16): FPS sul telefono con tanti nemici svegli insieme (quanti un'arena o un'ondata grossa
+	# ne mettono in campo). Sono evocati (niente esperienza, bottino né memoria) e il bot per la misura non può morire.
+	await _principale.ricomincia_con_velo("Misura: %d nemici svegli" % MOLTI_NEMICI)
+	var invincibile_prima := Dispositivo.bot_invincibile
+	Dispositivo.bot_invincibile = true
+	var tipi := ["scheletro", "saltatore", "bestione", "mago", "arciere", "scheletro", "saltatore"]
+	var g := _g()
+	for i in MOLTI_NEMICI:
+		var n := Nemico.new()
+		n.tipo = tipi[i % tipi.size()]
+		n.evocato = true
+		n.position = Vector2(420.0 + i * 55.0, Stanza.PAVIMENTO)
+		n.add_to_group("nemici")
+		_principale.stanza.add_child(n)
+		n.call("_cambia", Nemico.Stato.INSEGUE)
+		n.set("_ultimo_visto", g.global_position)
+		n.set("_ha_ricordo", true)
+	await get_tree().create_timer(1.0).timeout
+	var inizio := Time.get_ticks_usec()
+	var ultimo := inizio
+	var conti := 0
+	var peggiore := 0.0
+	while ultimo - inizio < int(SECONDI_PER_EFFETTO * 1000000.0):
+		await get_tree().process_frame
+		var ora := Time.get_ticks_usec()
+		peggiore = maxf(peggiore, (ora - ultimo) / 1000.0)
+		ultimo = ora
+		conti += 1
+	var svegli := get_tree().get_nodes_in_group("nemici").filter(func(n: Node) -> bool:
+		return (n as Nemico).stato not in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO, Nemico.Stato.MORTO]).size()   # anche di ronda
+	effetti_misurati["molti_nemici"] = {"fps": snappedf(conti / ((ultimo - inizio) / 1000000.0), 0.1),
+			"peggiore_ms": snappedf(peggiore, 0.1), "nemici_svegli": svegli, "qualita": String(Dispositivo.livello),
+			"stato_termico": Dispositivo.stato_termico}
+	Dispositivo.bot_invincibile = invincibile_prima
+	_verifica("misura: FPS con %d nemici svegli insieme (issue #16)" % MOLTI_NEMICI, svegli >= MOLTI_NEMICI / 2
+			and float(effetti_misurati["molti_nemici"]["fps"]) > 0.0, str(effetti_misurati["molti_nemici"]))
+	await _principale.ricomincia_con_velo("Fine della misura")
 
 
 func _prestazioni() -> void:

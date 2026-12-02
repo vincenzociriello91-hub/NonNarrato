@@ -293,6 +293,8 @@ func _esegui() -> void:
 			bot.solo_fasi = arg.trim_prefix("--fasi=").split(",")
 		elif arg.begins_with("--seme-livello="):   # per provare una stanza precisa del livello (es. la pietra veggente)
 			bot.seme_livello = int(arg.trim_prefix("--seme-livello="))
+		elif arg.begins_with("--durata-partita="):   # partita corta, per provare in fretta ciò che le sta intorno
+			bot.durata_partita = float(arg.trim_prefix("--durata-partita="))
 	bot.avvia()
 	var falliti_bot: int = await bot.finito
 	_falliti += falliti_bot
