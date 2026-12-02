@@ -2345,6 +2345,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mosse_mago(g)
 	await _prova_mosse_arciere(g)
 	await _prova_mosse_saltatore(g)
+	await _prova_difficile_ma_giusto()
 	await _prova_mosse_in_partita(g)
 	await _prova_creature(g)
 	await _prova_figure_composte(g)
@@ -2820,6 +2821,32 @@ func _prova_mosse_arciere(g: Giocatore) -> void:
 		await _fotogrammi(20)
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
+
+
+func _prova_difficile_ma_giusto() -> void:
+	# Controllo da capo (#19): su tutta la scheda delle mosse, ogni colpo che fa danno si vede arrivare (preparazione di
+	# almeno 0,18 s contando la posa caricata) e lascia il nemico scoperto dopo (almeno 0,12 s); i colpi forti (danno 2 o
+	# più) si annunciano per almeno 0,35 s. Per i tiri lo scoperto conta dal lancio.
+	const TIRI_MOSSE := ["piume", "chiodi", "sfera_cercante", "mira", "colonna", "dardo", "doppio", "sfera", "raffica"]
+	var dati: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://dati/mosse_nemici.json"))
+	var ingiuste: Array = []
+	var contate := 0
+	for tipo: String in (dati as Dictionary):
+		var scheda: Variant = dati[tipo]
+		if not scheda is Dictionary or not (scheda as Dictionary).has("mosse"):
+			continue
+		for nome: String in scheda["mosse"]:
+			var m: Dictionary = scheda["mosse"][nome]
+			var t: Array = m.get("tempi", [])
+			if t.size() < 3 or int(m.get("danno", 0)) <= 0:
+				continue
+			contate += 1
+			var segnale := float(t[1]) + float(m.get("carica", 0.0)) + float(m.get("preparazione", 0.0)) + float(m.get("segue", 0.0))
+			var scoperto := float(t[0]) - (float(t[1]) if nome in TIRI_MOSSE else float(t[2]))
+			if segnale < 0.18 or scoperto < 0.12 or (int(m.get("danno", 0)) >= 2 and segnale < 0.35):
+				ingiuste.append("%s/%s segnale %.2f scoperto %.2f" % [tipo, nome, segnale, scoperto])
+	_verifica("difficile ma giusto: ogni colpo della scheda si vede arrivare e lascia scoperti (%d mosse)" % contate,
+			contate >= 20 and ingiuste.is_empty(), str(ingiuste))
 
 
 func _prova_mosse_in_partita(g: Giocatore) -> void:
