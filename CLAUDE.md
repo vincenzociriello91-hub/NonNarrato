@@ -2036,6 +2036,13 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Disegni sopra la luce di una torcia: `Effetti.materiale_luminoso()` SOMMA i colori (diventano bianchi accanto alle
   torce); per segni dipinti o incisi usare `Effetti.materiale_piatto()`.
 - `strumenti/foto_zone.gd -- --livello=rifugio`: il rifugio con tutto riparato (non salva Crescita).
+- Nemici fuori dal mondo (rapporto del Pixel 0.1.133): `Nemico.posto_vicino(spostamento, volante)` per chi nasce accanto a
+  un altro (rinforzi, alleati e alleanze dei boss): mai oltre un muro (`spazio_libero_fino`), sempre su un pavimento.
+  `_limite_basso` = fondo della stanza (stanza di prova: `FONDO_SOTTO`) + `SOTTO_IL_FONDO`; oltre, `_torna_dal_vuoto`
+  (ultima posizione in piedi `_ultima_terra`, poi `_nascita`; dopo 3 volte sparisce), contatore `nemici_fuori_dal_mondo`,
+  evento `fuori_dal_mondo` con stato e posti. Controllo "nessun nemico cade fuori dal mondo" nella partita del bot.
+  Lo stesso rapporto: 58,7 FPS con 25 nemici svegli (issue #16 chiusa); misura degli effetti a 41 FPS solo perché il
+  telefono partiva caldo (stato termico 1 nei primi 90 s), la partita a 59,4 FPS.
 - Frasi degli NPC sullo strato dell'interfaccia (`Npc.Vita._segui_etichetta`, si risale fino al nodo con
   `schermo_da_mondo`): nel mondo erano a metà risoluzione e il bagliore delle torce le sbiadiva. Gli strumenti delle foto
   non avviano il gioco come scena principale: mai cercare il gioco con `current_scene`.

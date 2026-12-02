@@ -1,5 +1,11 @@
 # Novità di NonNarrato
 
+## 0.1 — Nessun nemico si perde nel vuoto
+
+- **Ondate che finiscono sempre**: un nemico poteva cadere fuori dal mondo, sotto la galleria, e l'ondata restava aperta
+  per sempre. Ora i rinforzi e gli alleati dei boss nascono dalla parte giusta del muro, su un pavimento, e chi cade sotto il
+  fondo torna dove stava in piedi.
+
 ## 0.1 — Ronde più naturali, schermo che riposa
 
 - **Ronde più naturali**: i nemici di ronda non si fermano più di colpo a fine giro (il gioco li credeva incastrati).
