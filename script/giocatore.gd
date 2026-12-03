@@ -151,6 +151,7 @@ var _t_protetto := 0.0
 var _t_giustizia := 0.0           # protetto dopo un'esecuzione, senza lampeggiare (col rallentatore spariva)
 const PROTEZIONE_ESECUZIONE := 0.5
 var _t_attraversa := 0.0
+var _quota_scesa := INF   # revisione 62 (grave 6): la piattaforma lasciata con giù + salto non si riprende finché non si tocca terra
 var _t_atterra := 0.0
 var _spinta := 0.0                # quanto è inclinata la leva (0-1): poco = si cammina
 var _t_giro_visivo := 0.0         # mezzo giro in corso (vedi GIRO_VISIVO)
@@ -467,6 +468,8 @@ func _scorri_tempi(delta: float) -> void:
 # ------------------------------------------------------------------ stati
 
 func _normale(delta: float, a_terra: bool) -> void:
+	if a_terra and _t_attraversa <= 0.0:
+		_quota_scesa = INF
 	var direzione := Input.get_axis("sinistra", "destra") * _verso_comandi()   # riga 31: confuso
 	_spinta = absf(direzione)
 	if absf(direzione) > 0.01:
@@ -488,8 +491,10 @@ func _normale(delta: float, a_terra: bool) -> void:
 		var arrivo: Variant = null
 		if a_terra and Input.is_action_pressed("su"):
 			arrivo = _appiglio(SCAVALCO_DA_TERRA, 6.0)  # il raggio guarda solo subito davanti
-		elif not a_terra and velocity.y > -60.0:
-			arrivo = _appiglio(APPIGLIO_IN_ARIA, 8.0)
+		elif not a_terra and velocity.y > -60.0 and _t_attraversa <= 0.0:   # revisione 62 (grave 6): scendendo da una
+			arrivo = _appiglio(APPIGLIO_IN_ARIA, 8.0)                        # piattaforma non la si riprende con le mani
+			if arrivo != null and absf((arrivo as Vector2).y - _quota_scesa) < 8.0:
+				arrivo = null
 		if arrivo != null:
 			# Da terra si scavalca sempre; in aria un bordo alto si prende con le mani e ci si issa.
 			_inizia_scavalco(arrivo, not a_terra and global_position.y - (arrivo as Vector2).y > ISSATA_DA)
@@ -511,6 +516,7 @@ func _normale(delta: float, a_terra: bool) -> void:
 		if a_terra and Input.is_action_pressed("giu") and _su_piattaforma():
 			# Giù + salto: si scende attraverso la piattaforma.
 			_t_attraversa = 0.25
+			_quota_scesa = global_position.y
 			set_collision_mask_value(2, false)
 			position.y += 2.0
 		else:
@@ -1052,6 +1058,7 @@ func _scavalco(delta: float) -> void:
 	if k >= 1.0:
 		global_position = _scavalco_a
 		collision_mask = _maschera
+		set_collision_mask_value(2, _t_attraversa <= 0.0)   # revisione 62 (grave 6): le piattaforme passanti tornano
 		stato = Stato.NORMALE
 		_polvere(3)
 
@@ -1074,6 +1081,7 @@ func _issata_passo() -> void:
 	if k >= 1.0:
 		global_position = _scavalco_a
 		collision_mask = _maschera
+		set_collision_mask_value(2, _t_attraversa <= 0.0)   # revisione 62 (grave 6): le piattaforme passanti tornano
 		stato = Stato.NORMALE
 		_polvere(3)
 

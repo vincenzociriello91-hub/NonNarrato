@@ -488,6 +488,42 @@ func _prova_entra_pulito(titolo: Titolo) -> void:
 	_principale.call("_al_primo_livello")
 
 
+func _prova_giu_salto_direzione() -> void:
+	# Revisione 62 (grave 6): giù + salto tenendo una direzione: si scende attraverso la piattaforma passante senza
+	# riprenderla con le mani, e dopo le piattaforme passanti reggono di nuovo.
+	var calmi: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if not (n as Nemico).in_tregua:
+			(n as Nemico).tregua(true)
+			calmi.append(n)
+	var esiti: Array = []
+	for verso: int in [1, -1]:
+		await _sposta(Vector2(640, 280), verso)
+		await _fotogrammi(20)
+		var g := _g()
+		var su: bool = g.is_on_floor() and g.call("_su_piattaforma")
+		var y0 := g.global_position.y
+		var scavalchi := Rapporto.contatore("scavalchi") + Rapporto.contatore("issate")
+		Input.action_press("giu")
+		Input.action_press("destra" if verso > 0 else "sinistra")
+		await _fotogrammi(2)
+		await _tocca("salta")
+		await _fotogrammi(60)
+		_rilascia_tutto()
+		await _fotogrammi(30)
+		var sceso := g.global_position.y > y0 + 40.0
+		var regge := g.get_collision_mask_value(2)
+		var ripreso := Rapporto.contatore("scavalchi") + Rapporto.contatore("issate") > scavalchi
+		if not (su and sceso and regge and not ripreso):
+			esiti.append("verso %d: sopra %s, sceso %s (%.0f -> %.0f), piattaforme %s, ripresa %s" % [verso, su, sceso, y0,
+					g.global_position.y, regge, ripreso])
+	_verifica("giù + salto con una direzione: si scende dalla piattaforma passante e poi le piattaforme reggono", esiti.is_empty(),
+			str(esiti))
+	for n: Node in calmi:
+		if is_instance_valid(n):
+			(n as Nemico).tregua(false)
+
+
 func _aspetta_transizione(massimo: int = 400) -> void:
 	for i in massimo:
 		await get_tree().process_frame
@@ -2658,6 +2694,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_abilita(g)
 	await _prova_abilita_effetti(g)
 	await _prova_mosse_speciali()
+	await _prova_giu_salto_direzione()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
