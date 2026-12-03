@@ -698,12 +698,49 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     le 8 scelte di Vincenzo, poi i 15 gravi (prima le prove e gli strumenti che scrivono sui file veri), poi i medi per
     tema; ogni correzione con la sua prova vera, foto dove si vede, partita del bot e versione pubblicata.
     Fatti nella 0.1.136: i 15 gravi e le scelte 1-8; nella 0.1.137 i medi per tema (stato in `docs/revisione_fable.md`).
+62c. [ ] Rifugio completo (issue #35, Vincenzo 03/12/2026), prima della Grande Pulizia. Se è un lavoro grosso, prima
+    impegno, modello e Ricerca e aspettare "via". C'è già (righe 42, 46, 47: non si rifà né si toglie). Da finire:
+    (1) aspetto definitivo con la cura dei livelli (piani dello sfondo, Forward+, luce, fuoco, polvere, piccoli movimenti;
+    controllare alone squadrato, griglia calda e sarcofago della voce 12 del controllo da capo); (2) mercante, altare,
+    portale e riposo funzionanti in ogni caso (niente soldi, zaino pieno, tutto comprato, nessun mondo, ritorno
+    dall'altare, morte), con testi, suoni e prove; (3) ospiti vivi, ognuno con la sua giornata (dove sta, cosa fa, quando
+    dorme) e frasi che cambiano col tempo e con ciò che succede; (4) tema musicale proprio (strati e tensione già usati),
+    ambiente (fuoco, vento, gocce, voci lontane), suoni di ogni interazione; (5) rifugio che cambia con scelte, morti e
+    tempo (come l'occhio della riga 60). Preparato perché ospiti, stanze e ricordi dei boss dei mondi si aggiungano dopo
+    senza rifarlo. Fonti: quelle CC0 già in uso (Sketchfab e Freesound solo con le regole dell'issue #33).
+62d. [ ] Menu pulito per chi gioca e menu sviluppatore nascosto (issue #37, Vincenzo 03/12/2026), prima della Grande
+    Pulizia. Titolo: Continua, Nuovo sogno, Impostazioni, Esci. Pausa: Riprendi, Mappa e diario, Impostazioni, Salva e
+    torna al titolo. Impostazioni a linguette con solo le voci per chi gioca, ordinate e spiegate; "Torna ai valori
+    consigliati" resta. Menu sviluppatore aperto da un gesto segreto (sette tocchi sul numero della versione; una
+    combinazione col controller), con bot, mosse da provare, aspetto e costumi, debug, misure, "Il tuo dispositivo";
+    resta aperto finché non si richiude, con un segno discreto. Bot e prove usano il menu come oggi (`menu.scegli`,
+    `_controlli`). Estetica ispirata (mai copiata) a Hollow Knight, Blasphemous, Elden Ring, Clair Obscur, Little
+    Nightmares: sfondo vivo con l'occhio e la nebbia, poche voci, fiammella e ornamento sulla voce scelta, transizioni
+    morbide, suoni discreti. Foto in formato Pixel e Odin. (Scelta di Claude: prima del bot, che deve usare il menu nuovo.)
+62e. [ ] Il bot gioca come un giocatore (issue #36, Vincenzo 03/12/2026), prima della Grande Pulizia, dopo il rifugio e il
+    menu (così li usa già finiti). Finito il boss va al portale e passa al livello dopo, fino all'uscita della spedizione,
+    al rifugio e al mondo dopo (sempre col `Navigatore`); legge note, incisioni e diario, parla con NPC, ospiti e mercante
+    (compra quando ha senso), usa altari e riposi, forzieri, leve, piastre e meccanismi anche nella partita libera; cerca i
+    segreti (muri sospetti, frammenti, scorciatoie, stanze segrete). Tutto come obiettivi di `_decidi` (punteggi,
+    `_umore`, noia, memoria del cervello mai azzerata), mai sempre nello stesso ordine. Rapporto: per ogni livello cosa
+    c'era di interagibile e cosa ha usato; ciò che resta mai toccato è un difetto. Controlli: portale usato, interazioni di
+    tipi diversi, un segreto cercato, rifugio raggiunto. Una versione corta per Firebase Test Lab (issue #34).
 63. [ ] FERMARSI PRIMA (issue #26): finita la revisione, fermarsi di nuovo anche se il modello è già cambiato; proporre a
     Vincenzo modello e impegno per la pulizia (col motivo in poche parole) e la Ricerca accesa o spenta; poi aspettare "via".
     Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
     dall'APK, file troppo lunghi divisi, calcoli inutili a ogni fotogramma, messaggi di prova spenti, `CLAUDE.md`
     riordinato; dopo ogni passo prove e partita del bot (se qualcosa cambia, il passo si annulla); alla fine verifica leggera.
     In mezzo, appena esce stabile: Godot 4.8 (issue #25), con prove complete del bot e foto di tutte le zone.
+63b. [ ] Ordine fisso di ricerca delle risorse (issue #33, dopo la Grande Pulizia; regola in `CLAUDE.md`): workflow di
+    GitHub Actions lanciabile a mano che cerca su Sketchfab (solo CC0) e Freesound (solo CC0), controlla la licenza di
+    ogni risorsa sulla sua pagina, scarica, converte e mette i file in un ramo con l'elenco delle licenze; segreti
+    `SKETCHFAB_TOKEN` e `FREESOUND_TOKEN` messi da Vincenzo, mai stampati. Primo uso: coralli, meduse e suoni di mare.
+63c. [ ] Altre risorse esterne gratuite (issue #34, dopo la Grande Pulizia, un punto per volta): (1) Godot Shaders e Asset
+    Library, solo CC0 e MIT (mai GPL né porte da Shadertoy), legati a `Dispositivo.profilo`; (2) palette del Mondo 1 da
+    Lospec: 2-3 proposte con foto del gioco ricolorato, sceglie Vincenzo; (3) musica CC0 (OpenGameArt, Free Music Archive,
+    Freesound) che si aggiunge agli strati di adesso; (4) Firebase Test Lab nel piano gratuito Spark (mai Blaze né carta),
+    il bot su telefoni di altre marche, segreto messo da Vincenzo; (5) pagina del gioco su GitHub Pages, online solo con
+    l'ok di Vincenzo.
 64. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
@@ -713,6 +750,12 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     restano direzione del gioco (storia, mondi, boss principali, finali), l'ok per ogni mondo, le regole fisse, i cambi di
     modello e impegno, spese e account; (c) riepilogo per Vincenzo ogni sera alle 21 (fatto, deciso in autonomia, cosa
     aspetta lui); fuori orario solo le urgenze.
+    (d) Giro automatico e turno di notte (issue #39 e #40, dopo che Firebase Test Lab della 63c è pronto): a ogni versione
+    prove sui telefoni virtuali di GitHub Actions (emulatore) e reali di Firebase, rapporti come dati, chat e Code ne
+    parlano nella Conversazione Controllo e correggono dentro l'autonomia; turno di notte dalle 22:00 alle 6:00 ora
+    italiana (orari dei workflow che seguono il cambio dell'ora), riepilogo alle 6:00, oltre a quello delle 21. Code
+    notturno col workflow "Claude" a orari fissi, mai due Code sullo stesso ramo, numero massimo di giri per notte da
+    proporre a Vincenzo; modello e impegno del turno li sceglie Vincenzo. Prima un turno di prova piccolo, poi l'ok.
 65. [ ] 12.2 Livello 1 "Messina delle 5:20" e Le Sirene.
 66. [ ] 12.3 Livello 2 "La riva del miraggio" e Fata Morgana.
 67. [ ] 12.4 Livello 3 "Chianalea e la Rupe" e Scilla.
@@ -1256,6 +1299,12 @@ prima un sistema generico, provato nella stanza di prova e coperto dal bot e da 
   un oggetto che per qualche secondo mostra ciò che è finto (il Sasso di Morgana).
 - Fase 15.10, arene e ondate: porte che si chiudono finché non si vince, stanze a ondate, una camera che si stringe, porte
   chiuse dai nemici. Le usano ogni mid boss, la Camera della Morte, i tonnaroti.
+
+## 17. Progetti futuri senza data (si riparla solo quando Vincenzo lo dice)
+
+- **Pagina Dinamica** (issue #38, 03/12/2026): pagina del gioco con statistiche, classifiche e obiettivi dei giocatori su
+  Cloudflare (Pages, Workers, D1, piano gratuito). Da decidere con Vincenzo: come conciliarla con "tutto offline" del
+  25/11/2026 (finché non decide vale quella), quali dati e privacy, nessuna spesa.
 
 ## 16. Pubblicazione sul Play Store (solo quando Vincenzo lo decide)
 - Formato Android App Bundle (oggi si esporta un APK: `gradle_build/export_format=0`), livello API richiesto dal Play

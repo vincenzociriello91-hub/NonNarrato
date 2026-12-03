@@ -162,6 +162,26 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Allo stop del Mondo 1 (riga 64) partono Conversazione Controllo, divisione dell'autonomia e riepilogo delle 21 (dettagli
   nella riga 64 di `ROADMAP.md`). La "bibbia del gioco" è SOSPESA: non si scrive finché Vincenzo non lo dice.
 
+## Righe nuove prima della Grande Pulizia, risorse esterne, turno di notte (Vincenzo, 03/12/2026, issue #33-#40)
+
+- Ordine: 62b (correzioni della revisione) → 62c rifugio completo (#35) → 62d menu pulito e menu sviluppatore nascosto
+  (#37) → 62e bot che gioca come un giocatore (#36) → 63 Grande Pulizia (fermata prima, #26) → 63b-63c risorse esterne
+  (#33, #34) → 64 fermata e ok di Vincenzo. Prima di ogni riga grossa: impegno, modello, Ricerca e aspettare "via".
+- Ordine fisso di ricerca delle risorse (#33): (1) fonti CC0 già usate (KayKit, Quaternius, Mesh2Motion, Kenney, Poly
+  Haven, ambientCG, OpenGameArt CC0); (2) Sketchfab solo CC0; (3) Freesound solo CC0; (4) se non c'è da nessuna parte,
+  forme e shader fatti da Claude. Meshy (CC BY) non è deciso: la prima volta che servirebbe si propone a Vincenzo con un
+  esempio. Licenza controllata sulla pagina della singola risorsa, risorsa registrata nel `LICENZA.txt` della cartella
+  (nome, autore, indirizzo, licenza, data, modifiche), sempre dalla catena di sempre (modelli → `render_sprite.gd`).
+  Segreti `SKETCHFAB_TOKEN` e `FREESOUND_TOKEN` li mette Vincenzo: mai stamparli, scriverli in file o nei commit.
+- Altre fonti (#34): shader e componenti solo CC0 o MIT (mai GPL, mai porte da Shadertoy, mai immagini delle pagine);
+  Asset Library solo MIT, CC0, Apache 2.0, BSD, zlib, Unlicense; musica solo CC0 e si aggiunge agli strati di adesso;
+  Firebase Test Lab solo nel piano Spark (mai Blaze né carta); la pagina su GitHub Pages va online solo con l'ok di Vincenzo.
+- Giro automatico e turno di notte (#39, #40), partono allo stop della riga 64 dopo Firebase Test Lab: turno dalle 22:00
+  alle 6:00 ora italiana (Europe/Rome, i workflow seguono il cambio dell'ora), riepilogo alle 6:00 oltre a quello delle
+  21; di notte solo ciò che rientra nell'autonomia; mai due Code sullo stesso ramo; numero massimo di giri per notte da
+  proporre a Vincenzo; prima un turno di prova piccolo, poi il suo ok. Prima delle 22 Code deve avere lavoro in coda.
+- Pagina Dinamica (#38): progetto futuro senza data (ROADMAP punto 17), non si fa finché Vincenzo non lo dice.
+
 ## Revisione Fable (riga 62, 02-03/12/2026)
 
 - Risultato: `docs/revisione_fable.md` (indice: i 15 gravi, i medi per tema, le 8 scelte di Vincenzo, il piano della Grande
