@@ -85,16 +85,19 @@ const SOSTITUZIONI := {
 	"Viandante__Spada": ["spada", "arma", {"punta": "+z", "presa": 0.09, "lungo": 0.95}],
 	"Cavaliere__1H_Sword": ["stocco", "arma", {"punta": "+y", "presa": 0.08, "lungo": 1.0}],
 	"Cavaliere__1H_Sword_Offhand": ["spada_bronzo", "arma", {"punta": "+y", "presa": 0.09, "lungo": 0.9}],
-	"Cavaliere__2H_Sword": ["spadone", "arma", {"punta": "+z", "presa": 0.1, "lungo": 1.35}],
+	# Revisione 62 (00 C-A7): "liscia" = texture ridotta a N pixel e rigrandita (la lama non sembra più una catena).
+	"Cavaliere__2H_Sword": ["spadone", "arma", {"punta": "+z", "presa": 0.1, "lungo": 1.35, "liscia": 24}],
 	"Barbaro__1H_Axe": ["ascia", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.7}],
 	"Barbaro__1H_Axe_Offhand": ["ascia_bronzo", "arma", {"punta": "+y", "presa": 0.15, "lungo": 0.65}],
 	"Barbaro__2H_Axe": ["bipenne", "arma", {"punta": "+z", "presa": 0.12, "lungo": 1.2}],
-	"Viandante__Knife": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4, "luce": 1.35}],
-	"Viandante__Knife_Offhand": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4, "luce": 1.35}],
-	"Ladro__Knife": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4, "luce": 1.35}],
-	"Ladro__Knife_Offhand": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.4, "luce": 1.35}],
+	# Revisione 62 (00 C-A4, C-A5): pugnale e bacchetta più spessi ("spesso" = i due assi corti), altrimenti a densità 2
+	# restano righe di uno o due pixel; il pugnale un po' più lungo (sempre un pugnale: LUNGHEZZE_ARMI nella prova).
+	"Viandante__Knife": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.48, "luce": 1.45, "spesso": 1.6}],
+	"Viandante__Knife_Offhand": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.48, "luce": 1.45, "spesso": 1.6}],
+	"Ladro__Knife": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.48, "luce": 1.45, "spesso": 1.6}],
+	"Ladro__Knife_Offhand": ["pugnale", "arma", {"punta": "+z", "presa": 0.15, "lungo": 0.48, "luce": 1.45, "spesso": 1.6}],
 	"Mago__2H_Staff": ["bastone", "arma", {"punta": "+z", "presa": 0.35, "lungo": 1.7, "verde_in": "#7a2a3a"}],
-	"Mago__1H_Wand": ["bacchetta", "arma", {"punta": "+z", "presa": 0.2, "lungo": 0.4, "luce": 1.45}],
+	"Mago__1H_Wand": ["bacchetta", "arma", {"punta": "+z", "presa": 0.2, "lungo": 0.45, "luce": 1.6, "spesso": 2.4}],
 	"Sepolto__Lama": ["spada_bronzo", "arma", {"punta": "+y", "presa": 0.09, "lungo": 0.9}],
 	"Sepolto__Ascia": ["ascia_bronzo", "arma", {"punta": "+y", "presa": 0.15, "lungo": 0.75}],
 	"Sepolto__Bastone": ["bastone_sepolti", "arma", {"punta": "+y", "presa": 0.35, "lungo": 1.6, "colore": "#a89c88"}],
@@ -102,10 +105,15 @@ const SOSTITUZIONI := {
 	"Viandante__Arco": ["arco", "arma", {"punta": "+z", "presa": 0.5, "lungo": 1.25, "giro_asse": 180, "giro_mano": 90}],
 	"Ladro__1H_Crossbow": ["balestra", "centro", {"faccia": true, "grande": 1.0}],
 	"Mago__Spellbook": ["grimorio", "centro", {"faccia": true, "grande": 0.9, "tinta": "#8a7262"}],
-	"Cavaliere__Round_Shield": ["scudo_tondo", "centro", {"faccia": true, "grande": 1.0, "colore": "#5a5560"}],
+	# Revisione 62 (00 C-A1): il tondo non ha texture: "anelli" = colori dal centro al bordo (umbone di ferro, assi, orlo).
+	"Cavaliere__Round_Shield": ["scudo_tondo", "centro", {"faccia": true, "grande": 1.0, "colore": "#ffffff",
+		"anelli": [[0.17, "#9a96a0"], [0.24, "#3a3538"], [0.84, "#6a5442"], [0.9, "#2c2a2c"], [1.0, "#5e5a62"]]}],
 	"Cavaliere__Badge_Shield": ["scudo_goccia", "centro", {"faccia": true, "grande": 1.15}],
 	"Cavaliere__Rectangle_Shield": ["scudo_torre", "centro", {"faccia": true, "grande": 1.1}],
-	"Cavaliere__Spike_Shield": ["scudo_chiodato", "centro", {"faccia": true, "grande": 1.0, "colore": "#4a4650"}],
+	# Revisione 62 (00 C-A1, C-A2): colori per materiale (ferro e legno, non un grigio piatto); "giro_asse" 90: come gli
+	# altri scudi, di tre quarti da fermo e di faccia in parata.
+	"Cavaliere__Spike_Shield": ["scudo_chiodato", "centro", {"faccia": true, "grande": 1.0, "giro_asse": -90,
+		"colore": {"Metal_Corrugated_Shiny": "#7a7680", "Wood_Veneer_02": "#5e4636", "Wood_Veneer_01": "#4c382a", "material": "#5a5660"}}],
 	"Barbaro__Barbarian_Round_Shield": ["scudo_legno", "centro", {"faccia": true, "grande": 1.0}],
 	"Cavaliere__Knight_Helmet": ["elmo_chiuso", "centro", {"grande": 1.0, "tinta": "#8e8c96"}],
 	"Barbaro__Barbarian_Hat": ["elmo_corna", "centro", {"grande": 1.0, "colore": {"metal": "#5e5a5c", "horn": "#8a7a60"}}],
@@ -744,6 +752,20 @@ func _avvia() -> void:
 				var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 				img.fill(Color(c))
 				m.albedo_texture = ImageTexture.create_from_image(img)
+		if regola[2].has("anelli"):
+			vecchio.mesh = _anelli(vecchio.mesh, regola[2]["anelli"])
+		if regola[2].has("liscia"):
+			for sup in vecchio.mesh.get_surface_count():
+				var m3 := vecchio.mesh.surface_get_material(sup) as StandardMaterial3D
+				if m3 == null or m3.albedo_texture == null:
+					continue
+				var img3 := m3.albedo_texture.get_image()
+				img3.decompress()
+				var lato3 := Vector2i(img3.get_width(), img3.get_height())
+				img3.resize(int(regola[2]["liscia"]), int(regola[2]["liscia"]), Image.INTERPOLATE_BILINEAR)
+				img3.resize(lato3.x, lato3.y, Image.INTERPOLATE_BILINEAR)
+				m3.albedo_texture = ImageTexture.create_from_image(img3)
+				m3.normal_enabled = false   # le normali della texture fanno le maglie anche loro
 		if regola[2].has("tinta") or regola[2].has("verde_in") or regola[2].has("luce"):
 			# Modelli con texture (0.1.56, revisione delle armi in mano): "tinta" moltiplica i colori (sotto 1 scurisce,
 			# sopra schiarisce: grimorio troppo acceso, elmi troppo chiari, pugnali e bacchetta quasi invisibili);
@@ -951,6 +973,63 @@ func _unisci(scena: Node3D) -> ArrayMesh:
 	return unita
 
 
+func _anelli(mesh: Mesh, anelli: Array) -> ArrayMesh:
+	# Revisione 62 (00 C-A1): lo scudo tondo non ha texture (e le sue coordinate sono un atlante): coordinate piane sulla
+	# faccia e una texture disegnata qui, con i colori dal centro al bordo (umbone, anello, assi di legno, orlo, chiodi).
+	# anelli = [[frazione del raggio, colore], ...] in ordine; fra un anello e l'altro il colore cambia netto.
+	var aabb := mesh.get_aabb()
+	var assi := _assi(aabb)
+	var centro := aabb.get_center()
+	var raggio := maxf(aabb.size[assi[0]], aabb.size[assi[1]]) * 0.5
+	const LATO := 128
+	var img := Image.create(LATO, LATO, false, Image.FORMAT_RGBA8)
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 62
+	for y in LATO:
+		for x in LATO:
+			var d := Vector2(x + 0.5 - LATO * 0.5, y + 0.5 - LATO * 0.5) / (LATO * 0.5)
+			var f := d.length()
+			var col := Color(String(anelli[anelli.size() - 1][1]))
+			var i_anello := anelli.size() - 1
+			for i in anelli.size():
+				if f <= float(anelli[i][0]):
+					col = Color(String(anelli[i][1]))
+					i_anello = i
+					break
+			if i_anello == 2:
+				# Assi di legno: venature e fessure scure fra un'asse e l'altra.
+				var asse := floori((d.x + 1.0) * 3.5)
+				col = col.darkened(0.06 * float(asse % 3)) * (0.92 + 0.08 * sin(d.y * 40.0 + float(asse) * 2.0))
+				if absf(fmod((d.x + 1.0) * 3.5, 1.0)) < 0.06:
+					col = col.darkened(0.45)
+			elif i_anello == 0:
+				col = col.lightened(clampf(0.35 - f * 1.6, 0.0, 0.35))   # umbone a cupola: più chiaro in mezzo
+			col.a = 1.0
+			img.set_pixel(x, y, col)
+	# Chiodi sull'orlo.
+	for k in 12:
+		var ang := TAU * k / 12.0
+		var c := Vector2(LATO * 0.5, LATO * 0.5) + Vector2(cos(ang), sin(ang)) * LATO * 0.5 * 0.87
+		img.fill_rect(Rect2i(Vector2i(c) - Vector2i(1, 1), Vector2i(3, 3)), Color("#b0acb4"))
+	var tex := ImageTexture.create_from_image(img)
+	var nuova := ArrayMesh.new()
+	for sup in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(sup)
+		var vertici: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var uv := PackedVector2Array()
+		uv.resize(vertici.size())
+		for i in vertici.size():
+			var d := vertici[i] - centro
+			uv[i] = Vector2(d[assi[0]], d[assi[1]]) / (2.0 * raggio) + Vector2(0.5, 0.5)
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		nuova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var m := (mesh.surface_get_material(sup) as StandardMaterial3D)
+		m = m.duplicate() if m != null else StandardMaterial3D.new()
+		m.albedo_texture = tex
+		nuova.surface_set_material(sup, m)
+	return nuova
+
+
 func _unita(i: int) -> Vector3:
 	var v := Vector3.ZERO
 	v[i] = 1.0
@@ -1025,11 +1104,18 @@ func _posa_sostituto(vecchia: Transform3D, aabb_v: AABB, nuovo: Mesh, modo: Stri
 		var base_n := Basis(punta_n, yn, punta_n.cross(yn))
 		var k: float = float(opz.get("lungo", lungo_n)) / lungo_n
 		var r := base_v * base_n.inverse() * Basis.from_scale(Vector3.ONE * k)
+		var spesso := float(opz.get("spesso", 1.0))
+		var ingrossa := Transform3D.IDENTITY   # revisione 62: "spesso" ingrossa i due assi corti attorno all'asse dell'arma
+		if spesso != 1.0:
+			var scala := Vector3.ONE * spesso
+			scala[an[0]] = 1.0
+			var c := aabb_n.get_center()
+			ingrossa = Transform3D(Basis.from_scale(scala), c - Basis.from_scale(scala) * c)
 		# Riga 51, l'arco: "giro_asse" gira il modello sul suo asse lungo (la corda verso chi tira), "giro_mano" attorno
 		# all'asse della mano (+Y dell'osso) passando per la presa (di traverso alla lama di una spada: in verticale).
 		r = r * Basis(punta_n, deg_to_rad(float(opz.get("giro_asse", 0.0))))
 		r = Basis(Vector3.UP, deg_to_rad(float(opz.get("giro_mano", 0.0)))) * r
-		return Transform3D(r, presa_v - r * presa_n)
+		return Transform3D(r, presa_v - r * presa_n) * ingrossa
 	# "centro": stessa posizione, stessa grandezza.
 	var base := Basis.IDENTITY
 	if opz.get("faccia", false):

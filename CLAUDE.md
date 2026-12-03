@@ -192,7 +192,9 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 1. Godot 4.7.2 stable per Linux, in una cartella fuori dal repository. Schermo virtuale: `Xvfb :77 -screen 0 3008x1440x24 &` (dalla riga 54 le foto del Pixel sono a 2992×1344).
 2. Dopo aver cambiato file grafici: `godot --headless --path . --import`.
 3. Prova di logica (veloce): `godot --headless --fixed-fps 60 --path . -- --prova` → deve finire con `PROVA FINE falliti: 0`.
-4. Prova con immagini: `DISPLAY=:77 godot --rendering-driver opengl3 --fixed-fps 60 --resolution 1280x720 --path . -- --prova --schermate=/cartella`.
+4. Prova con immagini (il gioco è Forward+: con OpenGL ripiega su Compatibility e non si vede quello che vede il telefono):
+   `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json DISPLAY=:77 godot --rendering-driver vulkan --rendering-method forward_plus --fixed-fps 60 --resolution 2992x1344 --path . -- --prova --schermate=/cartella`
+   (2992x1344 = come il Pixel; `opengl3` e 1280x720 solo per prove veloci).
    Solo qualche schermata: aggiungi `--solo-foto`. Guarda sempre le immagini prima di dire che va bene.
 5. Prima del push: voci per chi gioca in testa a `distribuzione/NOVITA.md` (la prima sezione `## …` diventa la nota della versione). Aggiorna il README se cambia qualcosa di importante.
 6. Push su `main`, mai `--force`. La compilazione pubblica `prova-0.1.N` nelle Release (APK + `NonNarrato.apk.sha256`). I registri dell'ultima compilazione sono nel ramo `log-compilazione`: leggili se fallisce. Dalla 0.1.17 l'esportazione è Gradle (`--install-android-build-template --export-release`): il plugin Java `android_plugin/` lo compila `strumenti/compila_plugin.sh` in `addons/nonnarrato_android.jar` (Gradle prende da solo i .jar in res://addons) e `addons/nonnarrato_android/esportazione.gd` mette nel manifest `org.godotengine.plugin.v2.NonNarratoAndroid`; la compilazione fallisce se il manifest non lo contiene. In locale si compila contro `android.jar` (raw.githubusercontent.com/Reginer/aosp-android-jar) e `classes.jar` di godot-lib dentro `android_source.zip` dei modelli; Gradle in locale non si può (reti Google bloccate): per provare l'esportazione c'è il ramo `prova-gradle` (workflow solo esportazione, registri nel ramo `log-gradle`).
@@ -451,7 +453,7 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
   - quadrati neri o sagome rotte (issue #7): rettangoli neri pieni sullo schermo, sagome in primo piano disegnate male;
   - oggetti e arredi sovrapposti o sospesi nel vuoto (issue #7): ognuno ha il suo spazio e poggia su qualcosa di solido;
   - foto di ogni zona della mappa (cripta, galleria, torre, salone, montacarichi, alcova, sotterraneo, acqua) a ogni
-    versione, anche nel formato del Pixel (1496x672), con i tasti a schermo: testi tagliati, tasti sopra nemici o cose
+    versione, anche nel formato del Pixel (2992x1344 dalla riga 54), con i tasti a schermo: testi tagliati, tasti sopra nemici o cose
     importanti.
 - Quello che si trova va corretto nella stessa versione o, se è grosso, proposto subito a Vincenzo.
 
@@ -460,7 +462,7 @@ Alla fine il gioco si chiude da solo e il rapporto (motivo `bot`, `bot.solo_fasi
 - Vincenzo non deve mai essere il primo a vedere un difetto. Il controllo di chi ha fatto il lavoro non basta: guarda solo
   ciò che ha toccato e già pensa che vada bene. Errori da non ripetere (0.1.45-0.1.47): foto rimpicciolite sei per
   immagine, giudizio solo su ciò che era stato cambiato, prove automatiche solo sui difetti già immaginati.
-- Prima di ogni push su `main` con qualcosa di visibile: foto di tutte le zone (`strumenti/foto_zone.gd`, 1496x672),
+- Prima di ogni push su `main` con qualcosa di visibile: foto di tutte le zone (`strumenti/foto_zone.gd`, 2992x1344 dalla riga 54),
   ritagli a grandezza piena (`python3 strumenti/ritagli_zone.py FOTO RITAGLI`) e tavola di tutti i fogli; poi la
   revisione la fanno aiutanti separati (Opus, impegno alto, due o più in parallelo sulle zone) che non hanno fatto il
   lavoro e non sanno cosa è stato corretto: ricevono solo le immagini, la guida di stile (ROADMAP punto 10) e l'elenco
@@ -893,7 +895,7 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   secondo. `Hud.Risorse`: sogno e armi a distanza (icona e numero, scelta incorniciata). `testo_armi()` resta in parole
   ("[Frecce 5]") perché bot e prove lo leggono.
 - Grandezza: niente `scale` sui Control (le scritte verrebbero sfocate): `k` dentro le classi, `draw_set_transform` per
-  le forme e caratteri a grandezza `× k`. `scala_hud()` = `SCALA_HUD_CONSIGLIATA` (1,3) × `gioco/dimensione_hud`;
+  le forme e caratteri a grandezza `× k`. `scala_hud()` = `SCALA_HUD_CONSIGLIATA` (1,45) × `gioco/dimensione_hud`;
   trasparenza `gioco/opacita_hud` (scheda Gioco, sezione "Interfaccia").
 - Posti: angolo in alto a sinistra (barre, risorse, pozioni a destra delle barre, scritta dell'oggetto sotto, larga
   `LARGO_ANGOLO`), didascalie in alto a destra sotto la pausa (anche per i mancini), messaggio in una fascia fra l'angolo e

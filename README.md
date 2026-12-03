@@ -7,10 +7,14 @@ e rinasce a ogni morte.
 
 Nome del gioco e del repository sono provvisori.
 
-## Stato: prototipo (una stanza di prova: cripta, galleria e sotterraneo)
+## Stato: basi del gioco quasi complete (dicembre 2026)
 
-Serve a capire se lo stile e i comandi rendono come vogliamo, prima di costruire mondi e storia.
-L'elenco di ciò che c'è è in [distribuzione/NOVITA.md](distribuzione/NOVITA.md).
+Una stanza di prova (cripta, galleria, sotterraneo) e un livello di prova a stanze mescolate servono a provare tutti i
+sistemi prima dei mondi veri: combattimento con armi da mischia e a distanza, nemici che imparano e nemesi, mid boss e
+boss, crescita e albero delle abilità, rifugio da riparare, ospiti e scelte morali, viaggio fra i luoghi, finali,
+salvataggi in più posti, mappa e diario, lingue. Il primo mondo vero (Mondo 1) si costruisce dopo la Grande Pulizia del
+codice. L'elenco di tutto ciò che c'è è in [distribuzione/NOVITA.md](distribuzione/NOVITA.md); il piano in
+[ROADMAP.md](ROADMAP.md).
 
 ## Scaricare il gioco
 
@@ -33,7 +37,7 @@ prima volta, il permesso "Installa app sconosciute". Il lavoro lo fa il plugin A
 | Rotolare | B | Rotola | K |
 | Schivare / scatto (con la direzione: avanti o indietro); con lo scudo, da fermo: parata | Y | Schiva | L |
 | Tirare (magia, dardi, frecce; con su in alto; tenendo premuto: magia caricata, raffica, arco carico) | RB o RT | Tira | I |
-| Cambiare arma a distanza | LT | Arma | Q |
+| Cambiare arma (la prossima trovata) | LT | Arma | Q |
 | Afferrare una cassa (tenere premuto) | LB | Afferra (solo vicino a una cassa) | E |
 | Tirare una leva, aprire un forziere | LB | Leva / Apri (solo accanto) | E |
 | Scavalcare un ostacolo basso | su + direzione | leva in diagonale | W + direzione |
@@ -41,10 +45,14 @@ prima volta, il permesso "Installa app sconosciute". Il lavoro lo fa il plugin A
 | Aggrapparsi a una parete ruvida | in aria verso la parete, o su accanto | come col controller | come col controller |
 | Sulla parete: salire, scendere, staccarsi | su / giù; A = balzo via dal muro; direzione opposta = lasciarsi | leva, Salto | W S, Spazio |
 | Nuotare; uscire dall'acqua | leva in ogni direzione (senza comandi si torna a galla); A a galla | leva, Salto | W A S D, Spazio |
+| Bere dalla fiasca | Back | Fiasca (solo da feriti) | R |
+| Resistere a correnti, gorghi e reti (tenere premuto) | levetta sinistra premuta | Àncora (solo dentro una forza) | F |
+| Chiamare il fantasma del Non Narrato | levetta destra premuta | Fantasma (solo se ne hai uno) | G |
+| Mossa speciale dell'arma | giù + X | giù + Colpo | S + J |
 | Pausa e impostazioni | Start | II | Esc |
-| Schermata di debug | Select | dal menu | F3 |
+| Schermata di debug | — | dal menu | F3 |
 
-I tasti a schermo compaiono appena si tocca lo schermo e spariscono appena si usa un controller (si può anche fissare
+Tasti e pulsanti si riassegnano nella scheda Gioco; i tasti a schermo si possono spostare e ingrandire. I tasti a schermo compaiono appena si tocca lo schermo e spariscono appena si usa un controller (si può anche fissare
 un tipo di comandi nelle impostazioni). Nel menu di pausa LB e RB (E e I) cambiano scheda.
 
 ## Impostazioni

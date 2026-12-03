@@ -265,7 +265,7 @@
 				"attacco2": {
 					"clip": "KK_2H_Melee_Attack_Slice",
 					"da": 0.15,
-					"a": 0.85
+					"a": 0.72
 				}
 			}
 		},

@@ -46,6 +46,8 @@ func _vai() -> void:
 		await process_frame
 		var righe: Array = []
 		for nome in anims:
+			# Revisione 62 (00 C-A9): come nel gioco, arrampicando, e nuotando le armi sono riposte (issandosi no).
+			f.call("riponi_armi", nome in ["arrampica", "nuota", "galleggia"])
 			f.call("riproduci", nome, true)
 			f.set("in_corso", false)
 			var anim: Dictionary = f.get("_anim")
