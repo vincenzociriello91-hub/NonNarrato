@@ -5803,8 +5803,11 @@ func _misura_effetti() -> void:
 	Rapporto.evento("effetti_misurati", effetti_misurati)
 	# Revisione 62 (08 C-18): "fps > 0" era vero per forza. Ogni caso misurato davvero (tutta la finestra, abbastanza
 	# fotogrammi per una media) e le impostazioni rimesse com'erano dopo ogni caso.
-	var corte: Array = attesi.filter(func(k: String) -> bool: return not effetti_misurati.has(k)
-			or float(effetti_misurati[k]["secondi"]) < SECONDI_PER_EFFETTO or int(effetti_misurati[k]["fotogrammi"]) < 10)
+	var corte: Array = []
+	for k: String in attesi:
+		if not effetti_misurati.has(k) or float(effetti_misurati[k]["secondi"]) < SECONDI_PER_EFFETTO \
+				or int(effetti_misurati[k]["fotogrammi"]) < 10:
+			corte.append(k)
 	_verifica("misura degli effetti: ogni caso ha i suoi FPS", not attesi.is_empty() and corte.is_empty() and rimesse_male.is_empty(),
 			"misure corte o mancanti %s, impostazioni non rimesse %s" % [corte, rimesse_male])
 
