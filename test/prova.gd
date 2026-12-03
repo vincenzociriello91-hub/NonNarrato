@@ -962,6 +962,10 @@ func _prova_controlli_del_bot() -> void:
 	_verifica("bot: un controllo fallito prima di un combattimento resta un errore (disturbato solo se il disturbo viene prima)",
 			per_controllo, str(t))
 	# 08 C-18: un nemico fermato in altro modo (fisica spenta) mentre si vede conta come una pausa, non solo la tregua.
+	# Gli altri nemici della stanza li tiene in tregua la prova stessa: per un momento fuori dal gruppo, così conta solo questo.
+	var altri_nemici: Array = get_tree().get_nodes_in_group("nemici")
+	for a: Node in altri_nemici:
+		a.remove_from_group("nemici")
 	var fermo := _bersaglio_colpi("scheletro", 120.0)   # _bersaglio_colpi gli spegne la fisica
 	await _fotogrammi(2)
 	b.call("_controlla_pause")
@@ -973,6 +977,9 @@ func _prova_controlli_del_bot() -> void:
 	var morto_no := int(b.get("_pause_viste")) == 0
 	fermo.remove_from_group("nemici")
 	fermo.queue_free()
+	for a: Node in altri_nemici:
+		if is_instance_valid(a):
+			a.add_to_group("nemici")
 	_verifica("bot: un nemico fermo (fisica spenta) che si vede conta come in pausa", pausa_vista and morto_no,
 			"vista %s, morto ignorato %s" % [pausa_vista, morto_no])
 	# 08 C-18: un cambio d'arma dal menu che non riesce non si conta.
@@ -6532,6 +6539,7 @@ func _prova_forze(g: Giocatore) -> void:
 	for centro_x: float in [900.0, 300.0]:
 		g.global_position = Vector2(600, Stanza.PAVIMENTO - 1.0)
 		g.velocity = Vector2.ZERO
+		g.set("_v_forza", Vector2.ZERO)   # la spinta di prima ha la sua inerzia: ogni caso parte da fermo
 		await _fotogrammi(4)
 		st.forze_extra = [{"tipo": "trazione", "rett": Rect2(300, 300, 600, 220), "centro": Vector2(centro_x, Stanza.PAVIMENTO - 20.0),
 				"forza": 600.0}]
