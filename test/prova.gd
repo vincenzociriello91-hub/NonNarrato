@@ -2665,6 +2665,60 @@ func _prova_combattimento_62() -> void:
 	await _fotogrammi(5)
 
 
+func _prova_nemici_62() -> void:
+	# Revisione 62, nemici (03 C-01, C-02, C-03, C-04, C-06, C-07): frenesia interrotta che ricomincia intera, Penitenza
+	# scoperta 1,2 s dopo il giuramento interrotto, Boia non scoperto per una pausa davanti a un ostacolo, balzo che finisce
+	# in acqua, colpi con l'animazione giusta (ghoul che nuota, Sepolto aggrappato).
+	var g := _g()
+	var gh := _bersaglio_colpi("saltatore", 60.0)
+	await _fotogrammi(2)
+	gh.vita = 20
+	gh.mosse = (gh.mosse as Array) + ["frenesia"]
+	gh.call("_inizia_frenesia")
+	gh.subisci(1, g.global_position, 0.0, "mischia", {"famiglia": "spada"})
+	var frenesia_azzerata := gh.mossa != "frenesia" and int(gh.get("_salti_frenesia")) == 0
+	# Balzo che finisce in acqua.
+	gh.call("_cambia", Nemico.Stato.ATTACCO)
+	gh.set("_in_balzo", true)
+	gh.in_acqua = true
+	gh.set("_t_stato", Nemico.BALZO_DURATA + Nemico.CARICA_BALZO + 0.1)
+	gh.call("_balzo", g)
+	var balzo_chiuso := not bool(gh.get("_in_balzo"))
+	# Il ghoul che nuota colpisce con gli artigli.
+	gh.set("_t_stato", 0.0)
+	gh.call("_inizia_attacco", false, false)
+	var artigli := gh.sprite.animazione != "attacco" and gh.sprite.ha(gh.sprite.animazione)
+	gh.queue_free()
+	var pe := _bersaglio_colpi("penitenza", 70.0)
+	await _fotogrammi(2)
+	pe.vita = 30
+	pe.set("_giuramento", 1.0)
+	pe.subisci(1, g.global_position, 0.0, "mischia", {"famiglia": "spada"})
+	var scoperta := pe.stordito() and float(pe.get("_t_stordito")) >= 1.0
+	pe.queue_free()
+	var bo := _bersaglio_colpi("bestione", 70.0)
+	await _fotogrammi(2)
+	bo.call("_cambia", Nemico.Stato.INSEGUE)
+	bo.set("_t_pausa", 1.0)   # fermo davanti a un compagno o a una cassa
+	var non_scoperto := not bo.esposto()
+	bo.queue_free()
+	var se := _bersaglio_colpi("scheletro", 30.0)
+	await _fotogrammi(2)
+	se.aggrappato = true
+	se.set("_lato_muro", 1)
+	se.call("_inizia_attacco", false, false, false, "colpo")
+	var carica := float(MosseNemici.mossa("scheletro", "colpo").get("carica", 0.0))
+	se.set("_t_stato", carica + 0.02)
+	se.call("_attacca", g)
+	var parte := se.sprite.animazione == "colpo_parete" and se.sprite.in_corso
+	se.queue_free()
+	await _fotogrammi(3)
+	_verifica("nemici: frenesia interrotta da capo, Penitenza scoperta, Boia non scoperto per un ostacolo, balzo in acqua, colpi animati",
+			frenesia_azzerata and scoperta and non_scoperto and balzo_chiuso and artigli and parte,
+			"frenesia %s, penitenza %s, boia %s, balzo %s, artigli %s, parete %s" % [frenesia_azzerata, scoperta, non_scoperto,
+			balzo_chiuso, artigli, parte])
+
+
 func _prova_mosse_nemici() -> void:
 	# Moveset del Sepolto (0.1.61, ROADMAP riga 10a, issue #16): scheda come dati, sblocchi, tetto, mosse nel gioco.
 	var scheda := MosseNemici.di("scheletro")
@@ -2847,6 +2901,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_giu_salto_direzione()
 	await _prova_mimic_si_accuccia()
 	await _prova_combattimento_62()
+	await _prova_nemici_62()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)

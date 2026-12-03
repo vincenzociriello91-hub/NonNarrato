@@ -150,6 +150,8 @@ var _t_ricarica := 1.0
 var _t_senza_vista := 0.0
 var _t_tattica := 0.0
 var _t_pausa := 0.0
+var _t_scoperto := 0.0   # revisione 62 (03 C-03): il Boia scoperto dopo la carica (non a ogni pausa davanti a un ostacolo)
+var _anim_attacco := ""  # revisione 62 (03 C-06, C-07): l'animazione scelta per il colpo in corso
 var _t_incastrato := 0.0          # cammina ma non si sposta (vedi _controlla_incastro)
 var _x_prima := 0.0
 var _verso_mostrato := 1          # verso in cui è disegnato (per accorgersi che si gira)
@@ -1510,6 +1512,7 @@ func _physics_process(delta: float) -> void:
 	_t_tattica += delta
 	_t_ricarica = maxf(0.0, _t_ricarica - delta)
 	_t_pausa = maxf(0.0, _t_pausa - delta)
+	_t_scoperto = maxf(0.0, _t_scoperto - delta)
 	_t_salto_cassa = maxf(0.0, _t_salto_cassa - delta)
 	_t_balzo = maxf(0.0, _t_balzo - delta)
 	if _schivata_in_corso and _t_balzo <= 0.0:
@@ -2180,6 +2183,7 @@ func _insegui(g: Giocatore, delta: float, dx: float, dy: float, visto: bool) -> 
 		if _t_tattica > 0.9 or is_on_wall() or _vuoto_davanti() or _colpo_dato or _corpo_davanti():
 			_carica = false
 			_t_pausa = 0.5        # dopo la carica resta scoperto un attimo
+			_t_scoperto = 0.5
 			_verifica_attacco()
 		return
 
@@ -2529,6 +2533,11 @@ func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false, nuov
 	var anim := String(dati_m.get("animazione", "attacco"))
 	if not sprite.ha(anim):
 		anim = "attacco"
+	if not sprite.ha(anim):   # revisione 62 (03 C-07): il ghoul non ha "attacco" (in acqua colpiva senza muoversi)
+		for altra: String in ["artigli", "colpo_parete"]:
+			if sprite.ha(altra):
+				anim = altra
+				break
 	if aggrappato or in_acqua:
 		velocity = Vector2.ZERO
 	if aggrappato and sprite.ha("colpo_parete"):
@@ -2538,6 +2547,7 @@ func _inizia_attacco(affondo: bool, finta: bool, concatenato: bool = false, nuov
 		# Sulla parete colpisce chi è accanto verso fuori, o chi sale sopra di lui.
 		_forma_colpo.position = Vector2(-_lato_muro * 10.0, _centro_locale.y * 2.0 - 8.0) if sopra \
 				else Vector2(-_lato_muro * 36.0, _centro_locale.y)
+	_anim_attacco = anim
 	if float(dati_m.get("carica", 0.0)) > 0.0:
 		sprite.posa(anim, 0.0)   # la lama tirata indietro: resta ferma finché il colpo non parte (vedi _attacca)
 	else:
@@ -2581,7 +2591,7 @@ func _attacca(g: Giocatore) -> void:
 	var dati_m := MosseNemici.mossa(tipo, mossa)
 	# Mosse con preparazione ("carica" nella scheda): la posa ferma della lama alzata, poi il colpo vero.
 	var carica := float(dati_m.get("carica", 0.0)) * (COMBO_VELOCE if _veloce else 1.0)
-	var anim := String(dati_m.get("animazione", "attacco"))
+	var anim := _anim_attacco if _anim_attacco != "" else String(dati_m.get("animazione", "attacco"))   # 03 C-06: anche sulla parete
 	if carica > 0.0 and _t_stato >= carica and sprite.animazione == anim and not sprite.in_corso and sprite.fotogramma == 0:
 		sprite.riproduci(anim, true, 1.0 / COMBO_VELOCE if _veloce else 1.0)
 	if mossa == "stoccata":
@@ -2965,7 +2975,7 @@ func _balzo(g: Giocatore) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, 30.0)
 		if tipo == "saltatore":
 			_scosta_da_chi_gioca(g)   # a terra non scivola dentro chi gioca
-	if _t_stato >= BALZO_DURATA and is_on_floor():
+	if _t_stato >= BALZO_DURATA and (is_on_floor() or in_acqua):   # 03 C-04: in acqua non tocca mai terra
 		_in_balzo = false
 		_verifica_attacco()
 		_scosta_da_chi_gioca(g)
@@ -3823,7 +3833,7 @@ func esposto() -> bool:
 	# Il bestione si può ferire solo quando è scoperto: dopo un suo colpo, dopo una carica, mentre incassa.
 	if tipo != "bestione":
 		return true
-	if stato == Stato.COLPITO or _t_pausa > 0.0:
+	if stato == Stato.COLPITO or _t_scoperto > 0.0:
 		return true
 	return stato == Stato.ATTACCO and _t_stato >= float(tempi_attacco()[2])
 
@@ -3914,6 +3924,7 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 		_dati["corsa"] = float(_dati["corsa"]) * 1.3
 		_dati["passo"] = float(_dati["passo"]) * 1.3
 		apri_guardia(1.2)
+		era_stordito = true   # revisione 62 (03 C-02): resta stordita 1,2 s (il barcollare sotto lo accorciava)
 		Rapporto.conta("giuramenti_interrotti")
 	if Boss.e_boss(tipo):
 		_boss_dopo_colpo.call_deferred()
@@ -3930,6 +3941,9 @@ func subisci(danno: int, da: Vector2, spinta: float, tipo_colpo: String = "", de
 	_carica = false
 	_t_prep_carica = 0.0
 	_in_balzo = false
+	if mossa == "frenesia":   # revisione 62 (03 C-01): interrotta, la frenesia ricomincia intera, con l'ululato
+		mossa = "colpo"
+		_salti_frenesia = 0
 	_combo_rimasti = 0
 	_t_parata = 0.0
 	if _t_rotola > 0.0:
