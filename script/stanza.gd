@@ -365,7 +365,10 @@ func _telecamera_del_livello() -> void:
 	_stanza_vista = st
 	_aggiorna_pezzi(st)
 	giocatore.camera.limit_smoothed = true
-	giocatore.limiti(Rect2i((st["rett"] as Rect2).grow(Livello.MURO)), prima)
+	var vista := (st["rett"] as Rect2).grow(Livello.MURO)
+	if nel_rifugio():   # revisione 62c: i due piani interi, non un quarto di schermo di fondamenta sotto il pavimento
+		vista.end.y = (st["rett"] as Rect2).end.y - 10.0
+	giocatore.limiti(Rect2i(vista), prima)
 	Rapporto.conta("stanze_attraversate")
 
 

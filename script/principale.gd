@@ -1100,7 +1100,11 @@ func _riscalda() -> void:
 	# righe 11-45 (creature, boss, NPC, altari, monete, essenza, piume e ascia) si preparano qui, dietro il velo.
 	var fogli := ["penitenza", "granchio", "pesce_abissale", "medusa", "tentacolo", "collo_idra", "corpo_idra", "gigante",
 			"arpia", "corvo", "ascia_lancio", "monete", "braciere", "piedistallo", "candele", "libri", "libreria",
-			"velata", "protagonista", "munizioni_frecce", "munizioni_dardi", "ossa", "ossa_mucchio", "maceria"]   # controllo da capo: fantasmi, resti, bottino, macerie
+			"velata", "protagonista", "munizioni_frecce", "munizioni_dardi", "ossa", "ossa_mucchio", "maceria",
+			# riga 62c: arredi del rifugio (la prima volta che si entra non devono fermare il gioco)
+			"tavolo_crescita", "banco_mercante", "letto", "letto_disfatto", "panca", "sgabello", "incudine", "credenza",
+			"leggio_libro", "barile_mele", "rastrelliera_armi", "mensola_bottiglie", "secchio", "pentola", "candela_alta",
+			"cassetta_mele", "focolare"]   # controllo da capo: fantasmi, resti, bottino, macerie
 	for i in fogli.size():
 		var f := SpriteAnimato.new()
 		f.carica(String(fogli[i]))
