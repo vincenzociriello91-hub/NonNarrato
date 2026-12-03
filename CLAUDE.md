@@ -2137,3 +2137,32 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `schermo_da_mondo`): nel mondo erano a metà risoluzione e il bagliore delle torce le sbiadiva. Gli strumenti delle foto
   non avviano il gioco come scena principale: mai cercare il gioco con `current_scene`.
 
+
+## Rifugio completo (riga 62c, issue #35)
+
+- Muro di fondo disegnato a mano: chiave `"muro"` della stanza del livello (righe di `Stanza.SIGLE`, riga 0 in alto, colonna
+  0 centrata sul bordo sinistro, "." = scelta col seme). Le grate di un muro disegnato fanno i raggi di luna
+  (`Stanza._raggi(finestre)`). `Stanza._vento(radice)` vale anche per i pezzi dei livelli (prima solo la stanza di prova).
+- Arredi del rifugio da Quaternius Fantasy Props MegaKit (CC0, `sorgenti3d/ambienti/`): `tavolo_crescita`, `banco_mercante`,
+  `letto`, `letto_disfatto` (il letto girato con un pezzo `rot` [0, 90, 0]: con `rotazione_y` 90 la vista si storceva),
+  `panca`, `sgabello`, `incudine`, `credenza`, `leggio_libro`, `barile_mele`, `rastrelliera_armi`, `mensola_bottiglie`,
+  `secchio`, `pentola`, `candela_alta`, `cassetta_mele`, e `focolare` (pietre, ceppi, brace). Gli arredi bassi in
+  `Stanza.Z_ARREDI` a -8: a -22 il labbro della lastra del pavimento li copriva.
+- `Postazione` "focolare": fiamme, faville, fumo, foschia, luce che guizza (fa le ombre dei corpi), suono `fuoco.ogg` vicino.
+  Ogni postazione suona quando la usi (`Postazione.SUONI`). Mercante: `MERCE` con la scorta per notte
+  (`Postazione.scorta(cosa)`), niente fiasche se sono piene, banco vuoto con la sua frase.
+- `RifugioScena` (statica): l'aspetto che cambia con chi gioca. Tacche delle morti (`Memoria.sogni`, massimo 60), lumini
+  della pietà (`lumini_accesi(pieta, crudelta)`), crepe e muffa della crudeltà (gradino di `Scelte.livello()`), memorie dei
+  boss battuti (`dati/boss.json` "memoria" = colore; per sigillo preso), letti per gli ospiti (rifatti, disfatti, freddi),
+  ragnatele per le notti (`RAGNATELE_NOTTI`). Chiavi del JSON: `letti`, `tacche`, `lumini`, `memorie`, `angoli`.
+- Ospiti come dati: `dati/ospiti.json` (nome, foglio, tinta, posto nel sogno, dono, posa, `lavoro`, `giornata` [ora, luogo,
+  cosa fa], `frasi` per ora e per fatti). `Ospiti.ELENCO` resta nella forma di prima (costruito da quel file). Una leggenda
+  nuova = una voce lì, i suoi testi in `dati/testi.json` e un posto in `livelli/rifugio.json` (`posti_ospiti`, `letti`).
+- L'ora del rifugio: `Rifugio.entra(come, notte)` a ogni arrivo (Principale), `Rifugio.ora()` (si arriva alle 19, 30 s veri
+  per ora; `ora_fissa` per le prove), `fascia()` sera/notte/alba, `eventi()` (dopo_furto, dopo_incubi, dopo_morte,
+  dopo_boss, compagno_andato), `giornata_di(id)` {stato, dove, luogo}, `percorso(da, a)` (dalla scala fra i piani).
+  `Npc.Vita.giornata`/`percorso`: chi ha una giornata la segue e cammina fino al posto; svegliato, dopo un poco torna lì.
+- Suoni: quinto strato `musica_rifugio` (`Suoni.STRATO_RIFUGIO`, `MIX_RIFUGIO`) e terzo ambiente `ambiente_rifugio`;
+  `Suoni.imposta_rifugio(si)` dalla stanza. File e licenze in `arte/suoni/LICENZA_RIFUGIO.txt`.
+- `Hud.collega` toglie il messaggio della stanza di prima. `strumenti/foto_zone.gd -- --livello=rifugio --punti=x,y;x,y`
+  (foto in più punti; con gli ospiti, salvo `--senza_ospiti`). Prova `_prova_rifugio_completo`.

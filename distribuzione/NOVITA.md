@@ -1,5 +1,22 @@
 # Novità di NonNarrato
 
+## 0.1 — Il rifugio, finito
+
+- **Un rifugio vero**: muro con finestre da cui entra la luna, l'altare in un'alcova fra due stendardi, un focolare acceso
+  con fiamme, faville, fumo e l'aria che trema (e si sente crepitare), il tavolo della crescita col libro aperto, un leggio,
+  la bancarella del mercante, letti per gli ospiti, panche, barili, l'incudine. Drappi ed edera si muovono nell'aria.
+- **Il rifugio cambia con te**: una tacca graffiata nel muro per ogni sogno vissuto; lumini accesi davanti all'altare per
+  ogni gesto di pietà, crepe e muffa se sei crudele; una luce sulla mensola delle memorie per ogni boss battuto; ragnatele
+  negli angoli col passare delle notti; il letto di chi se n'è andato resta freddo.
+- **Gli ospiti hanno la loro giornata**: al rifugio si arriva di sera e il tempo passa mentre resti. La sera siedono al
+  focolare, poi lavorano, la notte dormono nel loro letto (ci vanno a piedi, anche per le scale), all'alba si rialzano.
+  Parlano di quello che è successo: un furto nella notte, gli incubi, la tua morte, un boss battuto, chi se n'è andato.
+- **Il mercante ha una merce che finisce**: ogni notte torna; non vende fiasche se le tue sono già piene e ti dice quando non
+  bastano le monete. Ogni postazione si sente quando la usi.
+- **Musica e suoni del rifugio**: un tema suo, a tempo con la musica del gioco, e un ambiente di fuoco, vento, gocce e voci
+  lontane (suoni liberi CC0 da OpenGameArt).
+- **La frase di una nemesi non ti segue più** nella stanza dopo.
+
 ## 0.1 — Correzioni dalla revisione completa del gioco
 
 - **Monete, fiasche e pozioni passano con te**: cambiando livello, entrando e uscendo dalla porta dei sigilli e partendo dal
