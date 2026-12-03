@@ -2260,7 +2260,8 @@ func _controlla_sovrapposti() -> void:
 		if e != null and e.solido():
 			corpi.append([e, e.mezza_larghezza(), e.estensione_verticale(), e.tipo])
 		# Nemici che "camminano sul posto": animazione di camminata e velocità, ma non si spostano.
-		if e != null and e.stato != Nemico.Stato.MORTO and not e.in_tregua:
+		# 62e: nei livelli i nemici delle stanze lontane sono fermi e nascosti apposta (fase 14.2): non camminano sul posto.
+		if e != null and e.stato != Nemico.Stato.MORTO and not e.in_tregua and e.is_physics_processing():
 			var id := e.get_instance_id()
 			visti_ora[id] = true
 			var cammina := e.sprite.animazione == "cammina" and absf(e.velocity.x) > 5.0
@@ -6260,8 +6261,9 @@ func _candidati_da_giocatore(candidati: Array, minaccia: Nemico, calma: float, c
 			if (r as Node2D).is_visible_in_tree() and sup != "" and _raggiungibile(sup):
 				altare = r as Node2D
 		if altare != null and int(_tentativi_scoperta.get("rifugio", 0)) < 3:
-			candidati.append({"nome": "rifugio", "punti": (40.0 + 50.0 * float(_livelli_superati - 1) + (60.0 if tutto_fatto else 0.0))
-					* float(_umore["prudenza"]), "altare": altare})
+			var qui_da_r := (Engine.get_physics_frames() - _arrivo_qui) / 60.0
+			candidati.append({"nome": "rifugio", "punti": (14.0 + 12.0 * float(_livelli_superati - 1) + (90.0 if tutto_fatto else 0.0)
+					+ clampf((qui_da_r - 90.0) / 3.0, 0.0, 120.0)) * float(_umore["prudenza"]), "altare": altare})
 
 
 func _aspetta_dialogo(massimo: int = 900) -> void:
