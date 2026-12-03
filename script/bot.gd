@@ -166,6 +166,8 @@ var _contatori_inizio := {}
 var _crescita_inizio := {}
 var _crescita_giro := {}         # xp guadagnata in questo giro (per il rapporto)
 var _lotte := 0                  # combattimenti iniziati (per capire se una prova è stata disturbata)
+# revisione 62 (08 C-15): colpi e combattimenti che la prova chiede da sé (il mimic del bottino): non disturbano
+var _disturbo_voluto := {"colpi": 0, "lotte": 0}
 var _in_tentativo := false
 var _tentativo: Array = []       # controlli di una prova tecnica in corso: si registrano solo alla fine
 var _prove_ripetute := {}
@@ -312,12 +314,38 @@ func _verifica(nome: String, riuscita: bool, dettaglio: String = "") -> void:
 	var c := {"nome": nome, "ok": riuscita, "dettaglio": dettaglio.left(200), "fase": fase_nome,
 			"t": snappedf((Time.get_ticks_msec() - _inizio_ms) / 1000.0, 0.1)}
 	if _in_tentativo:
+		# revisione 62 (08 C-15): i contatori di questo momento, così un disturbo arrivato dopo il controllo non lo nasconde
+		c["disturbo"] = _contatori_disturbo()
 		_tentativo.append(c)   # prova tecnica: conta solo il tentativo che vale (vedi _prova_tecnica)
 		return
 	_registra(c)
 
 
+func _contatori_disturbo() -> Dictionary:
+	# Revisione 62 (08 C-15): colpi subiti, morti e combattimenti fin qui, senza quelli che la prova chiede da sé.
+	return {"colpi": Rapporto.contatore("colpi_subiti") - int(_disturbo_voluto["colpi"]), "morti": Rapporto.contatore("morti"),
+			"lotte": _lotte - int(_disturbo_voluto["lotte"])}
+
+
+func _disturbata_prima(c: Dictionary, inizio: Dictionary) -> bool:
+	# Revisione 62 (08 C-15): un controllo è disturbato solo se il colpo, la morte o il combattimento è arrivato prima di lui.
+	var d: Dictionary = c.get("disturbo", {})
+	return int(d.get("colpi", 0)) > int(inizio["colpi"]) or int(d.get("morti", 0)) > int(inizio["morti"]) \
+			or int(d.get("lotte", 0)) > int(inizio["lotte"])
+
+
+func _lotta_voluta(n: Nemico) -> void:
+	# Revisione 62 (08 C-15): un combattimento che fa parte della prova (il mimic del bottino): i suoi colpi e il suo
+	# combattimento non rendono "disturbati" i controlli dopo. Le morti invece contano sempre (la stanza ricomincia).
+	var colpi := Rapporto.contatore("colpi_subiti")
+	var lotte := _lotte
+	await _affronta(n)
+	_disturbo_voluto["colpi"] = int(_disturbo_voluto["colpi"]) + Rapporto.contatore("colpi_subiti") - colpi
+	_disturbo_voluto["lotte"] = int(_disturbo_voluto["lotte"]) + _lotte - lotte
+
+
 func _registra(c: Dictionary) -> void:
+	c.erase("disturbo")
 	print("PROVA %s: %s %s" % ["ok" if c["ok"] else "FALLITA", c["nome"], c["dettaglio"]])
 	controlli.append(c)
 	if not c["ok"]:
@@ -2210,7 +2238,10 @@ func _chiudi_fase() -> void:
 
 func _controlla_pause() -> void:
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
-		if (n as Nemico).in_tregua:
+		var e := n as Nemico
+		# Revisione 62 (08 C-18): anche un nemico fermato in altro modo (fisica spenta) mentre si vede, non solo la tregua.
+		# I nemici delle stanze lontane di un livello sono spenti e nascosti apposta (Stanza._aggiorna_pezzi): quelli no.
+		if e.in_tregua or (e.is_inside_tree() and e.is_visible_in_tree() and not e.is_physics_processing() and e.stato != Nemico.Stato.MORTO):
 			_pause_viste += 1   # non deve succedere mai: il bot non mette in pausa i nemici
 			break
 
@@ -3329,8 +3360,9 @@ func _bottino() -> void:
 		return
 	_verifica("bottino: le pozioni saltate fuori si raccolgono", Rapporto.contatore("pozioni_bevute") >= bevute + pozioni.size(),
 			"bevute %d su %d" % [Rapporto.contatore("pozioni_bevute") - bevute, pozioni.size()])
-	_verifica("bottino: in alto si vedono le pozioni in corso", _principale.hud.pozioni_visibili() > 0 or _g().effetti.is_empty() == false,
-			str(_g().effetti))
+	# Revisione 62 (08 C-18): con un effetto in corso l'HUD lo deve mostrare (prima bastava l'effetto, anche a HUD vuoto).
+	_verifica("bottino: in alto si vedono le pozioni in corso", _g().effetti.is_empty() or _principale.hud.pozioni_visibili() > 0,
+			"effetti %s, in alto %d" % [_g().effetti.keys(), _principale.hud.pozioni_visibili()])
 	# Il mimic: aperto, si sveglia e morde.
 	var svegliati := Rapporto.contatore("mimic_svegliati")
 	await _usa(galleria)
@@ -3347,11 +3379,11 @@ func _bottino() -> void:
 		return
 	# Contate da qui: una pozione lasciata dal mimic può finire sotto i piedi del bot e bersi prima della raccolta.
 	var bevute_mimic := Rapporto.contatore("pozioni_bevute")
-	await _affronta(mimic)
+	await _lotta_voluta(mimic)   # revisione 62 (08 C-15): il mimic fa parte della prova, non la disturba
 	for i in 6:
 		if not is_instance_valid(mimic) or mimic.stato == Nemico.Stato.MORTO or _g().stato == Giocatore.Stato.MORTO:
 			break
-		await _affronta(mimic)
+		await _lotta_voluta(mimic)
 	if _interrotta(stanza_fase):
 		return
 	var battuto := is_instance_valid(mimic) and mimic.stato == Nemico.Stato.MORTO
@@ -3884,6 +3916,10 @@ func _partita() -> void:
 	for nome: String in CONTATORI_COLPI:
 		colpi_prima[nome] = Rapporto.contatore(nome)
 	var bot_prima := _colpi_bot.duplicate()
+	# Revisione 62 (08 C-18): armi provate e cambi dal menu si contano in questo giro (le armi vengono dal file, e i due
+	# cambi qui sopra rimettono solo spada e mano vuota).
+	var armi_prima := _combattimenti_con_armi()
+	var cambi_prima := _cambi_dal_menu
 	var inizio := Engine.get_physics_frames()
 	var ultimi: Array = []
 	var completato_a := -1.0
@@ -3967,7 +4003,8 @@ func _partita() -> void:
 			"uccisi %d, morti %d" % [Rapporto.contatore("nemici_uccisi") - uccisi_prima, Rapporto.contatore("morti") - morti_prima])
 	_verifica("partita: esplora la stanza", viste * 2 >= da_vedere.size(), "%d su %d" % [viste, da_vedere.size()])
 	_verifica("partita: non resta mai bloccato", _stallo_massimo < 90.0, "fermo al massimo %.0f s" % _stallo_massimo)
-	_verifica("partita: impara quale arma usare contro chi", not _esito_armi.is_empty(), str(_esito_armi))
+	_verifica("partita: impara quale arma usare contro chi", _combattimenti_con_armi() > armi_prima,
+			"combattimenti ricordati %d -> %d %s" % [armi_prima, _combattimenti_con_armi(), _esito_armi])
 	_verifica("partita: nessun corpo resta dentro un altro", _sovrapposti_massimo < 3.0,
 			"%.1f s di fila (%s)" % [_sovrapposti_massimo, _sovrapposti_chi])
 	_verifica("partita: nessun nemico cammina sul posto", _sul_posto_massimo < 1.5,
@@ -3988,8 +4025,13 @@ func _partita() -> void:
 	var copertura := _resoconto_copertura()
 	_verifica("partita completa: il sogno di chi gioca resta com'era", _leggi_file(_salvataggio_di_chi_gioca) == _salvataggio_prima,
 			_salvataggio_di_chi_gioca)
+	# Revisione 62 (08 C-18): non basta la zona di partenza: zone, nemici e armi viste e usate, e ogni gruppo atteso nei conti.
+	var visto: Dictionary = copertura["visto_e_usato"]
 	_verifica("partita completa: il rapporto dice cosa ha visto, usato e saltato",
-			not (copertura["visto_e_usato"] as Dictionary).is_empty(), str(copertura["mancano"]))
+			(visto.get("zone", {}) as Dictionary).size() >= 2 and not (visto.get("nemici", {}) as Dictionary).is_empty()
+			and not (visto.get("armi_da_mischia", {}) as Dictionary).is_empty()
+			and _attesi.keys().all(func(k: String) -> bool: return (copertura["conti"] as Dictionary).has(k)),
+			"visto %s, mancano %s" % [visto.keys(), copertura["mancano"]])
 	# Controllo da capo (voce 3): ciò che il bot non raggiunge è un difetto. Le armi le sceglie lui: a sogno completato
 	# deve averle provate tutte (le mosse dei nemici invece dipendono da quanto sono cresciuti: restano nel rapporto).
 	var armi_mancanti: Array = (copertura["mancano"] as Dictionary).keys().filter(func(k: String) -> bool: return k.begins_with("armi_"))
@@ -4009,7 +4051,8 @@ func _partita() -> void:
 			and (ferite["per_stato"] as Dictionary).size() >= (1 if dal_rapporto > 0 else 0), str(ferite))
 	var raccolte := int((_obiettivi.get("raccogli", [0, 0]) as Array)[0])
 	_verifica("partita completa: non va all'infinito verso oggetti che non può prendere", raccolte < 60, "raccogli scelto %d volte" % raccolte)
-	_verifica("partita completa: cambia le armi dal menu di pausa, come chi gioca", _cambi_dal_menu >= 1, "cambi %d" % _cambi_dal_menu)
+	_verifica("partita completa: cambia le armi dal menu di pausa, come chi gioca", _cambi_dal_menu > cambi_prima,
+			"cambi riusciti %d" % (_cambi_dal_menu - cambi_prima))
 	_verifica("partita completa: affronta più ondate", Rapporto.contatore("ondate") - ondate_prima >= 1 or _sogni_completati > 0,
 			"ondate %d, %s dopo %.0f s" % [Rapporto.contatore("ondate") - ondate_prima, _fine_partita, durata])
 	_partita_finale = {
@@ -4160,8 +4203,10 @@ func _cambia_dal_menu(posto: String, id: String) -> bool:
 	if menu.aperto:
 		_principale._alterna_pausa()
 	await _fotogrammi(2)
-	_cambi_dal_menu += 1
-	return Equipaggiamento.indossati.get(posto, "") == id
+	var riuscito: bool = Equipaggiamento.indossati.get(posto, "") == id
+	if riuscito:
+		_cambi_dal_menu += 1   # revisione 62 (08 C-18): solo i cambi riusciti
+	return riuscito
 
 
 func _segna(gruppo: String, nome: String) -> void:
@@ -4758,9 +4803,11 @@ func _agisci(scelta: Dictionary) -> bool:
 					return false
 				await _atterra()
 				_rilascia_tutto()
+				var tentate := Rapporto.contatore("parate_tentate")
 				await _tocca("schiva")
 				await _fotogrammi(20)
-				return _g().stato == Giocatore.Stato.PARATA or Rapporto.contatore("parate_tentate") > 0
+				# revisione 62 (08 C-18): la parata di questo tentativo, non una qualunque della sessione
+				return _g().stato == Giocatore.Stato.PARATA or Rapporto.contatore("parate_tentate") > tentate
 			# Una cassa (non quella dell'enigma della balconata): la si afferra e la si tira un po'.
 			var casse := get_tree().get_nodes_in_group("casse").filter(func(c: Node) -> bool:
 				return c != (stanza_prima as Stanza).meccanismi.get("cassa_enigma") and _nav.superficie_per((c as Node2D).global_position) != "")
@@ -4901,6 +4948,15 @@ func _arma_adatta(n: Nemico) -> void:
 			_armi_provate[migliore] = true
 			await _fotogrammi(6)
 			return
+
+
+func _combattimenti_con_armi() -> int:
+	# Revisione 62 (08 C-18): quanti combattimenti il cervello ricorda, arma per arma (per vedere se in questo giro impara).
+	var n := 0
+	for tipo: String in _esito_armi:
+		for famiglia: String in _esito_armi[tipo]:
+			n += int((_esito_armi[tipo][famiglia] as Array)[0])
+	return n
 
 
 func _ricorda_arma(tipo: String, famiglia: String, vinto: bool) -> void:
@@ -5066,22 +5122,23 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 			await _principale.ricomincia_con_velo("La stanza torna com'era")
 			await _fotogrammi(30)
 			_togli_caduti()
-		var colpi := Rapporto.contatore("colpi_subiti")
-		var morti := Rapporto.contatore("morti")
-		var lotte := _lotte
+		var inizio := _contatori_disturbo()
 		_tentativo = []
 		_usa_speciali = true   # ogni prova riparte con la mossa dell'arma (la prova dei colpi la spegne per sé)
 		_in_tentativo = true
 		await fase.call()
 		_in_tentativo = false
-		var disturbata := Rapporto.contatore("colpi_subiti") > colpi or Rapporto.contatore("morti") > morti or _lotte > lotte
 		var fallite := _tentativo.filter(func(c: Dictionary) -> bool: return not c["ok"])
+		# Revisione 62 (08 C-15): disturbato è il controllo fallito dopo un colpo, una morte o un combattimento, non prima
+		# (prima bastava un combattimento in qualunque momento della prova per nascondere ogni controllo fallito).
+		var disturbata := fallite.any(func(c: Dictionary) -> bool: return _disturbata_prima(c, inizio))
 		if fallite.is_empty() or not disturbata or tentativo == TENTATIVI_PROVA - 1:
 			for c: Dictionary in _tentativo:
-				if not c["ok"] and disturbata:
+				if not c["ok"] and _disturbata_prima(c, inizio):
 					# Anche all'ultimo tentativo un nemico l'ha rovinata: non si sa se funziona, lo si dice così
 					# (nel rapporto "disturbate"), senza contarla come un errore del gioco.
 					c["disturbata"] = true
+					c.erase("disturbo")
 					disturbate.append(c)
 					print("PROVA DISTURBATA: %s %s" % [c["nome"], c["dettaglio"]])
 					continue
@@ -5338,7 +5395,7 @@ func _galleria() -> void:
 	if frecce_prima == 0:
 		_verifica("il forziere ridà le frecce finite", forziere.contenuto.has("frecce") and int(_g().munizioni["frecce"]) > 0,
 				str(forziere.contenuto))
-	_verifica("il forziere cura chi è ferito", vita_prima >= Giocatore.VITA_MASSIMA or _g().vita > vita_prima,
+	_verifica("il forziere cura chi è ferito", vita_prima >= _g().vita_massima() or _g().vita > vita_prima,   # revisione 62 (08 C-18)
 			"vita %d -> %d" % [vita_prima, _g().vita])
 	await _scatta("forziere")
 	if _interrotta(stanza_fase):
@@ -5695,11 +5752,14 @@ var effetti_misurati := {}
 
 func _misura_effetti() -> void:
 	effetti_misurati = {}
+	var attesi: Array = []
+	var rimesse_male: Array = []
 	for caso: Array in EFFETTI_DA_MISURARE:
 		var nome: String = caso[0]
 		var cambi: Dictionary = caso[1]
 		if cambi.keys().any(func(k: String) -> bool: return not Impostazioni.PREDEFINITE.has(k)):
 			continue
+		attesi.append(nome)
 		var prima := {}
 		# Controllo da capo (rapporto del Pixel 0.1.126): le impostazioni si cambiano a velo già chiuso, altrimenti la
 		# preparazione degli effetti nuovi (scatti di 60-80 ms) si vedeva prima che il velo coprisse lo schermo.
@@ -5728,7 +5788,8 @@ func _misura_effetti() -> void:
 			ultimo = ora
 			n += 1
 		var secondi := (ultimo - inizio) / 1000000.0
-		effetti_misurati[nome] = {"fps": snappedf(n / secondi, 0.1), "peggiore_ms": snappedf(peggiore, 0.1),
+		effetti_misurati[nome] = {"fps": snappedf(n / secondi, 0.1), "peggiore_ms": snappedf(peggiore, 0.1), "fotogrammi": n,
+				"secondi": snappedf(secondi, 0.01),
 				"qualita": String(Dispositivo.livello),
 				"stato_termico": Dispositivo.stato_termico}
 		await _principale.chiudi_velo()
@@ -5736,11 +5797,16 @@ func _misura_effetti() -> void:
 			await _mai
 		for k: String in prima:
 			Impostazioni.scrivi(k, prima[k])
+			if Impostazioni.leggi(k) != prima[k]:
+				rimesse_male.append(k)   # revisione 62 (08 C-18)
 	await _misura_molti_nemici()
 	Rapporto.evento("effetti_misurati", effetti_misurati)
-	_verifica("misura degli effetti: ogni caso ha i suoi FPS", not effetti_misurati.is_empty()
-			and effetti_misurati.values().all(func(e: Dictionary) -> bool: return float(e["fps"]) > 0.0),
-			str(effetti_misurati))
+	# Revisione 62 (08 C-18): "fps > 0" era vero per forza. Ogni caso misurato davvero (tutta la finestra, abbastanza
+	# fotogrammi per una media) e le impostazioni rimesse com'erano dopo ogni caso.
+	var corte: Array = attesi.filter(func(k: String) -> bool: return not effetti_misurati.has(k)
+			or float(effetti_misurati[k]["secondi"]) < SECONDI_PER_EFFETTO or int(effetti_misurati[k]["fotogrammi"]) < 10)
+	_verifica("misura degli effetti: ogni caso ha i suoi FPS", not attesi.is_empty() and corte.is_empty() and rimesse_male.is_empty(),
+			"misure corte o mancanti %s, impostazioni non rimesse %s" % [corte, rimesse_male])
 
 
 const MOLTI_NEMICI := 14

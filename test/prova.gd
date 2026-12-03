@@ -12,6 +12,7 @@ extends Node
 const AZIONI: Array[String] = ["sinistra", "destra", "su", "giu", "salta", "attacca", "rotola", "schiva", "tira", "cambia_arma"]
 
 var _falliti := 0
+var _saltati := 0   # revisione 62 (10 C-11): controlli che senza lo schermo vero (o senza Forward+) non si possono fare
 var _cartella := ""
 var _scatti := 0
 var _principale: Node
@@ -70,6 +71,17 @@ func _verifica(nome: String, riuscita: bool, dettaglio: String = "") -> void:
 	print("PROVA %s: %s %s" % ["ok" if riuscita else "FALLITA", nome, dettaglio])
 	if not riuscita:
 		_falliti += 1
+
+
+func _salta(nome: String, motivo: String = "serve lo schermo vero") -> void:
+	# Revisione 62 (10 C-11): un controllo che qui non si può fare lo si dice, e si conta nella riga finale.
+	print("PROVA saltata (%s): %s" % [motivo, nome])
+	_saltati += 1
+
+
+func _riga_finale() -> String:
+	# La compilazione cerca "PROVA FINE falliti: 0": i saltati vengono dopo, sulla stessa riga.
+	return "PROVA FINE falliti: %d, saltati: %d" % [_falliti, _saltati]
 
 
 func _scatta(nome: String) -> void:
@@ -254,20 +266,21 @@ func _esegui() -> void:
 			await _fotogrammi(30)
 			for n: Node in get_tree().get_nodes_in_group("nemici"):
 				(n as Nemico).tregua(true)
-			var nome := arg.trim_prefix("--solo-prova=")
-			if not has_method(nome):
-				# Revisione 62 (09 C-09): un nome sbagliato diceva "falliti: 0" senza aver provato niente.
-				_verifica("--solo-prova: la prova %s esiste" % nome, false)
-			elif get_method_argument_count(nome) > 0:
-				var primo: Variant = _g()
-				for m: Dictionary in get_method_list():
-					if m["name"] == nome and String((m["args"] as Array)[0]["class_name"]) == "Stanza":
-						primo = _principale.stanza   # _prova_sul_posto e simili vogliono la stanza
-				await call(nome, primo)
-			else:
-				await call(nome)
+			# Più prove separate da virgole (--solo-prova=_prova_a,_prova_b), una dopo l'altra.
+			for nome: String in arg.trim_prefix("--solo-prova=").split(",", false):
+				if not has_method(nome):
+					# Revisione 62 (09 C-09): un nome sbagliato diceva "falliti: 0" senza aver provato niente.
+					_verifica("--solo-prova: la prova %s esiste" % nome, false)
+				elif get_method_argument_count(nome) > 0:
+					var primo: Variant = _g()
+					for m: Dictionary in get_method_list():
+						if m["name"] == nome and String((m["args"] as Array)[0]["class_name"]) == "Stanza":
+							primo = _principale.stanza   # _prova_sul_posto e simili vogliono la stanza
+					await call(nome, primo)
+				else:
+					await call(nome)
 			_rimetti_da_parte(da_parte)
-			print("PROVA FINE falliti: %d" % _falliti)
+			print(_riga_finale())
 			get_tree().quit()
 			return
 	if OS.get_cmdline_user_args().has("--solo-mosse"):
@@ -305,7 +318,7 @@ func _esegui() -> void:
 		await _prova_finti(_g())
 		await _prova_arena(_g())
 		_rimetti_da_parte(da_parte)
-		print("PROVA FINE falliti: %d" % _falliti)
+		print(_riga_finale())
 		get_tree().quit()
 		return
 	await _fotogrammi(10)
@@ -394,19 +407,7 @@ func _esegui() -> void:
 	var da_parte := _metti_da_parte()
 	var memoria_vera: Dictionary = da_parte["memoria"]
 	_prova_lezione_fallita()
-	# Il bot non mette mai in pausa i nemici: non ha nemmeno il modo di farlo. Fermato, i nemici restano vivi.
-	_verifica("il bot non può mettere in pausa i nemici", not bot.has_method("_tregua"))
-	_principale.ricomincia_stanza()
-	await _fotogrammi(30)
-	bot.call("_lascia_la_stanza_a_chi_gioca")
-	await _fotogrammi(4)
-	var fermi: Array = []
-	for n: Node in get_tree().get_nodes_in_group("nemici"):
-		var nemico := n as Nemico
-		if nemico.stato != Nemico.Stato.MORTO and (not nemico.is_physics_processing()
-				or (nemico.stato not in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO] and not nemico.bersagliabile())):
-			fermi.append("%s %s" % [nemico.tipo, nemico.global_position])
-	_verifica("bot fermato: i nemici tornano a muoversi e a farsi colpire", fermi.is_empty(), str(fermi))
+	await _prova_controlli_del_bot()
 	await _prova_impostazioni_suoni_aggiornamenti()
 	await _prova_dispositivo()
 	await _prova_compenetrazioni()
@@ -446,7 +447,7 @@ func _esegui() -> void:
 	_rimetti_da_parte(da_parte)
 	_verifica("la memoria vera torna intera dopo i controlli", Memoria.stato() == memoria_vera)
 	Impostazioni.ripristina()
-	print("PROVA FINE falliti: %d" % _falliti)
+	print(_riga_finale())
 	get_tree().quit(1 if _falliti > 0 else 0)
 
 
@@ -937,6 +938,88 @@ func _prova_ondate() -> void:
 			and forze.size() >= 3 and int(forze[1]) > int(forze[0]) and int(forze[2]) > int(forze[1]),
 			"ondata %d -> %d, forza per ondata %s" % [ondata_prima, stanza.ondata, str(forze)])
 	Memoria.ripristina_stato(salvata)
+
+
+func _prova_controlli_del_bot() -> void:
+	# Revisione 62 (09 C-10, 08 C-15, 08 C-18): i controlli del bot che prima non potevano fallire, provati su un bot nuovo
+	# (non avviato). Le cose si guardano nel gioco: niente formule copiate dal bot.
+	var b := Bot.new()
+	_principale.add_child(b)
+	b.set_process(false)   # non avviato: niente navigatore, il suo _process non deve girare
+	b.set_physics_process(false)
+	await _fotogrammi(2)
+	# 08 C-15: un controllo fallito PRIMA di un combattimento è un errore vero; uno fallito DOPO è "disturbato".
+	b.set("_in_tentativo", true)
+	var inizio: Dictionary = b.call("_contatori_disturbo") if b.has_method("_contatori_disturbo") else {}
+	b.call("_verifica", "controllo finto prima del combattimento", false)
+	b.set("_lotte", int(b.get("_lotte")) + 1)
+	b.call("_verifica", "controllo finto dopo il combattimento", false)
+	b.set("_in_tentativo", false)
+	var t: Array = b.get("_tentativo")
+	var per_controllo := b.has_method("_disturbata_prima") and t.size() == 2 and not bool(b.call("_disturbata_prima", t[0], inizio)) \
+			and bool(b.call("_disturbata_prima", t[1], inizio))
+	b.set("_tentativo", [])
+	_verifica("bot: un controllo fallito prima di un combattimento resta un errore (disturbato solo se il disturbo viene prima)",
+			per_controllo, str(t))
+	# 08 C-18: un nemico fermato in altro modo (fisica spenta) mentre si vede conta come una pausa, non solo la tregua.
+	var fermo := _bersaglio_colpi("scheletro", 120.0)   # _bersaglio_colpi gli spegne la fisica
+	await _fotogrammi(2)
+	b.call("_controlla_pause")
+	var pausa_vista := int(b.get("_pause_viste")) > 0
+	fermo.set_physics_process(true)
+	fermo.stato = Nemico.Stato.MORTO
+	b.set("_pause_viste", 0)
+	b.call("_controlla_pause")
+	var morto_no := int(b.get("_pause_viste")) == 0
+	fermo.remove_from_group("nemici")
+	fermo.queue_free()
+	_verifica("bot: un nemico fermo (fisica spenta) che si vede conta come in pausa", pausa_vista and morto_no,
+			"vista %s, morto ignorato %s" % [pausa_vista, morto_no])
+	# 08 C-18: un cambio d'arma dal menu che non riesce non si conta.
+	b.set("_in_partita", true)
+	var cambi0 := int(b.get("_cambi_dal_menu"))
+	var riuscito: bool = await b.call("_cambia_dal_menu", "arma", "arma_che_non_esiste")
+	b.set("_in_partita", false)
+	if _principale.menu.aperto:
+		_principale.menu.chiudi()
+	get_tree().paused = false
+	_verifica("bot: un cambio d'arma dal menu non riuscito non si conta", not riuscito and int(b.get("_cambi_dal_menu")) == cambi0,
+			"riuscito %s, cambi %d -> %d" % [riuscito, cambi0, int(b.get("_cambi_dal_menu"))])
+	# 09 C-10: fermato a metà, il bot lascia a chi gioca una stanza nuova col titolo, e nessun nemico resta in tregua.
+	_principale.ricomincia_stanza()
+	await _fotogrammi(30)
+	var vecchia: Node = _principale.stanza
+	var in_tregua := 0
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if in_tregua < 2 and vecchia.is_ancestor_of(n) and (n as Nemico).stato != Nemico.Stato.MORTO:
+			(n as Nemico).tregua(true)   # come il difetto del 26/11: nemici rimasti fermi e intoccabili
+			in_tregua += 1
+	Dispositivo.in_prova = false   # solo qui: nelle prove _lascia_la_stanza_a_chi_gioca non fa niente
+	b.call("_lascia_la_stanza_a_chi_gioca")
+	Dispositivo.in_prova = true
+	await _aspetta_transizione()
+	await _fotogrammi(10)
+	var titolo: Titolo = _principale.titolo
+	var nuova: bool = is_instance_valid(_principale.stanza) and _principale.stanza != vecchia
+	var con_titolo := titolo.visible
+	var fermi: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		var nemico := n as Nemico
+		if nemico.is_queued_for_deletion() or not _principale.stanza.is_ancestor_of(nemico):
+			continue
+		if nemico.stato != Nemico.Stato.MORTO and (nemico.in_tregua or not nemico.is_physics_processing()):
+			fermi.append("%s %s" % [nemico.tipo, nemico.global_position])
+	titolo.nascondi()
+	get_tree().paused = false
+	_principale.hud.visible = true
+	_principale.hud.in_pausa(false)
+	(_principale.get("_velo") as ColorRect).color.a = 0.0
+	await _fotogrammi(10)
+	_verifica("bot fermato: stanza nuova, titolo, e i nemici tornano a muoversi e a farsi colpire", in_tregua == 2 and nuova
+			and con_titolo and fermi.is_empty(), "in tregua prima %d, stanza nuova %s, titolo %s, fermi %s" % [in_tregua, nuova,
+			con_titolo, fermi])
+	b.queue_free()
+	await _fotogrammi(2)
 
 
 func _prova_lezione_fallita() -> void:
@@ -1669,21 +1752,29 @@ func _prova_livelli() -> void:
 		inseguitore.remove_from_group("nemici")
 		inseguitore.queue_free()
 	# Muro di fondo (revisione 0.1.58): niente colonne d'un riquadro a metà parete, niente grate dietro le torce o a terra.
+	# Revisione 62 (09 C-02): dalla 0.1.60 i riquadri stanno dentro i nodi Pezzo_<i>, non sotto la stanza: si cercano nel
+	# gruppo del muro di fondo (in coordinate del mondo), e se non se ne trova nessuno il controllo fallisce.
 	var muro_sbagliato: Array = []
-	for n: Node in _principale.stanza.get_children():
+	var riquadri := 0
+	for n: Node in get_tree().get_nodes_in_group(Stanza.MURO_FONDO):
 		var sp := n as SpriteAnimato
-		if sp == null or not str(sp._nome) in ["muro_colonna", "muro_grata"]:
+		if sp == null or not _principale.stanza.is_ancestor_of(sp) or not str(sp._nome).begins_with("muro"):
 			continue
+		riquadri += 1
+		var dove := sp.global_position
 		if sp._nome == "muro_colonna":
-			muro_sbagliato.append("colonna a %s" % sp.position)
+			muro_sbagliato.append("colonna a %s" % dove)
 			continue
-		var st := Livello.stanza_di(l, sp.position + Vector2(0, -48))
-		if not st.is_empty() and sp.position.y > (st["rett"] as Rect2).end.y - 96.0:
-			muro_sbagliato.append("grata a terra a %s" % sp.position)
+		if sp._nome != "muro_grata":
+			continue
+		var st := Livello.stanza_di(l, dove + Vector2(0, -48))
+		if not st.is_empty() and dove.y > (st["rett"] as Rect2).end.y - 96.0:
+			muro_sbagliato.append("grata a terra a %s" % dove)
 		for t: Vector2 in l["torce"]:
-			if absf(t.x - sp.position.x) < 60.0 and t.y > sp.position.y - 96.0 and t.y < sp.position.y:
-				muro_sbagliato.append("grata dietro la torcia a %s" % sp.position)
-	_verifica("livelli: muro di fondo senza colonne a metà, grate né a terra né dietro le torce", muro_sbagliato.is_empty(), str(muro_sbagliato.slice(0, 5)))
+			if absf(t.x - dove.x) < 60.0 and t.y > dove.y - 96.0 and t.y < dove.y:
+				muro_sbagliato.append("grata dietro la torcia a %s" % dove)
+	_verifica("livelli: muro di fondo senza colonne a metà, grate né a terra né dietro le torce", riquadri > 0 and muro_sbagliato.is_empty(),
+			"riquadri %d %s" % [riquadri, muro_sbagliato.slice(0, 5)])
 	_principale.livello_attivo = {}
 	_principale.ricomincia_stanza()
 	await _fotogrammi(10)
@@ -1786,6 +1877,8 @@ func _prova_hud() -> void:
 			_verifica("hud (%s): nessuna scritta tagliata" % nome, hud.scritte_tagliate().is_empty(), str(hud.scritte_tagliate()))
 			_verifica("hud (%s): nessuna parte ne copre un'altra" % nome, hud.sovrapposizioni().is_empty(), str(hud.sovrapposizioni()))
 			_verifica("hud (%s): tutto dentro lo schermo" % nome, hud.fuori_schermo().is_empty(), str(hud.fuori_schermo()))
+		else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+			_salta("hud (%s): scritte tagliate, sovrapposizioni, tutto dentro lo schermo" % nome)
 		g.effetti.clear()
 	for chiave: String in prima:
 		Impostazioni.scrivi(chiave, prima[chiave])
@@ -4581,6 +4674,8 @@ func _prova_disposizione() -> void:
 			await _fotogrammi(20)
 		_verifica("tasti a schermo: un forziere chiuso sotto un tasto lo rende trasparente", sbiadito_f,
 				"forziere %s" % [chiuso])
+	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+		_salta("tasti a schermo: un nemico sotto un tasto lo rende trasparente, poi torna pieno")
 	Controlli.touch = touch_prima
 	hud.call("_aggiorna_touch")
 
@@ -4626,6 +4721,8 @@ func _prova_disposizione() -> void:
 		var accanto: float = lum.call(Vector2(mc.position.x - 70.0, Stanza.PAVIMENTO + 4.0))
 		_verifica("la fessura del montacarichi non è una striscia nera", mc.call("fermo_in_alto") and nel_vano > accanto * 0.5,
 				"vano %.3f, pavimento accanto %.3f" % [nel_vano, accanto])
+	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+		_salta("nessun rettangolo nero pieno nelle zone")
 	_principale.ricomincia_stanza()
 	await _fotogrammi(20)
 
@@ -5630,6 +5727,11 @@ func _prova_sotterraneo() -> void:
 	await _fotogrammi(60)
 	Input.action_release("giu")
 	_verifica("acqua: sott'acqua il respiro cala", g.sott_acqua and g.respiro < Giocatore.RESPIRO_MASSIMO - 5.0, "%.0f" % g.respiro)
+	# Revisione 62 (09 C-11): la barra del respiro si guarda qui, sott'acqua col respiro calato (dopo, a galla, era già piena
+	# e il controllo passava comunque). Solo il respiro: la stamina dell'arrampicata può essere ancora in vista.
+	var barre: Object = _principale.hud.get("_barre")
+	_verifica("hud: barre di stamina e respiro (sott'acqua si vede il respiro)", barre != null and bool(barre.call("visibile", "respiro")),
+			"respiro %.0f" % g.respiro)
 	await _scatta("sott_acqua")
 	var vita := g.vita
 	g.respiro = 0.5
@@ -5659,7 +5761,6 @@ func _prova_sotterraneo() -> void:
 		if _g().sott_acqua:
 			sotto_volte += 1
 	_verifica("acqua: a galla la testa resta fuori", sotto_volte == 0 and _g().in_acqua, "sotto %d fotogrammi su 120" % sotto_volte)
-	_verifica("hud: barre di stamina e respiro", _principale.hud.fiato_visibile() or _g().respiro >= Giocatore.RESPIRO_MASSIMO)
 	# Tornati al pieno, le barre spariscono (prima la stamina restava appena sotto il pieno e la barra non spariva).
 	for parte: float in [0.99, 0.997]:
 		_g().stamina = Giocatore.STAMINA_MASSIMA * parte
@@ -6291,24 +6392,40 @@ func _prova_ambiente_arma(g: Giocatore) -> void:
 			"spinto %s, critici %d -> %d, vita %d -> %d" % [spinto, prima, Rapporto.contatore("critici_ambiente"), vita0, n.vita])
 	n.queue_free()
 	await _fotogrammi(5)
+	# Revisione 62 (10 C-03): una torcia lontana dalle altre (spenta lei, attorno è buio davvero); nemico e chi gioca accanto
+	# a lei; la vista si misura con la torcia accesa e spenta e deve calare (prima "<=" era vero per forza).
 	var torcia: Dictionary = {}
 	for t: Dictionary in st.get("_torce"):
-		if t.has("dove"):
+		if not t.has("dove") or float(t.get("spenta", 0.0)) > 0.0:
+			continue
+		var sola := true
+		for altra: Dictionary in st.get("_torce"):
+			if altra != t and altra.has("dove") and (altra["dove"] as Vector2).distance_to(t["dove"]) < Stanza.LUCE_TORCIA + 80.0:
+				sola = false
+		if sola:
 			torcia = t
 			break
-	var dove: Vector2 = torcia["dove"]
+	var dove: Vector2 = torcia.get("dove", Vector2.ZERO)
 	var luce_prima := st.illuminato(dove)
-	var spente := st.spegni_torce_vicino(dove, 5.0)
-	var buio := not st.illuminato(dove) or spente == 0
 	var n2 := _bersaglio_colpi("scheletro", 40.0)
 	await _fotogrammi(2)
-	n2.global_position = dove + Vector2(0, 40)
+	var pos_g := g.global_position
+	var punto_n := dove + Vector2(-30, 40)
+	var punto_g := dove + Vector2(30, 40)
+	n2.global_position = punto_n
+	g.global_position = punto_g   # solo per la misura, nello stesso fotogramma: poi torna dov'era
+	var vista_luce: float = n2.call("_vista_efficace", g)
+	var spente := st.spegni_torce_vicino(dove, 5.0)
+	var buio := not st.illuminato(punto_n) and not st.illuminato(punto_g)
 	var vista_buio: float = n2.call("_vista_efficace", g)
-	torcia["spenta"] = 0.05
+	g.global_position = pos_g
+	g.velocity = Vector2.ZERO
+	if not torcia.is_empty():
+		torcia["spenta"] = 0.05
 	await _fotogrammi(10)
-	_verifica("ambiente: una torcia si spegne, al buio i nemici vedono meno, poi si riaccende", luce_prima and spente == 1
-			and float(torcia["spenta"]) <= 0.0 and vista_buio <= float(n2.get("_dati")["vista"]),
-			"luce %s, spente %d, buio %s, vista %.0f" % [luce_prima, spente, buio, vista_buio])
+	_verifica("ambiente: una torcia si spegne, al buio i nemici vedono meno, poi si riaccende", not torcia.is_empty() and luce_prima
+			and spente == 1 and buio and float(torcia["spenta"]) <= 0.0 and vista_buio < vista_luce,
+			"torcia %s, luce %s, spente %d, buio %s, vista %.0f -> %.0f" % [dove, luce_prima, spente, buio, vista_luce, vista_buio])
 	n2.queue_free()
 	await _fotogrammi(5)
 
@@ -6347,6 +6464,28 @@ func _prova_marea(g: Giocatore) -> void:
 			trovata = Livello.controlla(l).is_empty()
 			break
 	_verifica("marea: la cisterna del livello di prova ha marea e sacca d'aria, senza difetti", trovata)
+	# Revisione 62 (10 C-17): nella sacca d'aria il fiato torna anche sott'acqua; appena fuori, sott'acqua, cala. Misurato con
+	# la funzione del giocatore, nello stesso fotogramma (la stanza di prova finge per un attimo di avere una sacca).
+	var livello_prima: Dictionary = st.livello
+	var sacca := Rect2(560, 1060, 80, 60)
+	var pos_prima := g.global_position
+	var sott_prima := g.sott_acqua
+	st.livello = {"sacche": [sacca], "acque": Stanza.ACQUE}
+	g.sott_acqua = true
+	g.global_position = sacca.get_center() + Vector2(0, 36)
+	g.respiro = 40.0
+	g.call("_aggiorna_fiato", 0.5)
+	var nella_sacca := g.respiro
+	g.global_position = sacca.get_center() + Vector2(200, 36)
+	g.respiro = 40.0
+	g.call("_aggiorna_fiato", 0.5)
+	var fuori_sacca := g.respiro
+	st.livello = livello_prima
+	g.global_position = pos_prima
+	g.sott_acqua = sott_prima
+	g.respiro = Giocatore.RESPIRO_MASSIMO
+	_verifica("marea: nella sacca d'aria il fiato torna, fuori sott'acqua cala", nella_sacca > 40.0 and fuori_sacca < 40.0,
+			"nella sacca %.1f, fuori %.1f (da 40)" % [nella_sacca, fuori_sacca])
 	await _fotogrammi(5)
 
 
@@ -6367,6 +6506,8 @@ func _prova_forze(g: Giocatore) -> void:
 	await _fotogrammi(40)
 	var spinto := g.global_position.x - x0
 	var dentro := g.in_forza
+	var tasto_ancora: TouchScreenButton = ((_principale.hud.get("_pulsanti") as Dictionary).get("ancora", {}) as Dictionary).get("nodo")
+	var tasto_dentro := tasto_ancora != null and tasto_ancora.visible   # revisione 62 (10 C-17)
 	g.global_position.x = 600.0
 	g.velocity = Vector2.ZERO
 	g.stamina = Giocatore.STAMINA_MASSIMA
@@ -6382,7 +6523,25 @@ func _prova_forze(g: Giocatore) -> void:
 	_verifica("forze: la corrente spinge, con l'àncora quasi niente e cala la stamina", dentro and spinto > 20.0
 			and absf(con_ancora) < spinto * 0.35 and stamina < Giocatore.STAMINA_MASSIMA,
 			"spinto %.0f, con l'àncora %.0f, stamina %.0f" % [spinto, con_ancora, stamina])
+	var tasto_fuori := tasto_ancora != null and not tasto_ancora.visible
 	_verifica("forze: fuori dalle forze niente àncora", not g.in_forza)
+	_verifica("forze: il tasto «Àncora» a schermo c'è solo dentro una forza", tasto_dentro and tasto_fuori,
+			"dentro %s, fuori nascosto %s" % [tasto_dentro, tasto_fuori])
+	# Revisione 62 (10 C-17): la trazione tira verso il suo centro, da una parte e dall'altra.
+	var tirati := []
+	for centro_x: float in [900.0, 300.0]:
+		g.global_position = Vector2(600, Stanza.PAVIMENTO - 1.0)
+		g.velocity = Vector2.ZERO
+		await _fotogrammi(4)
+		st.forze_extra = [{"tipo": "trazione", "rett": Rect2(300, 300, 600, 220), "centro": Vector2(centro_x, Stanza.PAVIMENTO - 20.0),
+				"forza": 600.0}]
+		var xt := g.global_position.x
+		await _fotogrammi(30)
+		tirati.append(g.global_position.x - xt)
+		st.forze_extra = []
+		await _fotogrammi(4)
+	_verifica("forze: la trazione tira chi gioca verso il suo centro", float(tirati[0]) > 15.0 and float(tirati[1]) < -15.0,
+			"verso destra %.0f, verso sinistra %.0f" % [tirati[0], tirati[1]])
 	g.stamina = Giocatore.STAMINA_MASSIMA
 	for n: Variant in fermi:
 		if is_instance_valid(n):
@@ -6495,6 +6654,8 @@ func _prova_colpi_in_stato(g: Giocatore) -> void:
 		if not nomi.has(n):
 			mancano.append(n)
 	var lettore: AnimationPlayer = g.sprite.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if lettore == null:
+		mancano.append("lettore delle animazioni del manichino")   # revisione 62 (10 C-12): prima il controllo si saltava
 	for c in ["KK_Colpo_Nuoto", "KK_Colpo_Parete"]:
 		if lettore != null and not lettore.has_animation(c):
 			mancano.append(c)
@@ -6895,19 +7056,26 @@ func _prova_npc_vivi(g: Giocatore) -> void:
 	var verso_sinistra := npc.sprite.flip_h
 	# Controllo da capo (Vincenzo, 01/12): accanto alla Velata la spada si abbassa (posa "calmo") e la sua frase sta
 	# sullo strato dell'interfaccia (leggibile anche vicino alla torcia), sopra la sua testa sullo schermo.
+	# Revisione 62 (10 C-12): i nemici svegli lì vicino si tolgono per un momento dal gruppo (prima, con uno che inseguiva,
+	# il controllo passava senza guardare la posa).
+	var tolti: Array = []
+	for e: Node in get_tree().get_nodes_in_group("nemici"):
+		var n := e as Nemico
+		if n != null and n.stato not in [Nemico.Stato.DORME, Nemico.Stato.MORTO] \
+				and n.global_position.distance_to(g.global_position) < maxf(Giocatore.CALMO_NEMICI, Giocatore.CALMO_SVEGLI) + 40.0:
+			n.remove_from_group("nemici")
+			tolti.append(n)
 	for i in 30:   # la posa si decide ogni quarto di secondo
 		await _fotogrammi(1)
 		if g.calmo:
 			break
-	var minacce := 0
-	for e: Node in get_tree().get_nodes_in_group("nemici"):
-		var n := e as Nemico
-		if n != null and n.stato in [Nemico.Stato.INSEGUE, Nemico.Stato.ATTACCO, Nemico.Stato.LANCIA] \
-				and n.global_position.distance_to(g.global_position) < Giocatore.CALMO_NEMICI:
-			minacce += 1
-	_verifica("npc vivi: accanto alla Velata la spada si abbassa (posa calmo), non resta puntata contro di lei",
-			minacce > 0 or (g.calmo and g.sprite.animazione == "calmo" and g.sprite.ha("calmo")),
-			"calmo %s animazione %s minacce %d" % [g.calmo, g.sprite.animazione, minacce])
+	await _fotogrammi(2)
+	var calma: bool = g.calmo and g.sprite.animazione == "calmo" and g.sprite.ha("calmo")
+	for n: Variant in tolti:
+		if is_instance_valid(n):
+			(n as Node).add_to_group("nemici")
+	_verifica("npc vivi: accanto alla Velata la spada si abbassa (posa calmo), non resta puntata contro di lei", calma,
+			"calmo %s animazione %s, nemici tolti %d" % [g.calmo, g.sprite.animazione, tolti.size()])
 	var testa_schermo := v.frase_su_schermo() if _principale.has_method("schermo_da_mondo") else true
 	_verifica("npc vivi: la frase della Velata sta sullo strato dell'interfaccia, non nel mondo", testa_schermo)
 	_verifica("npc vivi: si gira verso chi arriva e lo saluta con una frase", verso_destra and verso_sinistra
@@ -7049,6 +7217,8 @@ func _prova_forward_plus(_g_: Giocatore) -> void:   # issue #27: anche la parte 
 					diversi += 1
 		_verifica("grafica: sull'immagine del manichino l'occlusione ambientale (SSAO) si vede davvero",
 				pieni > 50 and diversi > pieni / 50, "%d pixel diversi su %d" % [diversi, pieni])
+	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+		_salta("forward+: occlusione ambientale vista sull'immagine del manichino", "serve lo schermo vero" if DisplayServer.get_name() == "headless" else "serve Forward+")
 	var strumento := FileAccess.get_file_as_string("res://strumenti/render_sprite.gd")
 	_verifica("grafica: i fogli si fotografano con luce ambiente e SSAO (Forward+), armi sempre sopra",
 			strumento.contains("ssao_enabled = true") and strumento.contains("cull_back, depth_test_disabled, specular_disabled"),
@@ -7239,6 +7409,8 @@ func _prova_luce_acqua(g: Giocatore) -> void:
 				acqua_px > 0.01 and acqua_px > muro_px * 1.5 and rifl_acqua > 0.01 and rifl_acqua > rifl_muro * 4.0,
 				"moto acqua %.4f / muro %.4f; riflessi acqua %.4f / muro %.4f" % [acqua_px, muro_px, rifl_acqua, rifl_muro])
 		await _sposta(Stanza.INIZIO, 1)
+	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+		_salta("acqua: onde, caustiche e creste sull'immagine")
 
 
 func _prova_fluidita(g: Giocatore) -> void:
@@ -7364,6 +7536,8 @@ func _prova_hdr(g: Giocatore) -> void:
 				n > 5000 and media < 1.0 and parte < 0.06 and sat < 2.0 and neri_medi < 2.0,
 				"differenza media %.2f/255, pixel cambiati %.1f%%, saturazione %.2f/255, neri %.2f/255" % [media, parte * 100.0, sat, neri_medi])
 		_verifica("hdr: con le torce in vista qualche pixel va oltre il bianco (è lì che nasce il glow)", oltre > 0, "%d pixel" % oltre)
+	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+		_salta("hdr: immagine uguale sotto il bianco, pixel oltre il bianco", "serve lo schermo vero" if possibile else "serve Forward+")
 	Impostazioni.scrivi("grafica/hdr", 0)
 	await _fotogrammi(3)
 	var spento_ok: bool = not _principale.hdr_attivo and not mondo.use_hdr_2d \
@@ -7385,6 +7559,8 @@ func _prova_sfondo_3d(_g_: Giocatore) -> void:
 	_verifica("sfondo 3D: c'è solo quando il renderer e il profilo lo permettono, altrimenti gli strati 2D",
 			is_instance_valid(st.sfondo_3d) == atteso and (atteso or st.strati_lontani.size() >= 5),
 			"atteso %s, profilo %s" % [atteso, Dispositivo.profilo.get("sfondo_3d")])
+	if not atteso:   # revisione 62 (10 C-11)
+		_salta("sfondo 3D vero (gallerie in 3D, nebbia volumetrica)", "serve Forward+ e il profilo che lo vuole")
 	var s := Sfondo3D.new()
 	add_child(s)
 	s.costruisci(Rect2(0, -288, 1200, 1600), [480.0, 1040.0], Stanza.COLORI_ZONA["cripta"], false)
@@ -7468,10 +7644,17 @@ func _prova_schermo_veloce(_g_: Giocatore) -> void:
 			% [possibili, in_ultra, in_alta, ultra_a_60, possibili_90, ultra_a_90])
 	var shader := FileAccess.get_file_as_string("res://shader/vista.gdshader")
 	var crediti := FileAccess.get_file_as_string("res://CREDITS.md")
-	var opzioni: Array = Impostazioni.PREDEFINITE.keys()
+	# Revisione 62 (10 C-12): "fsr" fra le scelte del controllo del menu, e sceglierla cambia davvero il filtro.
+	var menu_f: Menu = _principale.menu
+	var voce_filtro: Dictionary = (menu_f.get("_controlli") as Dictionary).get("grafica/filtro", {})
+	var nel_menu := (voce_filtro.get("opzioni", []) as Array).any(func(o: Array) -> bool: return String(o[0]) == "fsr")
+	var filtro_prima: Variant = Impostazioni.leggi("grafica/filtro")
+	menu_f.scegli("grafica/filtro", "fsr")
+	var scelto: bool = Impostazioni.leggi("grafica/filtro") == "fsr"
+	Impostazioni.scrivi("grafica/filtro", filtro_prima)
 	_verifica("schermo veloce: FSR 1 di AMD fra i filtri di ingrandimento, con la licenza nei crediti",
 			shader.contains("vec3 fsr(") and shader.contains("filtro == 3") and crediti.contains("Advanced Micro Devices")
-			and opzioni.has("grafica/filtro"), "")
+			and nel_menu and scelto, "nel menu %s, scelto %s" % [nel_menu, scelto])
 	# Controllo da capo (riga 61): non basta il nome nel codice, si guarda l'immagine. Un bordo netto (diagonale) ingrandito
 	# ×1,5: l'FSR deve lasciarlo più nitido del filtro liscio (meno pixel di passaggio) senza cambiarne la luce media.
 	if DisplayServer.get_name() != "headless":
@@ -7481,6 +7664,8 @@ func _prova_schermo_veloce(_g_: Giocatore) -> void:
 		_verifica("schermo veloce: l'FSR ingrandisce più nitido del bilineare semplice e liscia la scala del filtro nitido, con la stessa luce (misurato sull'immagine)",
 				fsr.x < bilineare.x and fsr.x > nitido.x and absf(fsr.y - bilineare.y) < 0.05,
 				"pixel di passaggio fsr %.0f, bilineare %.0f, nitido %.0f; luce %.3f / %.3f" % [fsr.x, bilineare.x, nitido.x, fsr.y, bilineare.y])
+	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+		_salta("schermo veloce: FSR più nitido del filtro liscio sull'immagine")
 	var ultra: Dictionary = Dispositivo.PROFILI["ultra"]
 	var alta: Dictionary = Dispositivo.PROFILI["alta"]
 	var massimo := true
@@ -7970,6 +8155,30 @@ func _prova_finti(g: Giocatore) -> void:
 	await _fotogrammi(60)
 	_verifica("finti: la figura finta svanisce quando ci si avvicina", vista and not figura.visible, "vista %s, ancora visibile %s" % [
 			vista, figura.visible])
+	# Revisione 62 (10 C-17): il muro finto si attraversa camminando e, mentre ci si è dentro, si vede appena.
+	var fermi_muro: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).global_position.distance_to(Vector2(700, Stanza.PAVIMENTO)) < 300.0 and not (n as Nemico).in_tregua:
+			(n as Nemico).tregua(true)
+			fermi_muro.append(n)
+	await _sposta(Vector2(640, Stanza.PAVIMENTO), 1)
+	var muro := st.aggiungi_finto("muro", Rect2(690, Stanza.PAVIMENTO - 96, 32, 96))
+	await _fotogrammi(3)
+	var alfa_min := 1.0
+	Input.action_press("destra")
+	for i in 90:
+		await _fotogrammi(1)
+		alfa_min = minf(alfa_min, muro.modulate.a)
+		if g.global_position.x > 760.0:
+			break
+	Input.action_release("destra")
+	var passato := g.global_position.x > 730.0
+	for n: Variant in fermi_muro:
+		if is_instance_valid(n):
+			(n as Nemico).tregua(false)
+	_verifica("finti: il muro finto si attraversa e dentro si vede appena", passato and alfa_min < 0.6,
+			"x %.0f, trasparenza minima %.2f" % [g.global_position.x, alfa_min])
+	muro.queue_free()
 	for n: Node in [finta, pietra, figura]:
 		if is_instance_valid(n):
 			n.queue_free()
@@ -8443,6 +8652,30 @@ func _prova_impara(g: Giocatore) -> void:
 	s.call("_cambia", Nemico.Stato.ATTACCO)
 	var lampo := Rapporto.contatore("lampi_maestria") > lampi0
 	s.queue_free()
+	# Revisione 62 (10 C-17): i colpi in più contro chi si conosce, misurati nel gioco (cinque colpi di spada senza maestria e
+	# con la maestria piena: con la piena qualche punto in più, e il contatore lo dice).
+	var aspetto_prima := Equipaggiamento.stato()
+	Equipaggiamento.indossa("arma", "spada_viandante")
+	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
+	var danni_maestria := []
+	var maestria_conti := Rapporto.contatore("colpi_da_maestria")
+	for battuti in [0, 80]:
+		Memoria.battuti_per_tipo = {"scheletro": battuti}
+		var bersaglio := _bersaglio_colpi("scheletro", 30.0)
+		await _fotogrammi(3)
+		bersaglio.vita = 40
+		g.set("_resto_maestria", 0.0)
+		for colpo in 5:
+			bersaglio.apri_guardia(3.0)
+			_rilascia_tutto()
+			await _tocca("attacca")
+			await _fotogrammi(70)
+		danni_maestria.append(40 - bersaglio.vita)
+		bersaglio.queue_free()
+		await _fotogrammi(2)
+	var piu_danno := int(danni_maestria[1]) > int(danni_maestria[0]) and Rapporto.contatore("colpi_da_maestria") > maestria_conti
+	Equipaggiamento.ripristina_stato(aspetto_prima)
+	_verifica("impara: contro chi conosci bene i colpi fanno di più", piu_danno, "danni senza / con maestria %s" % [danni_maestria])
 	Memoria.ripristina_stato(vera)
 	_verifica("impara: la maestria cresce coi nemici battuti, il loro attacco si vede prima, le abitudini si leggono senza numeri",
 			m0 == 0 and m3 == 3 and lampo and lette.size() == 1 and String(lette[0]).begins_with("Rotoli spesso") and not String(lette[0]).contains("14"),
@@ -8461,6 +8694,18 @@ func _prova_crescita(g: Giocatore) -> void:
 	var v0 := Crescita.moltiplicatore_velocita()
 	Crescita.assegna("agilita")
 	var piu_veloce := Crescita.moltiplicatore_velocita() > v0 and Crescita.punti == 0
+	# Revisione 62 (10 C-17): anche vita e mente, misurate su chi gioca (vita massima, costo della magia).
+	var vita_max0 := g.vita_massima()
+	var magia0 := g.costo_magia()
+	Crescita.punti = 3
+	Crescita.assegna("vita")
+	Crescita.assegna("vita")
+	Crescita.assegna("mente")
+	var vita_su := g.vita_massima() == vita_max0 + 1
+	var magia_giu := g.costo_magia() < magia0
+	Crescita.punti = 0
+	_verifica("crescita: due punti di vita danno un cuore in più, la mente fa costare meno la magia", vita_su and magia_giu,
+			"vita massima %d -> %d, magia %.2f -> %.2f" % [vita_max0, g.vita_massima(), magia0, g.costo_magia()])
 	# Morte: l'essenza resta dove si è morti, poi la si riprende.
 	Crescita.morte(Vector2(500, Stanza.PAVIMENTO), 1, true)
 	var resto_ok := int(Crescita.resto.get("quante", 0)) == 3 and Crescita.essenza == 0 and Crescita.morti_passate.size() == 1
@@ -8593,10 +8838,12 @@ func _prova_abilita_effetti(g: Giocatore) -> void:
 		g.call("_spara")
 		await _fotogrammi(2)
 		var v := 0.0
+		# revisione 62 (10 C-12): contati prima di liberarli (dopo il queue_free sono ancora nel gruppo: era sempre vero)
+		var partito := get_tree().get_nodes_in_group("tiri_eroe").size() > prima_tiri
 		for t: Node in get_tree().get_nodes_in_group("tiri_eroe"):
 			v = maxf(v, (t as Proiettile).velocita.length())
 			t.queue_free()
-		velocita.append(v if get_tree().get_nodes_in_group("tiri_eroe").size() >= prima_tiri else 0.0)
+		velocita.append(v if partito else 0.0)
 	esiti["sfera_veloce"] = velocita[1] > velocita[0] * 1.2
 	g.arma_distanza = "frecce"
 	var dati: Dictionary = Giocatore.ARMI_DISTANZA["frecce"]
@@ -8895,11 +9142,23 @@ func _prova_segreti(g: Giocatore) -> void:
 func _prova_sogno() -> void:
 	# Riga 34 (fase 8.3): il meteo cambia coi sogni (nelle prove sereno), il Dormiente si agita col tempo, le statistiche di
 	# fine sogno dicono chi ti ha preso, il diario resta.
-	var meteo := {}
-	for n in 40:
-		meteo[Sogno.METEO[absi(hash(n * 7919 + 13)) % Sogno.METEO.size()]] = true
-	var vari := meteo.size() >= 4
+	# Revisione 62 (10 C-06): il meteo si prende da Sogno.comincia fuori dalle prove (prima la prova copiava la formula e
+	# non chiamava mai il gioco), per 40 sogni: almeno 4 meteo diversi, tutti fra quelli del gioco, e uguali a meteo_del_sogno.
 	var sereno_in_prova := Sogno.meteo == "sereno"
+	var meteo := {}
+	var dentro := true
+	Dispositivo.in_prova = false
+	var bot_prima := Dispositivo.bot_attivo
+	Dispositivo.bot_attivo = false
+	for n in range(1, 41):
+		Sogno.comincia(n)
+		meteo[Sogno.meteo] = true
+		dentro = dentro and Sogno.METEO.has(Sogno.meteo) and Sogno.meteo == Sogno.meteo_del_sogno(n)
+	Dispositivo.bot_attivo = bot_prima
+	Dispositivo.in_prova = true
+	Sogno.comincia(_principale.sogno)
+	sereno_in_prova = sereno_in_prova and Sogno.meteo == "sereno"
+	var vari := meteo.size() >= 4 and dentro
 	var ag := Sogno.agitazione(0.0) == 0 and Sogno.agitazione(Sogno.MINUTI_PER_AGITAZIONE * 60.0 + 1.0) == 1 \
 			and Sogno.agitazione(9999.0) == 3
 	var testo := Sogno.riassunto("il Sepolto")
@@ -8918,10 +9177,16 @@ func _prova_sogno() -> void:
 	for cm: CanvasModulate in luci_prima:
 		cm.color = luci_prima[cm]
 	Sogno.meteo = "sereno"
+	# Revisione 62 (10 C-06): il diario si scrive con Crescita.scrivi_diario (fuori dalla prova) e si rilegge dal file.
 	var vera := Crescita.stato()
 	Crescita.ripristina_stato({})
-	Crescita.diario = ["Sogno 1. Prova."]
-	var resta: bool = Crescita.stato().get("diario", []) == ["Sogno 1. Prova."]
+	Dispositivo.in_prova = false
+	Crescita.scrivi_diario("Prova del diario.")
+	Dispositivo.in_prova = true
+	Crescita.ripristina_stato({}, false)   # in memoria vuoto: quello che conta è il file
+	Crescita._caricata = false
+	Crescita.carica()
+	var resta: bool = Crescita.diario.size() == 1 and String(Crescita.diario[0]).contains("Prova del diario.")
 	Crescita.ripristina_stato(vera)
 	Crescita.salva()
 	_verifica("sogno: meteo diversi fra i sogni (sereno nelle prove), il Dormiente si agita col tempo, le statistiche e il diario",
@@ -9472,7 +9737,15 @@ func _prova_boss_segreto() -> void:
 			and rialzati.is_empty() and _principale.stanza.ondata == 1, "vivi %s, ondata %d" % [rialzati, _principale.stanza.ondata])
 	# Controllo da capo (riga 38): la ricompensa leggendaria (solo dal Custode, mai dai forzieri) e la pagina segreta.
 	var leggendaria := Crescita.sbloccato("lama_del_nome")
-	var pagina := Crescita.pagina_segreta != "" and (_principale.menu as Menu).has_method("apri")
+	# Revisione 62 (10 C-12): la pagina segreta si legge in cima al diario del menu (prima: has_method("apri"), sempre vero).
+	var menu_p: Menu = _principale.menu
+	menu_p.apri()
+	menu_p.mostra_scheda("sogno")
+	await _fotogrammi(3)
+	var nel_diario := String(((menu_p.get("_info") as Dictionary)["diario"] as Label).text)
+	menu_p.chiudi()
+	get_tree().paused = false
+	var pagina := Crescita.pagina_segreta != "" and nel_diario.begins_with(Crescita.pagina_segreta)
 	var mai_nei_forzieri := true
 	var caso_f := RandomNumberGenerator.new()
 	var sbloccati_prima: Array = Crescita.sbloccati.duplicate()
@@ -9646,16 +9919,24 @@ func _prova_finali() -> void:
 	var pagine_ok := d.pagine_mostrate - p0 == Finale.pagine("dormiente").size()
 	var ciclo := Crescita.ciclo == 1 and Crescita.finali.has("dormiente")
 	var colore := Equipaggiamento.disponibile(Equipaggiamento.COLORE_FINALE)
-	var n := Nemico.new()
-	n.tipo = "scheletro"
-	n.position = Vector2(400, Stanza.PAVIMENTO)
-	n.add_to_group("nemici")
-	_principale.stanza.add_child(n)
-	var vita_ciclo := n._vita_massima == roundi(float(Nemico.TIPI["scheletro"]["vita"]) * Finale.moltiplicatore_vita()) or n._vita_massima > int(Nemico.TIPI["scheletro"]["vita"])
-	n.remove_from_group("nemici")
-	n.queue_free()
+	# Revisione 62 (10 C-12): un Sepolto nello stesso punto a ciclo 0 e a ciclo 1 (prima: la formula del gioco copiata, "o" più vita
+	# per qualunque motivo).
+	var vite := []
+	var ciclo_vero := Crescita.ciclo
+	for c in [0, ciclo_vero]:
+		Crescita.ciclo = c
+		var n := Nemico.new()
+		n.tipo = "scheletro"
+		n.position = Vector2(400, Stanza.PAVIMENTO)
+		n.add_to_group("nemici")
+		_principale.stanza.add_child(n)
+		vite.append(n._vita_massima)
+		n.remove_from_group("nemici")
+		n.queue_free()
+	Crescita.ciclo = ciclo_vero
+	var vita_ciclo: bool = int(vite[1]) > int(vite[0])
 	_verifica("finali: le pagine del finale e i titoli di coda, poi il ciclo dopo più duro e il colore del finale",
-			pagine_ok and ciclo and colore and vita_ciclo, "pagine %s, ciclo %s, colore %s, vita %s" % [pagine_ok, ciclo, colore, vita_ciclo])
+			pagine_ok and ciclo and colore and vita_ciclo, "pagine %s, ciclo %s, colore %s, vita %s" % [pagine_ok, ciclo, colore, vite])
 	# Revisione 62 (scelta 4 di Vincenzo): dopo un finale la soglia si richiude; si riapre ribattendo i boss del ciclo.
 	var chiusa_dopo := Finale.disponibili().is_empty()
 	for s: String in Finale.sigilli_per(["mid", "boss"]):
@@ -10490,6 +10771,8 @@ func _prova_48d() -> void:
 		_verifica("menu: il pannello sta tutto nello schermo", schermo.encloses(pannello), "%s dentro %s" % [pannello, schermo])
 		menu.chiudi()
 		await _fotogrammi(5)
+	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+		_salta("menu: pannello dentro lo schermo nel formato del Pixel")
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
 
@@ -10722,6 +11005,8 @@ func _prova_occhio() -> void:
 		(o.get("_venature") as Control).visible = true
 		_verifica("occhio: il bianco dell'occhio sfuma senza gradini", a_x - da_x > 40 and salto_max <= 3.0,
 				"da %d a %d, salto massimo %.2f" % [da_x, a_x, salto_max])
+	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
+		_salta("occhio: alone e bianco dell'occhio senza bande")
 	a.queue_free()
 	# Menu e titolo: lo stesso occhio, piccolo, dentro il fregio (anche spalancato e stanco), che segue il dito e prende lo
 	# stato di adesso quando la schermata si apre.
@@ -10912,7 +11197,14 @@ func _prova_comandi_e_traguardi() -> void:
 	menu.mostra_scheda("licenze")
 	await _fotogrammi(6)
 	await _scatta("licenze")
-	var licenze := menu.pagina_visibile("licenze") and Engine.get_license_text().contains("MIT") or Engine.get_license_text().contains("Permission is hereby granted")
+	# Revisione 62 (10 C-05): "A and B or C" era sempre vero per C. La pagina si apre e mostra davvero il testo della licenza di Godot.
+	var nella_pagina := false
+	var pagina_licenze: Control = (menu.get("_pagine") as Dictionary).get("licenze")
+	if pagina_licenze != null:
+		for e: Node in pagina_licenze.find_children("*", "Label", true, false):
+			if (e as Label).text.contains("Permission is hereby granted") and (e as Label).is_visible_in_tree():
+				nella_pagina = true
+	var licenze := menu.pagina_visibile("licenze") and nella_pagina
 	menu.mostra_scheda("gioco")
 	menu.chiudi()
 	var memoria_vera := Memoria.stato()
