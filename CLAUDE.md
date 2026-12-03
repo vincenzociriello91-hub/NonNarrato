@@ -2195,3 +2195,25 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Equipaggiamento di chi gioca: scheda Inventario (`_equip_oggetto`, solo ciò che è sbloccato); aspetto dello sviluppatore
   (`_scelte_oggetto`, tutto libero). Il bot cambia arma e spende i punti dalle voci della pausa e dalle schede del sogno.
   Il tavolo del rifugio apre la scheda Crescita.
+
+## Il bot gioca come un giocatore (riga 62e, issue #36)
+
+- Nella partita (`Bot._partita`) obiettivi nuovi in `_candidati_da_giocatore` (chiamato da `_decidi`): "interagisci" (la cosa
+  interagibile più vicina, raggiungibile e mai usata in questa partita; voglia per tipo in `Bot.VOGLIA_INTERAZIONE`, tipi da
+  `_tipo_interagibile`; mai forzieri, uscite, portale e soglia dei finali: `NON_DA_USARE`), "prosegui" (uscita del livello o
+  portale del rifugio: poca voglia finché c'è altro, cresce col tempo passato nel posto, `_arrivo_qui`; nella stanza di prova
+  solo a sogno completato), "rifugio" (dopo almeno un livello, da un altare: `Dialogo.prossime_scelte = [0]`).
+- Mercante: `_scelta_dal_banco` (fiasca se manca, poi pozione, poi materiali, se bastano le monete; altrimenti "Niente");
+  riparazioni del rifugio solo coi materiali. I quattro enigmi della stanza di prova solo se `meccanismi` li ha; "aspetta"
+  (prossima ondata) solo nella stanza di prova; nei livelli niente caccia a chi non si raggiunge.
+- Cambio di posto: il ciclo della partita aspetta la fine della transizione (non è una morte), poi `_stanza_nuova_in_partita`
+  rifà il `Navigatore` sulle superfici di lì e censisce le cose interagibili (`_censisci_luogo`). La partita finisce a
+  "giro completo" (rifugio raggiunto e ripartito dal portale) o al tetto `DURATA_PARTITA` (2400 s); finita fuori dalla
+  stanza di prova ci torna (le fasi dopo la vogliono).
+- Rapporto `bot.partita`: `livelli_superati`, `rifugio`, `portale`, `interazioni` (tipo -> volte), `segreti_cercati`,
+  `luoghi` (per posto: presenti, usati, `mai_toccati`). Controlli "partita (62e)": livello dopo, quattro tipi di cose
+  usate, un segreto cercato, rifugio e portale. Prova `_prova_bot_giocatore`.
+- Versione corta (Firebase Test Lab, issue #34): `-- --bot-partita --durata-partita=N` c'era già.
+- Difetto trovato così: vinta l'arena, la parete che stringe tornava indietro e restava solida davanti alla porta
+  (chiusi dentro). Ora `Arena` la toglie quando è tornata al suo posto; prova in `_prova_arena`.
+- Strumento: `bash $S/partita.sh NOME` nello scratchpad (solo la partita, `--prova --fasi=partita`, su una copia).

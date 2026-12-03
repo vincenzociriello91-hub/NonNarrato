@@ -1,5 +1,15 @@
 # Novità di NonNarrato
 
+## 0.1 — Il bot gioca come te
+
+- **Corretto: chiusi dentro l'arena.** Vinta l'arena del Cuore della cripta, la parete che stringe tornava indietro ma
+  restava lì, davanti alla porta d'uscita: non si poteva più uscire. Ora rientra nella pietra appena è tornata al suo posto.
+- **Il bot di prova gioca una partita intera**: finito il sogno nella cripta va all'uscita e attraversa i livelli dopo,
+  parla con chi incontra, legge lapidi e ricordi, cerca i frammenti e i muri crepati, usa altari e postazioni, compra dal
+  mercante quando gli serve, torna al rifugio da un altare e riparte dal portale. Non fa mai le cose nello stesso ordine.
+- **Il suo rapporto dice, posto per posto, cosa c'era da usare e cosa è rimasto mai toccato**: così si vede subito una
+  porta che non si apre o una cosa che nessuno raggiunge.
+
 ## 0.1 — Un menu pulito
 
 - **La pausa ha quattro voci**: Riprendi, Mappa e inventario, Impostazioni, Salva e torna al titolo. La voce scelta si
