@@ -2660,19 +2660,23 @@ func _prova_sensazioni() -> void:
 	SpriteAnimato.densita_figure = 1
 	await _sposta(Vector2(2000, Stanza.PAVIMENTO), 1)
 	await _fotogrammi(70)
+	await _senza_scatto_di_colpo(regia)   # un colpo preso proprio lì allarga lo zoom per un attimo (141b: 1,043)
 	var zoom_dens1 := regia.zoom_ora
 	var largo_dens1 := regia.in_campo_largo
 	var conti_largo := Rapporto.contatore("regia_campo_largo")
 	SpriteAnimato.densita_figure = 2
 	await _fotogrammi(70)
+	await _senza_scatto_di_colpo(regia)   # un colpo preso proprio lì allarga lo zoom per un attimo (141b: 1,043)
 	var zoom_dentro := regia.zoom_ora
 	var contato := Rapporto.contatore("regia_campo_largo") == conti_largo + 1
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 	await _fotogrammi(70)
+	await _senza_scatto_di_colpo(regia)   # un colpo preso proprio lì allarga lo zoom per un attimo (141b: 1,043)
 	var zoom_fuori := regia.zoom_ora
 	Dispositivo.profilo["campo_largo"] = false
 	await _sposta(Vector2(2000, Stanza.PAVIMENTO), 1)
 	await _fotogrammi(70)
+	await _senza_scatto_di_colpo(regia)   # un colpo preso proprio lì allarga lo zoom per un attimo (141b: 1,043)
 	var zoom_spento := regia.zoom_ora
 	Dispositivo.profilo["campo_largo"] = campo_prima
 	SpriteAnimato.densita_figure = densita_prima
@@ -11315,6 +11319,13 @@ func _prova_schermate() -> void:
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
 	await _fotogrammi(4)
+
+
+func _senza_scatto_di_colpo(regia: Node) -> void:
+	for i in 240:
+		if float(regia.get("_t_colpo")) <= 0.0 and not bool(regia.get("_pp_attivo")):   # niente colpo né primo piano in corso
+			return
+		await _fotogrammi(1)
 
 
 func _prova_menu_pulito() -> void:
