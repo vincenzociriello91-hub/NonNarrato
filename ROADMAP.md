@@ -745,7 +745,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     due; corretti il fuoco del controller che restava sulla prima linguetta, la casella "Auto" a scatola rossa, la scritta
     tecnica nell'Audio, i traguardi che svelavano i segreti, i titoli doppi, il margine dalla barra, parole da sistemare.
     I testi "poco leggibili" erano foto scattate a metà della dissolvenza: la prova ora aspetta che la pagina sia entrata.
-62e. [ ] Il bot gioca come un giocatore (issue #36, Vincenzo 03/12/2026), prima della Grande Pulizia, dopo il rifugio e il
+62e. [x] Il bot gioca come un giocatore (issue #36, Vincenzo 03/12/2026), prima della Grande Pulizia, dopo il rifugio e il
     menu (così li usa già finiti). Finito il boss va al portale e passa al livello dopo, fino all'uscita della spedizione,
     al rifugio e al mondo dopo (sempre col `Navigatore`); legge note, incisioni e diario, parla con NPC, ospiti e mercante
     (compra quando ha senso), usa altari e riposi, forzieri, leve, piastre e meccanismi anche nella partita libera; cerca i
@@ -753,6 +753,14 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     `_umore`, noia, memoria del cervello mai azzerata), mai sempre nello stesso ordine. Rapporto: per ogni livello cosa
     c'era di interagibile e cosa ha usato; ciò che resta mai toccato è un difetto. Controlli: portale usato, interazioni di
     tipi diversi, un segreto cercato, rifugio raggiunto. Una versione corta per Firebase Test Lab (issue #34).
+    Fatto nella 0.1.142: obiettivi "interagisci" (persone, scritte, altari, postazioni, frammenti, scorciatoie, pietre;
+    sempre la cosa più vicina mai usata, voglia per tipo e per carattere), "prosegui" (uscita del livello, portale del
+    rifugio) e "rifugio" (da un altare, dopo almeno un livello); il mercante vende quando serve, le riparazioni solo coi
+    materiali; navigatore rifatto in ogni posto; la partita finisce a giro completo (livelli, rifugio, portale). Rapporto
+    `bot.partita.luoghi` con cosa c'era, cosa ha usato e cosa resta mai toccato. Versione corta: `--durata-partita=N`
+    (c'era già). Difetto del gioco trovato dal bot e corretto: vinta l'arena, la parete che stringe restava davanti alla
+    porta d'uscita. Corretto anche il controllo dei nemici "sul posto", che contava quelli fermi apposta delle stanze
+    lontane. Prova `_prova_bot_giocatore`.
 63. [ ] FERMARSI PRIMA (issue #26): finita la revisione, fermarsi di nuovo anche se il modello è già cambiato; proporre a
     Vincenzo modello e impegno per la pulizia (col motivo in poche parole) e la Ricerca accesa o spenta; poi aspettare "via".
     Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
