@@ -708,7 +708,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     ambiente (fuoco, vento, gocce, voci lontane), suoni di ogni interazione; (5) rifugio che cambia con scelte, morti e
     tempo (come l'occhio della riga 60). Preparato perché ospiti, stanze e ricordi dei boss dei mondi si aggiungano dopo
     senza rifarlo. Fonti: quelle CC0 già in uso (Sketchfab e Freesound solo con le regole dell'issue #33).
-    Fatto nella 0.1.138: (1) muro disegnato (alcova dell'altare, finestre coi raggi di luna, porta del portale), arredi
+    Fatto nella 0.1.140: (1) muro disegnato (alcova dell'altare, finestre coi raggi di luna, porta del portale), arredi
     veri da Quaternius Fantasy Props MegaKit (tavolo, bancarella, letti, panca, incudine, leggio...), focolare acceso con
     fumo, faville, foschia e luce che guizza, drappi nel vento anche nei livelli; alone squadrato, griglia calda e
     sarcofago della voce 12 sono della stanza di prova (rimandati al Mondo 1 da Vincenzo), nel rifugio non ci sono.
