@@ -230,7 +230,8 @@ func _entra(riprendi: bool) -> void:
 	in_area_segreta = false
 	_ritorno = {}
 	punto_riposo = null
-	if riprendi and Partita.esiste() and not bool(Partita.dati.get("completato", false)):
+	# Revisione 62 (01 C-06): anche a ondate finite si riprende lo stesso sogno (prima ne partiva uno nuovo).
+	if riprendi and Partita.esiste():
 		sogno = int(Partita.dati.get("sogno", 1))
 		# Riga 36: si riprende dal livello raggiunto (salvataggio a metà mondo).
 		mondo_attuale = int(Partita.dati.get("mondo", 0))
@@ -240,10 +241,20 @@ func _entra(riprendi: bool) -> void:
 			livello_attuale = 0
 		seme_livello = int(Partita.dati.get("seme", 0))
 		livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
+		var spedizione := String(Partita.dati.get("spedizione", ""))   # revisione 62 (01 C-05): si era in spedizione
+		if spedizione != "":
+			var l := Luoghi.costruisci(spedizione, sogno * 100 + 7, true)
+			if not l.is_empty():
+				livello_attivo = l
 		if bool(Partita.dati.get("rifugio", false)):
 			vai_al_rifugio(false)   # riga 42: si era nel rifugio (grave 1: riprendere non fa passare un'altra notte)
 		else:
 			_nuova_stanza(clampi(int(Partita.dati.get("ondata", 1)), 1, Stanza.ONDATE))
+			if livello_attivo.has("spedizione"):
+				stanza.ondate_attive = false
+			if bool(Partita.dati.get("completato", false)):
+				stanza.sogno_completato = true
+				stanza.set("_penitenza_chiamata", true)
 		area_finita_nel_sogno = int(Partita.dati.get("area_finita", -1))
 		var r: Variant = Partita.dati.get("riposo", [])
 		if r is Array and (r as Array).size() == 2:

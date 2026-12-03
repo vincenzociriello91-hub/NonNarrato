@@ -72,6 +72,7 @@ func salva(principale: Node) -> bool:
 		"fiasche": g.fiasche,
 		"monete": g.monete,
 		"rifugio": bool(principale.get("in_rifugio")),
+		"spedizione": String((principale.get("livello_attivo") as Dictionary).get("spedizione", "")),
 		"area_finita": int(principale.get("area_finita_nel_sogno")),   # revisione 62, scelta 7: il Custode una volta per sogno
 		"riposo": [principale.get("punto_riposo").x, principale.get("punto_riposo").y] if principale.get("punto_riposo") is Vector2 else [],
 		"quando": Time.get_unix_time_from_system(),

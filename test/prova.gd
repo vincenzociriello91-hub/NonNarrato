@@ -467,6 +467,17 @@ func _prova_entra_pulito(titolo: Titolo) -> void:
 	_verifica("titolo: Continua riparte pulito (niente rifugio né area segreta di prima, l'altare dal salvataggio)", pulito,
 			"rifugio %s area %s riposo %s salvato %s" % [_principale.in_rifugio, _principale.in_area_segreta, riposo,
 			Partita.dati.get("riposo", [])])
+	# Revisione 62 (01 C-06): a ondate finite Continua riprende lo stesso sogno (col varco aperto), non uno nuovo.
+	_principale.stanza.sogno_completato = true
+	var sogno_prima: int = _principale.sogno
+	Partita.salva(_principale)
+	_principale.mostra_titolo()
+	await _fotogrammi(4)
+	(titolo.tasti["continua"] as Button).pressed.emit()
+	await _aspetta_transizione()
+	_verifica("titolo: a ondate finite Continua riprende lo stesso sogno", _principale.sogno == sogno_prima
+			and _principale.stanza.sogno_completato, "sogno %d (era %d), completato %s" % [_principale.sogno, sogno_prima,
+			_principale.stanza.sogno_completato])
 	_principale.vai_al_rifugio()
 	await _fotogrammi(10)
 	Partita.salva(_principale)   # "rifugio": true
@@ -9859,6 +9870,18 @@ func _prova_luoghi() -> void:
 	await _fotogrammi(10)
 	var in_spedizione: bool = String(_principale.stanza.livello.get("spedizione", "")) == "ossario" and Luoghi.visite("ossario") == 1
 	await _scatta("spedizione_ossario")
+	# Revisione 62 (01 C-05): Continua a metà spedizione riporta lì, con gli stessi forzieri e senza contare un'altra visita.
+	var forzieri_prima := (_principale.stanza.livello.get("forzieri", []) as Array).size()
+	Partita.salva(_principale)
+	_principale.mostra_titolo()
+	await _fotogrammi(4)
+	(_principale.titolo.tasti["continua"] as Button).pressed.emit()
+	await _aspetta_transizione()
+	var ripresa: bool = String(_principale.stanza.livello.get("spedizione", "")) == "ossario" and Luoghi.visite("ossario") == 1 \
+			and (_principale.stanza.livello.get("forzieri", []) as Array).size() == forzieri_prima and not _principale.stanza.ondate_attive
+	_verifica("luoghi: Continua a metà spedizione riprende la spedizione (stessi forzieri, niente ondate)", ripresa,
+			"livello %s visite %d forzieri %d su %d ondate %s" % [_principale.stanza.livello.get("spedizione", ""), Luoghi.visite("ossario"),
+			(_principale.stanza.livello.get("forzieri", []) as Array).size(), forzieri_prima, _principale.stanza.ondate_attive])
 	var uscita: Uscita = _principale.stanza.uscita
 	if uscita != null:
 		uscita.interagisci(_g())

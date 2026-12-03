@@ -50,8 +50,8 @@ static func visite(id: String) -> int:
 	return int((Crescita.luoghi.get(id, {}) as Dictionary).get("visite", 0))
 
 
-static func resa(id: String) -> float:
-	return maxf(RESA_MINIMA, 1.0 - CALO_PER_VISITA * visite(id))
+static func resa(id: String, gia_contate: int = 0) -> float:
+	return maxf(RESA_MINIMA, 1.0 - CALO_PER_VISITA * (visite(id) - gia_contate))
 
 
 static func pericolo_ora(l: Dictionary) -> int:
@@ -83,13 +83,14 @@ static func visita(id: String) -> void:
 	Rapporto.conta("spedizioni")
 
 
-static func costruisci(id: String, seme: int) -> Dictionary:
+static func costruisci(id: String, seme: int, ripresa: bool = false) -> Dictionary:
+	# ripresa: «Continua» a metà spedizione (revisione 62, 01 C-05): la visita in corso è già contata, i forzieri restano quelli.
 	# Il livello della spedizione com'è adesso: i forzieri calano a ogni visita (ne resta almeno uno finché c'è resa).
 	var l := cerca(id)
 	if l.is_empty():
 		return {}
 	var def: Dictionary = Livello.carica(String(l["livello"])).duplicate(true)
-	var r := resa(id)
+	var r := resa(id, 1 if ripresa else 0)
 	var pericolo := pericolo_ora(l)
 	var da_salvare := ""
 	for o: String in Ospiti.ELENCO:
