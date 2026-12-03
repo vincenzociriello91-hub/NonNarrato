@@ -174,10 +174,17 @@ func _prepara_letture_android() -> void:
 	info["letture_android"] = "attive"
 
 
+const LETTURA_LENTA_MS := 12.0   # sopra, la lettura periodica entra nel rapporto con il tempo di ogni sua parte
+
+
 func _leggi_android() -> void:
 	if not letture_android:
 		return
+	# 62e (rapporto del Pixel 0.1.140): scatti di 63-114 ms ogni 8 s, il ritmo di questa lettura. Si misura ogni parte
+	# (file-segnale, chiamate Java, plugin) prima di correggere: il prossimo rapporto dice quale pesa.
+	var t0 := Time.get_ticks_usec()
 	scrivi_segno(SEGNO_JNI)
+	var t1 := Time.get_ticks_usec()
 	var runtime: Object = Engine.get_singleton("AndroidRuntime")
 	var attivita: Variant = runtime.call("getActivity")
 	if attivita != null:
@@ -208,9 +215,19 @@ func _leggi_android() -> void:
 				var margine: Variant = gestore_energia.call("getThermalHeadroom", 0)
 				if typeof(margine) == TYPE_FLOAT and not is_nan(margine):
 					margine_termico = margine
+	var t2 := Time.get_ticks_usec()
 	if plugin != null:
 		_leggi_plugin()
+	var t3 := Time.get_ticks_usec()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SEGNO_JNI))
+	var parti := {"segno": (t1 - t0) / 1000.0, "java": (t2 - t1) / 1000.0, "plugin": (t3 - t2) / 1000.0,
+			"togli_segno": (Time.get_ticks_usec() - t3) / 1000.0}
+	var totale: float = parti.values().reduce(func(a: float, b: float) -> float: return a + b, 0.0)
+	info["lettura_android_ms_max"] = maxf(float(info.get("lettura_android_ms_max", 0.0)), snappedf(totale, 0.1))
+	if totale > LETTURA_LENTA_MS:
+		for k: String in parti:
+			parti[k] = snappedf(parti[k], 0.1)
+		_evento("lettura_android_lenta", parti)
 
 
 func _leggi_plugin() -> void:
