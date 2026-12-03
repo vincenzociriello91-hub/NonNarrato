@@ -1477,16 +1477,25 @@ func _prova_bot_ambiente() -> void:
 	(bot.get("_mosse") as Dictionary)["scheletro"] = {"ambiente": [0, 40]}
 	await _sposta(Vector2(z.position.x - 70.0, Stanza.PAVIMENTO), 1)
 	var g := _g()
-	g.vita = Giocatore.VITA_MASSIMA
-	var n := _bersaglio_colpi("scheletro", 40.0)
-	n.global_position = Vector2(z.position.x - 22.0, Stanza.PAVIMENTO)
-	n.verso = -1
-	await _fotogrammi(2)
-	n.set_physics_process(true)
-	n.call("_cambia", Nemico.Stato.INSEGUE)
 	var spinte := Rapporto.contatore("bot_spinte_ambiente")
-	await bot.call("_combatti_contro", n, 420)
-	_rilascia_tutto()
+	# Il Sepolto è sveglio e reagisce (para, schiva, colpisce): un incontro può finire senza l'occasione buona. Fino a tre
+	# incontri, ognuno da capo (in compilazione uno solo a volte non bastava).
+	for tentativo in 3:
+		if Rapporto.contatore("bot_spinte_ambiente") > spinte:
+			break
+		await _sposta(Vector2(z.position.x - 70.0, Stanza.PAVIMENTO), 1)
+		g.vita = Giocatore.VITA_MASSIMA
+		var n := _bersaglio_colpi("scheletro", 40.0)
+		n.global_position = Vector2(z.position.x - 22.0, Stanza.PAVIMENTO)
+		n.verso = -1
+		await _fotogrammi(2)
+		n.set_physics_process(true)
+		n.call("_cambia", Nemico.Stato.INSEGUE)
+		await bot.call("_combatti_contro", n, 420)
+		_rilascia_tutto()
+		if is_instance_valid(n):
+			n.queue_free()
+		await _fotogrammi(2)
 	_verifica("bot e ambiente: davanti agli spuntoni prova a spingerci il nemico", Rapporto.contatore("bot_spinte_ambiente") > spinte,
 			"spinte +%d, critici del bot %d" % [Rapporto.contatore("bot_spinte_ambiente") - spinte, Rapporto.contatore("bot_critici_ambiente")])
 	bot.set("_mosse", mosse_prima)
@@ -8251,6 +8260,7 @@ func _prova_effetti_armi(g: Giocatore) -> void:
 		n.set_physics_process(true)
 		await _fotogrammi(3)
 		n.vita = 20
+		n.apri_guardia(3.0)   # stordito: non para né schiva il colpo che deve avvelenare (in compilazione a volte parava)
 		var stato_prima := n.stato
 		_rilascia_tutto()
 		await _tocca("attacca")
