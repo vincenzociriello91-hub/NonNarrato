@@ -3967,6 +3967,8 @@ func _partita() -> void:
 			# 62e: a sogno completato non si chiude più la partita: dopo il tempo per ciò che manca si va all'uscita.
 			_dopo_completato = secondi - completato_a if (secondi - completato_a > DOPO_IL_SOGNO
 					or (_prossima_scoperta().is_empty() and _da_rompere() == null and _arma_da_provare() == "")) else -1.0
+			if _dopo_completato >= 0.0 and secondi - completato_a > DOPO_IL_SOGNO:
+				_dopo_completato = secondi - completato_a
 		if not Dispositivo.bot_invincibile and (Rapporto.contatore("morti") - morti_prima >= MORTI_PER_INVINCIBILE \
 				or (secondi > DURATA_PARTITA * META_SENZA_ONDATE and Rapporto.contatore("ondate") - ondate_prima < 1)):
 			# Riga 48a: solo per il bot, che deve arrivare in fondo per provare tutto; i nemici restano come sono.
@@ -4631,6 +4633,12 @@ func _decidi(ultimi: Array) -> Dictionary:
 		if not (mecc["forziere_oro"] as Forziere).aperto:
 			candidati.append({"nome": "bracieri", "punti": 40.0 * _umore["avidita"] * calma})
 	var vivi := _nemici_vivi().filter(func(n: Nemico) -> bool: return not _ignorato(n) and _conosciuto(n))
+	if not stanza.livello.is_empty():
+		# 62e: nei livelli i nemici dietro una porta chiusa o in una stanza senza strada non si inseguono (nel Cuore della
+		# cripta il bot ha cacciato per 700 s un gigante e un mago che non poteva raggiungere).
+		vivi = vivi.filter(func(n: Nemico) -> bool:
+			var sup := _nav.superficie_per(n.global_position)
+			return n.tipo in Nemico.VOLANTI or sup == "" or _raggiungibile(sup))
 	var qui := g.global_position
 	vivi.sort_custom(func(a: Nemico, b: Nemico) -> bool:   # il più vicino (un'altra zona conta come più lontano)
 		return a.global_position.distance_to(qui) + (600.0 if a.has_meta("sotterraneo") != (qui.y > Stanza.SOTTO) else 0.0) \
@@ -6232,7 +6240,8 @@ func _candidati_da_giocatore(candidati: Array, minaccia: Nemico, calma: float, c
 	if aperta and minaccia == null:
 		var punti_uscita := 12.0 + (90.0 if tutto_fatto else 0.0)
 		if stanza.livello.is_empty() and not _principale.in_rifugio:
-			punti_uscita = 140.0 if _dopo_completato >= 0.0 else 8.0   # stanza di prova: prima il sogno, poi il resto, poi via
+			# Stanza di prova: prima il sogno, poi ciò che resta da usare, poi via (al più tardi dopo DOPO_IL_SOGNO).
+			punti_uscita = 140.0 if _dopo_completato > DOPO_IL_SOGNO or (_dopo_completato >= 0.0 and niente_da_usare) else 8.0
 		else:
 			punti_uscita += 25.0 * float(_umore["coraggio"])
 		candidati.append({"nome": "prosegui", "punti": punti_uscita})
