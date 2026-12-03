@@ -147,22 +147,21 @@ Per il computer di lavoro (regola "la memoria non si azzera mai"):
   renderer Mobile e OpenGL nelle procedure, foto a 1496x672, strumenti "nello scratchpad".
 - `README.md` fermo a fine novembre.
 
-## Scelte che spettano a Vincenzo
+## Scelte che spettano a Vincenzo (risposte del 03/12/2026)
 
-1. **Monete**: passando di livello e partendo dal portale le monete devono restare? (Oggi si perdono; le fiasche invece
-   tornano piene.) Proposta: monete, fiasche e pozioni in corso si portano dietro; le fiasche si riempiono solo all'altare.
-2. **«Continua» e premi che restano**: riprendendo, forzieri e altari tornano chiusi e ridanno oggetti e patti. Proposta:
-   salvare quali forzieri e altari sono già stati usati in quel sogno.
-3. **Posti di salvataggio**: un posto nuovo oggi eredita numero del sogno, introduzione già vista, arma in mano e rapporto
-   con la Velata dell'altro posto. Cosa deve essere "del posto" e cosa comune? (La memoria dei nemici resta una sola per
-   tua regola.)
-4. **Dopo un finale**: la soglia resta aperta e ogni tocco alza il ciclo di uno. Proposta: riaprirla solo dopo aver
-   ribattuto i boss in quel ciclo.
-5. **Mimic**: morde da 2 senza preparazione. È un agguato voluto o vale "ogni colpo forte si vede arrivare"?
-6. **Ondate nei livelli**: nei livelli del percorso i nemici rinascono tre volte mentre l'uscita è già aperta. Voluto?
-7. **Custode**: rientrando dalla porta dei sigilli si può ribattere e riprendere la ricompensa nello stesso sogno. Voluto?
-8. **"Fatto" e rapporti del Pixel**: la lista del "fatto" chiede i rapporti del Pixel letti; un'altra regola dice di non
-   aspettarli. Proposta: si leggono quelli che ci sono, non si aspettano.
+1. **Monete — Sì (Vincenzo).** Monete e pozioni in corso si portano dietro passando di livello e partendo dal portale; le
+   fiasche si riempiono solo all'altare.
+2. **«Continua» e premi — No (Vincenzo).** Forzieri e altari restano come oggi (si richiudono riprendendo): `01 C-10` è
+   accettata come scelta di gioco, non si corregge.
+3. **Posti di salvataggio — scelta di Claude, che Vincenzo può cambiare.** Un posto mai giocato mostra l'introduzione; armi
+   e armature non trovate in quel posto tornano a quelle di partenza; ogni posto ha il suo numero del sogno. Memoria dei
+   nemici e Velata restano comuni (regola di Vincenzo).
+4. **Dopo un finale — Sì (Vincenzo).** La soglia si riapre solo dopo aver ribattuto i boss in quel ciclo.
+5. **Mimic — scelta di Claude.** Prima del morso si accuccia come il ghoul (`CARICA_BALZO`): "difficile ma giusto".
+6. **Ondate nei livelli — scelta di Claude.** Niente ondate nei livelli del percorso; restano nella stanza di prova e nelle
+   arene (come Dead Cells e Blasphemous).
+7. **Custode — scelta di Claude.** Una volta per sogno: battuto, la porta dei sigilli resta spenta fino al sogno dopo.
+8. **"Fatto" e rapporti del Pixel — scelta di Claude.** Si leggono i rapporti che ci sono, non si aspettano.
 
 ## Da pulire: piano per la Grande Pulizia
 

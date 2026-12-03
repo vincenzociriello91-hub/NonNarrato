@@ -5,7 +5,6 @@ extends Label
 # "gioco/consigli" li spegne, e riaccenderlo li fa ricominciare da capo. Col bot e nelle prove non compaiono
 # (attivo_in_prova per i controlli automatici).
 
-const PERCORSO := "user://consigli.cfg"
 # [id, testo con i tasti ({azione} = il tasto di quell'azione, da Controlli.tasto_di: segue la riassegnazione della riga
 # 45a), testo per il tocco, contatori del rapporto che dicono che la mossa è stata usata ([] = la controlla il codice)].
 # Controllo da capo (02/12/2026): i tasti non sono più scritti fissi; "tira" solo con un'arma da tiro in mano (riga 51);
@@ -59,14 +58,14 @@ func _ready() -> void:
 
 func _carica() -> void:
 	var cfg := ConfigFile.new()
-	if Salvataggio.leggi_cfg(cfg, PERCORSO) == OK:
+	if Salvataggio.leggi_cfg(cfg, Salvataggio.file("consigli.cfg")) == OK:
 		imparate = cfg.get_value("consigli", "imparate", [])
 
 
 func _salva() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("consigli", "imparate", imparate)
-	Salvataggio.scrivi_cfg(cfg, PERCORSO)
+	Salvataggio.scrivi_cfg(cfg, Salvataggio.file("consigli.cfg"))
 
 
 func ricomincia() -> void:

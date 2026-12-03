@@ -207,6 +207,13 @@ func nuovo_sogno() -> void:
 	await _entra(false)
 
 
+# Gli strumenti delle foto (strumenti/) entrano come «Nuovo sogno» ma scrivono in user://strumenti/: i salvataggi, la
+# crescita e la memoria veri di chi gioca restano come sono (revisione 62, grave 15).
+func entra_per_strumento() -> void:
+	Salvataggio.usa_cartella(Salvataggio.CARTELLA_STRUMENTI)
+	await _entra(false)
+
+
 func _entra(riprendi: bool) -> void:
 	if _in_transizione:
 		return

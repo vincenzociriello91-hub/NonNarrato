@@ -27,7 +27,7 @@ func _vai() -> void:
 		if avvio != null and is_instance_valid(avvio) and avvio.get("pronto"):
 			avvio.call("premi")   # riga 48: la schermata d'avvio aspetta un tocco
 		await process_frame
-	p.call("_entra", false)
+	p.call("entra_per_strumento")
 	await _attendi(30)
 	p.get("stanza").set("ondate_attive", false)
 	for n in root.get_tree().get_nodes_in_group("nemici"):

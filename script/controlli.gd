@@ -216,7 +216,6 @@ const NOMI_AZIONI := {"salta": "Salto", "attacca": "Colpo", "rotola": "Rotola", 
 	"tira": "Tira", "cambia_arma": "Cambia arma", "fiasca": "Fiasca", "ancora": "Àncora", "fantasma": "Fantasma"}
 const NOMI_PULSANTI := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 5: "Guida", 6: "Start", 7: "Levetta sinistra",
 	8: "Levetta destra", 9: "LB", 10: "RB", 11: "Croce su", 12: "Croce giù", 13: "Croce sinistra", 14: "Croce destra"}
-const PERCORSO_COMANDI := "user://comandi.cfg"
 var _predefiniti := {}
 
 
@@ -283,7 +282,7 @@ func ripristina_comandi() -> void:
 		for e: InputEvent in _predefiniti.get(azione, []):
 			if e is InputEventKey or e is InputEventJoypadButton:
 				InputMap.action_add_event(azione, e)
-	Salvataggio.cancella(PERCORSO_COMANDI)
+	Salvataggio.cancella(Salvataggio.file("comandi.cfg"))
 
 
 func _salva_comandi() -> void:
@@ -297,12 +296,12 @@ func _salva_comandi() -> void:
 			elif e is InputEventJoypadButton:
 				pulsanti.append((e as InputEventJoypadButton).button_index)
 		cfg.set_value("comandi", azione, {"tasti": tasti, "pulsanti": pulsanti})
-	Salvataggio.scrivi_cfg(cfg, PERCORSO_COMANDI)
+	Salvataggio.scrivi_cfg(cfg, Salvataggio.file("comandi.cfg"))
 
 
 func _carica_comandi() -> void:
 	var cfg := ConfigFile.new()
-	if Salvataggio.leggi_cfg(cfg, PERCORSO_COMANDI) != OK:
+	if Salvataggio.leggi_cfg(cfg, Salvataggio.file("comandi.cfg")) != OK:
 		return
 	for azione: String in RIASSEGNABILI:
 		var v: Variant = cfg.get_value("comandi", azione, null)

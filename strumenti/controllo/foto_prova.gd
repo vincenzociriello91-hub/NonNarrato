@@ -36,7 +36,7 @@ func _vai() -> void:
 		if avvio != null and is_instance_valid(avvio) and avvio.get("pronto"):
 			avvio.call("premi")   # riga 48: la schermata d'avvio aspetta un tocco
 		await process_frame
-	p.call("_entra", false)
+	p.call("entra_per_strumento")
 	await _attendi(120)
 	var solo := _arg("solo", "")
 	# Dalla stanza già creata: nominare Stanza qui la compilerebbe prima che il gioco sia pronto.

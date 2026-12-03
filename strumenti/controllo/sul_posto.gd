@@ -29,7 +29,7 @@ func _vai() -> void:
 		if avvio != null and is_instance_valid(avvio) and avvio.get("pronto"):
 			avvio.call("premi")
 		await process_frame
-	p.call("_entra", false)
+	p.call("entra_per_strumento")
 	await _attendi(120)
 	var c := _arg("dove", "600,480").split(",")
 	var punto := Vector2(float(c[0]), float(c[1]))

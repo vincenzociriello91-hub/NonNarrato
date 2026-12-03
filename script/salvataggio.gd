@@ -103,30 +103,50 @@ static func invia_al_cloud(_p: Dictionary) -> bool:
 # sono del telefono. Il posto 1 usa i file di sempre (i salvataggi di prima restano lì).
 
 const POSTI := 3
-const FILE_POSTO := "user://posto.cfg"
 static var _posto := 0
+
+# Revisione 62, grave 15: prove e strumenti del computer scrivono i file di chi gioca (memoria, crescita, partita, posti,
+# comandi, tasti, consigli, traguardi) in una cartella a parte. Una prova fermata a metà non lascia mai sul disco dati di
+# prova al posto di quelli veri; si legge sempre dai file veri all'avvio.
+const CARTELLA_VERA := "user://"
+const CARTELLA_PROVE := "user://prove/"
+const CARTELLA_STRUMENTI := "user://strumenti/"
+static var cartella := CARTELLA_VERA
+
+
+static func file(nome: String) -> String:
+	return cartella + nome
+
+
+static func usa_cartella(c: String) -> void:
+	Crescita.carica()   # quella vera resta in memoria: cambia solo dove si scrive
+	cartella = c
+	DirAccess.make_dir_recursive_absolute(c)
+	_posto = 0
+	Partita.percorso = nel_posto("partita.cfg")
+	Crescita.percorso = nel_posto("crescita.cfg")
 
 
 static func posto() -> int:
 	if _posto == 0:
 		var cfg := ConfigFile.new()
-		_posto = clampi(int(cfg.get_value("posto", "attuale", 1)) if leggi_cfg(cfg, FILE_POSTO) == OK else 1, 1, POSTI)
+		_posto = clampi(int(cfg.get_value("posto", "attuale", 1)) if leggi_cfg(cfg, file("posto.cfg")) == OK else 1, 1, POSTI)
 	return _posto
 
 
 static func nel_posto(nome: String, numero: int = 0) -> String:
 	var n := numero if numero > 0 else posto()
 	if n == 1:
-		return "user://" + nome
-	DirAccess.make_dir_recursive_absolute("user://posto_%d" % n)
-	return "user://posto_%d/%s" % [n, nome]
+		return file(nome)
+	DirAccess.make_dir_recursive_absolute(file("posto_%d" % n))
+	return file("posto_%d/%s" % [n, nome])
 
 
 static func cambia_posto(numero: int) -> void:
 	_posto = clampi(numero, 1, POSTI)
 	var cfg := ConfigFile.new()
 	cfg.set_value("posto", "attuale", _posto)
-	scrivi_cfg(cfg, FILE_POSTO)
+	scrivi_cfg(cfg, file("posto.cfg"))
 	Partita.percorso = nel_posto("partita.cfg")
 	Partita.carica()
 	Crescita.percorso = nel_posto("crescita.cfg")

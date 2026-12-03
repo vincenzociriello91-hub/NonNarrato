@@ -335,7 +335,6 @@ const PULSANTI := [
 
 var _centri := {}
 # Riga 45b: tasti a schermo spostati e ingranditi uno per uno da chi gioca (user://tasti.cfg).
-const FILE_TASTI := "user://tasti.cfg"
 var disposizione := {}           # azione -> {"sposta": Vector2 (in unità della grandezza dei tasti), "scala": float}
 var modifica := false
 var _scelto := ""
@@ -661,14 +660,14 @@ func _aggiorna_touch() -> void:
 
 func _carica_disposizione() -> void:
 	var cfg := ConfigFile.new()
-	if Salvataggio.leggi_cfg(cfg, FILE_TASTI) == OK:
+	if Salvataggio.leggi_cfg(cfg, Salvataggio.file("tasti.cfg")) == OK:
 		disposizione = cfg.get_value("tasti", "disposizione", {})
 
 
 func _salva_disposizione() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("tasti", "disposizione", disposizione)
-	Salvataggio.scrivi_cfg(cfg, FILE_TASTI)
+	Salvataggio.scrivi_cfg(cfg, Salvataggio.file("tasti.cfg"))
 
 
 func sposta_tasto(azione: String, di: Vector2) -> void:

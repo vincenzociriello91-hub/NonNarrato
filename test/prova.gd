@@ -205,6 +205,41 @@ func _solo_foto() -> void:
 	get_tree().quit(0)
 
 
+# Revisione 62, grave 15: i controlli lavorano su memoria e crescita "di base" scritte in user://prove/; i file veri di chi
+# gioca non si toccano mai, così una prova fermata a metà non perde la memoria cresciuta. Alla fine si controlla che i
+# file veri siano identici (impronta MD5) e si rimettono gli stati veri.
+const FILE_VERI := ["memoria.cfg", "crescita.cfg", "partita.cfg", "posto.cfg", "comandi.cfg", "tasti.cfg", "consigli.cfg",
+		"traguardi.cfg", "posto_2/crescita.cfg", "posto_2/partita.cfg", "posto_3/crescita.cfg", "posto_3/partita.cfg"]
+
+
+func _impronte_file_veri() -> Dictionary:
+	var d := {}
+	for nome: String in FILE_VERI:
+		for f: String in [Salvataggio.CARTELLA_VERA + nome, Salvataggio.CARTELLA_VERA + nome + ".bak"]:
+			d[f] = FileAccess.get_md5(f) if FileAccess.file_exists(f) else ""
+	return d
+
+
+func _metti_da_parte() -> Dictionary:
+	var d := {"memoria": Memoria.stato(), "crescita": Crescita.stato(), "impronte": _impronte_file_veri()}
+	Salvataggio.usa_cartella(Salvataggio.CARTELLA_PROVE)
+	Memoria.ripristina_stato({})
+	return d
+
+
+func _rimetti_da_parte(d: Dictionary) -> void:
+	var ora := _impronte_file_veri()
+	var toccati: Array = []
+	for f: String in ora:
+		if ora[f] != d["impronte"][f]:
+			toccati.append(f)
+	_verifica("i controlli non toccano i file veri di chi gioca (memoria, crescita, posti, comandi)", toccati.is_empty(),
+			str(toccati))
+	Salvataggio.usa_cartella(Salvataggio.CARTELLA_VERA)
+	Crescita.ripristina_stato(d["crescita"])
+	Memoria.ripristina_stato(d["memoria"])
+
+
 func _esegui() -> void:
 	if OS.get_cmdline_user_args().has("--solo-foto"):
 		await _solo_foto()
@@ -214,8 +249,7 @@ func _esegui() -> void:
 			# Una sola prova per nome (es. --solo-prova=_prova_arena), con la memoria di base rimessa poi com'era: per
 			# guardare in fretta una cosa nuova, anche con --schermate.
 			await _fotogrammi(10)
-			var memoria_vera := Memoria.stato()
-			Memoria.ripristina_stato({})
+			var da_parte := _metti_da_parte()
 			_principale.ricomincia_stanza()
 			await _fotogrammi(30)
 			for n: Node in get_tree().get_nodes_in_group("nemici"):
@@ -229,15 +263,14 @@ func _esegui() -> void:
 				await call(nome, primo)
 			else:
 				await call(nome)
-			Memoria.ripristina_stato(memoria_vera)
+			_rimetti_da_parte(da_parte)
 			print("PROVA FINE falliti: %d" % _falliti)
 			get_tree().quit()
 			return
 	if OS.get_cmdline_user_args().has("--solo-mosse"):
 		# Solo la prova delle mosse scelte dal cervello (issue #19), con la memoria di base rimessa poi com'era.
 		await _fotogrammi(10)
-		var memoria_vera := Memoria.stato()
-		Memoria.ripristina_stato({})
+		var da_parte := _metti_da_parte()
 		_principale.ricomincia_stanza()
 		await _fotogrammi(30)
 		for n: Node in get_tree().get_nodes_in_group("nemici"):
@@ -268,7 +301,7 @@ func _esegui() -> void:
 		await _prova_eventi(_g())
 		await _prova_finti(_g())
 		await _prova_arena(_g())
-		Memoria.ripristina_stato(memoria_vera)
+		_rimetti_da_parte(da_parte)
 		print("PROVA FINE falliti: %d" % _falliti)
 		get_tree().quit()
 		return
@@ -355,8 +388,8 @@ func _esegui() -> void:
 	_verifica("bot: l'ordine delle prove cambia a ogni giro", (a != b or b != c) and tutte == attese, "%s / %s" % [a, b])
 	# I controlli che seguono provano una cosa alla volta e vogliono nemici "di base": la memoria vera si mette
 	# da parte e si rimette intera alla fine (niente si perde: è solo per questi controlli sul computer).
-	var memoria_vera := Memoria.stato()
-	Memoria.ripristina_stato({})
+	var da_parte := _metti_da_parte()
+	var memoria_vera: Dictionary = da_parte["memoria"]
 	_prova_lezione_fallita()
 	# Il bot non mette mai in pausa i nemici: non ha nemmeno il modo di farlo. Fermato, i nemici restano vivi.
 	_verifica("il bot non può mettere in pausa i nemici", not bot.has_method("_tregua"))
@@ -407,7 +440,7 @@ func _esegui() -> void:
 	if bot.solo_fasi.is_empty() or bot.solo_fasi.has("prestazioni"):
 		_verifica("il bot prova anche il limite FPS di chi gioca", bot.fasi.any(func(f: Dictionary) -> bool: return f["nome"] == "prestazioni_120fps"))
 	print("PROVA bot: %d controlli, fasi %s" % [bot.controlli.size(), JSON.stringify(bot.fasi.map(func(f: Dictionary) -> String: return "%s %.0fs" % [f["nome"], f["secondi"]]))])
-	Memoria.ripristina_stato(memoria_vera)
+	_rimetti_da_parte(da_parte)
 	_verifica("la memoria vera torna intera dopo i controlli", Memoria.stato() == memoria_vera)
 	Impostazioni.ripristina()
 	print("PROVA FINE falliti: %d" % _falliti)
@@ -10246,7 +10279,7 @@ func _prova_rifiniture() -> void:
 	var crescita_vera := Crescita.percorso
 	var dati_crescita := Crescita.stato()
 	var p2 := Salvataggio.nel_posto("partita.cfg", 2)
-	var separati := Salvataggio.nel_posto("partita.cfg", 1) == "user://partita.cfg" and p2 == "user://posto_2/partita.cfg"
+	var separati := Salvataggio.nel_posto("partita.cfg", 1) == Salvataggio.file("partita.cfg") and p2.ends_with("/posto_2/partita.cfg")
 	_verifica("rifiniture: tre posti di salvataggio (il primo usa i file di sempre)", separati and Salvataggio.POSTI == 3, p2)
 	# Controllo da capo (45b): cambiare posto davvero. Il posto 3 (vuoto) non prende i dati del posto 1, ciò che si
 	# scrive nel 3 resta lì, e tornando al posto di prima ritornano i suoi dati intatti.
@@ -10256,7 +10289,7 @@ func _prova_rifiniture() -> void:
 	Salvataggio.cancella(Salvataggio.nel_posto("crescita.cfg", 3))
 	Salvataggio.cancella(Salvataggio.nel_posto("partita.cfg", 3))
 	Salvataggio.cambia_posto(3)
-	var vuoto := Crescita.essenza == 0 and Crescita.percorso == "user://posto_3/crescita.cfg"
+	var vuoto := Crescita.essenza == 0 and Crescita.percorso.ends_with("/posto_3/crescita.cfg")
 	Crescita.essenza = 777
 	Crescita.salva()
 	Salvataggio.cambia_posto(posto_vero)

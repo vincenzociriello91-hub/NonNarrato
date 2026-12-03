@@ -3,7 +3,6 @@ extends RefCounted
 # Riga 45 (fase 14.7): traguardi e statistiche senza rete. Ogni traguardo si legge da ciò che il gioco già ricorda
 # (Memoria, Crescita); quelli raggiunti restano in user://traguardi.cfg. Principale li controlla ogni tanto.
 
-const PERCORSO := "user://traguardi.cfg"
 const ELENCO := [
 	["primo_sangue", "Primo sangue", "Batti il primo nemico"],
 	["cento_ossa", "Cento ossa", "Riporta a dormire cento Sepolti"],
@@ -26,14 +25,14 @@ static func carica() -> void:
 		return
 	_caricati = true
 	var cfg := ConfigFile.new()
-	if Salvataggio.leggi_cfg(cfg, PERCORSO) == OK:
+	if Salvataggio.leggi_cfg(cfg, Salvataggio.file("traguardi.cfg")) == OK:
 		raggiunti = cfg.get_value("traguardi", "raggiunti", [])
 
 
 static func _salva() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("traguardi", "raggiunti", raggiunti)
-	Salvataggio.scrivi_cfg(cfg, PERCORSO)
+	Salvataggio.scrivi_cfg(cfg, Salvataggio.file("traguardi.cfg"))
 
 
 static func battuti_totali() -> int:

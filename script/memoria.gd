@@ -15,7 +15,6 @@ extends Node
 
 signal cambiata
 
-const PERCORSO := "user://memoria.cfg"
 const MAX_NEMESI := 3
 const POTERE_MAX := 4
 const SCONFITTE_PER_RIPOSARE := 3
@@ -154,7 +153,7 @@ var _contatore_id := 0
 func _ready() -> void:
 	_caso.seed = 7331
 	var cfg := ConfigFile.new()
-	if Salvataggio.leggi_cfg(cfg, PERCORSO) != OK:
+	if Salvataggio.leggi_cfg(cfg, Salvataggio.file("memoria.cfg")) != OK:
 		return
 	nemesi = cfg.get_value("memoria", "nemesi", [])
 	abitudini = cfg.get_value("memoria", "abitudini", {})
@@ -763,5 +762,5 @@ func _salva() -> void:
 	cfg.set_value("memoria", "quaderni", quaderni)
 	cfg.set_value("memoria", "esecuzioni_totali", esecuzioni_totali)
 	cfg.set_value("memoria", "battuti_per_tipo", battuti_per_tipo)
-	Salvataggio.scrivi_cfg(cfg, PERCORSO)
+	Salvataggio.scrivi_cfg(cfg, Salvataggio.file("memoria.cfg"))
 	cambiata.emit()

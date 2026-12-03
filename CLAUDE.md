@@ -173,6 +173,11 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Limite d'uso: undici aiutanti Fable insieme consumano tutto il limite delle 5 ore in pochi minuti; ne passano circa sei
   per finestra (ognuno circa mezzo milione di parole). Si lanciano due o tre alla volta, facendo scrivere il file a ogni
   gruppo di voci, e si riprendono con un messaggio (il lavoro resta salvato).
+- Risposte di Vincenzo alle 8 scelte (03/12/2026, ok per la riga 62b): monete e pozioni in corso si portano fra i livelli
+  (fiasche solo all'altare); forzieri e altari si richiudono con «Continua» (voluto); la soglia si riapre solo ribattendo i
+  boss del ciclo. Scelte di Claude, che Vincenzo può cambiare: posti di salvataggio con introduzione, armi trovate e numero
+  del sogno propri (memoria e Velata comuni); mimic che si accuccia prima del morso; niente ondate nei livelli del percorso
+  (sì nella stanza di prova e nelle arene); Custode una volta per sogno; rapporti del Pixel letti se ci sono, mai aspettati.
 
 ## Procedura
 
