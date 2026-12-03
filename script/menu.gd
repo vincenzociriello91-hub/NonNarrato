@@ -1038,7 +1038,11 @@ func mostra_scheda(nome: String) -> void:
 		else:
 			pagina.modulate.a = 0.0
 			tw.tween_property(pagina, "modulate:a", 1.0, 0.16)
-	if prima != vista and aperto:
+	# Revisione 62d: se il fuoco del controller era su una linguetta, passa a quella aperta (prima restava sulla prima).
+	var fuoco := get_viewport().gui_get_focus_owner()
+	var su_linguetta := fuoco != null and (_linguette.values().has(fuoco) or _linguette_sogno.values().has(fuoco)
+			or _linguette_svil.values().has(fuoco))
+	if aperto and (prima != vista or su_linguetta):
 		_fuoco_nel_pannello.call_deferred()
 
 
@@ -1260,7 +1264,6 @@ func _input(evento: InputEvent) -> void:
 	var nomi: Array = schede.map(func(c: Array) -> String: return c[0])
 	var i := nomi.find(scheda)
 	mostra_scheda(nomi[wrapi(i + verso, 0, nomi.size())])
-	_fuoco_nel_pannello()   # revisione 62d: il fuoco del controller segue la scheda aperta (prima restava sulla prima)
 	Suoni.suona("ui_tocco")
 	get_viewport().set_input_as_handled()
 
