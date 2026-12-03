@@ -9617,8 +9617,12 @@ func _prova_boss(g: Giocatore) -> void:
 	# Controllo da capo (alleanze): una nemesi che ti conosce, perché risponda alla chiamata del boss.
 	var da_nemesi := _bersaglio_colpi("arciere", 300.0)
 	await _fotogrammi(2)
+	var id_prima: Array = Memoria.nemesi.map(func(r: Dictionary) -> String: return str(r.get("id", "")))
 	Memoria.nemico_ha_ucciso(da_nemesi)
 	da_nemesi.queue_free()
+	# Nella prova completa le nemesi di prima possono essere già nella stanza (e non si sdoppiano): conta solo quella nuova
+	# (la memoria si rimette com'era alla fine).
+	Memoria.nemesi = Memoria.nemesi.filter(func(r: Dictionary) -> bool: return not id_prima.has(str(r.get("id", ""))))
 	Memoria.abitudini["tiri"] = 100.0
 	await _sposta(Vector2(500, Stanza.PAVIMENTO), 1)
 	var p := st.chiama_penitenza()
