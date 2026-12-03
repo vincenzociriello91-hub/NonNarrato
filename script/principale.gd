@@ -154,8 +154,14 @@ func _ready() -> void:
 	Rapporto.evento("avvio", {"sogno": sogno, "comandi": Controlli.nome_modo()})
 
 	if Dispositivo.in_prova:
-		var prova: Node = (load("res://test/prova.gd") as GDScript).new()
-		add_child(prova)
+		var codice := load("res://test/prova.gd") as GDScript
+		if codice == null or not codice.can_instantiate():
+			# Revisione 62 (06 C-21): un errore di scrittura nella prova la fermava senza dirlo e il gioco restava acceso.
+			print("PROVA FALLITA: test/prova.gd non si legge (errore di scrittura)")
+			print("PROVA FINE falliti: 1")
+			get_tree().quit(1)
+			return
+		add_child(codice.new())
 	elif not argomenti_bot().is_empty():
 		get_tree().create_timer(1.5).timeout.connect(func() -> void: avvia_bot(fasi_da_argomenti(argomenti_bot()), "avvio"))
 	else:

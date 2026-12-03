@@ -94,6 +94,8 @@ jobs:
           set -o pipefail
           timeout 900 godot --headless --fixed-fps 60 --path . -- --prova 2>&1 | tee build/registro_prova.txt
           grep -q "PROVA FINE falliti: 0" build/registro_prova.txt
+          # Revisione 62 (06 C-21): un errore di script a metà prova non deve passare in silenzio.
+          if grep -q "SCRIPT ERROR" build/registro_prova.txt; then echo "Errori di script nella prova"; exit 1; fi
 
       - name: Prova con lo schermo (HUD)
         shell: bash
@@ -105,6 +107,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1600x900x24" timeout 300 godot --rendering-driver opengl3 --fixed-fps 60 \
             --resolution 1496x672 --path . -- --prova --solo-prova=_prova_hud 2>&1 | tee build/registro_schermo.txt
           grep -q "PROVA FINE falliti: 0" build/registro_schermo.txt
+          if grep -q "SCRIPT ERROR" build/registro_schermo.txt; then echo "Errori di script nella prova"; exit 1; fi
 
       - name: Compila il plugin Android
         shell: bash

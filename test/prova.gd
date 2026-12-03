@@ -255,7 +255,10 @@ func _esegui() -> void:
 			for n: Node in get_tree().get_nodes_in_group("nemici"):
 				(n as Nemico).tregua(true)
 			var nome := arg.trim_prefix("--solo-prova=")
-			if get_method_argument_count(nome) > 0:
+			if not has_method(nome):
+				# Revisione 62 (09 C-09): un nome sbagliato diceva "falliti: 0" senza aver provato niente.
+				_verifica("--solo-prova: la prova %s esiste" % nome, false)
+			elif get_method_argument_count(nome) > 0:
 				var primo: Variant = _g()
 				for m: Dictionary in get_method_list():
 					if m["name"] == nome and String((m["args"] as Array)[0]["class_name"]) == "Stanza":
@@ -1501,8 +1504,6 @@ func _prova_bot_ambiente() -> void:
 	bot.set("_mosse", mosse_prima)
 	if bot_di_prova:
 		bot.queue_free()
-	if is_instance_valid(n):
-		n.queue_free()
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(20)
 
