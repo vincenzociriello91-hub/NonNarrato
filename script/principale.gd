@@ -224,6 +224,11 @@ func _entra(riprendi: bool) -> void:
 	await tw.finished
 	var frase := "Il Dormiente ti sogna."
 	var prima_volta := false   # riga 35: il primissimo sogno comincia con l'introduzione
+	# Revisione 62 (grave 2): entrando dal titolo la scena riparte pulita; rifugio e altare li rimette il salvataggio.
+	in_rifugio = false
+	in_area_segreta = false
+	_ritorno = {}
+	punto_riposo = null
 	if riprendi and Partita.esiste() and not bool(Partita.dati.get("completato", false)):
 		sogno = int(Partita.dati.get("sogno", 1))
 		# Riga 36: si riprende dal livello raggiunto (salvataggio a metà mondo).
@@ -235,9 +240,12 @@ func _entra(riprendi: bool) -> void:
 		seme_livello = int(Partita.dati.get("seme", 0))
 		livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
 		if bool(Partita.dati.get("rifugio", false)):
-			vai_al_rifugio()   # riga 42: si era nel rifugio
+			vai_al_rifugio(false)   # riga 42: si era nel rifugio (grave 1: riprendere non fa passare un'altra notte)
 		else:
 			_nuova_stanza(clampi(int(Partita.dati.get("ondata", 1)), 1, Stanza.ONDATE))
+		var r: Variant = Partita.dati.get("riposo", [])
+		if r is Array and (r as Array).size() == 2:
+			punto_riposo = Vector2(float(r[0]), float(r[1]))   # riga 41: l'altare resta anche dopo un'altra ripresa
 		Partita.applica(stanza)
 		frase = "Il Dormiente ti sogna ancora."
 	else:
@@ -413,7 +421,7 @@ func _scordati_il_riposo() -> void:
 	punto_riposo = null
 
 
-func vai_al_rifugio() -> void:
+func vai_al_rifugio(passa_la_notte: bool = true) -> void:
 	# Riga 42: il rifugio fra un sogno e l'altro (dopo una morte di chi gioca). Niente ondate: si cresce, si legge il
 	# diario, si parla con chi è stato salvato, e dal portale si sceglie il mondo da cui ripartire.
 	in_rifugio = true
@@ -423,7 +431,7 @@ func vai_al_rifugio() -> void:
 	_nuova_stanza()
 	stanza.ondate_attive = false
 	var notizie: Array = []
-	if not Dispositivo.in_prova:   # le prove chiamano Rifugio.notte_passata da sé (a caso cambierebbe i materiali)
+	if passa_la_notte and not Dispositivo.in_prova:   # le prove chiamano Rifugio.notte_passata da sé (a caso cambierebbe i materiali)
 		var notte := Rifugio.notte_passata()   # riga 47a: passa una notte; a volte qualcosa visita il rifugio
 		notizie.append("Notte %d al rifugio." % int(notte["notte"]))
 		if String(notte["testo"]) != "":
@@ -528,22 +536,22 @@ func rifai_rifugio() -> void:
 		return
 	var g := stanza.giocatore
 	var dove := g.global_position
-	var porta := {"vita": g.vita, "monete": g.monete, "verso": g.verso}
+	var verso := g.verso
+	var porta := _cosa_porta(g)
 	livello_attivo = Livello.costruisci(Rifugio.definizione(), 0)
 	_nuova_stanza()
 	stanza.ondate_attive = false
 	var nuovo := stanza.giocatore
 	nuovo.global_position = dove
-	nuovo.vita = int(porta["vita"])
-	nuovo.monete = int(porta["monete"])
-	nuovo.verso = int(porta["verso"])
-	nuovo.armi_cambiate.emit()
+	nuovo.verso = verso
+	_porta_con_te(porta)
 
 
 func parti_dal_rifugio(mondo: int) -> void:
 	if _in_transizione or not in_rifugio:
 		return
 	_in_transizione = true
+	var porta := _cosa_porta(stanza.giocatore) if is_instance_valid(stanza) and is_instance_valid(stanza.giocatore) else {}
 	var tw := create_tween()
 	tw.tween_property(_velo, "color:a", 1.0, 0.5)
 	await tw.finished
@@ -555,6 +563,7 @@ func parti_dal_rifugio(mondo: int) -> void:
 	_scritta_velo.text = Percorso.nome(mondo_attuale, livello_attuale)
 	_scritta_velo.modulate.a = 1.0
 	_nuova_stanza()
+	_porta_con_te(porta)   # scelta 1 di Vincenzo: le monete del rifugio partono con te
 	Rapporto.conta("partenze_dal_rifugio")
 	if Partita.attiva:
 		_ultima_ondata = stanza.ondata
@@ -570,7 +579,7 @@ func passa_livello() -> void:
 		return
 	_in_transizione = true
 	var g := stanza.giocatore
-	var porta := {"vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(), "arma": g.arma_distanza}
+	var porta := _cosa_porta(g)
 	var dopo := Percorso.prossimo(mondo_attuale, livello_attuale)
 	Rifugio.deposita()   # riga 46a: superato un livello, i materiali dello zaino sono al sicuro
 	var tw := create_tween()
@@ -581,7 +590,7 @@ func passa_livello() -> void:
 		sogno += 1
 		Memoria.sogno_completato()
 		Memoria.nuovo_sogno()
-		porta = {}
+		porta = {"monete": porta["monete"]}   # sogno nuovo: si riparte da capo, le monete restano (si perdono solo morendo)
 	mondo_attuale = dopo.x
 	livello_attuale = dopo.y
 	seme_livello = sogno * 100 + livello_attuale
@@ -591,11 +600,7 @@ func passa_livello() -> void:
 	var tw1 := create_tween()
 	tw1.tween_property(_scritta_velo, "modulate:a", 1.0, 0.5)
 	_nuova_stanza()
-	if not porta.is_empty():
-		var nuovo := stanza.giocatore
-		nuovo.vita = clampi(int(porta["vita"]), 1, nuovo.vita_massima())
-		nuovo.energia = float(porta["energia"])
-		nuovo.munizioni = (porta["munizioni"] as Dictionary).duplicate()
+	_porta_con_te(porta)
 	hud.messaggio(String(Percorso.livello(mondo_attuale, livello_attuale).get("nome", "")), 2.5)   # copre quello del varco
 	punto_riposo = null   # gli altari valgono per il loro livello
 	livelli_passati += 1
@@ -620,8 +625,8 @@ func entra_area_segreta(nome: String, porta: Vector2) -> void:
 	_in_transizione = true
 	var g := stanza.giocatore
 	_ritorno = {"mondo": mondo_attuale, "livello": livello_attuale, "seme": seme_livello, "porta": porta, "ondata": stanza.ondata,
-			"completato": stanza.sogno_completato, "vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(),
-			"arma": g.arma_distanza}
+			"completato": stanza.sogno_completato}
+	_ritorno.merge(_cosa_porta(g))
 	var tw := create_tween()
 	tw.tween_property(_velo, "color:a", 1.0, 0.5)
 	await tw.finished
@@ -640,8 +645,7 @@ func torna_dall_area_segreta() -> void:
 	if _in_transizione or not in_area_segreta:
 		return
 	_in_transizione = true
-	var g := stanza.giocatore
-	var porta := {"vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(), "arma": g.arma_distanza}
+	var porta := _cosa_porta(stanza.giocatore)
 	var tw := create_tween()
 	tw.tween_property(_velo, "color:a", 1.0, 0.5)
 	await tw.finished
@@ -663,13 +667,26 @@ func torna_dall_area_segreta() -> void:
 	await _togli_velo()
 
 
+# Revisione 62 (grave 3, scelta 1 di Vincenzo): fra una stanza e l'altra dello stesso sogno si porta tutto ciò che chi
+# gioca ha addosso: vita, energia, munizioni, monete, fiasche (si riempiono solo all'altare), pozioni in corso, rinascita.
+func _cosa_porta(g: Giocatore) -> Dictionary:
+	return {"vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(), "monete": g.monete, "fiasche": g.fiasche,
+			"effetti": g.effetti.duplicate(true), "rinascita_usata": bool(g.get("_rinascita_usata"))}
+
+
 func _porta_con_te(d: Dictionary) -> void:
-	if d.is_empty() or not d.has("vita"):
+	if d.is_empty() or not is_instance_valid(stanza) or not is_instance_valid(stanza.giocatore):
 		return
 	var nuovo := stanza.giocatore
-	nuovo.vita = clampi(int(d["vita"]), 1, nuovo.vita_massima())
-	nuovo.energia = float(d["energia"])
-	nuovo.munizioni = (d["munizioni"] as Dictionary).duplicate()
+	if d.has("vita"):
+		nuovo.vita = clampi(int(d["vita"]), 1, nuovo.vita_massima())
+		nuovo.energia = float(d["energia"])
+		nuovo.munizioni = (d["munizioni"] as Dictionary).duplicate()
+		nuovo.fiasche = clampi(int(d["fiasche"]), 0, nuovo.fiasche_massime())
+		nuovo.effetti = (d["effetti"] as Dictionary).duplicate(true)
+		nuovo.set("_rinascita_usata", bool(d["rinascita_usata"]))
+	nuovo.monete = int(d.get("monete", nuovo.monete))
+	nuovo.armi_cambiate.emit()
 
 
 func _togli_velo() -> void:

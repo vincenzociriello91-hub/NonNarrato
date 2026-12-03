@@ -447,6 +447,47 @@ func _esegui() -> void:
 	get_tree().quit(1 if _falliti > 0 else 0)
 
 
+func _prova_entra_pulito(titolo: Titolo) -> void:
+	# Revisione 62, gravi 1 e 2: entrando dal titolo la scena riparte pulita (né il rifugio né l'area segreta di prima,
+	# l'altare del riposo dal salvataggio) e riprendere nel rifugio non fa passare un'altra notte.
+	var altare := Vector2(700, Stanza.PAVIMENTO)
+	_principale.set("in_rifugio", false)
+	_principale.set("punto_riposo", altare)
+	Partita.salva(_principale)
+	_principale.set("in_rifugio", true)
+	_principale.set("in_area_segreta", true)
+	_principale.set("punto_riposo", null)
+	_principale.mostra_titolo()
+	await _fotogrammi(4)
+	(titolo.tasti["continua"] as Button).pressed.emit()
+	await _aspetta_transizione()
+	var riposo: Variant = _principale.get("punto_riposo")
+	var pulito: bool = not _principale.in_rifugio and not _principale.in_area_segreta and riposo == altare \
+			and (Partita.dati.get("riposo", []) as Array).size() == 2
+	_verifica("titolo: Continua riparte pulito (niente rifugio né area segreta di prima, l'altare dal salvataggio)", pulito,
+			"rifugio %s area %s riposo %s salvato %s" % [_principale.in_rifugio, _principale.in_area_segreta, riposo,
+			Partita.dati.get("riposo", [])])
+	_principale.vai_al_rifugio()
+	await _fotogrammi(10)
+	Partita.salva(_principale)   # "rifugio": true
+	var notti := Crescita.notti
+	Dispositivo.in_prova = false   # solo qui: nelle prove la notte non passa mai e il controllo non potrebbe fallire
+	_principale.mostra_titolo()
+	await _fotogrammi(4)
+	(titolo.tasti["continua"] as Button).pressed.emit()
+	await _aspetta_transizione()
+	var nel_rifugio: bool = _principale.in_rifugio
+	var dopo_ripresa := Crescita.notti
+	_principale.vai_al_rifugio()   # come dopo una morte: qui la notte passa
+	await _fotogrammi(4)
+	var dopo_ritorno := Crescita.notti
+	Dispositivo.in_prova = true
+	_verifica("rifugio: Continua non fa passare un'altra notte, un ritorno vero sì", nel_rifugio and dopo_ripresa == notti
+			and dopo_ritorno == notti + 1, "rifugio %s notti %d -> %d -> %d" % [nel_rifugio, notti, dopo_ripresa, dopo_ritorno])
+	_principale.set("in_rifugio", false)
+	_principale.call("_al_primo_livello")
+
+
 func _aspetta_transizione(massimo: int = 400) -> void:
 	for i in massimo:
 		await get_tree().process_frame
@@ -549,6 +590,7 @@ func _prova_titolo_e_salvataggi() -> void:
 	stanza.ondata = 2
 	await _fotogrammi(3)
 	_verifica("partita: una nuova ondata la salva", Partita.salvataggi > quante and int(Partita.dati.get("ondata", 0)) == 2)
+	await _prova_entra_pulito(titolo)
 	Partita.attiva = false
 	Partita.cancella()
 	Partita.percorso = percorso_vero
@@ -8641,6 +8683,9 @@ func _prova_percorso() -> void:
 	await _scatta("varco")
 	g.vita = 3
 	g.munizioni["dardi"] = 7
+	g.monete = 17   # revisione 62, grave 3 (scelta 1 di Vincenzo): monete, fiasche e pozioni in corso passano il varco
+	g.fiasche = 1
+	g.bevi("velocita", "grande")
 	var passati: int = _principale.livelli_passati
 	s.uscita.interagisci(g)
 	var attesa := 0
@@ -8657,9 +8702,10 @@ func _prova_percorso() -> void:
 	await _fotogrammi(20)
 	await _scatta("livello_dopo")
 	var g2 := _g()
-	var portato := g2 != g and g2.vita == 3 and int(g2.munizioni.get("dardi", 0)) == 7
+	var portato := g2 != g and g2.vita == 3 and int(g2.munizioni.get("dardi", 0)) == 7 and g2.monete == 17 and g2.fiasche == 1 \
+			and g2.effetti.has("velocita")
 	var nel_livello: bool = _principale.livello_attuale == 1 and not _principale.stanza.livello.is_empty()
-	_verifica("percorso: il varco si apre a sogno quieto e porta al livello dopo col suo nome, chi gioca porta vita e munizioni",
+	_verifica("percorso: il varco si apre a sogno quieto e porta al livello dopo col suo nome, chi gioca porta vita, munizioni, monete, fiasche e pozioni",
 			chiuso and aperto and nome_visto and portato and nel_livello, "chiuso %s, aperto %s, nome %s, portato %s, livello %s" % [
 			chiuso, aperto, nome_visto, portato, nel_livello])
 	# Il salvataggio a metà mondo ricorda il livello raggiunto.
