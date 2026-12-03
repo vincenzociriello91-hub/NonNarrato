@@ -1157,9 +1157,9 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	var vecchio := FileAccess.open(segno_prova, FileAccess.WRITE)
 	vecchio.store_string("0.0.1")
 	vecchio.close()
-	var vecchio_ignorato := not Dispositivo.segno_valido(segno_prova) and not FileAccess.file_exists(segno_prova)
-	Dispositivo.scrivi_segno(segno_prova)
-	var nuovo_vale := Dispositivo.segno_valido(segno_prova)
+	var vecchio_ignorato: bool = not bool(Dispositivo.call("segno_valido", segno_prova)) and not FileAccess.file_exists(segno_prova)
+	Dispositivo.call("scrivi_segno", segno_prova)
+	var nuovo_vale: bool = bool(Dispositivo.call("segno_valido", segno_prova))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(segno_prova))
 	_verifica("dispositivo: un file-segnale di un'altra versione si ignora, uno di questa no", vecchio_ignorato and nuovo_vale)
 	# Issue #28: l'errore del motore di quando Android toglie lo schermo si riconosce dal codice di Vulkan, gli altri no.
@@ -2967,10 +2967,10 @@ func _prova_interfaccia_62() -> void:
 	g.set("_t_protetto", 0.0)
 	g.vita = 1
 	var preso := g.subisci(5, g.global_position + Vector2(20, 0), 0.0)
-	await _fotogrammi(20)
+	await _fotogrammi(150)   # il segnale della morte arriva dopo la caduta, ancora "in transizione"
 	var a_terra := g.stato == Giocatore.Stato.MORTO
 	_principale.set("_in_transizione", false)
-	await _fotogrammi(10)
+	await _fotogrammi(30)
 	await _aspetta_transizione()
 	await _fotogrammi(10)
 	_verifica("interfaccia: a schermo nero niente colpi; una morte durante un cambio di stanza non si perde",
