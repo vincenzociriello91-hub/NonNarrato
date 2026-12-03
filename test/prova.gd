@@ -3249,6 +3249,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_ui_viva(g)
 	await _prova_routine_nemici(g)
 	await _prova_occhio()
+	g = _g()   # compilazione 138: un ghoul della stanza ha ucciso chi gioca durante l'occhio, la stanza è ricominciata
 	await _prova_profondita(g)
 	await _prova_sfondo_3d(g)
 	await _prova_mondo_vivo(g)
