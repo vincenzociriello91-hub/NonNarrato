@@ -741,6 +741,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     restano allo sviluppatore); il posto di salvataggio resta sul titolo come riga piccola. Riferimenti studiati:
     menu di Hollow Knight, Blasphemous, Elden Ring, Clair Obscur, Little Nightmares; linee guida Xbox sull'accessibilità
     dei menu (pochi livelli, testi semplici). Prova `_prova_menu_pulito`.
+    Revisione da critico (due Opus, foto nei formati del Pixel e della Odin): 6 gravi e 22 minori, in parte uguali fra i
+    due; corretti il fuoco del controller che restava sulla prima linguetta, la casella "Auto" a scatola rossa, la scritta
+    tecnica nell'Audio, i traguardi che svelavano i segreti, i titoli doppi, il margine dalla barra, parole da sistemare.
+    I testi "poco leggibili" erano foto scattate a metà della dissolvenza: la prova ora aspetta che la pagina sia entrata.
 62e. [ ] Il bot gioca come un giocatore (issue #36, Vincenzo 03/12/2026), prima della Grande Pulizia, dopo il rifugio e il
     menu (così li usa già finiti). Finito il boss va al portale e passa al livello dopo, fino all'uscita della spedizione,
     al rifugio e al mondo dopo (sempre col `Navigatore`); legge note, incisioni e diario, parla con NPC, ospiti e mercante
