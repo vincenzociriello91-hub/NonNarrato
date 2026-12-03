@@ -167,7 +167,7 @@ func _prepara_letture_android() -> void:
 	letture_android = false
 	if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime"):
 		return
-	if FileAccess.file_exists(SEGNO_JNI):
+	if segno_valido(SEGNO_JNI):
 		info["letture_android"] = "saltate: la volta scorsa non sono finite"
 		return
 	letture_android = true
@@ -177,10 +177,7 @@ func _prepara_letture_android() -> void:
 func _leggi_android() -> void:
 	if not letture_android:
 		return
-	var segno := FileAccess.open(SEGNO_JNI, FileAccess.WRITE)
-	if segno != null:
-		segno.store_string("1")
-		segno.close()
+	scrivi_segno(SEGNO_JNI)
 	var runtime: Object = Engine.get_singleton("AndroidRuntime")
 	var attivita: Variant = runtime.call("getActivity")
 	if attivita != null:
@@ -506,17 +503,14 @@ func _richiedi_frequenza() -> void:
 		return
 	if fps_obiettivo == _frequenza_chiesta or (fps_obiettivo <= 60 and _frequenza_chiesta == 0):
 		return
-	if FileAccess.file_exists(SEGNO_FREQUENZA):
+	if segno_valido(SEGNO_FREQUENZA):
 		info["frequenza"] = "saltata: la volta scorsa la richiesta non è finita"
 		return
 	var runtime: Object = Engine.get_singleton("AndroidRuntime")
 	var attivita: Variant = runtime.call("getActivity")
 	if attivita == null:
 		return
-	var segno := FileAccess.open(SEGNO_FREQUENZA, FileAccess.WRITE)
-	if segno != null:
-		segno.store_string(str(fps_obiettivo))
-		segno.close()
+	scrivi_segno(SEGNO_FREQUENZA)
 	_frequenza_chiesta = fps_obiettivo
 	_esito_frequenza = ""
 	var hz := float(fps_obiettivo)
@@ -524,6 +518,7 @@ func _richiedi_frequenza() -> void:
 	# Le viste di Android si toccano solo dal loro thread: la richiesta passa da runOnUiThread.
 	var lavoro := func() -> void:
 		_esito_frequenza = _imposta_frequenza(attivita, hz, livello_api)
+		_togli_segno_frequenza.call_deferred()   # revisione 62 (06 C-13): finita la richiesta il segno si toglie subito
 	attivita.call("runOnUiThread", runtime.call("createRunnableFromGodotCallable", lavoro))
 	get_tree().create_timer(2.5).timeout.connect(_dopo_frequenza)
 
@@ -566,8 +561,31 @@ static func _cerca_superficie(vista: Variant, profondita: int) -> Variant:
 	return null
 
 
-func _dopo_frequenza() -> void:
+static func scrivi_segno(percorso: String) -> void:
+	# File-segnale di una lettura da Android: dice la versione del gioco. Se il gioco si chiude a metà, al riavvio quella
+	# lettura si salta; con una versione nuova (un aggiornamento) si riprova (revisione 62, 06 C-13).
+	var segno := FileAccess.open(percorso, FileAccess.WRITE)
+	if segno != null:
+		segno.store_string(String(ProjectSettings.get_setting("application/config/version", "?")))
+		segno.close()
+
+
+static func segno_valido(percorso: String) -> bool:
+	# Vero se c'è un file-segnale di questa versione (la lettura della volta scorsa non è finita): allora si salta.
+	if not FileAccess.file_exists(percorso):
+		return false
+	if FileAccess.get_file_as_string(percorso).strip_edges() == String(ProjectSettings.get_setting("application/config/version", "?")):
+		return true
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(percorso))   # segno di una versione vecchia: si riprova
+	return false
+
+
+func _togli_segno_frequenza() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SEGNO_FREQUENZA))
+
+
+func _dopo_frequenza() -> void:
+	_togli_segno_frequenza()
 	info["frequenza"] = _esito_frequenza if _esito_frequenza != "" else "nessuna risposta"
 	info["hz"] = _frequenza_schermo()
 	_evento("frequenza", {"richiesta": _frequenza_chiesta, "esito": info["frequenza"], "hz_schermo": info["hz"]})

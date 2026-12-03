@@ -1149,7 +1149,19 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	var giusta := FileAccess.get_sha256(prova_apk)
 	_verifica("aggiornamento: impronta giusta accettata, sbagliata rifiutata", Aggiornatore.impronta_valida(prova_apk, giusta)
 			and not Aggiornatore.impronta_valida(prova_apk, "0".repeat(64)))
+	# Revisione 62 (06 C-17): senza impronta (richiesta fallita) il file non si installa.
+	_verifica("aggiornamento: senza impronta il file non passa", not Aggiornatore.impronta_valida(prova_apk, ""))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(prova_apk))
+	# Revisione 62 (06 C-13): un file-segnale rimasto da una versione vecchia non blocca più le letture da Android.
+	var segno_prova := "user://prova_segno.txt"
+	var vecchio := FileAccess.open(segno_prova, FileAccess.WRITE)
+	vecchio.store_string("0.0.1")
+	vecchio.close()
+	var vecchio_ignorato := not Dispositivo.segno_valido(segno_prova) and not FileAccess.file_exists(segno_prova)
+	Dispositivo.scrivi_segno(segno_prova)
+	var nuovo_vale := Dispositivo.segno_valido(segno_prova)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(segno_prova))
+	_verifica("dispositivo: un file-segnale di un'altra versione si ignora, uno di questa no", vecchio_ignorato and nuovo_vale)
 	# Issue #28: l'errore del motore di quando Android toglie lo schermo si riconosce dal codice di Vulkan, gli altri no.
 	_verifica("rapporto: lo schermo tolto da Android si conta a parte, gli altri errori no",
 			Rapporto.RegistroMotore.e_schermo_perso("ERRORE rendering_device_driver_vulkan.cpp:3692 (swap_chain_resize) Couldn't get Vulkan surface capabilities (VkResult error -1000000000).")
@@ -2826,7 +2838,7 @@ func _prova_mondo_62() -> void:
 	var bus := AudioServer.get_bus_index(&"Musica")
 	var muta := AudioServer.get_bus_volume_linear(bus) <= 0.011 * maxf(0.01, float(Impostazioni.leggi("audio/musica")))
 	Sogno.meteo = meteo_prima
-	Suoni.silenzio_del_sogno = false
+	Suoni.set("silenzio_del_sogno", false)
 	Suoni.applica()
 	_verifica("mondo: il sogno del silenzio resta muto anche dopo la pausa", muta, "volume %.3f" % AudioServer.get_bus_volume_linear(bus))
 	# Nemici strani accanto al muro di sinistra della cripta: sempre su un pavimento dentro il mondo.
@@ -2952,16 +2964,18 @@ func _prova_interfaccia_62() -> void:
 	velo.color.a = alfa
 	var sogno_prima: int = _principale.sogno
 	_principale.set("_in_transizione", true)
+	g.set("_t_protetto", 0.0)
 	g.vita = 1
-	g.subisci(5, g.global_position + Vector2(20, 0), 0.0)
+	var preso := g.subisci(5, g.global_position + Vector2(20, 0), 0.0)
 	await _fotogrammi(20)
+	var a_terra := g.stato == Giocatore.Stato.MORTO
 	_principale.set("_in_transizione", false)
 	await _fotogrammi(10)
 	await _aspetta_transizione()
 	await _fotogrammi(10)
 	_verifica("interfaccia: a schermo nero niente colpi; una morte durante un cambio di stanza non si perde",
 			not colpito_al_buio and _principale.sogno == sogno_prima + 1 and _g().stato != Giocatore.Stato.MORTO,
-			"colpito al buio %s, sogno %d -> %d" % [colpito_al_buio, sogno_prima, _principale.sogno])
+			"colpito al buio %s, preso %s, a terra %s, sogno %d -> %d" % [colpito_al_buio, preso, a_terra, sogno_prima, _principale.sogno])
 
 
 func _prova_mosse_nemici() -> void:

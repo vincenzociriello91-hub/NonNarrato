@@ -119,7 +119,11 @@ func _su_risposta(esito: int, codice: int, intestazioni: PackedStringArray, corp
 		_sha_atteso = ""
 		if esito == HTTPRequest.RESULT_SUCCESS and codice == 200:
 			_sha_atteso = corpo.get_string_from_utf8().strip_edges().get_slice(" ", 0).to_lower()
-		_avvia_scaricamento()
+		if _gia_pronto:
+			_gia_pronto = false
+			_verifica_e_installa()   # revisione 62 (06 C-17): file già scaricato, controllato con l'impronta appena chiesta
+		else:
+			_avvia_scaricamento()
 
 
 func _versione_trovata(tag: String) -> void:
@@ -161,17 +165,16 @@ func aggiorna() -> void:
 		return
 	if stato != "interrotto":
 		_tentativi = 0   # premuto a mano: si riparte da capo (la ripresa automatica arriva qui con stato "interrotto")
-	if FileAccess.file_exists(FILE_APK) and _versione_salvata() == versione_nuova:
-		_verifica_e_installa()  # già scaricato (per esempio prima di dare il permesso)
-		return
+	# Già scaricato (per esempio prima di dare il permesso): si chiede di nuovo l'impronta (dopo un riavvio non c'è più).
+	_gia_pronto = FileAccess.file_exists(FILE_APK) and _versione_salvata() == versione_nuova
 	DirAccess.make_dir_recursive_absolute(CARTELLA)
-	_imposta("scarico", "Scarico la versione %s…" % versione_nuova)
+	_imposta("verifica" if _gia_pronto else "scarico", "Controllo il file scaricato…" if _gia_pronto else "Scarico la versione %s…" % versione_nuova)
 	_fase_richiesta = "sha"
 	_richiesta.cancel_request()
 	_richiesta.max_redirects = 8
 	if _richiesta.request(SHA, ["User-Agent: NonNarrato"]) != OK:
 		_sha_atteso = ""
-		_avvia_scaricamento()
+		_su_risposta(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray())
 
 
 func _avvia_scaricamento() -> void:
@@ -246,16 +249,33 @@ func _versione_salvata() -> String:
 
 
 static func impronta_valida(percorso: String, attesa: String) -> bool:
-	# Senza impronta pubblicata (versioni vecchie) mi fido dei controlli del plugin e di Android.
-	if attesa == "":
-		return FileAccess.file_exists(percorso)
+	# Revisione 62 (06 C-17): senza impronta non si installa (la compilazione la pubblica a ogni versione dalla 0.1.17):
+	# con la ripresa a pezzi è l'unico controllo che il file unito sia giusto.
+	if attesa == "" or not FileAccess.file_exists(percorso):
+		return false
 	return FileAccess.get_sha256(percorso).to_lower() == attesa.to_lower()
+
+
+func _scarta_file() -> void:
+	# Un file rifiutato non resta: si cancella anche la versione "scaricata", così il prossimo tentativo riscarica da capo.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE_APK))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE_PARTE))
+	var cfg := ConfigFile.new()
+	Salvataggio.leggi_cfg(cfg, FILE_STATO)
+	if cfg.has_section_key("aggiornamento", "scaricata"):
+		cfg.erase_section_key("aggiornamento", "scaricata")
+		Salvataggio.scrivi_cfg(cfg, FILE_STATO)
+	_versione_parziale = ""
 
 
 func _verifica_e_installa() -> void:
 	_imposta("verifica", "Controllo il file scaricato…")
+	if _sha_atteso == "":
+		_imposta("errore", "Non riesco a controllare il file scaricato (rete). Riprova.")   # il file resta: si riprova l'impronta
+		Rapporto.evento("aggiornamento_errore", {"fase": "impronta_mancante"})
+		return
 	if not impronta_valida(FILE_APK, _sha_atteso):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE_APK))
+		_scarta_file()
 		_imposta("errore", "Il file scaricato è rovinato: l'ho cancellato. Riprova.")
 		Rapporto.evento("aggiornamento_errore", {"fase": "impronta"})
 		return
@@ -270,6 +290,7 @@ func _verifica_e_installa() -> void:
 		return
 	var errore := String(plugin.call("verificaApk", percorso))
 	if errore != "":
+		_scarta_file()
 		_imposta("errore", "Aggiornamento rifiutato (%s)." % errore)
 		Rapporto.evento("aggiornamento_errore", {"fase": "verifica", "motivo": errore})
 		return
@@ -310,6 +331,8 @@ func _su_stato_installazione(codice: int, testo: String) -> void:
 		3:
 			_imposta("disponibile", "Installazione annullata. Premi di nuovo \"Aggiorna\" quando vuoi.")
 		_:
+			if codice in [4, 5, 7]:
+				_scarta_file()   # file non valido, incompatibile o in conflitto: riprovarlo non serve
 			_imposta("errore", "Installazione non riuscita (%d). %s" % [codice, testo.left(120)])
 
 
@@ -319,6 +342,7 @@ var _in_secondo_piano := false
 var _tentativi := 0
 var _gia_scaricati := 0
 var _versione_parziale := ""
+var _gia_pronto := false   # "Aggiorna" con il file già scaricato: dopo l'impronta si controlla e si installa
 
 
 static func attesa_ripresa(tentativo: int) -> float:
