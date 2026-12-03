@@ -8526,6 +8526,20 @@ func _prova_sogno() -> void:
 	Crescita.salva()
 	_verifica("sogno: meteo diversi fra i sogni (sereno nelle prove), il Dormiente si agita col tempo, le statistiche e il diario",
 			vari and sereno_in_prova and ag and testo.contains("Caduto per mano di: il Sepolto") and resta, "meteo %s, testo %s" % [meteo.keys(), testo])
+	# Revisione 62 (01 C-09): l'orologio del sogno non conta la pausa e non riparte con una stanza nuova dello stesso sogno.
+	Sogno.comincia(_principale.sogno)
+	await _fotogrammi(60)
+	var giocato := Sogno.secondi()
+	get_tree().paused = true
+	await get_tree().create_timer(1.5, true).timeout
+	get_tree().paused = false
+	var in_pausa := Sogno.secondi() - giocato
+	_principale.ricomincia_stanza()
+	await _fotogrammi(10)
+	var dopo_la_stanza := Sogno.secondi()
+	_verifica("sogno: l'orologio conta solo il tempo giocato e non riparte con una stanza nuova dello stesso sogno",
+			giocato > 0.7 and in_pausa < 0.2 and dopo_la_stanza >= giocato, "giocato %.2f, in pausa +%.2f, dopo la stanza %.2f" % [
+			giocato, in_pausa, dopo_la_stanza])
 
 
 func _prova_dialoghi(g: Giocatore) -> void:

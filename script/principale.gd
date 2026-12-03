@@ -953,7 +953,7 @@ func _nuova_stanza(ondata_iniziale: int = 1) -> void:
 		Suoni.stanza_tolta()
 		stanza.queue_free()
 	stanza = Stanza.new()
-	Sogno.comincia(sogno)   # riga 34
+	Sogno.continua(sogno)   # riga 34; revisione 62 (01 C-09): riparte solo quando cambia il numero del sogno
 	stanza.livello = livello_attivo
 	stanza.ondata = ondata_iniziale   # riprendendo un sogno: i caduti tornano già con l'esperienza di quell'ondata
 	mondo.add_child(stanza)

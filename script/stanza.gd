@@ -231,6 +231,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	Sogno.avanza(delta)   # revisione 62 (01 C-09)
 	_dormiente(delta)   # riga 34
 	_controlla_uscita()   # riga 36
 	if Engine.get_physics_frames() % 30 == 0:

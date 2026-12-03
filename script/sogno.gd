@@ -9,20 +9,32 @@ const MINUTI_PER_AGITAZIONE := 4.0
 
 static var numero := 1
 static var meteo := "sereno"
-static var _inizio_ms := 0
+static var _giocati := 0.0   # revisione 62 (01 C-09): solo il tempo giocato (pausa, menu, dialoghi e secondo piano no)
+static var _cominciato := false
 static var _uccisi_inizio := 0
 
 
 static func comincia(n: int) -> void:
 	numero = n
-	_inizio_ms = Time.get_ticks_msec()
+	_cominciato = true
+	_giocati = 0.0
 	_uccisi_inizio = Rapporto.contatore("nemici_uccisi")
 	# Nelle prove e col bot sempre sereno: il meteo cambierebbe luce e suoni che le prove misurano.
 	meteo = "sereno" if Dispositivo.in_prova or Dispositivo.bot_attivo else METEO[absi(hash(n * 7919 + 13)) % METEO.size()]
 
 
+static func continua(n: int) -> void:
+	# Una stanza nuova dello stesso sogno (livello dopo, area segreta, rifugio riparato): l'orologio non riparte.
+	if not _cominciato or n != numero:
+		comincia(n)
+
+
+static func avanza(delta: float) -> void:
+	_giocati += delta   # lo chiama la stanza, che a gioco fermo non corre
+
+
 static func secondi() -> float:
-	return (Time.get_ticks_msec() - _inizio_ms) / 1000.0
+	return _giocati
 
 
 static func uccisi() -> int:
