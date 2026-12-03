@@ -162,6 +162,18 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Allo stop del Mondo 1 (riga 64) partono Conversazione Controllo, divisione dell'autonomia e riepilogo delle 21 (dettagli
   nella riga 64 di `ROADMAP.md`). La "bibbia del gioco" è SOSPESA: non si scrive finché Vincenzo non lo dice.
 
+## Revisione Fable (riga 62, 02-03/12/2026)
+
+- Risultato: `docs/revisione_fable.md` (indice: i 15 gravi, i medi per tema, le 8 scelte di Vincenzo, il piano della Grande
+  Pulizia) e `docs/revisione_fable/NN_*.md` (dettaglio per zona: file, righe, scenario, proposta, certezza). I codici sono
+  zona e numero (`01 C-02`). Le voci "probabili" vanno viste succedere nel gioco prima di correggerle.
+- Lezioni: le prove e undici strumenti delle foto scrivono Memoria e Crescita sui file veri (da correggere per primo);
+  dieci cambi di stanza scritti dieci volte in `principale.gd` sono la radice di cinque difetti gravi; `--solo-prova=` con
+  un nome sbagliato dice "falliti: 0".
+- Limite d'uso: undici aiutanti Fable insieme consumano tutto il limite delle 5 ore in pochi minuti; ne passano circa sei
+  per finestra (ognuno circa mezzo milione di parole). Si lanciano due o tre alla volta, facendo scrivere il file a ogni
+  gruppo di voci, e si riprendono con un messaggio (il lavoro resta salvato).
+
 ## Procedura
 
 1. Godot 4.7.2 stable per Linux, in una cartella fuori dal repository. Schermo virtuale: `Xvfb :77 -screen 0 3008x1440x24 &` (dalla riga 54 le foto del Pixel sono a 2992×1344).

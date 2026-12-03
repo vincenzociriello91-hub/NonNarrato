@@ -681,7 +681,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Fatta il 02/12/2026 (versioni 0.1.128-0.1.135): elenco e stato in `docs/controllo_da_capo.md`. Restano "in parte" con
     il motivo scritto: cinque ritocchi d'aspetto delle armi (righe 49 e #1) passati alla riga 62, mosse dei nemici che il bot
     vede solo coi nemici cresciuti (riga 3), composizione della stanza di prova rimandata al Mondo 1 per scelta di Vincenzo.
-62. [ ] FERMARSI PRIMA (issue #26, Vincenzo 01/12/2026: "Prima di passare al punto della revisione e poi della grande
+62. [x] FERMARSI PRIMA (issue #26, Vincenzo 01/12/2026: "Prima di passare al punto della revisione e poi della grande
     pulizia, Code mi deve chiedere di cambiare modello e impegno"): finita la riga 61, chiedere a Vincenzo di passare a
     Fable 5.2, impegno Alto (più alto solo sulle parti delicate), e dire se la Ricerca va accesa o spenta; poi aspettare
     "via". Revisione Fable (issue #25): tutto il progetto col modello Fable 5.2, impegno Alto (più alto solo su salvataggi,
@@ -690,6 +690,13 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     cose minori della riga 49 (armi sul cappuccio arrampicando, scudi di taglio, bacchetta piccola, pugno del gigante davanti
     al viso, scudi trasparenti) e i "restano" della riga 13 (volti quasi uguali, pelliccia liscia, scudo torre chiaro/scuro,
     spadone e bipenne sul petto nell'ultimo fotogramma, pugnale e bacchetta piccoli).
+    Fatta il 02-03/12/2026 (via di Vincenzo il 02/12): dodici zone, undici con aiutanti Fable 5.2. Risultato in
+    `docs/revisione_fable.md` (indice: 15 difetti gravi, circa 230 in tutto, 141 cose da pulire, 8 scelte di Vincenzo) e
+    `docs/revisione_fable/` (dettaglio per zona). Niente è stato cambiato nel gioco.
+62b. [ ] PROPOSTA DI CLAUDE, IN ATTESA DELL'OK DI VINCENZO: correzione dei difetti trovati dalla revisione, prima della
+    pulizia (la pulizia è a comportamento invariato: i difetti vanno corretti prima). Ordine in `docs/revisione_fable.md`:
+    le 8 scelte di Vincenzo, poi i 15 gravi (prima le prove e gli strumenti che scrivono sui file veri), poi i medi per
+    tema; ogni correzione con la sua prova vera, foto dove si vede, partita del bot e versione pubblicata.
 63. [ ] FERMARSI PRIMA (issue #26): finita la revisione, fermarsi di nuovo anche se il modello è già cambiato; proporre a
     Vincenzo modello e impegno per la pulizia (col motivo in poche parole) e la Ricerca accesa o spenta; poi aspettare "via".
     Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori
