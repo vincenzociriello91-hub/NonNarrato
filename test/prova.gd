@@ -2712,14 +2712,16 @@ func _prova_nemici_62() -> void:
 	# Il ghoul che nuota colpisce con gli artigli.
 	gh.set("_t_stato", 0.0)
 	gh.call("_inizia_attacco", false, false)
-	var artigli := gh.sprite.animazione != "attacco" and gh.sprite.ha(gh.sprite.animazione)
+	var artigli := gh.sprite.animazione in ["artigli", "colpo_parete"]
 	gh.queue_free()
 	var pe := _bersaglio_colpi("penitenza", 70.0)
 	await _fotogrammi(2)
 	pe.vita = 30
 	pe.set("_giuramento", 1.0)
 	pe.subisci(1, g.global_position, 0.0, "mischia", {"famiglia": "spada"})
-	var scoperta := pe.stordito() and float(pe.get("_t_stordito")) >= 1.0
+	for i in 36:   # 0,6 s: il barcollare normale sarebbe già finito
+		pe.call("_physics_process", 1.0 / 60.0)
+	var scoperta := pe.stordito()
 	pe.queue_free()
 	var bo := _bersaglio_colpi("bestione", 70.0)
 	await _fotogrammi(2)
