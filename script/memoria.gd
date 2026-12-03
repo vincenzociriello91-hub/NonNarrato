@@ -257,6 +257,8 @@ func scegli_tattica(tipo: String, lezione: String, caso: RandomNumberGenerator) 
 
 func esito_tattica(tipo: String, tattica: String, riuscita: bool) -> void:
 	# Verifica e ricorda: la prossima volta la scelta terrà conto di com'è andata.
+	if Dispositivo.bot_attivo and Dispositivo.bot_invincibile:
+		return   # revisione 62 (02 C-05): contro il bot invincibile ogni esito è falso; la memoria è anche di chi gioca
 	if not tattiche.has(tipo):
 		tattiche[tipo] = {}
 	var c: Array = (tattiche[tipo] as Dictionary).get(tattica, [0, 0])
@@ -428,7 +430,8 @@ func nemico_sconfitto(n: Node, famiglia_arma: String = "") -> String:
 		_salva()
 		_al_diario("%s è caduto, ma tornerà. %s" % [nome_completo(rec).strip_edges(), dettagli_nemesi(rec)])
 		return "%s cade. Tornerà." % nome_completo(rec).strip_edges()
-	if _caso.randf() < PROBABILITA_VENDETTA:
+	# Revisione 62 (02 C-06): una vendetta prende un posto libero o quello di una nemesi debole, mai di una forte.
+	if _caso.randf() < PROBABILITA_VENDETTA and (nemesi.size() < MAX_NEMESI or nemesi.any(func(r: Dictionary) -> bool: return int(r["potere"]) <= 1)):
 		var nuova := _nuova_nemesi(n.get("tipo"))
 		nuova["esito"] = "sconfitta"
 		nuova["cicatrice"] = true
@@ -512,7 +515,8 @@ func leggenda() -> int:
 	var battuti := 0
 	for p: String in veterani:
 		battuti += int((veterani[p] as Dictionary).get("morti", 0))
-	var riposate := cronaca.filter(func(r: Dictionary) -> bool: return String(r.get("come", "")) == "riposa per sempre").size()
+	# Revisione 62 (02 C-08): _archivia scrive il motivo in "fine" (prima si cercava "come" e non si trovava mai).
+	var riposate := cronaca.filter(func(r: Dictionary) -> bool: return String(r.get("fine", r.get("come", ""))) == "riposa per sempre").size()
 	return int(battuti >= 300) + int(riposate >= 2) + int(esecuzioni_totali >= 30)
 
 

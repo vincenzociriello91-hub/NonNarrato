@@ -1618,6 +1618,14 @@ func _prova_livelli() -> void:
 	_verifica("livelli a pezzi: misure dei fotogrammi per stanza nel rapporto", st0.misure_pezzi().size() >= l["stanze"].size() - 1,
 			str(st0.misure_pezzi().keys()))
 	_verifica("livelli: zone da fotografare = una per stanza", _principale.stanza.zone_foto().size() == l["stanze"].size())
+	# Revisione 62 (02 C-07): l'id dei veterani dei livelli dice la stanza e la posizione dentro la stanza (uguale in ogni sogno).
+	var id_buoni := true
+	for i in l["stanze"].size():
+		var nome_st := String(l["stanze"][i].get("nome", ""))
+		for nm: Variant in st0.get("_nemici_stanza")[i]:
+			if is_instance_valid(nm) and not String((nm as Nemico).id_posto).contains(":%s/" % nome_st):
+				id_buoni = false
+	_verifica("livelli: i veterani hanno un posto legato alla stanza, non alla x del mondo", id_buoni)
 	# Revisione 62 (03 C-05): un nemico nato all'inizio che ha seguito chi gioca fino in fondo resta acceso e visibile.
 	var inseguitore: Nemico = null
 	for nm: Variant in st0.get("_nemici_stanza")[0]:
@@ -2752,6 +2760,45 @@ func _prova_lunga_portata() -> void:
 	await _fotogrammi(2)
 
 
+func _prova_memoria_62() -> void:
+	# Revisione 62, memoria (02 C-04, C-05, C-06, C-08): un colpo parato non è "riuscito"; contro il bot invincibile non si
+	# scrive niente; una vendetta non butta fuori una nemesi forte; la leggenda conta le nemesi messe a riposo.
+	var vera := Memoria.stato()
+	var dispositivo := [Dispositivo.bot_attivo, Dispositivo.bot_invincibile]
+	var n := _bersaglio_colpi("scheletro", 200.0)
+	await _fotogrammi(2)
+	n.tattica = "dritto"
+	var prima: Array = (Memoria.tattiche.get("scheletro", {}) as Dictionary).get("dritto", [0, 0])
+	n.set("_colpo_dato", true)
+	n.set("_mancato", true)   # arrivato, ma chi gioca ha parato
+	n.call("_verifica_attacco")
+	var dopo: Array = Memoria.tattiche["scheletro"]["dritto"]
+	var parato_non_conta := int(dopo[0]) == int(prima[0]) + 1 and int(dopo[1]) == int(prima[1])
+	Dispositivo.bot_attivo = true
+	Dispositivo.bot_invincibile = true
+	Memoria.esito_tattica("scheletro", "dritto", true)
+	var invincibile_non_conta: bool = Memoria.tattiche["scheletro"]["dritto"] == dopo
+	Dispositivo.bot_attivo = dispositivo[0]
+	Dispositivo.bot_invincibile = dispositivo[1]
+	# Tre nemesi forti: trenta nemici normali battuti non ne buttano fuori nessuna.
+	Memoria.nemesi = []
+	for i in Memoria.MAX_NEMESI:
+		Memoria.nemesi.append({"id": "forte_%d" % i, "tipo": "scheletro", "nome": "Forte %d" % i, "potere": 3, "titolo": "",
+				"esito": "vittoria", "sconfitte": 0})
+	for i in 30:
+		Memoria.nemico_sconfitto(n, "spada")
+	var restano := Memoria.nemesi.size() == Memoria.MAX_NEMESI and Memoria.nemesi.all(func(r: Dictionary) -> bool: return String(r["id"]).begins_with("forte_"))
+	var l0 := Memoria.leggenda()
+	Memoria.cronaca.append({"nome": "A", "fine": "riposa per sempre"})
+	Memoria.cronaca.append({"nome": "B", "fine": "riposa per sempre"})
+	var leggenda_sale := Memoria.leggenda() == mini(3, l0 + 1)
+	n.queue_free()
+	Memoria.ripristina_stato(vera)
+	_verifica("memoria: colpo parato non riuscito, bot invincibile non conta, vendette senza buttare fuori le forti, leggenda e nemesi a riposo",
+			parato_non_conta and invincibile_non_conta and restano and leggenda_sale, "parato %s, invincibile %s, restano %s, leggenda %s" % [
+			parato_non_conta, invincibile_non_conta, restano, leggenda_sale])
+
+
 func _prova_mosse_nemici() -> void:
 	# Moveset del Sepolto (0.1.61, ROADMAP riga 10a, issue #16): scheda come dati, sblocchi, tetto, mosse nel gioco.
 	var scheda := MosseNemici.di("scheletro")
@@ -2936,6 +2983,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_combattimento_62()
 	await _prova_nemici_62()
 	await _prova_lunga_portata()
+	await _prova_memoria_62()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)

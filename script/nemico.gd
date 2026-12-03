@@ -150,6 +150,7 @@ var _t_ricarica := 1.0
 var _t_senza_vista := 0.0
 var _t_tattica := 0.0
 var _t_pausa := 0.0
+var _mancato := false    # revisione 62 (02 C-04): il colpo è arrivato ma parato, schivato o su chi era protetto
 var _t_scoperto := 0.0   # revisione 62 (03 C-03): il Boia scoperto dopo la carica (non a ogni pausa davanti a un ostacolo)
 var _anim_attacco := ""  # revisione 62 (03 C-06, C-07): l'animazione scelta per il colpo in corso
 var _t_incastrato := 0.0          # cammina ma non si sposta (vedi _controlla_incastro)
@@ -2616,6 +2617,8 @@ func _attacca(g: Giocatore) -> void:
 				var spinta := float(dati_m.get("spinta", 240.0 if tipo == "bestione" else 190.0))
 				if g.subisci(danno, global_position, spinta, self):
 					_danno_inflitto += danno
+				else:
+					_mancato = true
 		if tipo == "bestione" and mossa != "colpo_scudo" and _t_stato - get_physics_process_delta_time() < float(tempi[1]):
 			_scossa_ascia()
 	if mossa == "artigliata":
@@ -2675,9 +2678,11 @@ func _inizia_attacco_dopo_finta() -> void:
 func _verifica_attacco() -> void:
 	# Verifica e ricorda: com'è andata questa tattica?
 	var usata := "finta" if tattica == "finta_colpo" else tattica
-	Memoria.esito_tattica(tipo, usata, _colpo_dato)
+	var a_segno := _colpo_dato and not _mancato
+	_mancato = false
+	Memoria.esito_tattica(tipo, usata, a_segno)
 	if mossa != "colpo" and stato == Stato.ATTACCO:
-		Memoria.esito_tattica(tipo, "mossa:" + mossa, _colpo_dato)
+		Memoria.esito_tattica(tipo, "mossa:" + mossa, a_segno)
 	if _colpo_dato:
 		_mancati = 0
 	else:
@@ -2846,6 +2851,8 @@ func _mazzata(g: Giocatore, dati_m: Dictionary, tempi: Array) -> void:
 		if g.subisci(int(dati_m.get("danno", 2)), global_position, float(dati_m.get("spinta", 260.0)), self):
 			_danno_inflitto += int(dati_m.get("danno", 2))
 			Rapporto.conta("colpiti_dall_onda")
+		else:
+			_mancato = true
 
 
 func _stoccata(dati_m: Dictionary, tempi: Array) -> void:
@@ -3526,6 +3533,8 @@ func _colonna(g: Giocatore) -> void:
 			_colpo_dato = true
 			if g.subisci(int(dati_m.get("danno", 2)), colonna_punto + Vector2(0.0, 20.0), float(dati_m.get("spinta", 200.0)), self):
 				_danno_inflitto += int(dati_m.get("danno", 2))
+			else:
+				_mancato = true
 				Rapporto.conta("colpiti_dalla_colonna")
 	if _t_stato >= float(tempi[0]):
 		Memoria.esito_tattica(tipo, "mossa:colonna", _colpo_dato)

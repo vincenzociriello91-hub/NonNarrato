@@ -406,8 +406,11 @@ func _costruisci_livello() -> void:
 	for i in n:
 		var st: Dictionary = livello["stanze"][i]
 		for nm: Array in st["nemici"]:
+			# Revisione 62 (02 C-07): id con la stanza e la posizione dentro la stanza, uguale in ogni sogno (le stanze si
+			# mescolano e cambiano x): i veterani dei livelli crescono come quelli della stanza di prova.
+			var locale: Vector2 = nm[1] - (st["rett"] as Rect2).position
 			_nemici_stanza[i].append(_nemico(nm[0], nm[1], nm[2], -1, da_mettere,
-					"%s:%s@%d,%d" % [livello["nome"], nm[0], roundi(nm[1].x), roundi(nm[1].y)]))
+					"%s:%s/%s@%d,%d" % [livello["nome"], st.get("nome", ""), nm[0], roundi(locale.x), roundi(locale.y)]))
 		for f: Vector2 in st["forzieri"]:
 			var forziere := _forziere("forziere_%d" % meccanismi.size(), f, false, true)
 			forziere.mimic = caso_forzieri.randf() < Bottino.MIMIC_PROBABILITA
