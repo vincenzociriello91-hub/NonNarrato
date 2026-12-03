@@ -3060,6 +3060,7 @@ func _prova_interfaccia_62() -> void:
 	d.call("_grandezze")
 	_verifica("interfaccia: con la grandezza dei testi al 150% i dialoghi non si ingrandiscono due volte", corpo == 25, "carattere %d" % corpo)
 	# A schermo nero niente colpi; una morte durante un'altra transizione non si perde.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO))   # a terra: il segnale della morte arriva dopo la caduta
 	var g := _g()
 	var velo: ColorRect = _principale.get("_velo")
 	var alfa := velo.color.a
@@ -3070,8 +3071,14 @@ func _prova_interfaccia_62() -> void:
 	_principale.set("_in_transizione", true)
 	g.set("_t_protetto", 0.0)
 	g.vita = 1
+	var segnale := [false]
+	g.morto.connect(func() -> void: segnale[0] = true)
 	var preso := g.subisci(5, g.global_position + Vector2(20, 0), 0.0)
-	await _fotogrammi(150)   # il segnale della morte arriva dopo la caduta, ancora "in transizione"
+	for i in 400:   # il segnale della morte arriva dopo la caduta: si aspetta quello, ancora "in transizione"
+		if segnale[0]:
+			break
+		await _fotogrammi(1)
+	await _fotogrammi(5)
 	var a_terra := g.stato == Giocatore.Stato.MORTO
 	_principale.set("_in_transizione", false)
 	await _fotogrammi(30)
@@ -3079,7 +3086,8 @@ func _prova_interfaccia_62() -> void:
 	await _fotogrammi(10)
 	_verifica("interfaccia: a schermo nero niente colpi; una morte durante un cambio di stanza non si perde",
 			not colpito_al_buio and _principale.sogno == sogno_prima + 1 and _g().stato != Giocatore.Stato.MORTO,
-			"colpito al buio %s, preso %s, a terra %s, sogno %d -> %d" % [colpito_al_buio, preso, a_terra, sogno_prima, _principale.sogno])
+			"colpito al buio %s, preso %s, a terra %s, segnale %s, sogno %d -> %d" % [colpito_al_buio, preso, a_terra, segnale[0],
+			sogno_prima, _principale.sogno])
 
 
 func _prova_mosse_nemici() -> void:
