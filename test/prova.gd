@@ -2620,6 +2620,51 @@ func _prova_mimic_si_accuccia() -> void:
 			"fermo %s, partito %s (%.0f -> %.0f)" % [fermo, partito, x0, m.global_position.x if is_instance_valid(m) else -1.0])
 
 
+func _prova_combattimento_62() -> void:
+	# Revisione 62: (04 C-02) il tasto Arma non vale a metà di un tiro (prima lo stato TIRO non finiva più); (04 C-06) forza e
+	# migliorie danno tutto il danno in più che spetta, non al massimo +1 a colpo; (04 C-05) il conto della reliquia passa
+	# fra le stanze del sogno.
+	var g := _g()
+	_rilascia_tutto()
+	var aspetto := Equipaggiamento.stato()
+	g.arma_distanza = "frecce"   # impugna l'arco
+	g.munizioni["frecce"] = 5
+	var arco: String = Equipaggiamento.indossati["arma"]
+	Input.action_press("tira")
+	await _fotogrammi(8)
+	var in_tiro := g.stato == Giocatore.Stato.TIRO
+	await _tocca("cambia_arma")
+	var stessa: bool = Equipaggiamento.indossati["arma"] == arco
+	Input.action_release("tira")
+	await _fotogrammi(90)
+	var finito := g.stato == Giocatore.Stato.NORMALE
+	_verifica("combattimento: il tasto Arma non cambia arma a metà di un tiro, e il tiro finisce", in_tiro and stessa and finito,
+			"in tiro %s, stessa arma %s, finito %s (stato %d)" % [in_tiro, stessa, finito, g.stato])
+	Equipaggiamento.ripristina_stato(aspetto)
+	Equipaggiamento.indossa("arma", "spada_viandante")
+	await _fotogrammi(5)
+	var n := _bersaglio_colpi("scheletro", 30.0)
+	await _fotogrammi(3)
+	var danni: Array = []
+	for resto: float in [0.0, 2.5]:
+		n.vita = 20
+		n.apri_guardia(3.0)
+		g.set("_resto_maestria", resto)
+		_rilascia_tutto()
+		await _tocca("attacca")
+		await _fotogrammi(70)
+		danni.append(20 - n.vita)
+	n.queue_free()
+	_verifica("combattimento: il danno in più messo da parte arriva tutto (non al massimo +1 a colpo)", int(danni[1]) - int(danni[0]) >= 2,
+			"danni %s" % [danni])
+	g.set("_uccisi_reliquia", 5)
+	var porta: Dictionary = _principale.call("_cosa_porta", g)
+	_verifica("combattimento: il conto della reliquia passa da una stanza all'altra del sogno", int(porta.get("uccisi_reliquia", 0)) == 5)
+	g.set("_uccisi_reliquia", 0)
+	Equipaggiamento.ripristina_stato(aspetto)
+	await _fotogrammi(5)
+
+
 func _prova_mosse_nemici() -> void:
 	# Moveset del Sepolto (0.1.61, ROADMAP riga 10a, issue #16): scheda come dati, sblocchi, tetto, mosse nel gioco.
 	var scheda := MosseNemici.di("scheletro")
@@ -2801,6 +2846,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mosse_speciali()
 	await _prova_giu_salto_direzione()
 	await _prova_mimic_si_accuccia()
+	await _prova_combattimento_62()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)

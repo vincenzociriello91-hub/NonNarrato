@@ -439,7 +439,9 @@ func _scorri_tempi(delta: float) -> void:
 		energia = minf(ENERGIA_MASSIMA, energia + RICARICA_ENERGIA * _dote_magia("magia_ricarica") * (1.3 if Crescita.ha("riserva") else 1.0) * delta)
 		if colpi_rimasti("magia") != prima:
 			armi_cambiate.emit()
-	if Input.is_action_just_pressed("cambia_arma") and stato != Stato.MORTO:
+	# Revisione 62 (04 C-02): mai a metà di un tiro o di un colpo (TIRO restava senza fine con l'arma nuova senza tiro).
+	if Input.is_action_just_pressed("cambia_arma") and not stato in [Stato.MORTO, Stato.TIRO, Stato.ATTACCO, Stato.CARICA] \
+			and not colpo_in_stato():
 		cambia_arma()
 	_t_coyote = maxf(0.0, _t_coyote - delta)
 	_t_memoria_salto = maxf(0.0, _t_memoria_salto - delta)
@@ -807,9 +809,10 @@ func _colpisci() -> void:
 				Rapporto.conta("deviazioni")
 			_resto_maestria += MAESTRIA_DANNO * Memoria.maestria(nemico.tipo) + float(danno) * (Crescita.moltiplicatore_danno() - 1.0) \
 					+ float(danno) * (Crescita.moltiplicatore_arma(String(_arma.get("famiglia", ""))) - 1.0)   # forza (riga 28), migliorie (30b)
-			if _resto_maestria >= 1.0:
-				_resto_maestria -= 1.0
-				danno += 1   # riga 27: lo conosci, sai dove colpirlo
+			var in_piu := floori(_resto_maestria)   # revisione 62 (04 C-06): tutto quello che spetta, non al massimo +1
+			if in_piu > 0:
+				_resto_maestria -= in_piu
+				danno += in_piu   # riga 27: lo conosci, sai dove colpirlo
 				Rapporto.conta("colpi_da_maestria")
 			danno += Crescita.patti_sogno   # riga 30: il patto
 			if Crescita.reliquia == "dente_lupo" and nemico.vita >= nemico._vita_massima:

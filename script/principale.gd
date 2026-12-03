@@ -698,7 +698,8 @@ func torna_dall_area_segreta() -> void:
 # gioca ha addosso: vita, energia, munizioni, monete, fiasche (si riempiono solo all'altare), pozioni in corso, rinascita.
 func _cosa_porta(g: Giocatore) -> Dictionary:
 	return {"vita": g.vita, "energia": g.energia, "munizioni": g.munizioni.duplicate(), "monete": g.monete, "fiasche": g.fiasche,
-			"effetti": g.effetti.duplicate(true), "rinascita_usata": bool(g.get("_rinascita_usata"))}
+			"effetti": g.effetti.duplicate(true), "rinascita_usata": bool(g.get("_rinascita_usata")),
+			"uccisi_reliquia": int(g.get("_uccisi_reliquia"))}   # revisione 62 (04 C-05): la reliquia conta per tutto il sogno
 
 
 func _porta_con_te(d: Dictionary) -> void:
@@ -712,6 +713,8 @@ func _porta_con_te(d: Dictionary) -> void:
 		nuovo.fiasche = clampi(int(d["fiasche"]), 0, nuovo.fiasche_massime())
 		nuovo.effetti = (d["effetti"] as Dictionary).duplicate(true)
 		nuovo.set("_rinascita_usata", bool(d["rinascita_usata"]))
+	if d.has("uccisi_reliquia"):
+		nuovo.set("_uccisi_reliquia", int(d["uccisi_reliquia"]))
 	nuovo.monete = int(d.get("monete", nuovo.monete))
 	nuovo.armi_cambiate.emit()
 
