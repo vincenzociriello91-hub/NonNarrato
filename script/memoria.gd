@@ -745,6 +745,17 @@ func _riassunto_veterani() -> Dictionary:
 	return livelli
 
 
+func salva() -> void:
+	# Per chi cambia la memoria fuori dai nemici (la Velata, i viandanti): subito sul disco.
+	_salva()
+
+
+func _notification(cosa: int) -> void:
+	# Revisione 62 (02 C-03): su Android uscire è quasi sempre "in secondo piano, poi chiuso dal sistema".
+	if cosa in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST] and is_inside_tree():
+		_salva()
+
+
 func _salva() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("memoria", "armi", armi)

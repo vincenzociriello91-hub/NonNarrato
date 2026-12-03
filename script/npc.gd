@@ -139,6 +139,7 @@ func subisci(_danno: int, _da: Vector2, _spinta: float) -> bool:
 	if String(q.get("missione", "")) == "in_corso":
 		q["missione"] = "tradita"
 	Memoria.racconta(ID, {"fatto": "tradita"})
+	Memoria.salva()   # revisione 62 (02 C-03): il tradimento resta anche chiudendo il gioco subito dopo
 	Effetti.impatto(get_parent(), global_position + Vector2(0, -24), "carne", 1.0, 0.6)
 	get_tree().call_group("dialogo", "mostra", [{"chi": NOME, "verso": "verso_voce", "testo": "Ricorderò questo colpo più a lungo di te."}])
 	Rapporto.conta("npc_traditi")
@@ -182,6 +183,7 @@ func _conversazione(g: Giocatore) -> void:
 	var q := quaderno()
 	q["visite"] = visite() + 1
 	Memoria.racconta(ID, {"fatto": "visita"})
+	Memoria.salva()
 	Rapporto.conta("npc_visite")
 	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
 	if d == null:
@@ -274,6 +276,7 @@ func _controlla_missione(q: Dictionary) -> void:
 		Crescita.essenza += 50
 		Crescita.salva()
 		Memoria.racconta(ID, {"fatto": "salvata"})
+		Memoria.salva()   # revisione 62 (02 C-03): altrimenti la missione si faceva pagare due volte
 		Rapporto.conta("npc_salvati")
 		get_tree().call_group("hud", "messaggio", "La Velata è libera: +50 essenza. Ti aiuterà contro il mid boss.", 3.5)
 

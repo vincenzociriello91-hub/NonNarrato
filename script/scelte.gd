@@ -100,6 +100,7 @@ static func aiuta_viandante(g: Giocatore) -> bool:
 	Crescita.dono_in_arrivo += DONO_VIANDANTE
 	pietosa("viandante")
 	Crescita.salva()
+	Memoria.salva()   # revisione 62 (02 C-03): il quaderno dei viandanti
 	return true
 
 
@@ -110,6 +111,7 @@ static func deruba_viandante(g: Giocatore) -> void:
 	var q := quaderno_viandanti()
 	q["derubati"] = int(q.get("derubati", 0)) + 1
 	crudele(2, "viandante")
+	Memoria.salva()
 
 
 static func ritira_dono() -> int:

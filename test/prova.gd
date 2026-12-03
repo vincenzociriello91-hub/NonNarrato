@@ -9158,6 +9158,12 @@ func _prova_npc() -> void:
 	d.prossime_scelte = [5]
 	await npc.interagisci(g)
 	var compiuta := Npc.salvata() and Crescita.essenza == essenza_prima + 50
+	# Revisione 62 (02 C-03): la missione compiuta è già sul disco (prima arrivava solo col prossimo nemico battuto).
+	var su_disco := func(chiave: String) -> Variant:
+		var cfg := ConfigFile.new()
+		cfg.load(Salvataggio.file("memoria.cfg"))
+		return ((cfg.get_value("memoria", "quaderni", {}) as Dictionary).get(Npc.ID, {}) as Dictionary).get(chiave, "")
+	var missione_salvata := String(su_disco.call("missione")) == "compiuta"
 	var st: Stanza = _principale.stanza
 	g.position = Vector2(500, Stanza.PAVIMENTO)
 	g.camera.reset_smoothing()
@@ -9178,6 +9184,12 @@ func _prova_npc() -> void:
 		await _fotogrammi(1)
 	var tradita := Npc.tradita() and Npc.prezzo(Npc.PREZZO_POZIONE) == prezzo_prima * 2
 	_verifica("npc: ricorda il tradimento (prezzi doppi)", tradita, "prezzo %d -> %d" % [prezzo_prima, Npc.prezzo(Npc.PREZZO_POZIONE)])
+	var tradimento_salvato: bool = su_disco.call("tradito") is bool and su_disco.call("tradito")
+	Npc.quaderno()["visite"] = 77
+	Memoria.notification(NOTIFICATION_APPLICATION_PAUSED)   # il gioco va in secondo piano
+	_verifica("npc: missione, tradimento e visite della Velata arrivano subito sul disco (anche andando in secondo piano)",
+			missione_salvata and tradimento_salvato and int(su_disco.call("visite")) == 77, "missione %s tradimento %s visite %s" % [
+			missione_salvata, tradimento_salvato, su_disco.call("visite")])
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
 		if (n as Nemico).evocato and is_instance_valid(n):
 			n.remove_from_group("nemici")
