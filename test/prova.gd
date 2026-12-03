@@ -3240,6 +3240,8 @@ func _prova_mosse_nemici() -> void:
 	await _prova_colpi_in_stato(g)
 	await _prova_nemici_acqua_parete(g)
 	g = _g()   # la prova dei bordi ricomincia la stanza: il personaggio è nuovo
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		(n as Nemico).tregua(true)   # compilazione 139: i nemici della stanza nuova uccidevano chi gioca nelle prove dopo
 	await _prova_proiettili(g)
 	await _prova_misure_proiettili(g)
 	await _prova_tiri_con_arma(g)
@@ -3250,6 +3252,8 @@ func _prova_mosse_nemici() -> void:
 	await _prova_routine_nemici(g)
 	await _prova_occhio()
 	g = _g()   # compilazione 138: un ghoul della stanza ha ucciso chi gioca durante l'occhio, la stanza è ricominciata
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		(n as Nemico).tregua(true)
 	await _prova_profondita(g)
 	await _prova_sfondo_3d(g)
 	await _prova_mondo_vivo(g)
