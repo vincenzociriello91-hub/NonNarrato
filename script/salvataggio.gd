@@ -3,8 +3,8 @@ extends RefCounted
 # Scrittura sicura dei salvataggi in user:// (impostazioni, aspetto, memoria del Dormiente, partita in corso).
 # Su Android il sistema può chiudere il gioco in qualsiasi momento: un file scritto a metà sarebbe illeggibile
 # e si perderebbe tutto. Per questo:
-# 1. si scrive su "<file>.tmp" e lo si rilegge per controllare che sia intero;
-# 2. il file buono di prima viene copiato in "<file>.bak" (l'originale non si tocca);
+# 1. si scrive su "<file>.tmp" e lo si rilegge per controllare che sia intero (uguale a ciò che si voleva scrivere);
+# 2. il file buono di prima viene copiato in "<file>.bak" (l'originale non si tocca; un file vuoto non è buono);
 # 3. solo alla fine il .tmp prende il posto dell'originale con una rinomina, che è istantanea.
 # In lettura, se il file manca o è rovinato si usa il .bak.
 
@@ -18,12 +18,12 @@ static func scrivi_cfg(cfg: ConfigFile, percorso: String) -> bool:
 		push_warning("Salvataggio: impossibile scrivere %s" % tmp)
 		return false
 	var verifica := ConfigFile.new()
-	if verifica.load(tmp) != OK:
+	if verifica.load(tmp) != OK or verifica.encode_to_text() != cfg.encode_to_text():   # revisione 62 (grave 9): vuoto o tagliato
 		push_warning("Salvataggio: %s scritto male, il file buono resta quello di prima" % tmp)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 		return false
 	var vero := ProjectSettings.globalize_path(percorso)
-	if FileAccess.file_exists(percorso):
+	if _buono(percorso):
 		DirAccess.copy_absolute(vero, vero + ".bak")
 	var esito := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), vero)
 	if esito != OK:
@@ -38,9 +38,11 @@ static func scrivi_cfg(cfg: ConfigFile, percorso: String) -> bool:
 static func leggi_cfg(cfg: ConfigFile, percorso: String) -> int:
 	# OK se il file (o la sua copia .bak) si legge; altrimenti l'errore del file principale.
 	var esito := cfg.load(percorso) if FileAccess.file_exists(percorso) else ERR_FILE_NOT_FOUND
-	if esito == OK:
-		return OK
 	var copia := percorso + ".bak"
+	if esito == OK and (not cfg.get_sections().is_empty() or not _buono(copia)):
+		return OK
+	if esito == OK:
+		esito = ERR_FILE_CORRUPT   # vuoto, ma la copia ha i dati (revisione 62, grave 9)
 	if FileAccess.file_exists(copia):
 		cfg.clear()
 		if cfg.load(copia) == OK:
@@ -50,6 +52,14 @@ static func leggi_cfg(cfg: ConfigFile, percorso: String) -> int:
 			return OK
 	cfg.clear()
 	return esito
+
+
+static func _buono(percorso: String) -> bool:
+	# Un file che si legge e ha almeno una sezione: solo così diventa la copia di riserva (un file vuoto non lo è).
+	if not FileAccess.file_exists(percorso):
+		return false
+	var c := ConfigFile.new()
+	return c.load(percorso) == OK and not c.get_sections().is_empty()
 
 
 static func cancella(percorso: String) -> void:

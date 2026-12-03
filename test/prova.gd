@@ -550,6 +550,23 @@ func _prova_titolo_e_salvataggi() -> void:
 	var esito := Salvataggio.leggi_cfg(letto, file)
 	_verifica("salvataggi: un file rovinato si riprende dalla copia", esito == OK and int(letto.get_value("a", "b", 0)) == 1
 			and Salvataggio.recuperati == recuperati + 1, "esito %d, valore %s" % [esito, str(letto.get_value("a", "b", 0))])
+	# Revisione 62 (grave 9): un file rimasto vuoto (spegnimento brusco, disco pieno) non vale come buono: si legge la copia,
+	# e scrivendo dopo la copia buona non viene sostituita da quello vuoto.
+	cfg.set_value("a", "b", 3)
+	Salvataggio.scrivi_cfg(cfg, file)   # file = 3 (la copia resta l'ultima buona)
+	var prima_copia := ConfigFile.new()
+	prima_copia.load(file + ".bak")
+	var buona := int(prima_copia.get_value("a", "b", -1))
+	FileAccess.open(file, FileAccess.WRITE).close()   # il file principale resta vuoto
+	var letto_vuoto := ConfigFile.new()
+	var esito_vuoto := Salvataggio.leggi_cfg(letto_vuoto, file)
+	cfg.set_value("a", "b", 4)
+	Salvataggio.scrivi_cfg(cfg, file)
+	var copia := ConfigFile.new()
+	copia.load(file + ".bak")
+	_verifica("salvataggi: un file vuoto non vale come buono e non rovina la copia", esito_vuoto == OK
+			and buona > 0 and int(letto_vuoto.get_value("a", "b", 0)) == buona and int(copia.get_value("a", "b", 0)) == buona,
+			"copia buona %d, letto %s, copia dopo %s" % [buona, letto_vuoto.get_value("a", "b", 0), copia.get_value("a", "b", 0)])
 	Salvataggio.cancella(file)
 	_verifica("salvataggi: si cancellano anche le copie", not FileAccess.file_exists(file) and not FileAccess.file_exists(file + ".bak"))
 
