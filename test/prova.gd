@@ -10403,6 +10403,24 @@ func _prova_rifugio_completo() -> void:
 			arrivato = true
 			break
 	var a_letto := arrivato and cantore.global_position.y < 230.0 and cantore.vita.viaggi >= 1
+	# Revisione 62c: chi dorme sta sul materasso (prima per terra davanti al letto) e la notte si vede (penombra più fonda,
+	# torce più basse; prima era uguale alla sera).
+	var sul_materasso := false
+	for l: Node in get_tree().get_nodes_in_group("letti_rifugio"):
+		if cantore != null and String(l.get_meta("ospite", "")) == "cantore":
+			var dy := (l as Node2D).global_position.y - cantore.global_position.y
+			sul_materasso = dy >= 12.0 and dy <= 20.0 and absf((l as Node2D).global_position.x - cantore.global_position.x) < 20.0
+	var st: Stanza = _principale.stanza
+	var torce_notte: Array = []
+	for t: Dictionary in st._torce:
+		torce_notte.append(float(t["energia"]))
+	var penombra := st.get_meta("penombra", null) as CanvasModulate
+	var notte_vista := RifugioScena.quanto_notte(st) > 0.9 and not torce_notte.is_empty() \
+			and torce_notte.max() < Stanza.ENERGIA_TORCIA * 0.7 and penombra != null \
+			and penombra.color.get_luminance() < (st.get_meta("penombra_sera") as Color).get_luminance() - 0.04
+	_verifica("rifugio: di notte chi dorme sta sul materasso e la stanza si fa più buia e fredda",
+			sul_materasso and notte_vista, "sul materasso %s, notte %.2f, torce %s" % [sul_materasso, RifugioScena.quanto_notte(st),
+			str(torce_notte.slice(0, 2))])
 	Rifugio.ultima_notte = {"tipo": "furto"}
 	var fatti := Ospiti.frasi_dell_ora("cantore", Rifugio.fascia(), Rifugio.eventi())
 	var di_notte := Ospiti.frasi_dell_ora("cantore", "notte", [])
