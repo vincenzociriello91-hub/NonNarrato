@@ -124,6 +124,7 @@ func _ready() -> void:
 	titolo.continua.connect(continua_partita)
 	titolo.nuovo_sogno.connect(nuovo_sogno)
 	titolo.impostazioni.connect(func() -> void: menu.apri(true))
+	titolo.sviluppatore.connect(func() -> void: menu.apri_sviluppatore(true))   # riga 62d
 	titolo.bot.connect(avvia_bot)
 	titolo.esci.connect(func() -> void: get_tree().quit())
 	add_child(titolo)
@@ -375,8 +376,10 @@ func _pausa_da_utente() -> void:
 		bot.ferma()
 		return
 	if titolo.visible:
-		if menu.aperto:
+		if menu.aperto and not menu.indietro():   # riga 62d: Indietro torna su di un livello, poi chiude
 			menu.chiudi()
+		return
+	if menu.aperto and menu.indietro():
 		return
 	if lettura_in_corso() and not menu.aperto:
 		return   # revisione 62 (06 C-06, 07 C-03): dialoghi, scelte e mappa fermano già il gioco; il menu sopra lo farebbe ripartire

@@ -170,6 +170,95 @@ static func tema() -> Theme:
 	return t
 
 
+static func voce(b: Button, grandezza: int = 26) -> Button:
+	# Riga 62d: una voce di menu di solo testo (titolo, pausa). Quella scelta (dito, controller o mouse) si accende: testo
+	# più chiaro, una piccola fiamma a sinistra e un filo con il rombo sotto (Segno). Studiato su Hollow Knight e
+	# Blasphemous, ma con segni nostri.
+	var normale := StyleBoxEmpty.new()
+	normale.content_margin_top = 6
+	normale.content_margin_bottom = 10
+	for stato: String in ["normal", "disabled", "hover", "pressed", "focus", "hover_pressed"]:
+		b.add_theme_stylebox_override(stato, normale)
+	b.custom_minimum_size = Vector2(0, maxi(40, grandezza * 2))
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_font_override("font", carattere_titoli())
+	b.add_theme_font_size_override("font_size", grandezza)
+	b.add_theme_color_override("font_color", TESTO)
+	for stato: String in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(stato, TESTO_SCELTO)
+	b.add_theme_color_override("font_disabled_color", TESTO_SPENTO)
+	b.add_theme_color_override("font_outline_color", CONTORNO)
+	b.add_theme_constant_override("outline_size", maxi(4, grandezza / 4))
+	var segno := Segno.new()
+	b.add_child(segno)
+	b.focus_entered.connect(func() -> void:
+		segno.accendi(true)
+		Suoni.suona("ui_tocco", null, -16.0))   # un passo discreto quando la scelta si sposta
+	b.focus_exited.connect(func() -> void: segno.accendi(b.is_hovered()))
+	b.mouse_entered.connect(func() -> void: segno.accendi(true))
+	b.mouse_exited.connect(func() -> void: segno.accendi(b.has_focus()))
+	return b
+
+
+class Segno extends Control:
+	# Fiammella e filo sotto la voce scelta (vedi Stile.voce). Si disegna da sé, anche a gioco in pausa.
+	var acceso := 0.0
+	var _vuole := false
+	var _t := 0.0
+
+	func _ready() -> void:
+		name = "Segno"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	func accendi(si: bool) -> void:
+		_vuole = si
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var prima := acceso
+		acceso = move_toward(acceso, 1.0 if _vuole else 0.0, delta * 7.0)
+		if acceso > 0.0 or prima != acceso:
+			queue_redraw()
+
+	func _draw() -> void:
+		var b := get_parent() as Button
+		if acceso <= 0.0 or b == null or b.disabled:
+			return
+		var font := b.get_theme_font("font")
+		var gr := b.get_theme_font_size("font_size")
+		var largo := font.get_string_size(b.tr(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x
+		var m := size * 0.5
+		var k := gr / 26.0
+		# Fiammella: goccia che guizza, alone caldo, cuore chiaro.
+		var base := Vector2(m.x - largo * 0.5 - 22.0 * k, m.y + gr * 0.22)
+		var guizzo := 1.0 + 0.13 * sin(_t * 13.0) + 0.07 * sin(_t * 7.3 + 1.0)
+		var piega := 0.9 * sin(_t * 5.1) * k
+		draw_circle(base + Vector2(0, -6.0 * k), 11.0 * k, Color(1.0, 0.5, 0.18, 0.13 * acceso))
+		for strato: Array in [[1.0, Color(0.86, 0.3, 0.1)], [0.62, Color(1.0, 0.72, 0.32)], [0.32, Color(1.0, 0.94, 0.78)]]:
+			var f: float = strato[0]
+			var alto := 17.0 * k * guizzo * f
+			var mezzo := 4.6 * k * f
+			var punti := PackedVector2Array()
+			for i in 13:
+				var a := PI * i / 12.0
+				punti.append(base + Vector2(-cos(a) * mezzo, sin(a) * mezzo * 0.9))
+			punti.append(base + Vector2(piega * f, -alto))
+			draw_colored_polygon(punti, Color(strato[1] as Color, acceso))
+		# Filo sotto la scritta: sfuma verso i capi, rombo cremisi al centro.
+		var y := m.y + gr * 0.72
+		var mezzo_filo := largo * 0.5 + 10.0 * k
+		var passi := 8
+		for lato: float in [-1.0, 1.0]:
+			for i in passi:
+				var da := 7.0 * k + (mezzo_filo - 7.0 * k) * i / passi
+				var a := 7.0 * k + (mezzo_filo - 7.0 * k) * (i + 1) / passi
+				draw_line(Vector2(m.x + lato * da, y), Vector2(m.x + lato * a, y), Color(OSSO, 0.6 * acceso * (1.0 - float(i) / passi)), 1.0)
+		var r := 4.0 * k
+		draw_colored_polygon(PackedVector2Array([Vector2(m.x - r, y), Vector2(m.x, y - r), Vector2(m.x + r, y), Vector2(m.x, y + r)]), Color(CREMISI, acceso))
+
+
 static func ornamento(largo: float = 260.0) -> Control:
 	# Filo con un rombo al centro, sotto i titoli.
 	var c := Control.new()

@@ -1,7 +1,9 @@
 class_name Titolo
 extends CanvasLayer
 # Schermata iniziale: il nome del gioco sopra la stanza in penombra (il gioco è in pausa dietro).
-# Continua (solo se c'è un sogno da riprendere), Nuovo sogno, Impostazioni, Fai giocare il bot, Esci (solo computer).
+# Continua (solo se c'è un sogno da riprendere), Nuovo sogno, Impostazioni, Esci (solo computer). Riga 62d: il posto di
+# salvataggio è una riga piccola sotto; bot e sviluppatore compaiono solo col menu sviluppatore aperto (sette tocchi sulla
+# versione in basso a destra, o le due levette insieme).
 # Con un controller si scorre con la croce o la leva; il tasto Indietro di Android, premuto due volte, chiude il gioco.
 
 signal continua
@@ -9,6 +11,7 @@ signal nuovo_sogno
 signal impostazioni
 signal bot
 signal esci
+signal sviluppatore
 
 const VOLTE_INDIETRO_S := 2.0
 
@@ -19,7 +22,8 @@ var occhio: Occhio
 var _descrizione: Label
 var _conferma: PanelContainer
 var _avviso: Label
-var _versione: Label
+var _versione: Button
+var _segno_svil: Label
 var _t_indietro := -100.0
 
 
@@ -93,16 +97,18 @@ func _costruisci() -> void:
 	tasti["nuovo"] = _tasto("Nuovo sogno", _chiedi_nuovo)
 	tasti["posto"] = _tasto("", _cambia_posto)   # riga 45b: tre posti di salvataggio
 	tasti["impostazioni"] = _tasto("Impostazioni", impostazioni)
-	tasti["bot"] = _tasto("Fai giocare il bot", bot)
 	tasti["esci"] = _tasto("Esci", esci)
 	tasti["esci"].visible = not OS.has_feature("mobile")   # su Android si esce col tasto Indietro
-	# Controllo da capo (riga 48, "voci del bot nel titolo"): il bot resta (serve alle prove sul telefono), ma come voce
-	# di servizio in fondo, più piccola e spenta: fra le voci di chi gioca stonava. Scelta di Claude, Vincenzo può cambiarla.
-	_colonna.move_child(tasti["bot"], -1)
-	tasti["bot"].text = "Prova automatica (bot)"
-	tasti["bot"].add_theme_font_size_override("font_size", 17)
-	tasti["bot"].custom_minimum_size = Vector2(0, 40)
-	tasti["bot"].modulate.a = 0.62
+	# Riga 62d (issue #37): voci di servizio piccole e spente in fondo, solo col menu sviluppatore aperto.
+	tasti["sviluppatore"] = _tasto("Sviluppatore", sviluppatore, 19)
+	tasti["bot"] = _tasto("Prova automatica (bot)", bot, 19)
+	for nome: String in ["sviluppatore", "bot"]:
+		tasti[nome].modulate.a = 0.62
+	# Il posto di salvataggio (riga 45b) resta, come riga piccola sotto le voci.
+	_colonna.move_child(tasti["posto"], tasti["esci"].get_index())
+	tasti["posto"].add_theme_font_size_override("font_size", 18)
+	tasti["posto"].custom_minimum_size = Vector2(0, 40)
+	tasti["posto"].modulate.a = 0.7
 
 	_avviso = Label.new()
 	_avviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -112,48 +118,41 @@ func _costruisci() -> void:
 	_avviso.modulate.a = 0.0
 	_colonna.add_child(_avviso)
 
-	_versione = Label.new()
+	_versione = Button.new()   # riga 62d: sette tocchi (o A sette volte col controller) aprono il menu sviluppatore
+	_versione.flat = true
+	_versione.focus_mode = Control.FOCUS_ALL
 	_versione.anchor_left = 1.0
 	_versione.anchor_top = 1.0
 	_versione.anchor_right = 1.0
 	_versione.anchor_bottom = 1.0
 	_versione.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_versione.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_versione.offset_right = -22.0
-	_versione.offset_bottom = -14.0
+	_versione.offset_right = -14.0
+	_versione.offset_bottom = -6.0
 	_versione.add_theme_font_size_override("font_size", 16)
-	_versione.add_theme_color_override("font_color", Stile.TESTO_SPENTO)
+	for colore: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		_versione.add_theme_color_override(colore, Stile.TESTO_SPENTO)
+	_versione.pressed.connect(_tocco_versione)
 	_fondo.add_child(_versione)
+	_segno_svil = Label.new()
+	_segno_svil.text = "◆ sviluppatore"
+	_segno_svil.add_theme_font_size_override("font_size", 16)
+	_segno_svil.add_theme_color_override("font_color", Stile.TESTO_SPENTO)
+	_segno_svil.anchor_top = 1.0
+	_segno_svil.anchor_bottom = 1.0
+	_segno_svil.offset_left = 22.0
+	_segno_svil.offset_top = -40.0
+	_segno_svil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fondo.add_child(_segno_svil)
 
 	_costruisci_conferma()
 
 
-func _tasto(testo: String, azione: Variant) -> Button:
+func _tasto(testo: String, azione: Variant, grandezza: int = 25) -> Button:
+	# Riga 48, riga 62d: voci di solo testo; quella scelta ha la fiammella e il filo (Stile.voce).
 	var b := Button.new()
 	b.text = testo
-	b.custom_minimum_size = Vector2(0, 54)
-	b.focus_mode = Control.FOCUS_ALL
-	# Riga 48: voci di solo testo (come in Blasphemous e Hollow Knight); la voce scelta ha due fili cremisi ai lati e
-	# il fondo appena scaldato. Niente più scatole viola.
-	var normale := StyleBoxEmpty.new()
-	normale.content_margin_top = 8
-	normale.content_margin_bottom = 8
-	var acceso := StyleBoxFlat.new()
-	acceso.bg_color = Color(0.22, 0.05, 0.07, 0.42)
-	acceso.border_color = Stile.CREMISI
-	acceso.border_width_left = 2
-	acceso.border_width_right = 2
-	acceso.content_margin_top = 8
-	acceso.content_margin_bottom = 8
-	for stato: String in ["normal", "disabled"]:
-		b.add_theme_stylebox_override(stato, normale)
-	for stato: String in ["hover", "pressed", "focus", "hover_pressed"]:
-		b.add_theme_stylebox_override(stato, acceso)
-	b.add_theme_font_override("font", Stile.carattere_titoli())
-	b.add_theme_font_size_override("font_size", 25)
-	b.add_theme_color_override("font_color", Stile.TESTO)
-	b.add_theme_color_override("font_outline_color", Stile.CONTORNO)
-	b.add_theme_constant_override("outline_size", 6)
+	Stile.voce(b, grandezza)
 	b.pressed.connect(func() -> void: Suoni.suona("ui_tocco"))
 	if azione is Signal:
 		b.pressed.connect(func() -> void: (azione as Signal).emit())
@@ -161,6 +160,37 @@ func _tasto(testo: String, azione: Variant) -> Button:
 		b.pressed.connect(azione as Callable)
 	_colonna.add_child(b)
 	return b
+
+
+func _tocco_versione() -> void:
+	var mancano := Menu.tocco_segreto()
+	var testo := Menu.testo_tocchi(mancano)
+	if testo != "":
+		_mostra_avviso(testo)
+	if mancano == 0:
+		_aggiorna_sviluppatore()
+
+
+func _input(evento: InputEvent) -> void:
+	if visible and not in_conferma() and Menu.combinazione_segreta(evento):
+		_mostra_avviso(Menu.testo_tocchi(0))
+		_aggiorna_sviluppatore()
+		get_viewport().set_input_as_handled()
+
+
+func _aggiorna_sviluppatore() -> void:
+	var aperto: bool = Impostazioni.leggi("gioco/sviluppatore")
+	tasti["sviluppatore"].visible = aperto
+	tasti["bot"].visible = aperto
+	_segno_svil.visible = aperto
+
+
+func _mostra_avviso(testo: String) -> void:
+	_avviso.text = testo
+	_avviso.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(1.4)
+	tw.tween_property(_avviso, "modulate:a", 0.0, 0.5)
 
 
 func _costruisci_conferma() -> void:
@@ -213,6 +243,7 @@ func mostra() -> void:
 	_descrizione.visible = c_e
 	_descrizione.text = Partita.descrizione()
 	_versione.text = "Versione %s" % Aggiornatore.versione_attuale
+	_aggiorna_sviluppatore()
 	_conferma.visible = false
 	_avviso.modulate.a = 0.0
 	occhio.leggi_stato()   # riga 60: morti, scelte e nemesi di adesso
@@ -265,9 +296,5 @@ func indietro() -> bool:
 	if adesso - _t_indietro <= VOLTE_INDIETRO_S:
 		return true
 	_t_indietro = adesso
-	_avviso.text = "Premi di nuovo Indietro per uscire"
-	_avviso.modulate.a = 1.0
-	var tw := create_tween()
-	tw.tween_interval(1.4)
-	tw.tween_property(_avviso, "modulate:a", 0.0, 0.5)
+	_mostra_avviso("Premi di nuovo Indietro per uscire")
 	return false

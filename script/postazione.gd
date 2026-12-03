@@ -1,7 +1,7 @@
 class_name Postazione
 extends Node2D
 # Riga 42 (fase 14.4): le postazioni del rifugio.
-# - "tavolo": il tavolo della crescita: apre il menu (scheda Gioco) dove si assegnano punti e abilità;
+# - "tavolo": il tavolo della crescita: apre il menu sulla pagina del sogno, dove si assegnano punti e abilità;
 # - "leggio": il diario del Non Narrato (le ultime pagine);
 # - "portale": si sceglie da quale mondo ripartire (i mondi del Percorso), poi la veglia (riga 46a);
 # - "ripara:<id>": macerie di una stanza crollata, si riparano coi materiali (Rifugio.RIPARAZIONI, riga 46a);
@@ -158,6 +158,7 @@ func interagisci(_g: Node) -> void:
 		"tavolo":
 			if p != null and "menu" in p and not Dispositivo.bot_attivo:   # controllo da capo: anche nelle prove (si verifica)
 				(p.get("menu") as Node).call("apri")
+				(p.get("menu") as Node).call("mostra_scheda", "sogno")   # riga 62d: crescita e abilità stanno nel sogno
 			Rapporto.conta("rifugio_tavolo")
 		"leggio":
 			# Riga 46d: il diario, oppure i ricordi trovati nel sogno (una lettera alla volta).

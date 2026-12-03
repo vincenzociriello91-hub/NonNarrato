@@ -2769,7 +2769,7 @@ func _menu_e_aspetto() -> void:
 		prima = figura.immagine()
 		_verifica("aspetto: la figura è disegnata", _pixel_pieni(prima) > 120, "pixel %d" % _pixel_pieni(prima))
 	var menu: Menu = _principale.menu
-	menu.mostra_scheda("aspetto")   # come chi gioca: tasto "Aspetto e mosse"
+	menu.mostra_scheda("aspetto")   # riga 62d: nel menu sviluppatore (il bot si avvia da lì)
 	var scelta: OptionButton = menu.get("_scelte_oggetto")["copricapo"]
 	var foto := figura.disegni
 	for i in scelta.item_count:
@@ -2857,7 +2857,7 @@ func _menu_e_aspetto() -> void:
 func _menu_impostazioni(menu: Menu) -> void:
 	# Le cinque schede delle impostazioni, usate come le userebbe chi gioca (linguette, voci, cursori).
 	_nuova_fase("menu_impostazioni")
-	var minimi := {"gioco": 14, "schermo": 12, "grafica": 14, "audio": 10, "accessibilita": 10}
+	var minimi := {"gioco": 14, "schermo": 8, "grafica": 14, "audio": 10, "accessibilita": 10}   # riga 62d: le voci tecniche nel menu sviluppatore
 	for coppia: Array in Menu.SCHEDE:
 		var nome: String = coppia[0]
 		(menu.get("_linguette")[nome] as Button).pressed.emit()
@@ -4147,7 +4147,7 @@ var _punti_spesi := 0
 
 
 func _spendi_punti_dal_menu() -> void:
-	# Come chi gioca: pausa, scheda Gioco, un pulsante della crescita (una statistica a turno, ogni tanto un'abilità).
+	# Come chi gioca: pausa, Mappa e inventario, un pulsante della crescita (una statistica a turno, ogni tanto un'abilità).
 	var menu: Menu = _principale.menu
 	if _principale._in_transizione or _g().stato == Giocatore.Stato.MORTO:
 		return
@@ -4155,7 +4155,7 @@ func _spendi_punti_dal_menu() -> void:
 	if not menu.aperto:
 		_principale._alterna_pausa()
 	await _fotogrammi_in_pausa(4)
-	menu.mostra_scheda("gioco")
+	(menu.voci["sogno"] as Button).pressed.emit()   # riga 62d: la voce della pausa, come chi gioca
 	await _fotogrammi_in_pausa(2)
 	var prima := Crescita.punti
 	var rami: Array = Crescita.ALBERO.keys()
@@ -4179,21 +4179,22 @@ func _spendi_punti_dal_menu() -> void:
 
 
 func _cambia_dal_menu(posto: String, id: String) -> bool:
-	# Nella partita completa le armi si cambiano come fa chi gioca: pausa, «Aspetto e mosse», scelta, si riprende.
+	# Nella partita completa le armi si cambiano come fa chi gioca: pausa, «Mappa e inventario», equipaggiamento, si
+	# riprende (riga 62d: prima dall'aspetto, che ora è nel menu sviluppatore).
 	if Equipaggiamento.indossati.get(posto, "") == id:
 		return true
 	if not _in_partita:
 		Equipaggiamento.indossa(posto, id)   # prove tecniche: cambio diretto, come prima
 		return true
 	var menu: Menu = _principale.menu
-	var scelta: OptionButton = (menu.get("_scelte_oggetto") as Dictionary).get(posto)
+	var scelta: OptionButton = (menu.get("_equip_oggetto") as Dictionary).get(posto)
 	if scelta == null or _principale._in_transizione or _g().stato == Giocatore.Stato.MORTO:
 		return false
 	_rilascia_tutto()
 	if not menu.aperto:
 		_principale._alterna_pausa()
 	await _fotogrammi_in_pausa(4)
-	menu.mostra_scheda("aspetto")
+	(menu.voci["sogno"] as Button).pressed.emit()
 	await _fotogrammi_in_pausa(2)
 	for i in scelta.item_count:
 		if scelta.get_item_metadata(i) == id:

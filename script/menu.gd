@@ -12,11 +12,16 @@ signal bot_partita_richiesto   # solo la partita vera, senza prove tecniche (iss
 signal titolo_richiesto
 
 const SCHEDE := [["gioco", "Gioco"], ["schermo", "Schermo"], ["grafica", "Grafica"], ["audio", "Audio"], ["accessibilita", "Accessibilità"]]
+const SCHEDE_SVILUPPATORE := [["strumenti", "Strumenti e misure"], ["aspetto", "Aspetto e mosse"]]   # riga 62d
+const TOCCHI_SEGRETI := 7          # sulla versione, come le opzioni sviluppatore di Android
+const TOCCHI_ENTRO := 1.6          # secondi fra un tocco e l'altro
 const QUALITA := ["auto", "bassa", "media", "alta", "ultra"]
 const SI_NO_AUTO := [[-1, "Automatico"], [0, "No"], [1, "Sì"]]
 
 var aperto := false
 var scheda := "gioco"
+var vista := "radice"             # riga 62d: radice (le voci della pausa), impostazioni, sogno, licenze, sviluppatore
+var voci := {}                    # voce della pausa -> Button (le usano le prove)
 
 var _fondo: ColorRect
 var _pannello: PanelContainer
@@ -27,10 +32,24 @@ var _al_titolo: Button
 var dal_titolo := false           # aperto dalla schermata iniziale: "Indietro" invece di "Riprendi"
 var _titolo_menu: Label
 var _linguette := {}              # scheda -> Button
+var _linguette_svil := {}         # scheda del pannello sviluppatore -> Button
+var _radice: CenterContainer
+var _vista_pannello: CenterContainer
+var _barra: HBoxContainer
+var _barra_svil: HBoxContainer
+var _colonna_svil: ScrollContainer
+var _indietro: Button
+var _aiuto_schede: Label
+var _segno_svil: Label
+var _luogo: Label
+var tasto_versione: Button        # sette tocchi aprono il menu sviluppatore
+static var _tocchi := 0
+static var _t_tocco := -100.0
 var _pagine := {}                 # scheda (o "aspetto") -> VBoxContainer
 var _controlli := {}              # chiave -> {"tipo", "nodo", "opzioni", ...}
 var _info := {}                   # nome -> Label con testo che cambia
 var _esito: Label
+var _esito_versione: Label
 var _aggiorna: Button
 var _stato_aggiornamento: Label
 var _novita: Label
@@ -41,7 +60,6 @@ var _scelta_mosse: OptionButton
 var _griglia_prove: GridContainer
 var _azione_in_prova: Label
 var _dote_arma: Label
-var _tasto_aspetto: Button
 var tasti_prova := {}             # azione -> Button (li usa anche il bot)
 var vetrina: FiguraViva           # figura animata dell'anteprima, anche a gioco in pausa
 var _prova_corrente := "fermo"
@@ -62,7 +80,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_costruisci()
 	_fondo.visible = false
-	Impostazioni.cambiata.connect(func(_chiave: String) -> void: _carica_valori())
+	Impostazioni.cambiata.connect(func(chiave: String) -> void:
+		_carica_valori()
+		if chiave == "gioco/sviluppatore" and not sviluppatore_aperto() and aperto and vista == "sviluppatore":
+			_richiudi_sviluppatore.call_deferred())
 	Dispositivo.profilo_cambiato.connect(_carica_valori)
 	Dispositivo.audio_cambiato.connect(_carica_valori)
 	Equipaggiamento.cambiato.connect(_carica_valori)
@@ -74,6 +95,12 @@ func _ready() -> void:
 # ------------------------------------------------------------------ costruzione
 
 func _costruisci() -> void:
+	# Riga 62d (issue #37): due livelli soli. In pausa poche voci al centro (Riprendi, Mappa e inventario, Impostazioni,
+	# Salva e torna al titolo); ogni voce apre un pannello con «Indietro». Le cose da sviluppatore (bot, aspetto e mosse,
+	# debug, misure, dispositivo) stanno in un pannello nascosto, aperto da un gesto segreto (sette tocchi sulla versione,
+	# oppure le due levette premute insieme). Riferimenti studiati: Hollow Knight (poche voci, segno sulla scelta),
+	# Blasphemous (toni scuri, carattere inciso), Elden Ring (impostazioni a schede leggibili), Clair Obscur (passaggi
+	# morbidi), Little Nightmares (l'atmosfera dietro); linee guida Xbox (menu poco profondi, testi semplici).
 	_fondo = ColorRect.new()
 	_fondo.color = Color(0.01, 0.008, 0.015, 0.78)   # riga 48: la stanza resta appena visibile dietro
 	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -84,72 +111,81 @@ func _costruisci() -> void:
 	_icone_interruttori(tema)
 	_fondo.theme = tema
 
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_fondo.add_child(centro)
+	# --- Le voci della pausa, al centro.
+	_radice = CenterContainer.new()
+	_radice.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fondo.add_child(_radice)
+	var colonna := VBoxContainer.new()
+	colonna.custom_minimum_size = Vector2(460, 0)
+	colonna.add_theme_constant_override("separation", 10)
+	_radice.add_child(colonna)
+	var nome_pausa := Label.new()
+	nome_pausa.text = "Pausa"
+	Stile.titolo(nome_pausa, 46)
+	nome_pausa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	colonna.add_child(nome_pausa)
+	var fregio := Stile.ornamento(300.0)
+	fregio.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	colonna.add_child(fregio)
+	occhio = Occhio.nel_fregio(fregio)   # riga 60: lo stesso occhio dell'avvio, piccolo, al centro del fregio
+	_luogo = Label.new()
+	_luogo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_luogo.add_theme_font_size_override("font_size", 20)
+	_luogo.add_theme_color_override("font_color", Stile.ARGENTO)
+	Stile.testo_su_scena(_luogo)
+	colonna.add_child(_luogo)
+	var spazio := Control.new()
+	spazio.custom_minimum_size = Vector2(0, 10)
+	colonna.add_child(spazio)
+	_riprendi = _voce(colonna, "Riprendi", chiudi)
+	voci["sogno"] = _voce(colonna, "Mappa e inventario", mostra_scheda.bind("sogno"))
+	voci["impostazioni"] = _voce(colonna, "Impostazioni", mostra_scheda.bind("gioco"))
+	_al_titolo = _voce(colonna, "Salva e torna al titolo", func() -> void: titolo_richiesto.emit())
+	voci["riprendi"] = _riprendi
+	voci["titolo"] = _al_titolo
+	voci["sviluppatore"] = _voce(colonna, "Sviluppatore", mostra_scheda.bind("strumenti"), 19)
+	voci["sviluppatore"].modulate.a = 0.6
+
+	# --- Il pannello delle voci (impostazioni, sogno, licenze, sviluppatore).
+	_vista_pannello = CenterContainer.new()
+	_vista_pannello.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fondo.add_child(_vista_pannello)
 	_pannello = PanelContainer.new()
 	_pannello.custom_minimum_size = Vector2(1180, 0)
 	_pannello.add_theme_stylebox_override("panel", Stile.pannello(0.95))
-	centro.add_child(_pannello)
-
+	_vista_pannello.add_child(_pannello)
 	var corpo := VBoxContainer.new()
-	corpo.add_theme_constant_override("separation", 10)
+	corpo.add_theme_constant_override("separation", 8)
 	_pannello.add_child(corpo)
 	_titolo_menu = Label.new()
-	_titolo_menu.text = "Non Narrato — pausa"
 	Stile.titolo(_titolo_menu, 30)
 	_titolo_menu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	corpo.add_child(_titolo_menu)
-	var fregio := Stile.ornamento(420.0)
-	fregio.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	corpo.add_child(fregio)
-	occhio = Occhio.nel_fregio(fregio)   # riga 60: lo stesso occhio dell'avvio, piccolo, al centro del fregio
+	var filo := Stile.ornamento(360.0)
+	filo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	corpo.add_child(filo)
+	var gruppo := ButtonGroup.new()
+	_barra = _linguetta_barra(corpo, SCHEDE, gruppo, _linguette)
+	_barra_svil = _linguetta_barra(corpo, SCHEDE_SVILUPPATORE, ButtonGroup.new(), _linguette_svil)
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 20)
 	corpo.add_child(riga)
 
-	# A sinistra, sempre visibili.
+	# A sinistra, solo nel pannello sviluppatore: anteprima del personaggio e prove automatiche.
 	var sinistra := VBoxContainer.new()
 	sinistra.custom_minimum_size = Vector2(290, 0)
 	sinistra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sinistra.add_theme_constant_override("separation", 6)
-	# Riga 48: la colonna scorre (sul Pixel, 672 px, l'ultimo tasto usciva dallo schermo).
-	var scorri_sinistra := ScrollContainer.new()
-	scorri_sinistra.custom_minimum_size = Vector2(300, 530)
-	scorri_sinistra.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scorri_sinistra.add_child(sinistra)
-	riga.add_child(scorri_sinistra)
-	_riprendi = _pulsante(sinistra, "Riprendi", chiudi)
-	_al_titolo = _pulsante(sinistra, "Salva e torna al titolo", func() -> void: titolo_richiesto.emit())
+	_colonna_svil = ScrollContainer.new()   # riga 48: la colonna scorre (sul Pixel l'ultimo tasto usciva dallo schermo)
+	_colonna_svil.custom_minimum_size = Vector2(300, 470)
+	_colonna_svil.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_colonna_svil.add_child(sinistra)
+	riga.add_child(_colonna_svil)
 
-	# A destra: linguette e pagina della scheda scelta.
 	var destra := VBoxContainer.new()
 	destra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	destra.add_theme_constant_override("separation", 8)
 	riga.add_child(destra)
-	var barra := HBoxContainer.new()
-	barra.add_theme_constant_override("separation", 6)
-	destra.add_child(barra)
-	var gruppo := ButtonGroup.new()
-	var scelta := StyleBoxFlat.new()   # linguetta della scheda aperta: filo cremisi sotto, fondo appena scaldato
-	scelta.bg_color = Color(0.2, 0.05, 0.07, 0.55)
-	scelta.border_color = Stile.CREMISI
-	scelta.border_width_bottom = 3
-	scelta.set_corner_radius_all(1)
-	for coppia: Array in SCHEDE:
-		var b := Button.new()
-		b.text = coppia[1]
-		b.toggle_mode = true
-		b.button_group = gruppo
-		b.add_theme_stylebox_override("pressed", scelta)
-		b.add_theme_stylebox_override("hover_pressed", scelta)
-		b.custom_minimum_size = Vector2(0, 52)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 20)
-		b.pressed.connect(func() -> void: Suoni.suona("ui_tocco"))
-		b.pressed.connect(mostra_scheda.bind(String(coppia[0])))
-		barra.add_child(b)
-		_linguette[coppia[0]] = b
 	_scorri = ScrollContainer.new()
 	_scorri.custom_minimum_size = Vector2(820, 470)
 	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -157,7 +193,7 @@ func _costruisci() -> void:
 	var pagine := VBoxContainer.new()
 	pagine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scorri.add_child(pagine)
-	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto", "sogno", "licenze"]:
+	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto", "strumenti", "sogno", "licenze"]:
 		var p := VBoxContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.add_theme_constant_override("separation", 8)
@@ -165,10 +201,19 @@ func _costruisci() -> void:
 		pagine.add_child(p)
 		_pagine[nome] = p
 
+	# In fondo: Indietro e, col controller, come si cambia scheda.
+	var piede := HBoxContainer.new()
+	piede.add_theme_constant_override("separation", 16)
+	corpo.add_child(piede)
+	_indietro = _pulsante(piede, "Indietro", func() -> void:
+		if not indietro():
+			chiudi())
+	_indietro.custom_minimum_size = Vector2(240, 52)
+	_aiuto_schede = _nota(piede, "")
+	_aiuto_schede.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_aiuto_schede.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
 	_costruisci_aspetto(sinistra, _pagine["aspetto"])
-	_tasto_aspetto = _pulsante(sinistra, "Aspetto e mosse", mostra_scheda.bind("aspetto"))
-	_pulsante(sinistra, "Mappa e diario", mostra_scheda.bind("sogno"))   # riga 43
-	_pulsante(sinistra, "Licenze e crediti", mostra_scheda.bind("licenze"))   # riga 45
 	_pulsante(sinistra, "Fai giocare il bot", func() -> void:
 		chiudi()
 		bot_richiesto.emit())
@@ -182,18 +227,81 @@ func _costruisci() -> void:
 	_pulsante(sinistra, "Copia il rapporto", _copia_rapporto)
 	_esito = _nota(sinistra, "")
 
+	# Il segno discreto del menu sviluppatore aperto, in basso a sinistra.
+	_segno_svil = Label.new()
+	_segno_svil.text = "◆ sviluppatore"
+	_segno_svil.add_theme_font_size_override("font_size", 16)
+	_segno_svil.add_theme_color_override("font_color", Stile.TESTO_SPENTO)
+	_segno_svil.anchor_top = 1.0
+	_segno_svil.anchor_bottom = 1.0
+	_segno_svil.offset_left = 22.0
+	_segno_svil.offset_top = -40.0
+	_segno_svil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fondo.add_child(_segno_svil)
+
 	_costruisci_gioco(_pagine["gioco"])
 	_costruisci_schermo(_pagine["schermo"])
 	_costruisci_grafica(_pagine["grafica"])
 	_costruisci_audio(_pagine["audio"])
 	_costruisci_accessibilita(_pagine["accessibilita"])
+	_costruisci_strumenti(_pagine["strumenti"])
 	_costruisci_sogno(_pagine["sogno"])
 	_costruisci_licenze(_pagine["licenze"])
-	mostra_scheda("gioco")
+	_mostra_radice()
+
+
+func _linguetta_barra(dove: VBoxContainer, schede: Array, gruppo: ButtonGroup, elenco: Dictionary) -> HBoxContainer:
+	var barra := HBoxContainer.new()
+	barra.add_theme_constant_override("separation", 6)
+	dove.add_child(barra)
+	var scelta := StyleBoxFlat.new()   # linguetta della scheda aperta: filo cremisi sotto, fondo appena scaldato
+	scelta.bg_color = Color(0.2, 0.05, 0.07, 0.55)
+	scelta.border_color = Stile.CREMISI
+	scelta.border_width_bottom = 3
+	scelta.set_corner_radius_all(1)
+	for coppia: Array in schede:
+		var b := Button.new()
+		b.text = coppia[1]
+		b.toggle_mode = true
+		b.button_group = gruppo
+		b.add_theme_stylebox_override("pressed", scelta)
+		b.add_theme_stylebox_override("hover_pressed", scelta)
+		b.custom_minimum_size = Vector2(0, 52)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(func() -> void: Suoni.suona("ui_tocco"))
+		b.pressed.connect(mostra_scheda.bind(String(coppia[0])))
+		barra.add_child(b)
+		elenco[coppia[0]] = b
+	return barra
+
+
+func _voce(dove: Node, testo: String, azione: Callable, grandezza: int = 26) -> Button:
+	# Una voce della pausa: solo testo, la fiammella e il filo quando è scelta (Stile.voce).
+	var b := Button.new()
+	b.text = testo
+	Stile.voce(b, grandezza)
+	b.pressed.connect(func() -> void: Suoni.suona("ui_tocco"))
+	b.pressed.connect(azione)
+	dove.add_child(b)
+	return b
 
 
 func _costruisci_sogno(p: VBoxContainer) -> void:
-	# Riga 43: la pagina del sogno (mappa, inventario, bestiario, diario), dal tasto "Mappa e diario".
+	# Riga 43, riga 62d: la pagina del sogno, dalla voce "Mappa e inventario": crescita e abilità (prima nella scheda
+	# Gioco delle impostazioni), cosa porti addosso (solo ciò che hai trovato), mappa, inventario, bestiario, diario.
+	_sezione(p, "Crescita")
+	_info["crescita"] = _nota(p, "")
+	for chiave: String in Crescita.STATISTICHE:
+		_crescita_pulsanti[chiave] = _pulsante(p, "", _assegna.bind(chiave))
+	_migliora_pulsante = _pulsante(p, "", _migliora_arma)   # riga 30b
+	_sezione(p, "Abilità")
+	_nota(p, "Quattro rami da mescolare: ogni abilità costa un punto, come le statistiche.")
+	for ramo: String in Crescita.ALBERO:
+		_abilita_pulsanti[ramo] = _pulsante(p, "", _sblocca.bind(ramo))
+	_sezione(p, "Equipaggiamento")
+	_nota(p, "Solo ciò che hai già trovato nel sogno. L'arma si cambia anche col tasto Arma.")
+	_righe_equipaggiamento(p, _equip_oggetto, _equip_colore)
 	_sezione(p, "Mappa")
 	_mappa = Control.new()
 	_mappa.custom_minimum_size = Vector2(0, 170)
@@ -202,6 +310,8 @@ func _costruisci_sogno(p: VBoxContainer) -> void:
 	_nota(p, "Si disegna dove passi; il punto di domanda segna un muro che suona vuoto. Il cerchio dorato: un frammento di sigillo trovato.")
 	_sezione(p, "Inventario")
 	_info["inventario"] = _nota(p, "")
+	_sezione(p, "Cosa i nemici sanno di te")
+	_info["abitudini"] = _nota(p, "")
 	_sezione(p, "Bestiario")
 	_info["bestiario"] = _nota(p, "")
 	_sezione(p, "Diario del Non Narrato")
@@ -343,75 +453,64 @@ func testo_bestiario() -> String:
 
 
 func _costruisci_gioco(p: VBoxContainer) -> void:
+	# Riga 62d: solo ciò che serve a chi gioca. Crescita, abilità e "cosa i nemici sanno di te" sono passate nel sogno
+	# (Mappa e inventario); debug e dispositivo nel menu sviluppatore.
 	_sezione(p, "Comandi")
 	_info["comandi"] = _nota(p, "")
 	_scelta(p, "Tipo di comandi", "controlli/modo", [["auto", "Automatico"], ["touch", "Tasti a schermo"], ["controller", "Controller o tastiera"]],
 			"Automatico: il gioco passa da solo ai tasti a schermo quando tocchi lo schermo e li nasconde quando usi un controller.")
 	_cursore(p, "Grandezza tasti a schermo", "controlli/dimensione_touch", 0.7, 1.8, 0.05, "×%.2f", true)
 	_cursore(p, "Visibilità tasti a schermo", "controlli/opacita_touch", 0.2, 1.0, 0.05, "%d%%", false, 100.0)
+	_pulsante(p, "Sposta i tasti a schermo", _sposta_tasti)
 	_interruttore(p, "Mancini: leva a destra, tasti a sinistra", "controlli/mancino")
 	_cursore(p, "Zona morta delle leve", "controlli/zona_morta", 0.15, 0.6, 0.05, "%d%%", false, 100.0,
 			"Quanto bisogna spingere la leva prima che il personaggio si muova.")
 	_interruttore(p, "Vibrazione", "controlli/vibrazione")
 	_cursore(p, "Forza della vibrazione", "controlli/forza_vibrazione", 0.2, 1.0, 0.1, "%d%%", false, 100.0)
-	_scelta(p, "Lingua", "gioco/lingua", Lingua.LINGUE)   # riga 45b
-	_pulsante(p, "Sposta i tasti a schermo", _sposta_tasti)
 	_sezione_tasti(p)   # riga 45
-	_sezione(p, "Interfaccia")
-	_cursore(p, "Grandezza di vita e munizioni", "gioco/dimensione_hud", 0.7, 1.4, 0.05, "×%.2f", true)
-	_cursore(p, "Visibilità di vita e munizioni", "gioco/opacita_hud", 0.3, 1.0, 0.05, "%d%%", false, 100.0)
+	_sezione(p, "Partita")
+	_scelta(p, "Lingua", "gioco/lingua", Lingua.LINGUE)   # riga 45b
 	_cursore(p, "Velocità del testo dei dialoghi", "gioco/velocita_testo", 0.5, 3.0, 0.25, "×%.2f", true)
 	_interruttore(p, "Consigli sui comandi (riaccesi ricominciano da capo)", "gioco/consigli")
-	_sezione(p, "Crescita")
-	_info["crescita"] = _nota(p, "")
-	for chiave: String in Crescita.STATISTICHE:
-		_crescita_pulsanti[chiave] = _pulsante(p, "", _assegna.bind(chiave))
-	_migliora_pulsante = _pulsante(p, "", _migliora_arma)   # riga 30b
-	_sezione(p, "Abilità")
-	_nota(p, "Quattro rami da mescolare: ogni abilità costa un punto, come le statistiche.")
-	for ramo: String in Crescita.ALBERO:
-		_abilita_pulsanti[ramo] = _pulsante(p, "", _sblocca.bind(ramo))
-	_sezione(p, "Partita")
+	_interruttore(p, "Frasi delle nemesi e messaggi della storia", "gioco/messaggi")
 	_interruttore(p, "Numeri dei danni sopra i nemici", "gioco/numeri_danno")
 	_interruttore(p, "Telecamera da regista", "gioco/regia")
-	_nota(p, "Un piccolo zoom sui colpi forti, il tempo che rallenta all'ultimo nemico e, nei saloni più alti, più mondo in vista (quest'ultimo solo con la grafica alta).")
-	_interruttore(p, "Frasi delle nemesi e messaggi della storia", "gioco/messaggi")
-	_interruttore(p, "Schermata di debug (FPS e dispositivo)", "gioco/debug")
-	_sezione(p, "Cosa i nemici sanno di te")
-	_info["abitudini"] = _nota(p, "")
-	_sezione(p, "Il tuo dispositivo")
-	_info["dispositivo"] = _nota(p, "")
+	_nota(p, "Un piccolo zoom sui colpi forti, il tempo che rallenta all'ultimo nemico e, nei saloni più alti, più mondo in vista.")
+	_sezione(p, "Vita e munizioni sullo schermo")
+	_cursore(p, "Grandezza", "gioco/dimensione_hud", 0.7, 1.4, 0.05, "×%.2f", true)
+	_cursore(p, "Visibilità", "gioco/opacita_hud", 0.3, 1.0, 0.05, "%d%%", false, 100.0)
 	_sezione(p, "Aggiornamenti")
-	_info["versione"] = _nota(p, "")
+	tasto_versione = Button.new()   # riga 62d: sette tocchi qui aprono il menu sviluppatore (anche col controller)
+	tasto_versione.flat = true
+	tasto_versione.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	tasto_versione.custom_minimum_size = Vector2(0, 44)
+	tasto_versione.add_theme_color_override("font_color", Stile.ARGENTO)
+	tasto_versione.add_theme_font_size_override("font_size", 17)
+	tasto_versione.pressed.connect(_su_tocco_versione)
+	p.add_child(tasto_versione)
+	_esito_versione = _nota(p, "")
 	_interruttore(p, "Controlla gli aggiornamenti all'avvio", "gioco/controlla_aggiornamenti")
 	_aggiorna = _pulsante(p, "Cerca aggiornamenti", Aggiornatore.aggiorna)
 	_stato_aggiornamento = _nota(p, "")
 	_novita = _nota(p, "")
-	_sezione(p, "Valori consigliati")
+	_sezione(p, "Altro")
+	_pulsante(p, "Licenze e crediti", mostra_scheda.bind("licenze"))   # riga 45
 	_pulsante(p, "Ripristina i valori consigliati di questa scheda", Impostazioni.ripristina_scheda.bind("gioco"))
 	_pulsante(p, "Ripristina tutte le impostazioni", Impostazioni.ripristina)
 
 
 func _costruisci_schermo(p: VBoxContainer) -> void:
-	_sezione(p, "Il tuo schermo")
-	_info["schermo"] = _nota(p, "")
+	# Riga 62d: grandezza del mondo, adattamento, risoluzione del pannello, V-Sync e la scheda tecnica dello schermo
+	# sono nel menu sviluppatore.
 	_sezione(p, "Immagine")
-	_scelta(p, "Grandezza del mondo", "schermo/scala", [[0, "Automatica"]],
-			"Quanti pixel dello schermo fa ogni pixel del gioco: con un numero più piccolo vedi più mondo.")
-	_scelta(p, "Adattamento", "schermo/adatta", [["intera", "Pixel perfetti"], ["riempi", "Sempre 360 righe"]],
-			"Pixel perfetti: ogni pixel ha la stessa grandezza (consigliato). Sempre 360 righe: si vede la stessa porzione di mondo su ogni telefono; i pixel non sono tutti uguali e conta il filtro di ingrandimento (scheda Grafica).")
-	_scelta(p, "Proporzioni", "schermo/proporzioni", [["riempi", "Tutto lo schermo"], ["16:9", "16:9 con bande"]])
-	_scelta(p, "Risoluzione del pannello", "schermo/modo", [[0, "Scelta da Android"]],
-			"Solo se il telefono ne ha più di una. Il gioco disegna comunque il mondo alla sua risoluzione interna.")
-	_sezione(p, "Fluidità")
-	_scelta(p, "Limite FPS", "grafica/limite_fps", [[0, "Consigliato"]],
-			"Compaiono solo i valori che il tuo schermo regge. Più FPS = più fluido ma più batteria e calore; con il telefono caldo il gioco li abbassa da solo.")
-	_interruttore(p, "V-Sync (niente righe spezzate)", "schermo/vsync")
-	_sezione(p, "Colori e bordi")
 	_cursore(p, "Luminosità", "schermo/luminosita", 0.6, 1.6, 0.05, "%d%%", false, 100.0)
 	_cursore(p, "Contrasto", "schermo/contrasto", 0.8, 1.3, 0.05, "%d%%", false, 100.0)
+	_scelta(p, "Proporzioni", "schermo/proporzioni", [["riempi", "Tutto lo schermo"], ["16:9", "16:9 con bande"]])
 	_cursore(p, "Margini dai bordi", "schermo/margini", 0.0, 0.08, 0.01, "+%d%%", true, 100.0,
-			"Automatico: l'interfaccia evita da sola il foro della fotocamera e i bordi curvi.")
+			"Auto: il gioco evita da solo il foro della fotocamera e gli angoli arrotondati.")
+	_sezione(p, "Fluidità")
+	_scelta(p, "Limite FPS", "grafica/limite_fps", [[0, "Consigliato"]],
+			"Più immagini al secondo rendono tutto più fluido, ma consumano più batteria e scaldano il telefono.")
 	_sezione(p, "Telefono")
 	_scelta(p, "Orientamento", "schermo/orientamento", [["sensore", "Si gira da solo"], ["normale", "Orizzontale"], ["capovolto", "Orizzontale capovolto"]])
 	_interruttore(p, "Schermo sempre acceso durante il gioco", "schermo/sempre_acceso")
@@ -419,40 +518,61 @@ func _costruisci_schermo(p: VBoxContainer) -> void:
 
 
 func _costruisci_grafica(p: VBoxContainer) -> void:
+	# Riga 62d: il livello, gli effetti che si vedono e l'ingrandimento; i dettagli tecnici nel menu sviluppatore.
 	_sezione(p, "Qualità")
-	_info["grafica"] = _nota(p, "")
+	_info["grafica_breve"] = _nota(p, "")
 	var q := _scelta(p, "Livello", "grafica/qualita", [["auto", "Automatica"], ["bassa", "Bassa"], ["media", "Media"], ["alta", "Alta"], ["ultra", "Ultra"]],
-			"Scegliere un livello rimette in automatico tutti i dettagli qui sotto.")
+			"Scegliere un livello rimette in automatico tutti gli effetti qui sotto.")
 	q["livello"] = true   # vedi _scelta: usa Impostazioni.scegli_qualita
 	_interruttore(p, "Riduci da solo la qualità se il gioco va a scatti", "grafica/adattamento")
-	_sezione(p, "Dettagli")
-	_scelta(p, "Figure dettagliate", "grafica/figure", SI_NO_AUTO,
-			"Personaggio e nemici col doppio dei pixel: il mondo si disegna al doppio della risoluzione.")
+	_sezione(p, "Effetti")
 	_scelta(p, "Ombre di personaggi e oggetti", "grafica/ombre_corpi", [[-1, "Automatico"], [0, "Solo a terra"], [1, "Dalla luce più vicina"], [2, "Dalle due luci più vicine"]],
 			"Ombre corte e sfumate sul pavimento, dalla parte opposta alle torce.")
-	_scelta(p, "Ombre di muri e pilastri", "grafica/luci_ombra", SI_NO_AUTO, "Corte e sfumate sul muro di fondo, accanto a muri e pilastri.")
+	_scelta(p, "Ombre di muri e pilastri", "grafica/luci_ombra", SI_NO_AUTO)
+	_scelta(p, "Nebbia", "grafica/nebbia", SI_NO_AUTO)
+	_scelta(p, "Bagliore di fiamme e magie", "grafica/bagliore", [[-1, "Automatico"], [0, "No"], [1, "Leggero"], [2, "Forte"]])
+	_scelta(p, "Luce HDR", "grafica/hdr", SI_NO_AUTO, "Fuochi e magie più luminosi del bianco.")
+	_scelta(p, "Raggi di luce", "grafica/raggi", SI_NO_AUTO, "Dalle finestre, con la polvere che ci danza dentro.")
+	_scelta(p, "Riflessi nell'acqua", "grafica/riflessi", SI_NO_AUTO, "Le cose vere si specchiano nell'acqua; i miraggi no.")
+	_scelta(p, "Sfondo lontano in 3D", "grafica/sfondo_3d", SI_NO_AUTO, "Sale di colonne in prospettiva dietro la stanza. No = strati disegnati, più leggeri.")
+	_cursore(p, "Particelle", "grafica/particelle", 0.2, 1.0, 0.1, "%d%%", true, 100.0)
+	_sezione(p, "Ingrandimento (come DLSS e FSR)")
+	_scelta(p, "Risoluzione interna", "grafica/risoluzione", [[1.0, "100% (nitida)"], [0.75, "75%"], [0.5, "50% (massime prestazioni)"]],
+			"Sotto il 100% il gioco calcola meno pixel e li ingrandisce col filtro qui sotto: consuma meno, ma i pixel si ammorbidiscono.")
+	_scelta(p, "Filtro di ingrandimento", "grafica/filtro", [["nitido", "Nitido"], ["liscio", "Liscio"], ["sgsr", "SGSR (Qualcomm)"], ["fsr", "FSR 1 (AMD)"]],
+			"Serve solo quando la risoluzione interna è sotto il 100%: SGSR e FSR 1 sono i cugini di DLSS e FSR fatti per i telefoni.")
+	_cursore(p, "Nitidezza del filtro", "grafica/nitidezza", 0.0, 1.0, 0.1, "%d%%", false, 100.0)
+	_pulsante(p, "Ripristina i valori consigliati di questa scheda", Impostazioni.ripristina_scheda.bind("grafica"))
+
+
+func _costruisci_strumenti(p: VBoxContainer) -> void:
+	# Riga 62d (issue #37): il menu sviluppatore. Tutto ciò che è tecnico, spostato dalle schede di chi gioca.
+	_sezione(p, "Menu sviluppatore")
+	_nota(p, "Resta aperto finché non lo richiudi qui. Si riapre con sette tocchi sulla versione (Impostazioni, scheda Gioco) o con le due levette premute insieme.")
+	_interruttore(p, "Menu sviluppatore aperto", "gioco/sviluppatore")
+	_interruttore(p, "Schermata di debug (FPS e dispositivo)", "gioco/debug")
+	_sezione(p, "Il tuo dispositivo")
+	_info["dispositivo"] = _nota(p, "")
+	_sezione(p, "Schermo")
+	_info["schermo"] = _nota(p, "")
+	_scelta(p, "Grandezza del mondo", "schermo/scala", [[0, "Automatica"]],
+			"Quanti pixel dello schermo fa ogni pixel del gioco: con un numero più piccolo vedi più mondo.")
+	_scelta(p, "Adattamento", "schermo/adatta", [["intera", "Pixel perfetti"], ["riempi", "Sempre 360 righe"]],
+			"Pixel perfetti: ingrandimento intero, bordi netti. Sempre 360 righe: il mondo riempie lo schermo con un ingrandimento non intero.")
+	_scelta(p, "Risoluzione del pannello", "schermo/modo", [[0, "Scelta da Android"]],
+			"Solo per i telefoni che lo permettono: risoluzione e frequenza dello schermo.")
+	_interruttore(p, "V-Sync (niente righe spezzate)", "schermo/vsync")
+	_sezione(p, "Grafica")
+	_info["grafica"] = _nota(p, "")
+	_scelta(p, "Figure dettagliate", "grafica/figure", SI_NO_AUTO,
+			"Personaggio e nemici col doppio dei pixel: il mondo si disegna al doppio della risoluzione.")
 	_scelta(p, "Ombre morbide", "grafica/ombre_morbide", SI_NO_AUTO)
 	_scelta(p, "Dettaglio delle ombre", "grafica/atlante_ombre", [[-1, "Automatico"], [512, "Basso"], [1024, "Medio"], [2048, "Alto"]])
 	_scelta(p, "Luce di riempimento", "grafica/luci_doppie", SI_NO_AUTO)
 	_scelta(p, "Rilievo del personaggio", "grafica/normali_figura", SI_NO_AUTO)
-	_scelta(p, "Nebbia", "grafica/nebbia", SI_NO_AUTO)
-	_scelta(p, "Bagliore di fiamme e magie", "grafica/bagliore", [[-1, "Automatico"], [0, "No"], [1, "Leggero"], [2, "Forte"]])
-	_scelta(p, "Raggi di luce", "grafica/raggi", SI_NO_AUTO, "Dalle finestre, con la polvere che ci danza dentro.")
-	_scelta(p, "Sfondo lontano in 3D", "grafica/sfondo_3d", SI_NO_AUTO, "Sale di colonne in prospettiva, nebbia illuminata dalle torce (Forward+). No = strati disegnati.")
-	_scelta(p, "Luce HDR", "grafica/hdr", SI_NO_AUTO, "Fuochi e magie più luminosi del bianco, col bagliore del motore (Forward+). No = bagliore disegnato.")
-	_scelta(p, "Riflessi nell'acqua", "grafica/riflessi", SI_NO_AUTO, "Le cose vere si specchiano nell'acqua; i miraggi no.")
 	_scelta(p, "Colori del film", "grafica/toni", SI_NO_AUTO, "Ombre fredde, luci calde e bordi dello schermo più scuri.")
 	_scelta(p, "Sagome in primo piano", "grafica/primo_piano", SI_NO_AUTO)
-	_cursore(p, "Particelle", "grafica/particelle", 0.2, 1.0, 0.1, "%d%%", true, 100.0)
 	_interruttore(p, "Filtro pixel art (palette fissa)", "grafica/palette")
-	_sezione(p, "Ingrandimento (come DLSS e FSR)")
-	_nota(p, "Il gioco disegna il mondo a bassa risoluzione e lo ingrandisce: è lo stesso trucco di DLSS e FSR, ma senza perdere nitidezza sulla pixel art. DLSS (solo schede NVIDIA) e FSR 2/3/4 (servono scene 3D) non funzionano su Android con un gioco 2D: qui c'è SGSR di Qualcomm, il loro equivalente per telefoni.")
-	_scelta(p, "Risoluzione interna", "grafica/risoluzione", [[1.0, "100% (nitida)"], [0.75, "75%"], [0.5, "50% (massime prestazioni)"]],
-			"Sotto il 100% il gioco calcola meno pixel e li ingrandisce col filtro qui sotto: consuma meno, ma i pixel si ammorbidiscono.")
-	_scelta(p, "Filtro di ingrandimento", "grafica/filtro", [["nitido", "Nitido"], ["liscio", "Liscio"], ["sgsr", "SGSR (Qualcomm)"], ["fsr", "FSR 1 (AMD)"]],
-			"Serve solo quando l'ingrandimento non è intero (risoluzione interna sotto il 100% o \"Sempre 360 righe\"). A scala intera i pixel pieni sono già perfetti.")
-	_cursore(p, "Nitidezza di SGSR", "grafica/nitidezza", 0.0, 1.0, 0.1, "%d%%", false, 100.0)
-	_pulsante(p, "Ripristina i valori consigliati di questa scheda", Impostazioni.ripristina_scheda.bind("grafica"))
 
 
 func _costruisci_audio(p: VBoxContainer) -> void:
@@ -528,36 +648,7 @@ func _costruisci_aspetto(sinistra: VBoxContainer, colonna: VBoxContainer) -> voi
 	_riga(colonna, "Mosse", _scelta_mosse)
 	_dote_arma = _nota(colonna, "")
 	_dote_arma.add_theme_color_override("font_color", Stile.OSSO)
-	for posto in Equipaggiamento.POSTI:
-		var riga := HBoxContainer.new()
-		riga.add_theme_constant_override("separation", 8)
-		var e := Label.new()
-		e.text = Equipaggiamento.NOMI_POSTI[posto]
-		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		e.add_theme_font_size_override("font_size", 19)
-		riga.add_child(e)
-		var oggetto := OptionButton.new()
-		oggetto.custom_minimum_size = Vector2(250, 48)
-		oggetto.clip_text = true
-		for id: String in Equipaggiamento.oggetti_del_posto(posto):
-			oggetto.add_item(Equipaggiamento.nome(id))
-			oggetto.set_item_metadata(oggetto.item_count - 1, id)
-		_oggetti_menu[posto] = oggetto
-		oggetto.item_selected.connect(func(i: int) -> void:
-			Equipaggiamento.indossa(posto, String(oggetto.get_item_metadata(i))))
-		riga.add_child(oggetto)
-		var colore := OptionButton.new()
-		colore.custom_minimum_size = Vector2(150, 48)
-		colore.clip_text = true
-		for c: String in Equipaggiamento.COLORI:
-			colore.add_item(String(Equipaggiamento.COLORI[c][0]))
-			colore.set_item_metadata(colore.item_count - 1, c)
-		colore.item_selected.connect(func(i: int) -> void:
-			Equipaggiamento.colora(posto, String(colore.get_item_metadata(i))))
-		riga.add_child(colore)
-		colonna.add_child(riga)
-		_scelte_oggetto[posto] = oggetto
-		_scelte_colore[posto] = colore
+	_righe_equipaggiamento(colonna, _scelte_oggetto, _scelte_colore)
 	var tasti := HBoxContainer.new()
 	tasti.add_theme_constant_override("separation", 10)
 	colonna.add_child(tasti)
@@ -574,6 +665,40 @@ func _costruisci_aspetto(sinistra: VBoxContainer, colonna: VBoxContainer) -> voi
 	for coppia: Array in AZIONI_DI_GIOCO:
 		_tasto_prova(coppia[0], coppia[1])
 	# Le azioni extra arrivano dal file della figura, quando la vetrina è pronta (_prepara_vetrina).
+
+
+func _righe_equipaggiamento(colonna: VBoxContainer, oggetti: Dictionary, colori: Dictionary) -> void:
+	# Per ogni posto un oggetto e un colore. Le stesse righe stanno nell'aspetto dello sviluppatore (tutto libero) e
+	# nel sogno di chi gioca (solo ciò che è stato trovato: vedi _aggiorna_sbloccati).
+	for posto in Equipaggiamento.POSTI:
+		var riga := HBoxContainer.new()
+		riga.add_theme_constant_override("separation", 8)
+		var e := Label.new()
+		e.text = Equipaggiamento.NOMI_POSTI[posto]
+		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		e.add_theme_font_size_override("font_size", 19)
+		riga.add_child(e)
+		var oggetto := OptionButton.new()
+		oggetto.custom_minimum_size = Vector2(250, 48)
+		oggetto.clip_text = true
+		for id: String in Equipaggiamento.oggetti_del_posto(posto):
+			oggetto.add_item(Equipaggiamento.nome(id))
+			oggetto.set_item_metadata(oggetto.item_count - 1, id)
+		oggetto.item_selected.connect(func(i: int) -> void:
+			Equipaggiamento.indossa(posto, String(oggetto.get_item_metadata(i))))
+		riga.add_child(oggetto)
+		var colore := OptionButton.new()
+		colore.custom_minimum_size = Vector2(150, 48)
+		colore.clip_text = true
+		for c: String in Equipaggiamento.COLORI:
+			colore.add_item(String(Equipaggiamento.COLORI[c][0]))
+			colore.set_item_metadata(colore.item_count - 1, c)
+		colore.item_selected.connect(func(i: int) -> void:
+			Equipaggiamento.colora(posto, String(colore.get_item_metadata(i))))
+		riga.add_child(colore)
+		colonna.add_child(riga)
+		oggetti[posto] = oggetto
+		colori[posto] = colore
 
 
 func _tasto_prova(azione: String, etichetta: String) -> void:
@@ -835,17 +960,154 @@ func pagina_visibile(nome: String) -> bool:
 
 
 func mostra_scheda(nome: String) -> void:
+	# Apre una pagina e il pannello che la contiene: le cinque schede delle impostazioni, il sogno, le licenze, le due
+	# schede dello sviluppatore. Il bot e le prove la chiamano anche direttamente (come chi gioca coi tasti).
 	_annulla_ascolto()
+	var prima := vista
 	scheda = nome
+	if nome in ["aspetto", "strumenti"]:
+		vista = "sviluppatore"
+	elif nome in ["sogno", "licenze"]:
+		vista = nome
+	else:
+		vista = "impostazioni"
 	for chiave: String in _pagine:
 		(_pagine[chiave] as Control).visible = chiave == nome
 	for chiave: String in _linguette:
 		(_linguette[chiave] as Button).set_pressed_no_signal(chiave == nome)
-	if _tasto_aspetto != null:
-		_tasto_aspetto.text = "Aspetto e mosse" if nome != "aspetto" else "Aspetto e mosse ◂"
+	for chiave: String in _linguette_svil:
+		(_linguette_svil[chiave] as Button).set_pressed_no_signal(chiave == nome)
+	_radice.visible = false
+	_vista_pannello.visible = true
+	_barra.visible = vista == "impostazioni"
+	_barra_svil.visible = vista == "sviluppatore"
+	_colonna_svil.visible = vista == "sviluppatore"
+	_titolo_menu.text = {"impostazioni": "Impostazioni", "sogno": "Il sogno", "licenze": "Licenze e crediti",
+			"sviluppatore": "Sviluppatore"}[vista]
+	_aiuto_schede.text = "LB e RB: scheda prima e dopo" if vista in ["impostazioni", "sviluppatore"] and Controlli.nome_modo() != "touch" else ""
 	if _scorri != null:
 		_scorri.scroll_vertical = 0
+	_adatta_al_display()
 	_carica_valori()
+	# Passaggi morbidi (riga 62d, come Clair Obscur): il pannello sfuma entrando, la pagina nuova sfuma dentro.
+	var pagina: Control = _pagine.get(nome)
+	if pagina != null and aperto:
+		var tw := create_tween()
+		if prima != vista:
+			_pannello.modulate.a = 0.0
+			tw.tween_property(_pannello, "modulate:a", 1.0, 0.18)
+		else:
+			pagina.modulate.a = 0.0
+			tw.tween_property(pagina, "modulate:a", 1.0, 0.16)
+	if prima != vista and aperto:
+		_fuoco_nel_pannello.call_deferred()
+
+
+func _fuoco_nel_pannello() -> void:
+	var primo: Button = null
+	if vista == "impostazioni":
+		primo = _linguette.get(scheda)
+	elif vista == "sviluppatore":
+		primo = _linguette_svil.get(scheda)
+	if primo == null:
+		primo = _indietro
+	if primo != null and primo.is_visible_in_tree():
+		primo.grab_focus()
+
+
+func _mostra_radice() -> void:
+	_annulla_ascolto()
+	vista = "radice"
+	_radice.visible = true
+	_vista_pannello.visible = false
+	for chiave: String in _pagine:
+		(_pagine[chiave] as Control).visible = false
+	var sviluppatore: bool = Impostazioni.leggi("gioco/sviluppatore")
+	(voci["sviluppatore"] as Button).visible = sviluppatore
+	_segno_svil.visible = sviluppatore
+	_luogo.text = Partita.descrizione() if Partita.esiste() else ""
+	_luogo.visible = _luogo.text != ""
+	if aperto:
+		_radice.modulate.a = 0.0
+		create_tween().tween_property(_radice, "modulate:a", 1.0, 0.2)
+		_riprendi.grab_focus.call_deferred()
+
+
+func indietro() -> bool:
+	# Indietro di un livello (tasto del pannello, Indietro di Android, Esc): torna vero se il menu resta aperto.
+	if not aperto:
+		return false
+	if _ascolto != "":
+		_annulla_ascolto()
+		return true
+	if vista == "licenze":
+		mostra_scheda("gioco")
+		Suoni.suona("ui_indietro")
+		return true
+	if vista == "radice" or dal_titolo:
+		return false
+	_mostra_radice()
+	Suoni.suona("ui_indietro")
+	return true
+
+
+func _richiudi_sviluppatore() -> void:
+	# Spento l'interruttore "Menu sviluppatore aperto": si torna dove si era (pausa o schermata iniziale).
+	if dal_titolo:
+		chiudi()
+	else:
+		_mostra_radice()
+
+
+func sviluppatore_aperto() -> bool:
+	return bool(Impostazioni.leggi("gioco/sviluppatore"))
+
+
+static func tocco_segreto() -> int:
+	# Riga 62d: un tocco sul numero della versione. Torna quanti tocchi mancano (0 = aperto adesso, -1 = era già aperto).
+	if Impostazioni.leggi("gioco/sviluppatore"):
+		return -1
+	var adesso := Time.get_ticks_msec() / 1000.0
+	_tocchi = _tocchi + 1 if adesso - _t_tocco <= TOCCHI_ENTRO else 1
+	_t_tocco = adesso
+	if _tocchi < TOCCHI_SEGRETI:
+		return TOCCHI_SEGRETI - _tocchi
+	_tocchi = 0
+	Impostazioni.scrivi("gioco/sviluppatore", true)
+	Rapporto.conta("menu_sviluppatore_aperto")
+	Suoni.suona("ui_apri")
+	return 0
+
+
+static func combinazione_segreta(evento: InputEvent) -> bool:
+	# Col controller: le due levette premute insieme (sulla tastiera F e G). Apre il menu sviluppatore.
+	if evento.is_echo() or Impostazioni.leggi("gioco/sviluppatore"):
+		return false
+	var giusta := (evento.is_action_pressed("ancora") and Input.is_action_pressed("fantasma")) \
+			or (evento.is_action_pressed("fantasma") and Input.is_action_pressed("ancora"))
+	if giusta:
+		Impostazioni.scrivi("gioco/sviluppatore", true)
+		Rapporto.conta("menu_sviluppatore_aperto")
+		Suoni.suona("ui_apri")
+	return giusta
+
+
+static func testo_tocchi(mancano: int) -> String:
+	match mancano:
+		-1:
+			return "Il menu sviluppatore è già aperto"
+		0:
+			return "Menu sviluppatore aperto"
+	return "Ancora %d tocchi per il menu sviluppatore" % mancano if mancano <= 3 else ""
+
+
+func _su_tocco_versione() -> void:
+	var mancano := tocco_segreto()
+	var testo := testo_tocchi(mancano)
+	if testo != "":
+		_esito_versione.text = testo
+	if mancano == 0 and vista == "impostazioni":
+		_carica_valori()
 
 
 # ------------------------------------------------------------------ vetrina del personaggio
@@ -889,22 +1151,30 @@ func _dopo_prova(azione: String) -> void:
 # ------------------------------------------------------------------ apertura
 
 func apri(da_titolo: bool = false) -> void:
+	# Dalla pausa si vedono le voci; dalla schermata iniziale si apre subito il pannello delle impostazioni.
 	dal_titolo = da_titolo
-	_riprendi.text = "Indietro" if da_titolo else "Riprendi"
-	_titolo_menu.text = "Non Narrato — impostazioni" if da_titolo else "Non Narrato — pausa"
-	_al_titolo.visible = not da_titolo
 	aperto = true
 	occhio.leggi_stato()   # riga 60: morti, scelte e nemesi di adesso
 	_prepara_vetrina()
 	vetrina.process_mode = Node.PROCESS_MODE_INHERIT
 	_anteprima.texture = vetrina.anteprima()
 	prova_azione("fermo")
-	_adatta_al_display()
 	_aggiorna_opzioni_dispositivo()
-	_carica_valori()
 	_fondo.visible = true
+	_pannello.modulate.a = 1.0
+	if da_titolo:
+		vista = ""
+		mostra_scheda("gioco")
+	else:
+		_mostra_radice()
+		_adatta_al_display()
+		_carica_valori()
 	Suoni.suona("ui_apri")
-	_riprendi.grab_focus()
+
+
+func apri_sviluppatore(da_titolo: bool = true) -> void:
+	apri(da_titolo)
+	mostra_scheda("strumenti")
 
 
 func chiudi(riprendi_il_gioco: bool = true) -> void:
@@ -924,8 +1194,18 @@ func _input(evento: InputEvent) -> void:
 	if aperto and riassegna_in_ascolto(evento):   # riga 45: il tasto nuovo di un'azione
 		get_viewport().set_input_as_handled()
 		return
-	# Con un controller o la tastiera: LB/RB (E/I) cambiano scheda.
 	if not aperto or evento.is_echo():
+		return
+	if combinazione_segreta(evento):   # riga 62d: le due levette insieme aprono il menu sviluppatore
+		if vista == "radice":
+			_mostra_radice()
+		else:
+			_carica_valori()
+		get_viewport().set_input_as_handled()
+		return
+	# Con un controller o la tastiera: LB/RB (E/I) cambiano scheda dentro il pannello.
+	var schede: Array = SCHEDE if vista == "impostazioni" else (SCHEDE_SVILUPPATORE if vista == "sviluppatore" else [])
+	if schede.is_empty():
 		return
 	var verso := 0
 	if evento.is_action_pressed("afferra"):
@@ -934,7 +1214,7 @@ func _input(evento: InputEvent) -> void:
 		verso = 1
 	if verso == 0:
 		return
-	var nomi: Array = SCHEDE.map(func(c: Array) -> String: return c[0])
+	var nomi: Array = schede.map(func(c: Array) -> String: return c[0])
 	var i := nomi.find(scheda)
 	mostra_scheda(nomi[wrapi(i + verso, 0, nomi.size())])
 	Suoni.suona("ui_tocco")
@@ -945,7 +1225,10 @@ func _adatta_al_display() -> void:
 	# Il pannello sta sempre dentro lo schermo, anche con i testi ingranditi.
 	var area := get_viewport().get_visible_rect().size
 	_pannello.custom_minimum_size.x = minf(1180.0, area.x - 30.0)
-	_scorri.custom_minimum_size = Vector2(maxf(420.0, _pannello.custom_minimum_size.x - 360.0), maxf(260.0, area.y - 190.0 - Occhio.FREGIO_IN_PIU))
+	var largo := _pannello.custom_minimum_size.x - 44.0 - (320.0 if vista == "sviluppatore" else 0.0)
+	var alto := maxf(240.0, area.y - (250.0 if vista in ["impostazioni", "sviluppatore"] else 190.0))
+	_scorri.custom_minimum_size = Vector2(maxf(420.0, largo), alto)
+	_colonna_svil.custom_minimum_size.y = alto
 
 
 func _aggiorna_opzioni_dispositivo() -> void:
@@ -1122,7 +1405,11 @@ func _testi_informativi() -> void:
 	if Controlli.controller != "":
 		comandi += " · controller collegato: %s" % Controlli.controller
 	(_info["comandi"] as Label).text = comandi
-	(_info["versione"] as Label).text = "Versione installata: %s" % Aggiornatore.versione_attuale
+	if tasto_versione != null:
+		tasto_versione.text = "Versione installata: %s" % Aggiornatore.versione_attuale
+	(_info["grafica_breve"] as Label).text = "In uso: qualità %s (consigliata per il tuo dispositivo: %s)" % [d.livello, d.livello_consigliato]
+	_segno_svil.visible = sviluppatore_aperto() and aperto
+	(voci["sviluppatore"] as Button).visible = sviluppatore_aperto()
 
 
 var _crescita_pulsanti := {}
@@ -1160,20 +1447,24 @@ func _disegna_mappa() -> void:
 		_mappa.draw_string(font, Vector2((area.x - largo) * 0.5, area.y - 12.0), scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Stile.ARGENTO)
 
 
-var _oggetti_menu := {}
+var _equip_oggetto := {}          # riga 62d: posto -> OptionButton nel sogno di chi gioca
+var _equip_colore := {}
 
 
 func _aggiorna_sbloccati() -> void:
-	# Riga 30: nella pagina "aspetto" si sceglie solo fra ciò che è già stato trovato (col bot tutto); gli effetti nel nome.
-	for posto: String in _oggetti_menu:
-		var o: OptionButton = _oggetti_menu[posto]
-		for i in o.item_count:
-			var id := String(o.get_item_metadata(i))
-			var libero := Crescita.sbloccato(id) or Dispositivo.bot_attivo
-			var effetti := Equipaggiamento.descrivi_effetti(id)
-			var testo_chiuso := "— da portare a un altare —" if Crescita.in_tasca.has(id) else "— da trovare nel sogno —"
-			o.set_item_text(i, (Equipaggiamento.nome(id) + (" (%s)" % effetti if effetti != "" else "")) if libero else testo_chiuso)
-			o.set_item_disabled(i, not libero)
+	# Riga 30: chi gioca sceglie solo fra ciò che è già stato trovato (col bot tutto); gli effetti nel nome. Riga 62d:
+	# nell'aspetto dello sviluppatore tutto è libero.
+	for libero_sempre: bool in [false, true]:
+		var elenco: Dictionary = _scelte_oggetto if libero_sempre else _equip_oggetto
+		for posto: String in elenco:
+			var o: OptionButton = elenco[posto]
+			for i in o.item_count:
+				var id := String(o.get_item_metadata(i))
+				var libero := libero_sempre or Crescita.sbloccato(id) or Dispositivo.bot_attivo
+				var effetti := Equipaggiamento.descrivi_effetti(id)
+				var testo_chiuso := "— da portare a un altare —" if Crescita.in_tasca.has(id) else "— da trovare nel sogno —"
+				o.set_item_text(i, (Equipaggiamento.nome(id) + (" (%s)" % effetti if effetti != "" else "")) if libero else testo_chiuso)
+				o.set_item_disabled(i, not libero)
 
 
 var _abilita_pulsanti := {}
@@ -1285,20 +1576,21 @@ func _carica_aspetto() -> void:
 	if vetrina != null and _azione_in_prova != null:
 		var etichetta: String = tasti_prova[_prova_corrente].text if tasti_prova.has(_prova_corrente) else _prova_corrente
 		_azione_in_prova.text = "%s · mosse: %s" % [etichetta, Equipaggiamento.MOSSE.get(Equipaggiamento.mosse_attive(), "")]
-	for posto: String in _scelte_oggetto:
-		var oggetto: OptionButton = _scelte_oggetto[posto]
-		for i in oggetto.item_count:
-			if oggetto.get_item_metadata(i) == Equipaggiamento.indossati[posto]:
-				oggetto.select(i)
-		var colore: OptionButton = _scelte_colore[posto]
-		for i in colore.item_count:
-			var c: String = colore.get_item_metadata(i)
-			# I colori rari si vedono solo dopo averli trovati in un forziere d'oro.
-			var libero := Equipaggiamento.disponibile(c)
-			colore.set_item_disabled(i, not libero)
-			colore.set_item_text(i, String(Equipaggiamento.COLORI[c][0]) if libero else "??? (forziere d'oro)")
-			if c == Equipaggiamento.colori[posto]:
-				colore.select(i)
+	for coppia: Array in [[_scelte_oggetto, _scelte_colore], [_equip_oggetto, _equip_colore]]:
+		for posto: String in coppia[0]:
+			var oggetto: OptionButton = coppia[0][posto]
+			for i in oggetto.item_count:
+				if oggetto.get_item_metadata(i) == Equipaggiamento.indossati[posto]:
+					oggetto.select(i)
+			var colore: OptionButton = coppia[1][posto]
+			for i in colore.item_count:
+				var c: String = colore.get_item_metadata(i)
+				# I colori rari si vedono solo dopo averli trovati in un forziere d'oro.
+				var libero := Equipaggiamento.disponibile(c)
+				colore.set_item_disabled(i, not libero)
+				colore.set_item_text(i, String(Equipaggiamento.COLORI[c][0]) if libero else "??? (forziere d'oro)")
+				if c == Equipaggiamento.colori[posto]:
+					colore.select(i)
 
 
 # ------------------------------------------------------------------ rapporto e aggiornamenti

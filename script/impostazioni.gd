@@ -23,6 +23,7 @@ const PREDEFINITE := {
 	"gioco/regia": true,				 # telecamera da regista: zoom sui colpi, rallentatore, campo largo
 	"gioco/messaggi": true,              # frasi delle nemesi e messaggi della storia
 	"gioco/debug": false,
+	"gioco/sviluppatore": false,         # riga 62d: menu sviluppatore aperto (gesto segreto); il ripristino non lo tocca
 	"gioco/dimensione_hud": -1.0,        # grandezza di vita e munizioni in alto a sinistra (-1 = consigliata)
 	"gioco/lingua": "it",                # riga 45b: it, en
 	"gioco/consigli": true,              # riga 44: consigli sui comandi finché la mossa non è stata usata
@@ -103,6 +104,8 @@ const DETTAGLI_GRAFICA := ["grafica/luci_ombra", "grafica/ombre_corpi", "grafica
 	"grafica/nebbia", "grafica/primo_piano", "grafica/particelle", "grafica/atlante_ombre",
 	"grafica/bagliore", "grafica/raggi", "grafica/toni", "grafica/figure", "grafica/riflessi", "grafica/sfondo_3d", "grafica/hdr"]
 
+const FUORI_DAL_RIPRISTINO := ["gioco/sviluppatore"]   # riga 62d: si richiude solo dal menu sviluppatore
+
 var _valori := {}
 
 
@@ -143,9 +146,13 @@ func ripristina() -> void:
 	# Revisione 62 (06 C-14): si avvisa solo per le chiavi davvero cambiate (prima tutte, circa 75 applicazioni di fila).
 	var cambiate: Array[String] = []
 	for chiave: String in PREDEFINITE:
-		if _valori.get(chiave) != PREDEFINITE[chiave]:
+		if _valori.get(chiave) != PREDEFINITE[chiave] and not chiave in FUORI_DAL_RIPRISTINO:
 			cambiate.append(chiave)
+	var tenute := {}
+	for chiave: String in FUORI_DAL_RIPRISTINO:
+		tenute[chiave] = _valori.get(chiave, PREDEFINITE[chiave])
 	_valori = PREDEFINITE.duplicate()
+	_valori.merge(tenute, true)
 	_salva()
 	for chiave in cambiate:
 		cambiata.emit(chiave)
@@ -165,7 +172,7 @@ func ripristina_scheda(scheda: String) -> void:
 	# Torna ai valori consigliati solo per le chiavi di una scheda del menu.
 	var cambiate: Array[String] = []
 	for chiave: String in PREDEFINITE:
-		if scheda_di(chiave) == scheda and _valori[chiave] != PREDEFINITE[chiave]:
+		if scheda_di(chiave) == scheda and _valori[chiave] != PREDEFINITE[chiave] and not chiave in FUORI_DAL_RIPRISTINO:
 			_valori[chiave] = PREDEFINITE[chiave]
 			cambiate.append(chiave)
 	if cambiate.is_empty():
