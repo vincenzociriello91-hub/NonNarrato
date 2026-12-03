@@ -407,6 +407,8 @@ func _ready() -> void:
 	_colpo.monitorable = false
 	var rett_c := RectangleShape2D.new()
 	rett_c.size = colpo
+	if contromisura == "lunga_portata":
+		rett_c.size.x *= Boss.PORTATA_LUNGA   # revisione 62 (02 C-11): si ferma più lontano, il colpo deve arrivarci
 	_forma_colpo = CollisionShape2D.new()
 	_forma_colpo.shape = rett_c
 	_forma_colpo.position = Vector2(0, 0) if vola else Vector2(colpo.x * 0.6, -colpo.y * 0.5)

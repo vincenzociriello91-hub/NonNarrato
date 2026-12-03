@@ -2736,6 +2736,22 @@ func _prova_nemici_62() -> void:
 			balzo_chiuso, artigli, parte])
 
 
+func _prova_lunga_portata() -> void:
+	# Revisione 62 (02 C-11): il boss che "colpisce più lontano" si ferma più lontano: il suo colpo deve arrivare a chi gioca.
+	var abitudini: Dictionary = Memoria.abitudini.duplicate()
+	Memoria.abitudini["rotolate"] = 1000.0
+	var b := _bersaglio_colpi("penitenza", 200.0)
+	await _fotogrammi(2)
+	var forma := (b.get("_forma_colpo") as CollisionShape2D).shape as RectangleShape2D
+	var arriva := forma.size.x * 1.1 + Giocatore.SPAZIO * 0.5   # centro a 0,6 della forma, più mezza forma, più mezzo corpo
+	var ferma := float(b.get("_dati")["portata"]) - 6.0
+	_verifica("boss: con la lunga portata il colpo arriva dove il boss si ferma", b.contromisura == "lunga_portata" and arriva >= ferma,
+			"contromisura %s, arriva %.1f, si ferma a %.1f" % [b.contromisura, arriva, ferma])
+	b.queue_free()
+	Memoria.abitudini = abitudini
+	await _fotogrammi(2)
+
+
 func _prova_mosse_nemici() -> void:
 	# Moveset del Sepolto (0.1.61, ROADMAP riga 10a, issue #16): scheda come dati, sblocchi, tetto, mosse nel gioco.
 	var scheda := MosseNemici.di("scheletro")
@@ -2919,6 +2935,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mimic_si_accuccia()
 	await _prova_combattimento_62()
 	await _prova_nemici_62()
+	await _prova_lunga_portata()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
