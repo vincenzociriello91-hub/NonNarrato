@@ -955,6 +955,17 @@ func controlli_scheda(nome: String) -> int:
 	return pagina.find_children("*", "BaseButton", true, false).size() + pagina.find_children("*", "Range", true, false).size()
 
 
+func pagina_del_controllo(chiave: String) -> String:
+	# Riga 62d: in quale pagina sta il controllo di un'impostazione (per le prove).
+	if not _controlli.has(chiave):
+		return ""
+	var nodo: Node = _controlli[chiave]["nodo"]
+	for nome: String in _pagine:
+		if (_pagine[nome] as Node).is_ancestor_of(nodo):
+			return nome
+	return ""
+
+
 func pagina_visibile(nome: String) -> bool:
 	return _pagine.has(nome) and (_pagine[nome] as Control).visible
 

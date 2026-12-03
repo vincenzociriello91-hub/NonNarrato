@@ -102,8 +102,8 @@ func _costruisci() -> void:
 	# Riga 62d (issue #37): voci di servizio piccole e spente in fondo, solo col menu sviluppatore aperto.
 	tasti["sviluppatore"] = _tasto("Sviluppatore", sviluppatore, 19)
 	tasti["bot"] = _tasto("Prova automatica (bot)", bot, 19)
-	for nome: String in ["sviluppatore", "bot"]:
-		tasti[nome].modulate.a = 0.62
+	for servizio: String in ["sviluppatore", "bot"]:
+		tasti[servizio].modulate.a = 0.62
 	# Il posto di salvataggio (riga 45b) resta, come riga piccola sotto le voci.
 	_colonna.move_child(tasti["posto"], tasti["esci"].get_index())
 	tasti["posto"].add_theme_font_size_override("font_size", 18)

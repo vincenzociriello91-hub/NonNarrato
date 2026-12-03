@@ -3312,6 +3312,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_48d()
 	await _prova_avvio()
 	await _prova_schermate()
+	await _prova_menu_pulito()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
 	await _prova_rifiniture()
@@ -11314,6 +11315,112 @@ func _prova_schermate() -> void:
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
 	await _fotogrammi(4)
+
+
+func _prova_menu_pulito() -> void:
+	# Riga 62d (issue #37): pausa con quattro voci, impostazioni senza voci tecniche, menu sviluppatore nascosto che si
+	# apre con sette tocchi sulla versione o con le due levette, e si richiude solo da sé.
+	var menu: Menu = _principale.menu
+	var titolo: Titolo = _principale.titolo
+	var svil_prima: bool = Impostazioni.leggi("gioco/sviluppatore")
+	Impostazioni.scrivi("gioco/sviluppatore", false)
+	menu.apri()
+	await _fotogrammi(8)
+	var voci_viste: Array = []
+	for b: Button in (menu.get("_radice") as Node).find_children("*", "Button", true, false):
+		if b.is_visible_in_tree():
+			voci_viste.append(b.text)
+	_verifica("menu pulito: in pausa solo Riprendi, Mappa e inventario, Impostazioni, Salva e torna al titolo",
+			voci_viste == ["Riprendi", "Mappa e inventario", "Impostazioni", "Salva e torna al titolo"] and menu.vista == "radice",
+			str(voci_viste))
+	await _scatta("menu_pausa")
+	# Le voci tecniche stanno nel pannello sviluppatore, le altre nella pagina della loro scheda.
+	var tecniche := ["gioco/debug", "gioco/sviluppatore", "schermo/scala", "schermo/adatta", "schermo/modo", "schermo/vsync",
+			"grafica/figure", "grafica/ombre_morbide", "grafica/atlante_ombre", "grafica/luci_doppie", "grafica/normali_figura",
+			"grafica/toni", "grafica/primo_piano", "grafica/palette"]
+	var fuori_posto: Array = []
+	for chiave: String in Impostazioni.PREDEFINITE:
+		var attesa := "strumenti" if chiave in tecniche else Impostazioni.scheda_di(chiave)
+		if menu.pagina_del_controllo(chiave) != attesa:
+			fuori_posto.append("%s in %s" % [chiave, menu.pagina_del_controllo(chiave)])
+	_verifica("menu pulito: ogni impostazione nella sua scheda, quelle tecniche nel menu sviluppatore", fuori_posto.is_empty(), str(fuori_posto))
+	(menu.voci["impostazioni"] as Button).pressed.emit()
+	await _fotogrammi(6)
+	var di_servizio: Array = []
+	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita"]:
+		menu.mostra_scheda(nome)
+		await _fotogrammi(2)
+		for b: BaseButton in menu.find_children("*", "BaseButton", true, false):
+			var testo := String(b.get("text")) if b.get("text") != null else ""
+			if b.is_visible_in_tree() and (testo.contains("bot") or testo.contains("rapporto") or testo.contains("debug") or testo == "Aspetto e mosse"):
+				di_servizio.append(testo)
+	menu.mostra_scheda("gioco")
+	await _fotogrammi(4)
+	await _scatta("menu_impostazioni_gioco")
+	_verifica("menu pulito: nelle impostazioni niente bot, rapporti, debug né aspetto", di_servizio.is_empty(), str(di_servizio))
+	menu.mostra_scheda("licenze")
+	var dalle_licenze := menu.indietro() and menu.vista == "impostazioni" and menu.scheda == "gioco"
+	var alla_pausa := menu.indietro() and menu.vista == "radice"
+	_verifica("menu pulito: Indietro torna su di un livello (licenze, impostazioni, pausa)", dalle_licenze and alla_pausa and not menu.indietro())
+	# Sette tocchi sulla versione: sei non bastano.
+	menu.mostra_scheda("gioco")
+	for i in 6:
+		menu.tasto_versione.pressed.emit()
+	var sei_chiuso: bool = not Impostazioni.leggi("gioco/sviluppatore")
+	menu.tasto_versione.pressed.emit()
+	var sette_aperto: bool = Impostazioni.leggi("gioco/sviluppatore")
+	menu.indietro()
+	await _fotogrammi(4)
+	var voce_svil: Button = menu.voci["sviluppatore"]
+	_verifica("menu sviluppatore: si apre con sette tocchi sulla versione (sei non bastano) e compare in pausa",
+			sei_chiuso and sette_aperto and voce_svil.is_visible_in_tree() and (menu.get("_segno_svil") as Label).is_visible_in_tree())
+	voce_svil.pressed.emit()
+	await _fotogrammi(8)
+	var anteprima := menu.get("_anteprima") as Control
+	var dentro := menu.vista == "sviluppatore" and menu.pagina_visibile("strumenti") and anteprima.is_visible_in_tree() \
+			and menu.testo_info("dispositivo").contains("Processore")
+	await _scatta("menu_sviluppatore")
+	menu.mostra_scheda("aspetto")
+	await _fotogrammi(6)
+	dentro = dentro and menu.pagina_visibile("aspetto") and menu.tasti_prova.size() >= 20
+	await _scatta("menu_sviluppatore_aspetto")
+	_verifica("menu sviluppatore: strumenti, dispositivo, aspetto e mosse con l'anteprima", dentro)
+	# Ripristinare le impostazioni non lo richiude; spegnere l'interruttore sì, e si torna alla pausa.
+	Impostazioni.ripristina()
+	var resta: bool = Impostazioni.leggi("gioco/sviluppatore")
+	menu.mostra_scheda("strumenti")
+	menu.scegli("gioco/sviluppatore", false)
+	await _fotogrammi(4)
+	_verifica("menu sviluppatore: resta aperto finché non lo si richiude da lì, poi si torna alla pausa",
+			resta and not Impostazioni.leggi("gioco/sviluppatore") and menu.vista == "radice" and not voce_svil.is_visible_in_tree())
+	menu.chiudi()
+	# Col controller: le due levette insieme (azioni "ancora" e "fantasma").
+	Input.action_press("fantasma")
+	var ev := InputEventAction.new()
+	ev.action = &"ancora"
+	ev.pressed = true
+	var da_controller := Menu.combinazione_segreta(ev) and bool(Impostazioni.leggi("gioco/sviluppatore"))
+	Input.action_release("fantasma")
+	var ev_sola := InputEventAction.new()
+	ev_sola.action = &"ancora"
+	ev_sola.pressed = true
+	Impostazioni.scrivi("gioco/sviluppatore", false)
+	var una_sola := not Menu.combinazione_segreta(ev_sola) and not bool(Impostazioni.leggi("gioco/sviluppatore"))
+	_verifica("menu sviluppatore: col controller si apre con le due levette insieme (una sola no)", da_controller and una_sola)
+	# Schermata iniziale: Continua, Nuovo sogno, Impostazioni (Esci sul computer); bot e sviluppatore solo se aperto.
+	titolo.mostra()
+	await _fotogrammi(10)
+	var nascosti: bool = not (titolo.tasti["bot"] as Button).visible and not (titolo.tasti["sviluppatore"] as Button).visible
+	await _scatta("titolo_pulito")
+	Impostazioni.scrivi("gioco/sviluppatore", true)
+	titolo.nascondi()
+	titolo.mostra()
+	await _fotogrammi(4)
+	var compaiono: bool = (titolo.tasti["bot"] as Button).visible and (titolo.tasti["sviluppatore"] as Button).visible
+	titolo.nascondi()
+	_verifica("titolo pulito: bot e sviluppatore solo col menu sviluppatore aperto", nascosti and compaiono)
+	Impostazioni.scrivi("gioco/sviluppatore", svil_prima)
+	await _fotogrammi(2)
 
 
 func _prova_consigli() -> void:
