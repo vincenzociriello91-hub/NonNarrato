@@ -693,11 +693,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Fatta il 02-03/12/2026 (via di Vincenzo il 02/12): dodici zone, undici con aiutanti Fable 5.2. Risultato in
     `docs/revisione_fable.md` (indice: 15 difetti gravi, circa 230 in tutto, 141 cose da pulire, 8 scelte di Vincenzo) e
     `docs/revisione_fable/` (dettaglio per zona). Niente è stato cambiato nel gioco.
-62b. [ ] (ok di Vincenzo il 03/12/2026, con le risposte alle 8 scelte scritte in `docs/revisione_fable.md`) Correzione dei difetti trovati dalla revisione, prima della
+62b. [x] (ok di Vincenzo il 03/12/2026, con le risposte alle 8 scelte scritte in `docs/revisione_fable.md`) Correzione dei difetti trovati dalla revisione, prima della
     pulizia (la pulizia è a comportamento invariato: i difetti vanno corretti prima). Ordine in `docs/revisione_fable.md`:
     le 8 scelte di Vincenzo, poi i 15 gravi (prima le prove e gli strumenti che scrivono sui file veri), poi i medi per
     tema; ogni correzione con la sua prova vera, foto dove si vede, partita del bot e versione pubblicata.
-    Fatti nella 0.1.136: i 15 gravi e le scelte 1-8 (stato in `docs/revisione_fable.md`). Restano i medi per tema.
+    Fatti nella 0.1.136: i 15 gravi e le scelte 1-8; nella 0.1.137 i medi per tema (stato in `docs/revisione_fable.md`).
 63. [ ] FERMARSI PRIMA (issue #26): finita la revisione, fermarsi di nuovo anche se il modello è già cambiato; proporre a
     Vincenzo modello e impegno per la pulizia (col motivo in poche parole) e la Ricerca accesa o spenta; poi aspettare "via".
     Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori

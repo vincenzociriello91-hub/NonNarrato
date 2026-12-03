@@ -186,6 +186,14 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   `_porta_con_te`: ciò che passa fra livelli, rifugio e area segreta. `Crescita.sigilli_ciclo` (soglia dei finali),
   `ultimo_sogno` e `introduzione_vista` (del posto), `Principale.area_finita_nel_sogno` (Custode), `Segreto.dorme()`.
   Le prove che guidano un nemico a mano (fisica spenta) chiamano `_physics_process` da sé.
+- Correzioni dei medi (0.1.137): `Principale.lettura_in_corso()` (dialogo che aspetta chi gioca, `Dialogo.aspetta_chi_gioca()`,
+  o mappa dei sogni aperta: niente menu di pausa sopra, la pausa resta); `_su_morte` durante una transizione aspetta la fine;
+  `Giocatore.subisci` falso a velo chiuso; `Controlli.usato_altrove(evento)` (un tasto riassegnato non ruba quelli fissi;
+  Indietro annulla l'ascolto); `Dispositivo.scrivi_segno`/`segno_valido` (file-segnale con la versione: quello di una
+  versione vecchia si ignora); `Aggiornatore._scarta_file()` (impronta vuota o diversa, file rifiutato: si riscarica);
+  `Suoni.silenzio_del_sogno`; stanze dei livelli costruite dopo con `_applica_profilo`. Armi in `crea_manichino.gd`:
+  `"spesso"` (ingrossa i due assi corti), `"liscia"` (texture sfocata, niente normali), `"anelli"` (texture a cerchi
+  generata per lo scudo tondo).
 
 ## Procedura
 

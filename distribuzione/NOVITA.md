@@ -22,6 +22,21 @@
 - **La soglia dei finali si riapre solo ribattendo i boss**: dopo un finale, il ciclo nuovo chiede di nuovo i sigilli.
 - **Il bot di prova**: fermato durante uno schermo nero torna sempre al titolo e la tua partita si salva di nuovo; avviato
   dal rifugio fa le prove nella cripta; fermato durante le misure non cambia più niente.
+- **«Continua» tiene tutto**: i cuori in più, la faretra, la spedizione in corso e il sogno con le ondate già finite;
+  l'altare del rifugio non lascia più un punto di ripresa sbagliato nei livelli. L'orologio del sogno conta solo il tempo
+  giocato.
+- **I nemici ricordano meglio**: la memoria si salva anche quando il telefono mette il gioco da parte; le vendette non
+  cacciano più le nemesi forti; i veterani dei livelli tengono il loro posto.
+- **Combattimento più giusto**: l'arma non cambia a metà di un tiro o di un colpo; frenesia del ghoul e giuramento della
+  Penitenza si interrompono davvero; il Boia resta scoperto solo dopo la carica; i boss con la lunga portata colpiscono
+  dove si vede; nessun colpo arriva a schermo nero.
+- **Dialoghi e menu**: il menu di pausa non si apre più sopra un dialogo o una scelta; riassegnando un tasto si può
+  annullare con Indietro e non si ruba un tasto già usato altrove; i testi dei dialoghi non escono più ingranditi due volte.
+- **Il silenzio del sogno resta silenzio**, il Dormiente non si fa sentire nel rifugio, i nemici strani nascono sul
+  pavimento e le stanze dei livelli costruite dopo prendono la grafica scelta.
+- **Aggiornamento più sicuro**: un file scaricato senza impronta o rifiutato si cancella e si riscarica.
+- **Armi più belle**: scudo tondo con borchie e assi, scudo chiodato girato dal lato giusto, bacchetta e pugnale più
+  spessi, spadone liscio, il gigante senza macchie scure e l'Eremita col suo cappello.
 - Da confermare sul telefono: il tocco che valeva doppio non si riproduce sul computer (corretto simulandolo).
 
 ## 0.1 — Il bottino ti segue sempre

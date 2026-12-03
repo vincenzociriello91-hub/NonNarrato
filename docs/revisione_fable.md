@@ -42,7 +42,11 @@ un centinaio medi, il resto minori.
 **Stato (03/12/2026, versione 0.1.136): tutti e 15 corretti**, ognuno con una prova in `test/prova.gd` che fallisce senza
 la correzione, tranne tre da sapere: l'8 non si riproduce sul computer (simulato l'evento doppio: da confermare sul Pixel);
 il 13 era già protetto per caso da `Equipaggiamento` (la prova passa anche senza: ora non dipende più da quello); l'11 è
-provato solo leggendo il codice (dieci punti di uscita dopo lo stop). Fatte anche le scelte 3-7. Restano i medi.
+provato solo leggendo il codice (dieci punti di uscita dopo lo stop). Fatte anche le scelte 3-7.
+
+**Medi (03/12/2026, versione 0.1.137): corretti per tema** (salvataggi, combattimento, nemici, memoria, mondo,
+interfaccia, telefono e compilazione, aspetto, regole e documenti, prove che non provano), ognuno con la sua prova che
+fallisce senza la correzione. Quelli che restano a comportamento invariato (doppioni, codice morto) vanno nella Grande Pulizia.
 
 Per chi gioca:
 
