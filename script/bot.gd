@@ -6160,7 +6160,7 @@ func _censisci_luogo() -> void:
 		return
 	var presenti := {}
 	for n: Node in get_tree().get_nodes_in_group("interagibili"):
-		if (n as CanvasItem).is_visible_in_tree():
+		if (n as CanvasItem).visible:   # (nei livelli le stanze lontane sono nascoste: le loro cose contano lo stesso)
 			var tipo := _tipo_interagibile(n)
 			presenti[tipo] = int(presenti.get(tipo, 0)) + 1
 	_luoghi[luogo] = {"presenti": presenti, "usati": {}}
@@ -6200,7 +6200,7 @@ func _candidati_da_giocatore(candidati: Array, minaccia: Nemico, calma: float, c
 	var meglio := INF
 	for n: Node in get_tree().get_nodes_in_group("interagibili"):
 		var nodo := n as Node2D
-		if nodo == null or not nodo.is_visible_in_tree() or _usati.has(nodo.get_instance_id()) or mecc.values().has(nodo):
+		if nodo == null or not nodo.visible or _usati.has(nodo.get_instance_id()) or mecc.values().has(nodo):
 			continue   # (leve e forzieri della stanza di prova li usano gli enigmi)
 		var tipo := _tipo_interagibile(nodo)
 		if tipo in NON_DA_USARE or not bool(nodo.call("puo_interagire")) \
@@ -6280,6 +6280,10 @@ func _interagisci(nodo: Node2D) -> bool:
 	if tipo == "postazione_banco" and d != null:
 		d.prossime_scelte = [_scelta_dal_banco(_g())]
 		Rapporto.conta("bot_compere_pensate")
+	elif tipo == "postazione_ripara" and d != null:
+		var rip := (nodo as Postazione).id_riparazione()   # ripara se ha i materiali (l'ultima opzione è "Non ora")
+		if Rifugio.riparabile(rip) and Crescita.materiali >= Rifugio.costo(rip):
+			d.prossime_scelte = [0]
 	var riuscito: bool = await _usa(nodo)
 	await _aspetta_dialogo()
 	if d != null:
