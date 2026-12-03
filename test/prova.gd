@@ -10380,11 +10380,27 @@ func _prova_rifiniture() -> void:
 	hud.sposta_tasto("salta", Vector2(-60, -30))
 	hud.scala_tasto("salta", 1.3)
 	var spostato := hud.centro_tasto("salta").distance_to(c0) > 20.0 and hud.raggio_tasto("salta") > r0 * 1.2
-	hud.modifica_tasti(true)
+	# Revisione 62 (grave 7): dal menu di pausa, come chi gioca: mentre si spostano i tasti il gioco resta fermo, e
+	# "Fatto" riapre il menu sempre in pausa.
+	var menu_p: Menu = _principale.menu
+	_principale.call("_alterna_pausa")
+	await _fotogrammi(4)
+	menu_p.call("_sposta_tasti")
 	await _fotogrammi(4)
 	await _scatta("tasti_in_modifica")
-	var modo := hud.modifica
-	hud.modifica_tasti(false)
+	var modo := hud.modifica and get_tree().paused and not menu_p.aperto
+	var fatto: Button = null
+	for b: Node in (hud.get("_pannello_modifica") as Node).find_children("*", "Button", true, false):
+		if (b as Button).text == "Fatto":
+			fatto = b
+	if fatto != null:
+		fatto.pressed.emit()
+	await _fotogrammi(4)
+	var riaperto := fatto != null and not hud.modifica and menu_p.aperto and get_tree().paused
+	_principale.call("_alterna_pausa")
+	await _fotogrammi(4)
+	_verifica("rifiniture: spostando i tasti il gioco resta in pausa e \"Fatto\" riapre il menu in pausa", modo and riaperto
+			and not get_tree().paused, "in modifica e fermo %s, riaperto in pausa %s" % [modo, riaperto])
 	hud.ripristina_tasti()
 	var rimesso := hud.centro_tasto("salta").distance_to(c0) < 1.0 and is_equal_approx(hud.raggio_tasto("salta"), r0)
 	hud.disposizione = prima

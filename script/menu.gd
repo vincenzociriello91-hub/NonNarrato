@@ -227,7 +227,7 @@ func _costruisci_licenze(p: VBoxContainer) -> void:
 
 func _sposta_tasti() -> void:
 	# Riga 45b: si chiude il menu e i tasti a schermo si trascinano e si ingrandiscono; "Fatto" riapre il menu.
-	chiudi()
+	chiudi(false)   # revisione 62 (grave 7): il gioco resta in pausa mentre si spostano i tasti
 	get_tree().call_group("hud", "modifica_tasti", true)
 
 
@@ -897,7 +897,7 @@ func apri(da_titolo: bool = false) -> void:
 	_riprendi.grab_focus()
 
 
-func chiudi() -> void:
+func chiudi(riprendi_il_gioco: bool = true) -> void:
 	if not aperto:
 		return
 	aperto = false
@@ -905,7 +905,8 @@ func chiudi() -> void:
 	Suoni.suona("ui_indietro")
 	if vetrina != null:
 		vetrina.process_mode = Node.PROCESS_MODE_DISABLED  # a menu chiuso non si muove e non disegna
-	chiuso.emit()
+	if riprendi_il_gioco:
+		chiuso.emit()
 
 
 func _input(evento: InputEvent) -> void:
