@@ -895,6 +895,42 @@ def s_musica_boss():
 AMBIENTE_S = 48.0
 
 
+def s_musica_rifugio():
+    # Rifugio: ninna nanna calda fra un incubo e l'altro. Arpa pizzicata, organo tenue, un coro lontano; poche note, molto spazio.
+    # Stesso Mi frigio, stessi accordi e 64 s degli altri strati; niente sotto i 120 Hz (sul telefono non si sentirebbe).
+    sr = MUSICA_SR
+    n = int(MUSICA_S * sr)
+    durata = MUSICA_S + 8.0
+    out = np.zeros((int(durata * sr), 2))
+    # Melodia: quattro note per accordo, in alto, su 2, 6, 10 e 14 s dall'inizio dell'accordo (Mi, Fa, Re, Do).
+    melodia = [(329.63, 392.00, 493.88, 392.00), (349.23, 440.00, 523.25, 440.00),
+               (293.66, 349.23, 440.00, 349.23), (329.63, 392.00, 493.88, 329.63)]
+    for i, (_basso, note) in enumerate(ACCORDI):
+        k0 = i * 16.0
+        # Organo: due note dell'accordo, triangolo morbido che entra in 4 s e sfuma in 6 s.
+        d = 16.0 + 6.0
+        env = inviluppo(int(d * sr), 4.0, 1e9, sr)
+        env[-int(6.0 * sr):] *= np.linspace(1, 0, int(6.0 * sr)) ** 1.5
+        for j, f in enumerate(note[:3]):
+            v = passa(tono(f, d, "triangolo", sr), "lowpass", 900, 2, sr) * env
+            metti(out, int(k0 * sr), v, (-0.4, 0.4, 0.0)[j], 0.10)
+        # Coro tenue sulla nota più alta.
+        v = voce_coro(note[2], 14.0, sr, "o", "u") * inviluppo(int(14.0 * sr), 4.0, 1e9, sr)
+        v[-int(5 * sr):] *= np.linspace(1, 0, int(5 * sr))
+        metti(out, int((k0 + 1.0) * sr), v, 0.0, 0.05)
+        # Arpa: arpeggio dolce sulle note dell'accordo e la melodia, pochi pizzicati.
+        for b, f, vol, pan in ((0.0, note[0], 0.5, -0.3), (1.0, note[1], 0.35, 0.2), (4.0, note[2], 0.35, 0.3),
+                               (5.0, note[1], 0.3, -0.2), (8.0, note[0], 0.4, -0.3), (9.0, note[2], 0.3, 0.25),
+                               (12.0, note[1], 0.35, 0.1), (13.0, note[0], 0.3, -0.25)):
+            metti(out, int((k0 + b) * sr), corda_veloce(f * 2, 5.0, 0.996, sr, 0.25), pan, vol * 0.16)
+        for b, f in zip((2.0, 6.0, 10.0, 14.0), melodia[i]):
+            metti(out, int((k0 + b) * sr), corda_veloce(f, 6.0, 0.9975, sr, 0.3), 0.15, 0.20)
+    out = riverbero_stereo(out, 3.0, 0.5, sr, 2400)
+    for c in (0, 1):
+        out[:, c] = passa(out[:, c], "highpass", 120, 4, sr)
+    return piega(out, n), sr
+
+
 def goccia(sr):
     f0 = rng.uniform(1300, 1800)
     d = 0.09
@@ -1013,7 +1049,7 @@ SUONI = {
 }
 # Brani lunghi in OGG: livello di picco (gli strati della musica suonano insieme: la somma resta sotto 1).
 LUNGHI = {"musica_base": (s_musica_base, 0.42), "musica_presenza": (s_musica_presenza, 0.30),
-          "musica_lotta": (s_musica_lotta, 0.42), "musica_boss": (s_musica_boss, 0.38), "ambiente_cripta": (s_ambiente_cripta, 0.55),
+          "musica_lotta": (s_musica_lotta, 0.42), "musica_rifugio": (s_musica_rifugio, 0.27), "musica_boss": (s_musica_boss, 0.38), "ambiente_cripta": (s_ambiente_cripta, 0.55),
           "ambiente_sotto": (s_ambiente_sotto, 0.55)}
 # I suoni della 0.1.43 non sono più forti di "colpo" (picco 0,62, 100 ms più rumorosi a -15,9 dB RMS).
 LIVELLI = {"sussurro": 0.3, "verso_voce": 0.45, "verso_incisione": 0.4, "pagina": 0.35, "carica": 0.31, "carica_piena": 0.58, "colpo_pesante": 0.43, "parata_perfetta": 0.52, "esecuzione": 0.39, "stordito": 0.46,

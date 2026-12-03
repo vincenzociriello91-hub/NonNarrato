@@ -10304,7 +10304,8 @@ func _prova_rifugio_completo() -> void:
 	for p: Node in get_tree().get_nodes_in_group("postazioni"):
 		if (p as Postazione).tipo == "focolare":
 			fuoco = p
-	var fiamme := fuoco != null and fuoco.find_children("*", "GPUParticles2D", false, false).size() >= 3
+	var fiamme := fuoco != null and fuoco.find_children("*", "GPUParticles2D", false, false).size() >= 3 \
+			and fuoco.get_node_or_null("Crepita") != null and (fuoco.get_node("Crepita") as AudioStreamPlayer2D).stream != null
 	var arredi := ["tavolo_crescita", "banco_mercante", "leggio_libro", "focolare", "letto", "panca"].all(func(k: String) -> bool: return nomi.has(k))
 	var scena := _rifugio_scena()
 	var letti := get_tree().get_nodes_in_group("letti_rifugio")
@@ -10369,9 +10370,9 @@ func _prova_rifugio_completo() -> void:
 	await banco.interagisci(g)
 	var finita := Crescita.materiali == 49 and Postazione.scorta("materiali") == 0 and Rapporto.contatore("mercante_rifiuta") == rifiuti0 + 3
 	g.fiasche = 0
-	d.prossime_scelte = [0]
-	await banco.interagisci(g)
-	await banco.interagisci(g)
+	for i in 2:
+		d.prossime_scelte = [0]
+		await banco.interagisci(g)
 	d.prossime_scelte = [2]
 	await banco.interagisci(g)
 	for r: Node in get_tree().get_nodes_in_group("raccoglibili"):

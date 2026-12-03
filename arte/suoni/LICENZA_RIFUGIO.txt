@@ -1,0 +1,44 @@
+Suoni del rifugio (riga 62c). Tutti i file scaricati sono CC0; licenza letta il 03/12/2026 sulla pagina di ogni
+file, dove era scritto "License(s): CC0" e nient'altro.
+
+1. fuoco.ogg e fuoco nell'ambiente
+   Nome: Fireplace Sound loop
+   Autore: PagDev
+   Pagina: https://opengameart.org/content/fireplace-sound-loop
+   File: https://opengameart.org/sites/default/files/fire.wav
+   Licenza letta: CC0
+   Data: 03/12/2026
+   Modifiche: primi 27 s, dissolvenza incrociata di 1 s fra la fine e l'inizio (giro di 26 s senza scatti), mono,
+   44,1 kHz, volume portato a -20 LUFS con limitatore morbido, OGG Vorbis qualità 3.
+
+2. Gocce nell'ambiente_rifugio.ogg
+   Nome: Dripping water loop
+   Autore: Independent.nu (caricato da qubodup)
+   Pagina: https://opengameart.org/content/dripping-water-loop
+   File: https://opengameart.org/sites/default/files/atmosbasement.mp3_.flac
+   Licenza letta: CC0
+   Data: 03/12/2026
+   Modifiche: ripetuto e dissolto in un giro di 48 s, abbassato di volume nel miscuglio.
+
+3. Vento nell'ambiente_rifugio.ogg
+   Nome: wind whoosh loop
+   Autore: SketchMan3
+   Pagina: https://opengameart.org/content/wind-whoosh-loop
+   File: https://opengameart.org/sites/default/files/wind%20woosh%20loop.ogg
+   Licenza letta: CC0
+   Data: 03/12/2026
+   Modifiche: passa-alto a 200 Hz, ripetuto, volume che respira lentamente, giro di 48 s, canale destro sfasato.
+
+4. Voci lontane nell'ambiente_rifugio.ogg
+   Nome: Somber Temple
+   Autore: Tsorthan Grove
+   Pagina: https://opengameart.org/content/somber-temple
+   File: https://opengameart.org/sites/default/files/the_somber_temple.mp3
+   Licenza letta: CC0
+   Data: 03/12/2026
+   Modifiche: un tratto di circa 53 s, passa-basso a 700 Hz, riverbero lungo, molto piano, giro di 48 s con dissolvenza.
+
+ambiente_rifugio.ogg: miscuglio dei quattro suoni sopra, 48 s esatti, stereo, 32 kHz, circa -24 LUFS.
+
+musica_rifugio.ogg: NON scaricata. La genera strumenti/genera_suoni.py (funzione s_musica_rifugio, per sintesi:
+CC0 per costruzione), 64 s esatti, stesso Mi frigio e stesso passo degli altri strati.

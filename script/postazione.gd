@@ -34,6 +34,18 @@ func _ready() -> void:
 			_luce.position = Vector2(0, -14)
 			add_child(Ombra.luce(_luce))
 			_fuoco()
+			var crepita := AudioStreamPlayer2D.new()   # il fuoco si sente da vicino (arte/suoni/fuoco.ogg, CC0)
+			var flusso := load("res://arte/suoni/fuoco.ogg") as AudioStreamOggVorbis
+			if flusso != null:
+				flusso = flusso.duplicate() as AudioStreamOggVorbis
+				flusso.loop = true
+				crepita.stream = flusso
+				crepita.bus = &"Ambiente"
+				crepita.max_distance = 320.0
+				crepita.volume_db = -6.0
+				crepita.autoplay = true
+				crepita.name = "Crepita"
+				add_child(crepita)
 		"porta":
 			s.carica("grata")   # riga 47a: la porta del rifugio, sbarrata
 			s.modulate = Color(0.85, 0.8, 0.75)

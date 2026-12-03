@@ -141,8 +141,8 @@ const MISURE_VERE := {
 	"grata_bassa": [2.2, 3.0], "stendardo": [1.8, 2.6], "ossa": [0.2, 0.6], "rocce": [0.4, 1.0], "maceria": [0.2, 0.7],
 	"munizioni_frecce": [0.5, 0.9], "munizioni_dardi": [0.3, 0.55],   # riga 50: faretra e fascio di dardi a misura vera
 	# Riga 62c: gli arredi del rifugio (Quaternius, Fantasy Props MegaKit).
-	"tavolo_crescita": [0.6, 1.1], "banco_mercante": [2.0, 2.8], "letto": [0.4, 0.9], "letto_disfatto": [0.4, 0.9],
-	"panca": [0.3, 0.6], "sgabello": [0.4, 0.7], "incudine": [0.4, 0.7], "leggio_libro": [1.2, 1.6], "barile_mele": [0.8, 1.1],
+	"tavolo_crescita": [0.6, 1.1], "banco_mercante": [2.0, 2.8], "letto": [0.6, 1.1], "letto_disfatto": [0.6, 1.1],
+	"panca": [0.3, 0.6], "sgabello": [0.4, 0.8], "incudine": [0.4, 0.7], "leggio_libro": [1.2, 1.6], "barile_mele": [0.8, 1.1],
 	"mensola_bottiglie": [0.5, 0.8], "candela_alta": [1.1, 1.5], "focolare": [0.3, 0.8],
 }
 const GRUPPO_SAGOME := "sagome_primo_piano"
