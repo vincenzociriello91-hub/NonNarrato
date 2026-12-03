@@ -248,6 +248,8 @@ func riassegna(azione: String, evento: InputEvent) -> bool:
 		b.button_index = (evento as InputEventJoypadButton).button_index
 		b.device = -1
 		nuovo = b
+	if usato_altrove(nuovo):
+		return false   # revisione 62 (07 C-04): movimento, pausa e debug non si regalano a un'altra azione
 	var vecchio: InputEvent = null
 	for e: InputEvent in InputMap.action_get_events(azione):
 		if e.get_class() == nuovo.get_class():
@@ -264,6 +266,24 @@ func riassegna(azione: String, evento: InputEvent) -> bool:
 	InputMap.action_add_event(azione, nuovo)
 	_salva_comandi()
 	return true
+
+
+func usato_altrove(evento: InputEvent) -> bool:
+	# Vero se il tasto (o il pulsante) serve già a un'azione che non si riassegna (movimento, pausa, debug).
+	for azione: StringName in InputMap.get_actions():
+		if String(azione).begins_with("ui_") or RIASSEGNABILI.has(String(azione)):
+			continue
+		for e: InputEvent in InputMap.action_get_events(azione):
+			if e is InputEventKey and evento is InputEventKey:
+				var k := e as InputEventKey
+				var n := evento as InputEventKey
+				var ce := k.physical_keycode if k.physical_keycode != 0 else k.keycode
+				var cn := n.physical_keycode if n.physical_keycode != 0 else n.keycode
+				if ce == cn:
+					return true
+			elif _uguali(e, evento):
+				return true
+	return false
 
 
 func _uguali(a: InputEvent, b: InputEvent) -> bool:

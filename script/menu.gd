@@ -247,6 +247,7 @@ func _sezione_tasti(p: VBoxContainer) -> void:
 
 
 func _ascolta(azione: String) -> void:
+	_annulla_ascolto()   # revisione 62 (07 C-04): una voce sola alla volta
 	_ascolto = azione
 	(_tasti_comandi[azione] as Button).text = "%s: premi il tasto o il pulsante nuovo…" % String(Controlli.NOMI_AZIONI[azione])
 
@@ -257,15 +258,23 @@ func _aggiorna_tasti() -> void:
 				Controlli.tasto_di(azione, false), Controlli.tasto_di(azione, true)]
 
 
+func _annulla_ascolto() -> void:
+	if _ascolto != "":
+		_ascolto = ""
+		_aggiorna_tasti()
+
+
 func riassegna_in_ascolto(evento: InputEvent) -> bool:
 	if _ascolto == "" or not evento.is_pressed():
 		return false
 	if not (evento is InputEventKey or evento is InputEventJoypadButton):
 		return false
+	if evento.is_action("pausa") or evento.is_action("ui_cancel"):
+		_annulla_ascolto()   # revisione 62 (07 C-04): Esc, Start e Indietro annullano invece di diventare un comando
+		return true
 	var fatto := Controlli.riassegna(_ascolto, evento)
-	_ascolto = ""
-	_aggiorna_tasti()
-	return fatto
+	_annulla_ascolto()
+	return fatto or Controlli.usato_altrove(evento)   # un tasto rifiutato non fa anche la sua azione nel menu
 
 
 func testo_inventario() -> String:
@@ -826,6 +835,7 @@ func pagina_visibile(nome: String) -> bool:
 
 
 func mostra_scheda(nome: String) -> void:
+	_annulla_ascolto()
 	scheda = nome
 	for chiave: String in _pagine:
 		(_pagine[chiave] as Control).visible = chiave == nome
@@ -901,6 +911,7 @@ func chiudi(riprendi_il_gioco: bool = true) -> void:
 	if not aperto:
 		return
 	aperto = false
+	_annulla_ascolto()
 	_fondo.visible = false
 	Suoni.suona("ui_indietro")
 	if vetrina != null:

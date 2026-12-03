@@ -135,7 +135,7 @@ func _ready() -> void:
 
 
 func _grandezze() -> void:
-	var k := float(Impostazioni.leggi("acc/testo"))
+	var k := 1.0   # revisione 62 (07 C-07): "acc/testo" ingrandisce già tutta l'interfaccia (content_scale_factor), non due volte
 	_nome.add_theme_font_size_override("font_size", int(20 * k))
 	_testo.add_theme_font_size_override("font_size", int(25 * k))
 	_segno.add_theme_font_size_override("font_size", int(22 * k))
@@ -146,6 +146,11 @@ func _grandezze() -> void:
 
 func in_corso() -> bool:
 	return _attivo
+
+
+func aspetta_chi_gioca() -> bool:
+	# Revisione 62 (06 C-06): righe, introduzione o scelta che aspettano i tocchi di chi gioca (col bot e nelle prove vanno da sole).
+	return (_attivo and not _automatico) or _scelta_in_corso
 
 
 func riga_attuale() -> Dictionary:
@@ -212,7 +217,7 @@ func scegli(riga: Dictionary, opzioni: Array) -> int:
 		_radice.add_child(_scelte)
 	for c: Node in _scelte.get_children():
 		c.queue_free()
-	var k := float(Impostazioni.leggi("acc/testo"))
+	var k := 1.0   # revisione 62 (07 C-07): "acc/testo" ingrandisce già tutta l'interfaccia (content_scale_factor), non due volte
 	for i in opzioni.size():
 		var b := Button.new()
 		b.text = String(opzioni[i])

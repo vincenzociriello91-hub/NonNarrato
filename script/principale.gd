@@ -354,7 +354,8 @@ func _notification(cosa: int) -> void:
 		# Il gioco va in secondo piano: al ritorno lo si trova in pausa (e il bot si ferma).
 		if bot != null and bot.in_corso:
 			bot.ferma()
-		elif is_node_ready() and not menu.aperto and not titolo.visible and not Dispositivo.in_prova and not is_instance_valid(avvio):
+		elif is_node_ready() and not menu.aperto and not titolo.visible and not Dispositivo.in_prova and not is_instance_valid(avvio) \
+				and not lettura_in_corso():
 			_alterna_pausa()
 
 
@@ -377,7 +378,14 @@ func _pausa_da_utente() -> void:
 		if menu.aperto:
 			menu.chiudi()
 		return
+	if lettura_in_corso() and not menu.aperto:
+		return   # revisione 62 (06 C-06, 07 C-03): dialoghi, scelte e mappa fermano già il gioco; il menu sopra lo farebbe ripartire
 	_alterna_pausa()
+
+
+func lettura_in_corso() -> bool:
+	# Un dialogo, una scelta, l'introduzione o la mappa dei sogni: il gioco è già fermo e i tocchi vanno a loro.
+	return (is_instance_valid(dialogo) and dialogo.aspetta_chi_gioca()) or get_tree().get_first_node_in_group("mappa_sogni") != null
 
 
 static func argomenti_bot() -> PackedStringArray:
@@ -798,7 +806,8 @@ func _riprendi() -> void:
 	if titolo.visible or _al_titolo:
 		titolo.riprendi_focus()   # menu aperto dalla schermata iniziale: si torna lì, il gioco resta in pausa
 		return
-	get_tree().paused = false
+	if not lettura_in_corso():   # revisione 62 (06 C-06): un dialogo o la mappa ancora aperti tengono fermo il gioco
+		get_tree().paused = false
 	hud.in_pausa(false)
 	Suoni.in_pausa(false)
 
@@ -1141,7 +1150,14 @@ func _contesto() -> Dictionary:
 
 func _su_morte() -> void:
 	if _in_transizione:
-		return
+		# Revisione 62 (06 C-07): morti durante un'altra transizione (dietro il velo): si aspetta che finisca, poi si
+		# rinasce se è ancora quel giocatore e se è ancora a terra. Prima la morte si perdeva e restava a terra per sempre.
+		var caduto: Giocatore = stanza.giocatore if is_instance_valid(stanza) else null
+		while _in_transizione:
+			await get_tree().process_frame
+		if caduto == null or not is_instance_valid(caduto) or not is_instance_valid(stanza) or stanza.giocatore != caduto \
+				or caduto.stato != Giocatore.Stato.MORTO:
+			return
 	_in_transizione = true
 	var chi := ""
 	if is_instance_valid(stanza) and is_instance_valid(stanza.giocatore):

@@ -1690,6 +1690,8 @@ func subisci(danno: int, da: Vector2, spinta: float, chi: Node = null, tipo_dann
 		return false
 	if stato == Stato.MORTO:
 		return false
+	if _velo_chiuso():
+		return false   # revisione 62 (06 C-07): a schermo nero (cambio di stanza) niente colpi da cose che non si vedono
 	if sta_parando(da):
 		Rapporto.conta("parate_riuscite")
 		if _t_stato <= Armi.PARATA_PERFETTA:
@@ -2138,10 +2140,14 @@ func _aggiorna_fiato(delta: float) -> void:
 			respiro = minf(RESPIRO_MASSIMO, respiro + RESPIRO_RECUPERO * delta)
 
 
+func _velo_chiuso() -> bool:
+	return Rapporto.velo_chiuso.is_valid() and bool(Rapporto.velo_chiuso.call())
+
+
 func ferita_ambiente(danno: int, causa: String) -> void:
 	TIPO_DANNO_ATTUALE = causa if causa in TIPI_DANNO else "taglio"   # riga 31: l'annegamento è un tipo di danno
 	# Danno senza spinta (annegamento): stessa regola dei "danni ricevuti" e della protezione dopo un colpo.
-	if stato == Stato.MORTO or _t_protetto > 0.0 or (Dispositivo.bot_attivo and Dispositivo.bot_invincibile):
+	if stato == Stato.MORTO or _t_protetto > 0.0 or (Dispositivo.bot_attivo and Dispositivo.bot_invincibile) or _velo_chiuso():
 		return
 	var quota: float = clampf(Impostazioni.leggi("acc/danni"), 0.0, 1.0) * (1.0 - Memoria.riduzione_aiuto()) * (1.0 - clampf(Equipaggiamento.effetto("riduzione"), 0.0, 0.6)) * resistenza(TIPO_DANNO_ATTUALE)   # righe 23, 30, 31
 	_resto_danni += float(danno) * quota

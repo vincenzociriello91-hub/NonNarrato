@@ -2878,6 +2878,92 @@ func _prova_mondo_62() -> void:
 	await _fotogrammi(10)
 
 
+func _prova_interfaccia_62() -> void:
+	# Revisione 62, interfaccia (06 C-06, 07 C-03, 07 C-04, 07 C-07, 06 C-07).
+	var d: Dialogo = _principale.dialogo
+	var menu: Menu = _principale.menu
+	# Pausa sopra un dialogo che aspetta chi gioca: il menu non si apre e il gioco resta fermo; chiuso il dialogo riparte.
+	d.forza_attesa = true
+	d.mostra([{"chi": "Voce sotto la pietra", "testo": "Aspetta.", "verso": "verso_voce"}])
+	await _fotogrammi(4)
+	_principale.call("_pausa_da_utente")
+	await _fotogrammi(2)
+	var menu_sopra := menu.aperto
+	_principale.call("_riprendi")
+	var ancora_fermo := get_tree().paused
+	if menu.aperto:
+		menu.chiudi()
+	for k in 6:
+		if d.in_corso():
+			d.avanza()
+		await _fotogrammi(2)
+	d.forza_attesa = false
+	await _fotogrammi(3)
+	_verifica("interfaccia: niente menu di pausa sopra un dialogo, il gioco resta fermo finché si legge",
+			not menu_sopra and ancora_fermo and not get_tree().paused, "menu %s, fermo %s, dopo %s" % [menu_sopra, ancora_fermo, get_tree().paused])
+	# Riassegnazione: Esc annulla, un tasto del movimento non si prende, chiudendo il menu l'ascolto finisce.
+	var eventi_prima := {}
+	for az: String in Controlli.RIASSEGNABILI:
+		eventi_prima[az] = InputMap.action_get_events(az).size()
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	var tasto_a := InputEventKey.new()
+	tasto_a.keycode = KEY_A
+	tasto_a.physical_keycode = KEY_A
+	tasto_a.pressed = true
+	menu.call("_ascolta", "salta")
+	menu.riassegna_in_ascolto(esc)
+	var esc_preso := false
+	var a_preso := false
+	for e: InputEvent in InputMap.action_get_events("salta"):
+		if e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_ESCAPE:
+			esc_preso = true
+	menu.call("_ascolta", "salta")
+	menu.riassegna_in_ascolto(tasto_a)
+	for e: InputEvent in InputMap.action_get_events("salta"):
+		if e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_A:
+			a_preso = true
+	menu.apri()
+	await _fotogrammi(2)
+	menu.call("_ascolta", "attacca")
+	menu.chiudi()
+	await _fotogrammi(2)
+	var ascolto_finito := String(menu.get("_ascolto")) == ""
+	if esc_preso or a_preso:
+		Controlli.ripristina_comandi()
+	_verifica("interfaccia: riassegnando i tasti Esc annulla, il movimento non si prende, chiudendo il menu l'ascolto finisce",
+			not esc_preso and not a_preso and ascolto_finito, "esc %s, A %s, ascolto finito %s" % [esc_preso, a_preso, ascolto_finito])
+	# Grandezza dei testi: i dialoghi non si ingrandiscono una seconda volta (lo fa già tutta l'interfaccia).
+	var testo_prima: float = Impostazioni.leggi("acc/testo")
+	Impostazioni.scrivi("acc/testo", 1.5)
+	d.call("_grandezze")
+	var corpo := (d.get("_testo") as Label).get_theme_font_size("font_size")
+	Impostazioni.scrivi("acc/testo", testo_prima)
+	d.call("_grandezze")
+	_verifica("interfaccia: con la grandezza dei testi al 150% i dialoghi non si ingrandiscono due volte", corpo == 25, "carattere %d" % corpo)
+	# A schermo nero niente colpi; una morte durante un'altra transizione non si perde.
+	var g := _g()
+	var velo: ColorRect = _principale.get("_velo")
+	var alfa := velo.color.a
+	velo.color.a = 1.0
+	var colpito_al_buio := g.subisci(1, g.global_position + Vector2(20, 0), 0.0)
+	velo.color.a = alfa
+	var sogno_prima: int = _principale.sogno
+	_principale.set("_in_transizione", true)
+	g.vita = 1
+	g.subisci(5, g.global_position + Vector2(20, 0), 0.0)
+	await _fotogrammi(20)
+	_principale.set("_in_transizione", false)
+	await _fotogrammi(10)
+	await _aspetta_transizione()
+	await _fotogrammi(10)
+	_verifica("interfaccia: a schermo nero niente colpi; una morte durante un cambio di stanza non si perde",
+			not colpito_al_buio and _principale.sogno == sogno_prima + 1 and _g().stato != Giocatore.Stato.MORTO,
+			"colpito al buio %s, sogno %d -> %d" % [colpito_al_buio, sogno_prima, _principale.sogno])
+
+
 func _prova_mosse_nemici() -> void:
 	# Moveset del Sepolto (0.1.61, ROADMAP riga 10a, issue #16): scheda come dati, sblocchi, tetto, mosse nel gioco.
 	var scheda := MosseNemici.di("scheletro")
@@ -3064,6 +3150,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_lunga_portata()
 	await _prova_memoria_62()
 	await _prova_mondo_62()
+	await _prova_interfaccia_62()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
