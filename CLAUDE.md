@@ -2173,3 +2173,25 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `_scala_di_legno`; niente edera in primo piano nel rifugio; la leva a schermo a riposo sbiadisce come i tasti sopra
   interagibili, nemici e chi gioca (`Hud.leva_trasparenza()`); gli arredi del rifugio sono in `Principale._riscalda`
   (prova "tutti i fogli sono preparati dietro il velo": un foglio nuovo = una riga lì).
+
+## Menu pulito e menu sviluppatore (riga 62d, issue #37)
+
+- `Menu.vista`: "radice" (le quattro voci della pausa, `Menu.voci`), "impostazioni" (`SCHEDE`), "sogno" (`SCHEDE_SOGNO`:
+  sogno = mappa, crescita, inventario, diario), "licenze", "sviluppatore" (`SCHEDE_SVILUPPATORE`: strumenti, aspetto).
+  `mostra_scheda(nome)` apre la pagina e il pannello giusto; `indietro()` torna su di un livello (vero se il menu resta
+  aperto; Principale lo chiama per Indietro ed Esc); `_alterna_pausa` chiude tutto (lo usa il bot). Dal titolo
+  `apri(true)` apre subito le impostazioni, `apri_sviluppatore()` lo sviluppatore.
+- Voci tecniche (debug, grandezza del mondo, adattamento, risoluzione del pannello, V-Sync, figure, ombre morbide,
+  dettaglio ombre, luce di riempimento, rilievo, colori del film, sagome, palette, dispositivo, scheda dello schermo)
+  nella pagina "strumenti"; la prova `_prova_menu_pulito` controlla con `pagina_del_controllo(chiave)` che ogni chiave
+  stia nella sua scheda o lì. Una voce nuova per chi gioca va nella scheda di `Impostazioni.scheda_di`; una tecnica in
+  "strumenti" (e nell'elenco della prova).
+- Menu sviluppatore: `gioco/sviluppatore` (in `Impostazioni.FUORI_DAL_RIPRISTINO`), `Menu.tocco_segreto()` (sette tocchi
+  entro `TOCCHI_ENTRO` s sulla versione: `Menu.tasto_versione` nella scheda Gioco, `Titolo._versione`),
+  `Menu.combinazione_segreta(evento)` (azioni "ancora" e "fantasma" insieme). Segno "◆ sviluppatore" in basso a sinistra;
+  sul titolo compaiono "Sviluppatore" e il bot.
+- `Stile.voce(b, grandezza)`: voci di solo testo (titolo, pausa) con `Stile.Segno` (fiammella e filo sulla scelta, si
+  ridimensiona con la voce). Col tocco il fuoco non si mette sulle linguette (`_fuoco_nel_pannello`).
+- Equipaggiamento di chi gioca: scheda Inventario (`_equip_oggetto`, solo ciò che è sbloccato); aspetto dello sviluppatore
+  (`_scelte_oggetto`, tutto libero). Il bot cambia arma e spende i punti dalle voci della pausa e dalle schede del sogno.
+  Il tavolo del rifugio apre la scheda Crescita.

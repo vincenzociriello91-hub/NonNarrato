@@ -1,5 +1,19 @@
 # Novità di NonNarrato
 
+## 0.1 — Un menu pulito
+
+- **La pausa ha quattro voci**: Riprendi, Mappa e inventario, Impostazioni, Salva e torna al titolo. La voce scelta si
+  accende con una piccola fiamma e un filo sottile; l'occhio guarda dal fregio, dietro c'è la stanza nella nebbia.
+- **Mappa e inventario in quattro schede**: la mappa, la crescita (punti e abilità, prima nascosti fra le impostazioni),
+  l'inventario con l'equipaggiamento che hai trovato (si cambia da qui) e il diario col bestiario.
+- **Impostazioni più chiare**: in ogni scheda solo le voci che servono a chi gioca, ordinate e spiegate. "Indietro" in
+  basso torna su di un livello, anche col tasto Indietro del telefono. Le schede scorrono con LB e RB.
+- **La schermata iniziale ha solo Continua, Nuovo sogno, Impostazioni** (ed Esci sul computer), con il posto di
+  salvataggio in una riga piccola sotto.
+- **Le cose da sviluppatore stanno in un menu nascosto**: il bot, l'aspetto e le mosse da provare, il debug, le misure del
+  telefono e le voci tecniche della grafica. Si apre con sette tocchi sul numero della versione (o premendo le due levette
+  insieme) e resta aperto finché non lo richiudi da lì.
+
 ## 0.1 — Il rifugio, finito
 
 - **Un rifugio vero**: muro con finestre da cui entra la luna, l'altare in un'alcova fra due stendardi, un focolare acceso

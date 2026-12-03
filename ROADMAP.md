@@ -723,7 +723,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     seduti nel vuoto e per terra, scala senza appoggi, portale piatto, notte uguale alla sera, letti illeggibili, raggi
     attraverso il pavimento, banco dentro la scala, alcove chiare, leva sopra l'altare); restano minori (tacche troppo
     regolari, rastrelliera vuota, mensola delle bottiglie piccola, archi lilla nei livelli).
-62d. [ ] Menu pulito per chi gioca e menu sviluppatore nascosto (issue #37, Vincenzo 03/12/2026), prima della Grande
+62d. [x] Menu pulito per chi gioca e menu sviluppatore nascosto (issue #37, Vincenzo 03/12/2026), prima della Grande
     Pulizia. Titolo: Continua, Nuovo sogno, Impostazioni, Esci. Pausa: Riprendi, Mappa e diario, Impostazioni, Salva e
     torna al titolo. Impostazioni a linguette con solo le voci per chi gioca, ordinate e spiegate; "Torna ai valori
     consigliati" resta. Menu sviluppatore aperto da un gesto segreto (sette tocchi sul numero della versione; una
@@ -732,6 +732,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     `_controlli`). Estetica ispirata (mai copiata) a Hollow Knight, Blasphemous, Elden Ring, Clair Obscur, Little
     Nightmares: sfondo vivo con l'occhio e la nebbia, poche voci, fiammella e ornamento sulla voce scelta, transizioni
     morbide, suoni discreti. Foto in formato Pixel e Odin. (Scelta di Claude: prima del bot, che deve usare il menu nuovo.)
+    Fatto nella 0.1.141: pausa con quattro voci e fiammella sulla scelta (`Stile.voce`, `Stile.Segno`), "Mappa e
+    inventario" in quattro schede (mappa, crescita, inventario con l'equipaggiamento trovato, diario), impostazioni
+    ripulite (le voci tecniche nel pannello "Strumenti e misure"), "Indietro" di un livello, titolo con quattro voci,
+    menu sviluppatore (`gioco/sviluppatore`, fuori dal ripristino) aperto da sette tocchi sulla versione o dalle due
+    levette insieme, con segno discreto. Scelte di Claude, che Vincenzo può cambiare: crescita e abilità passano dalle
+    impostazioni al sogno; l'equipaggiamento trovato si cambia dall'inventario (l'aspetto completo e i colori di prova
+    restano allo sviluppatore); il posto di salvataggio resta sul titolo come riga piccola. Riferimenti studiati:
+    menu di Hollow Knight, Blasphemous, Elden Ring, Clair Obscur, Little Nightmares; linee guida Xbox sull'accessibilità
+    dei menu (pochi livelli, testi semplici). Prova `_prova_menu_pulito`.
 62e. [ ] Il bot gioca come un giocatore (issue #36, Vincenzo 03/12/2026), prima della Grande Pulizia, dopo il rifugio e il
     menu (così li usa già finiti). Finito il boss va al portale e passa al livello dopo, fino all'uscita della spedizione,
     al rifugio e al mondo dopo (sempre col `Navigatore`); legge note, incisioni e diario, parla con NPC, ospiti e mercante
