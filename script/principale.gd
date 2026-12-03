@@ -459,21 +459,25 @@ func _scordati_il_riposo() -> void:
 	punto_riposo = null
 
 
-func vai_al_rifugio(passa_la_notte: bool = true) -> void:
+func vai_al_rifugio(passa_la_notte: bool = true, come: String = "morte") -> void:
 	# Riga 42: il rifugio fra un sogno e l'altro (dopo una morte di chi gioca). Niente ondate: si cresce, si legge il
 	# diario, si parla con chi è stato salvato, e dal portale si sceglie il mondo da cui ripartire.
 	in_rifugio = true
 	in_area_segreta = false
 	_ritorno = {}
-	livello_attivo = Livello.costruisci(Rifugio.definizione(), 0)   # riga 46a: com'è adesso (riparazioni)
-	_nuova_stanza()
-	stanza.ondate_attive = false
 	var notizie: Array = []
+	var notte := {}
 	if passa_la_notte and not Dispositivo.in_prova:   # le prove chiamano Rifugio.notte_passata da sé (a caso cambierebbe i materiali)
-		var notte := Rifugio.notte_passata()   # riga 47a: passa una notte; a volte qualcosa visita il rifugio
+		notte = Rifugio.notte_passata()   # riga 47a: passa una notte; a volte qualcosa visita il rifugio
 		notizie.append("Notte %d al rifugio." % int(notte["notte"]))
 		if String(notte["testo"]) != "":
 			notizie.append(String(notte["testo"]))
+	# Riga 62c: l'ora dell'arrivo e ciò che è successo (giornata e frasi degli ospiti); la notte prima della stanza, così
+	# il rifugio si costruisce com'è dopo la notte (letti, ragnatele).
+	Rifugio.entra(come if passa_la_notte else "", notte)
+	livello_attivo = Livello.costruisci(Rifugio.definizione(), 0)   # riga 46a: com'è adesso (riparazioni)
+	_nuova_stanza()
+	stanza.ondate_attive = false
 	var dono := Scelte.ritira_dono()   # riga 46c: i viandanti aiutati lasciano qualcosa davanti alla porta
 	if dono > 0:
 		notizie.append("Davanti alla porta qualcuno ha lasciato %d materiali. Un viandante ricorda." % dono)
@@ -530,7 +534,7 @@ func torna_al_rifugio() -> void:
 		_al_primo_livello()
 	_scritta_velo.text = "Torni al rifugio prima dell'alba."
 	_scritta_velo.modulate.a = 1.0
-	vai_al_rifugio()
+	vai_al_rifugio(true, "ritorno")
 	stanza.giocatore.monete = monete
 	stanza.giocatore.armi_cambiate.emit()
 	if Partita.attiva:

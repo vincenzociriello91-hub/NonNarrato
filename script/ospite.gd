@@ -25,7 +25,11 @@ func _ready() -> void:
 	add_child(sprite)
 	sprite.luce_di_taglio(0.6)   # controllo da capo (riga 48): inginocchiata al buio quasi spariva, come la Velata
 	Ombra.aggiungi(self, sprite, 16.0)
+	if nel_rifugio:
+		# Riga 62c: nel rifugio l'ospite sta dove la sua giornata lo vuole a quest'ora (la candela è accanto al letto).
+		position = Rifugio.giornata_di(id)["dove"]
 	var candela := SpriteAnimato.new()   # revisione: una candela accesa accanto = chi non attacca (i nemici non ne hanno)
+	candela.visible = not nel_rifugio
 	candela.carica("candele")
 	candela.position = Vector2(10 if id == "lavandaia" else 18, 0)   # la Lavandaia: fra la catena a terra e l'acqua
 	candela.scale = Vector2.ONE * candela.scala_base * 0.7
@@ -79,6 +83,9 @@ func _prepara_vita(voce: Array) -> void:
 		}
 	if nel_rifugio:
 		vita.posti = [0.0, -12.0, 10.0]   # nel rifugio si spostano un poco, nel sogno sono prigionieri del posto
+		vita.giornata = func() -> Dictionary: return Rifugio.giornata_di(id)   # riga 62c
+		vita.percorso = Rifugio.percorso
+		vita.cammina = "cammina"   # da un posto all'altro camminano in piedi (strisciare seduti per la stanza era strano)
 	vita.frasi = _frasi_d_ambiente
 	vita.saluto = _saluto_breve
 	vita.freddo = func() -> bool: return Scelte.livello() >= 3   # chi è diventato crudelissimo fa paura anche a loro
@@ -99,6 +106,11 @@ func _saluto_breve() -> String:
 func _frasi_d_ambiente() -> Array:
 	if not nel_rifugio:
 		return _frasi("nel_sogno")
+	# Riga 62c: prima ciò che è successo (furto, incubi, una morte, un boss battuto, chi se n'è andato), poi l'ora;
+	# l'umore resta (una volta su due, o sempre se dispera).
+	var dell_ora := Ospiti.frasi_dell_ora(id, Rifugio.fascia(), Rifugio.eventi())
+	if not dell_ora.is_empty() and Ospiti.umore_in_parole(id) != "disperato" and randf() < 0.5:
+		return dell_ora
 	match Ospiti.umore_in_parole(id):
 		"sereno", "contento":
 			return _frasi("sereni")

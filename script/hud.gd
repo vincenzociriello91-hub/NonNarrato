@@ -833,6 +833,11 @@ func collega(stanza: Stanza, sogno: int) -> void:
 	_su_armi()
 	_risorse.sogno = sogno
 	_risorse.ricalcola()
+	# Riga 62c: una stanza nuova non si porta dietro la frase della stanza di prima (la nemesi della cripta nel rifugio).
+	if _avviso_messaggio != null and _avviso_messaggio.is_valid():
+		_avviso_messaggio.kill()
+	if _messaggio != null:
+		_messaggio.modulate.a = 0.0
 
 
 func _su_armi() -> void:

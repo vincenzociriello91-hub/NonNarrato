@@ -1,20 +1,337 @@
 {
 	"nome": "rifugio",
 	"tema": "rifugio",
-	"nota": "Riga 42 (fase 14.4) e riga 46a: il rifugio fra un sogno e l'altro, in sezione su due piani. Sotto: altare del riposo, il focolare (da riparare), il tavolo della crescita, il leggio col diario, la Velata se salvata, il portale dei mondi. La scala crollata (da riparare) porta al piano di sopra: la dispensa (da riparare) e le stanze degli ospiti. 'riparazioni' le legge Rifugio.definizione(): con la riparazione fatta le sue parti entrano nella stanza, altrimenti al posto di 'macerie' c'è il mucchio da riparare.",
-	"traccia": ["rifugio"],
+	"nota": "Riga 42 (fase 14.4) e riga 46a: il rifugio fra un sogno e l'altro, in sezione su due piani. Sotto: altare del riposo, il focolare (da riparare), il tavolo della crescita, il leggio col diario, la Velata se salvata, il portale dei mondi. La scala crollata (da riparare) porta al piano di sopra: la dispensa (da riparare) e le stanze degli ospiti. 'riparazioni' le legge Rifugio.definizione(): con la riparazione fatta le sue parti entrano nella stanza, altrimenti al posto di 'macerie' c'è il mucchio da riparare. Riga 62c: 'muro' = il muro di fondo disegnato (Stanza.SIGLE, riga 0 in alto, colonna 0 sul bordo sinistro); 'letti' = un letto per posto degli ospiti di sopra; 'focolare' = dove sta il focolare (spento finché non è riparato). L'aspetto che cambia con morti, notti e scelte lo fa RifugioScena.",
+	"traccia": [
+		"rifugio"
+	],
 	"stanze": [
-		{"nome": "rifugio_cripta", "tipo": "rifugio", "largo": 1152, "alto": 480, "uscite": {},
-		 "blocchi": [[0, 432, 1152, 96], [0, 216, 672, 24]], "piattaforme": [],
-		 "torce": [[160, 372], [560, 372], [1000, 372], [80, 150], [340, 150], [600, 150]],
-		 "arredi": [["libreria", 560, 216], ["ossa", 636, 216], ["candele", 380, 216], ["candele", 1010, 432], ["libreria", 740, 432], ["barile", 60, 216]],
-		 "nemici": [], "forzieri": [], "inizio": [200, 432],
-		 "postazioni": [["altare", 100, 432], ["tavolo", 340, 432], ["leggio", 470, 432], ["velata", 610, 432], ["portale", 1090, 432], ["banco", 945, 432]],
-		 "riparazioni": {
-			"focolare": {"macerie": [230, 432], "postazioni": [["focolare", 230, 432]]},
-			"scala": {"macerie": [840, 432], "piattaforme": [[928, 389, 64], [848, 346, 64], [768, 303, 64], [688, 260, 64]], "scale": [[1000, 432, 672, 228]]},
-			"dispensa": {"macerie": [160, 216], "postazioni": [["dispensa", 160, 216]]},
-			"porta": {"macerie": [36, 432], "postazioni": [["porta", 30, 432]]}
-		 }}
+		{
+			"nome": "rifugio_cripta",
+			"tipo": "rifugio",
+			"largo": 1152,
+			"alto": 480,
+			"uscite": {},
+			"blocchi": [
+				[
+					0,
+					432,
+					1152,
+					96
+				],
+				[
+					0,
+					216,
+					672,
+					24
+				]
+			],
+			"piattaforme": [],
+			"torce": [
+				[
+					160,
+					372
+				],
+				[
+					520,
+					372
+				],
+				[
+					1000,
+					372
+				],
+				[
+					80,
+					150
+				],
+				[
+					340,
+					150
+				],
+				[
+					600,
+					150
+				]
+			],
+			"arredi": [
+				[
+					"stendardo",
+					52,
+					330
+				],
+				[
+					"stendardo",
+					148,
+					330
+				],
+				[
+					"panca",
+					280,
+					432
+				],
+				[
+					"sgabello",
+					392,
+					432
+				],
+				[
+					"candela_alta",
+					530,
+					432
+				],
+				[
+					"libreria",
+					740,
+					432
+				],
+				[
+					"barile_mele",
+					878,
+					432
+				],
+				[
+					"cassetta_mele",
+					904,
+					432
+				],
+				[
+					"candele",
+					1110,
+					432
+				],
+				[
+					"barile",
+					60,
+					216
+				],
+				[
+					"libreria",
+					560,
+					216
+				],
+				[
+					"candele",
+					405,
+					216
+				],
+				[
+					"mensola_bottiglie",
+					250,
+					170
+				],
+				[
+					"incudine",
+					625,
+					216
+				],
+				[
+					"secchio",
+					650,
+					216
+				]
+			],
+			"nemici": [],
+			"forzieri": [],
+			"inizio": [
+				200,
+				432
+			],
+			"postazioni": [
+				[
+					"altare",
+					100,
+					432
+				],
+				[
+					"tavolo",
+					345,
+					432
+				],
+				[
+					"leggio",
+					470,
+					432
+				],
+				[
+					"velata",
+					610,
+					432
+				],
+				[
+					"portale",
+					1056,
+					432
+				],
+				[
+					"banco",
+					950,
+					432
+				]
+			],
+			"riparazioni": {
+				"focolare": {
+					"macerie": [
+						210,
+						432
+					],
+					"postazioni": [
+						[
+							"focolare",
+							210,
+							432
+						]
+					]
+				},
+				"scala": {
+					"macerie": [
+						840,
+						432
+					],
+					"piattaforme": [
+						[
+							928,
+							389,
+							64
+						],
+						[
+							848,
+							346,
+							64
+						],
+						[
+							768,
+							303,
+							64
+						],
+						[
+							688,
+							260,
+							64
+						]
+					],
+					"scale": [
+						[
+							1000,
+							432,
+							672,
+							228
+						]
+					]
+				},
+				"dispensa": {
+					"macerie": [
+						160,
+						216
+					],
+					"postazioni": [
+						[
+							"dispensa",
+							160,
+							216
+						]
+					]
+				},
+				"porta": {
+					"macerie": [
+						36,
+						432
+					],
+					"postazioni": [
+						[
+							"porta",
+							30,
+							432
+						]
+					]
+				}
+			},
+			"muro": [
+				"mmmmmmmmmmmmm",
+				"mmgmmgmmmgmgm",
+				"mmmmmmmmmmmmm",
+				"mcmmmmmmgmmmm",
+				"mammcmmammmpm",
+				"mmmmmmmmmmmmm"
+			],
+			"letti": [
+				[
+					340,
+					216
+				],
+				[
+					480,
+					216
+				]
+			],
+			"posti_ospiti": [
+				[
+					300,
+					216
+				],
+				[
+					440,
+					216
+				]
+			],
+			"posti_ospiti_sotto": [
+				[
+					700,
+					432
+				],
+				[
+					790,
+					432
+				]
+			],
+			"focolare": [
+				210,
+				432
+			],
+			"tacche": [
+				392,
+				262
+			],
+			"lumini": [
+				100,
+				432
+			],
+			"memorie": [
+				250,
+				154
+			],
+			"angoli": [
+				[
+					2,
+					2,
+					1
+				],
+				[
+					668,
+					2,
+					-1
+				],
+				[
+					1150,
+					2,
+					-1
+				]
+			],
+			"luoghi": {
+				"focolare": [
+					[
+						258,
+						432
+					],
+					[
+						300,
+						432
+					],
+					[
+						236,
+						432
+					]
+				]
+			}
+		}
 	]
 }

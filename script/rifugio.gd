@@ -189,6 +189,122 @@ static func essenza(n: int) -> int:
 	return roundi(n * 1.2) if Crescita.veglia == "studio" else n
 
 
+# ------------------------------------------------------------------ l'ora del rifugio e la giornata (riga 62c)
+# Al rifugio si arriva di sera; mentre si resta il tempo passa (SECONDI_PER_ORA secondi veri per ora): sera, notte,
+# alba. Gli ospiti seguono la loro giornata (dati/ospiti.json); le frasi cambiano con l'ora e con ciò che è successo.
+
+const ORA_ARRIVO := 19.0
+const SECONDI_PER_ORA := 30.0
+const BASE_SCALA := Vector2(1000, 432)   # dove comincia e finisce la scala riparata (coordinate del rifugio)
+const CIMA_SCALA := Vector2(672, 216)
+static var origine := Vector2.ZERO        # angolo della stanza nel mondo (lo mette RifugioScena)
+static var arrivo_ms := -1                # quando si è entrati (Time.get_ticks_msec), -1 = non si sa
+static var come_arrivato := ""            # "morte" (rinato) o "ritorno" (tornato a piedi)
+static var ultima_notte := {}             # l'esito di Rifugio.notte_passata di questo arrivo
+static var memorie_viste := -1            # quante memorie dei boss c'erano all'arrivo di prima (-1 = mai)
+static var memorie_nuove := false
+static var ora_fissa := -1.0              # le prove la fissano
+
+
+static func entra(come: String, notte: Dictionary) -> void:
+	# La chiama Principale ogni volta che si arriva al rifugio.
+	arrivo_ms = Time.get_ticks_msec()
+	come_arrivato = come
+	ultima_notte = notte
+	var n := RifugioScena.memorie().size()
+	memorie_nuove = memorie_viste >= 0 and n > memorie_viste
+	memorie_viste = n
+
+
+static func ora() -> float:
+	if ora_fissa >= 0.0:
+		return ora_fissa
+	var passate := 0.0 if arrivo_ms < 0 else float(Time.get_ticks_msec() - arrivo_ms) / 1000.0 / SECONDI_PER_ORA
+	return fmod(ORA_ARRIVO + float(Crescita.notti % 3) * 0.5 + passate, 24.0)
+
+
+static func fascia(o: float = -1.0) -> String:
+	var h := ora() if o < 0.0 else o
+	if h >= 17.0 and h < 22.0:
+		return "sera"
+	if h >= 22.0 or h < 4.0:
+		return "notte"
+	return "alba"
+
+
+static func eventi() -> Array:
+	# Ciò che è successo e di cui gli ospiti parlano (chiavi delle frasi in dati/ospiti.json).
+	var fuori: Array = []
+	match String(ultima_notte.get("tipo", "")):
+		"furto":
+			fuori.append("dopo_furto")
+		"incubi":
+			fuori.append("dopo_incubi")
+	if come_arrivato == "morte":
+		fuori.append("dopo_morte")
+	if memorie_nuove:
+		fuori.append("dopo_boss")
+	for id: String in Ospiti.ELENCO:
+		if String(Ospiti.stato(id)["stato"]) == "andato":
+			fuori.append("compagno_andato")
+			break
+	return fuori
+
+
+static func punto(locale: Variant) -> Vector2:
+	return origine + Vector2(float(locale[0]), float(locale[1]))
+
+
+static func indice_ospite(id: String) -> int:
+	# Il posto dell'ospite (lo stesso ordine di definizione()): -1 se non c'è.
+	var n := 0
+	for chi: String in Ospiti.ELENCO:
+		if Ospiti.salvato(chi):
+			if chi == id:
+				return n
+			n += 1
+	return -1
+
+
+static func giornata_di(id: String) -> Dictionary:
+	# Dove sta e cosa fa adesso l'ospite: {"stato", "dove"} (coordinate del mondo), dalla sua giornata.
+	var def: Dictionary = Livello.carica("rifugio")["stanze"][0]
+	var i := maxi(0, indice_ospite(id))
+	var sopra := riparata("scala")
+	var posti: Array = def.get("posti_ospiti", []) if sopra else def.get("posti_ospiti_sotto", [])
+	var casa: Array = posti[i % posti.size()] if not posti.is_empty() else [200, 432]
+	var voce := Ospiti.programma(id, ora())
+	var luogo := String(voce[1])
+	var dove := punto(casa)
+	match luogo:
+		"letto":
+			var letti: Array = def.get("letti", [])
+			if sopra and i < letti.size():
+				dove = punto(letti[i]) + Vector2(0, -8)   # disteso sul letto
+		"lavoro":
+			var l: Array = Ospiti.dati(id).get("lavoro", [])
+			if sopra and not l.is_empty():
+				dove = punto(l)
+		"focolare":
+			var sedili: Array = (def.get("luoghi", {}) as Dictionary).get("focolare", [])
+			if not sedili.is_empty() and riparata("focolare"):
+				dove = punto(sedili[i % sedili.size()])
+	return {"stato": String(voce[2]), "dove": dove, "luogo": luogo}
+
+
+static func percorso(da: Vector2, a: Vector2) -> Array:
+	# Le tappe da un punto all'altro del rifugio: per cambiare piano si passa dalla scala (riparata).
+	var sopra_da := da.y < origine.y + 320.0
+	var sopra_a := a.y < origine.y + 320.0
+	if sopra_da == sopra_a:
+		return [a]
+	var base := punto([BASE_SCALA.x, BASE_SCALA.y])
+	var cima := punto([CIMA_SCALA.x, CIMA_SCALA.y])
+	if sopra_da:
+		return [Vector2(cima.x - 8.0, cima.y), cima + Vector2(10, 12), base, a]
+	return [Vector2(base.x, base.y), cima + Vector2(10, 12), Vector2(cima.x - 8.0, cima.y), a]
+
+
 # ------------------------------------------------------------------ la stanza
 
 static func definizione() -> Dictionary:

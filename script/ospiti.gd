@@ -6,13 +6,59 @@ extends RefCounted
 # va per sempre. Alla fine del gioco ognuna ha il suo epilogo (Finale.pagine). Stato in Crescita.ospiti (per posto).
 # Stati: "" = mai incontrata (o lasciata lì), "salvato" = nel rifugio, "andato" = se n'è andata, "derubato" = derubata.
 
-const ELENCO := {
-	# id: [nome, foglio, tinta, posto nella stanza di prova, dono quando è contenta, posa ferma [animazione, frazione]]
-	# Pose pacifiche (da fermi in piedi con l'arma sembravano nemici): il Cantore seduto contro il muro (a metà del
-	# risveglio del Sepolto), la Lavandaia inginocchiata come a lavare (il mago accucciato del passo d'ombra).
-	"cantore": ["Il Cantore", "scheletro", Color(1.08, 1.0, 0.9), Vector2(360, 1040), "il Dormiente si agita più piano", ["risveglio", 0.6]],
-	"lavandaia": ["La Lavandaia", "mago", Color(1.0, 1.12, 1.38), Vector2(538, 1040), "un cuore in più", ["svanisce", 0.55]],
-}
+const PERCORSO := "res://dati/ospiti.json"
+# Riga 62c: le leggende stanno in dati/ospiti.json (una nuova = una voce lì). ELENCO resta nella forma di prima:
+# id: [nome, foglio, tinta, posto nella stanza di prova, dono quando è contenta, posa ferma [animazione, frazione]]
+# Pose pacifiche (da fermi in piedi con l'arma sembravano nemici): il Cantore seduto contro il muro (a metà del
+# risveglio del Sepolto), la Lavandaia inginocchiata come a lavare (il mago accucciato del passo d'ombra).
+static var _dati := {}
+static var ELENCO := _elenco()   # dopo _dati: le variabili statiche si preparano in ordine
+
+
+static func dati(id: String) -> Dictionary:
+	if _dati.is_empty():
+		var letti: Variant = JSON.parse_string(FileAccess.get_file_as_string(PERCORSO))
+		_dati = (letti as Dictionary).get("ospiti", {}) if letti is Dictionary else {}
+	return _dati.get(id, {})
+
+
+static func _elenco() -> Dictionary:
+	dati("")
+	var fuori := {}
+	for id: String in _dati:
+		var d: Dictionary = _dati[id]
+		var t: Array = d.get("tinta", [1, 1, 1])
+		var p: Array = d.get("posto", [0, 0])
+		var posa: Array = d.get("posa", ["fermo", 0.0])
+		fuori[id] = [String(d.get("nome", id)), String(d.get("foglio", "scheletro")), Color(t[0], t[1], t[2]),
+				Vector2(p[0], p[1]), String(d.get("dono", "")), [String(posa[0]), float(posa[1])]]
+	return fuori
+
+
+static func programma(id: String, ora: float) -> Array:
+	# Riga 62c: la voce della giornata in corso a quell'ora: [ora, luogo, cosa fa] (l'ultima cominciata, anche ieri).
+	var g: Array = dati(id).get("giornata", [[0, "focolare", "attesa"]])
+	var scelta: Array = g[g.size() - 1]
+	var meglio := -INF
+	for v: Array in g:
+		var da_quanto := fmod(ora - float(v[0]) + 24.0, 24.0)   # ore passate da quando è cominciata
+		if -da_quanto > meglio:
+			meglio = -da_quanto
+			scelta = v
+	return scelta
+
+
+static func frasi_dell_ora(id: String, fascia: String, eventi: Array) -> Array:
+	# Prima ciò che è successo (una frase per evento), poi le frasi dell'ora.
+	var f: Dictionary = dati(id).get("frasi", {})
+	var fuori: Array = []
+	for e: String in eventi:
+		fuori.append_array(f.get(e, []))
+	if fuori.is_empty():
+		fuori.append_array(f.get(fascia, []))
+	return fuori
+
+
 const UMORE_INIZIO := 60
 const CONTENTA := 60
 const AIUTO := 25           # un bisogno soddisfatto

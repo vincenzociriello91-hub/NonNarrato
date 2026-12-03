@@ -140,6 +140,10 @@ const MISURE_VERE := {
 	"tavoletta": [0.8, 1.5], "libri": [0.2, 0.6], "pozione_salute": [0.25, 0.5], "pilastro": [3.5, 4.5],
 	"grata_bassa": [2.2, 3.0], "stendardo": [1.8, 2.6], "ossa": [0.2, 0.6], "rocce": [0.4, 1.0], "maceria": [0.2, 0.7],
 	"munizioni_frecce": [0.5, 0.9], "munizioni_dardi": [0.3, 0.55],   # riga 50: faretra e fascio di dardi a misura vera
+	# Riga 62c: gli arredi del rifugio (Quaternius, Fantasy Props MegaKit).
+	"tavolo_crescita": [0.6, 1.1], "banco_mercante": [2.0, 2.8], "letto": [0.4, 0.9], "letto_disfatto": [0.4, 0.9],
+	"panca": [0.3, 0.6], "sgabello": [0.4, 0.7], "incudine": [0.4, 0.7], "leggio_libro": [1.2, 1.6], "barile_mele": [0.8, 1.1],
+	"mensola_bottiglie": [0.5, 0.8], "candela_alta": [1.1, 1.5], "focolare": [0.3, 0.8],
 }
 const GRUPPO_SAGOME := "sagome_primo_piano"
 const ALFA_SAGOME := 0.94
@@ -240,10 +244,13 @@ func _process(delta: float) -> void:
 	for fascio: Node2D in raggi:
 		if fascio.visible:   # nuvole che passano davanti alla luna: il raggio respira piano
 			fascio.modulate.a = 0.7 + 0.3 * sin(_tempo * 0.5 + float(fascio.get_meta("fase")))
+	if nel_rifugio():
+		RifugioScena.anima(self, _tempo)
 	_t_tensione -= delta
 	if _t_tensione <= 0.0 and tensione_automatica:
 		_t_tensione = 0.25
 		Suoni.imposta_livello(String(livello.get("nome", "")))   # riga 14: il tono del livello
+		Suoni.imposta_rifugio(nel_rifugio())   # riga 62c: il tema e l'ambiente del rifugio
 		var hud_m := get_tree().get_first_node_in_group("hud")
 		Suoni.imposta_boss(hud_m != null and float(hud_m.get("boss_vita")) >= 0.0)   # riga 14: la barra di un boss = musica del boss
 		Suoni.imposta_tensione(tensione_musicale())
@@ -432,6 +439,8 @@ func _costruisci_livello() -> void:
 			add_child(lapide)
 	for al: Vector2 in livello.get("altari", []):
 		aggiungi_altare(al)
+	if nel_rifugio():
+		Rifugio.origine = (livello["stanze"][0]["rett"] as Rect2).position   # riga 62c: prima degli ospiti (la loro giornata)
 	for po: Array in livello.get("postazioni", []):
 		_postazione(String(po[0]), po[1])
 	_metti_elementi(livello.get("elementi", []))   # controllo da capo: segreti, altari, NPC, ospiti... anche nei livelli
@@ -453,6 +462,12 @@ func _costruisci_livello() -> void:
 	_topi_e_gocce()   # riga 58
 	_occhi_nel_buio()
 	_aggiorna_pezzi(Livello.stanza_di(livello, livello["inizio"] + Vector2(0, -20)), true)
+	if nel_rifugio():
+		RifugioScena.costruisci(self, Livello.carica("rifugio")["stanze"][0])   # riga 62c: il rifugio che cambia con chi gioca
+
+
+func nel_rifugio() -> bool:
+	return String(livello.get("nome", "")) == "rifugio"
 
 
 func stanze_vicine() -> int:
@@ -502,7 +517,7 @@ func _costruisci_pezzo(i: int) -> void:
 	add_child(_mondo)
 	var caso := RandomNumberGenerator.new()
 	caso.seed = int(livello.get("seme", 0)) + i * 7919
-	_muro_della_stanza(st["muro"]["rett"], caso)
+	_muro_della_stanza(st["muro"]["rett"], caso, st["muro"].get("sigle", ""))
 	for b: Rect2 in st["blocchi"]:
 		_blocco(b, _quote_piani.has(roundi(b.position.y)), b.size.y > 60.0)
 	for p: Array in st["piattaforme"]:
@@ -520,6 +535,7 @@ func _costruisci_pezzo(i: int) -> void:
 	for nodo: Node in nuovi:
 		nodo.reparent(pezzo, false)
 	_pezzi[i] = pezzo
+	_vento(pezzo)   # riga 62c: anche drappi, edera e lampadari dei livelli (prima solo nella stanza di prova)
 	pezzo.visible = absi(i - _stanza_pezzi) <= stanze_vicine()
 	pezzi_costruiti += 1
 	if Dispositivo.profilo_cambiato.is_connected(_applica_profilo):   # dopo la prima costruzione
@@ -536,23 +552,32 @@ func misure_pezzi() -> Dictionary:
 	return fuori
 
 
-func _muro_della_stanza(r: Rect2, caso: RandomNumberGenerator) -> void:
+func _muro_della_stanza(r: Rect2, caso: RandomNumberGenerator, sigle: Variant = "") -> void:
 	# Muro di fondo a riquadri da 96, con qualche variante (crepe, grate) scelta col seme del sogno.
+	# Riga 62c: una stanza disegnata a mano (il rifugio) scrive le sigle riga per riga ("muro" nel JSON, Stanza.SIGLE):
+	# la riga 0 è quella in alto, la colonna 0 è centrata sul bordo sinistro della stanza; "." = scelta col seme.
 	# Niente archi e porte (senza un pavimento sotto sarebbero varchi nel vuoto) e niente colonne (un riquadro solo
 	# fa un fusto che comincia e finisce a metà parete: revisione 0.1.58). Le grate mai nella fila in basso (una
 	# finestra appoggiata al pavimento) e mai dietro una torcia.
 	var varianti := "mmmmmmccg"
+	var finestre: Array = []
 	var colonne := ceili((r.size.x + 2.0 * Livello.MURO) / RIQUADRO)
 	var righe := ceili((r.size.y + Livello.MURO) / RIQUADRO)
 	for riga in righe:
 		for c in colonne:
 			var sigla := varianti[caso.randi() % varianti.length()]
+			if sigle is Array and riga < (sigle as Array).size() and c < String(sigle[riga]).length() and String(sigle[riga])[c] != ".":
+				sigla = String(sigle[riga])[c]
 			var dove := Vector2(r.position.x - Livello.MURO + c * RIQUADRO + RIQUADRO * 0.5, r.position.y - Livello.MURO + (riga + 1) * RIQUADRO)
 			if sigla == "g" and (riga >= righe - 2 or livello["torce"].any(func(t: Vector2) -> bool:
 					return absf(t.x - dove.x) < RIQUADRO and t.y > dove.y - RIQUADRO - 40.0 and t.y < dove.y + 40.0)):
 				sigla = "m"
 			var sp := _sprite(SIGLE[sigla], dove, Effetti.L_SFONDO, -50)
 			sp.modulate = Color(0.66, 0.66, 0.76)
+			if sigla == "g" and sigle is Array:
+				finestre.append(dove - Vector2(0, RIQUADRO * 0.62))
+	if not finestre.is_empty():
+		_raggi(finestre)   # riga 62c: le finestre di un muro disegnato fanno entrare la luna come nella cripta
 
 
 # ------------------------------------------------------------------ ondate
@@ -1304,14 +1329,14 @@ const MOSSI_DAL_VENTO := {"stendardo": 1.0, "stendardo_scudo": 0.7, "rampicante"
 		"gabbia": 0.5, "lampadario": 0.35}   # riga 58: quanto oscilla ognuno (le gabbie pesano di più dei drappi)
 
 
-func _vento() -> void:
+func _vento(radice: Node = self) -> void:
 	# Riga 58 (issue #25 punto 10, "niente di fermo nel mondo"): drappi, edera, gabbie e lampadari mossi dall'aria.
 	# Fuori dal gruppo del muro di fondo (avevano il materiale delle ombre dei muri, che si perde per loro).
 	var n := 0
-	for figlio: Node in find_children("*", "SpriteAnimato", true, false):
+	for figlio: Node in radice.find_children("*", "SpriteAnimato", true, false):
 		var s := figlio as SpriteAnimato
 		var nome := str(s._nome)
-		if not MOSSI_DAL_VENTO.has(nome) or s.is_in_group(GRUPPO_SAGOME) or s.get_parent() is Parallax2D:
+		if not MOSSI_DAL_VENTO.has(nome) or s.is_in_group("mossi_dal_vento") or s.is_in_group(GRUPPO_SAGOME) or s.get_parent() is Parallax2D:
 			continue
 		var r := s.get_rect()   # anche l'edera capovolta pende dal bordo in alto del rettangolo: la cima resta ferma
 		s.remove_from_group(MURO_FONDO)
@@ -1341,7 +1366,9 @@ func _decorazioni() -> void:
 
 
 const Z_ARREDI := {"sarcofago": -24, "statua": -24, "libreria": -24, "piedistallo": -25, "gabbia": -30, "lampadario": -30,
-		"rampicante": -44, "rampicante_corto": -44}
+		"rampicante": -44, "rampicante_corto": -44,
+		# Riga 62c: gli arredi bassi del rifugio davanti al bordo del pavimento (a -22 il labbro della lastra li copriva).
+		"panca": -8, "sgabello": -8, "barile_mele": -8, "cassetta_mele": -8, "secchio": -8, "incudine": -8, "candela_alta": -8}
 
 
 func _arredo(foglio: String, dove: Vector2, maschera: int = Effetti.L_DAVANTI, z: int = 1000) -> void:
@@ -2501,15 +2528,16 @@ func _atmosfera() -> void:
 	_tinta_per_zona(true)
 
 
-func _raggi() -> void:
+func _raggi(da_finestre: Array = []) -> void:
 	# Raggi di luce fredda dalle finestre a grata della cripta e della galleria (0.1.36): fasci obliqui che
 	# sfumano verso il pavimento, con la polvere che ci danza dentro. Additivi: schiariscono soltanto.
-	var finestre: Array = []
-	for r in MURO.size():
+	# Riga 62c: un muro disegnato a mano (il rifugio) passa le sue finestre (centro della grata).
+	var finestre: Array = da_finestre.duplicate()
+	for r in (MURO.size() if da_finestre.is_empty() else 0):
 		for c in MURO[r].length():
 			if MURO[r][c] == "g":
 				finestre.append(Vector2(c * RIQUADRO + RIQUADRO * 0.5, (r + 1) * RIQUADRO - RIQUADRO * 0.62))
-	for r in MURO_GALLERIA.size():
+	for r in (MURO_GALLERIA.size() if da_finestre.is_empty() else 0):
 		for c in MURO_GALLERIA[r].length():
 			if MURO_GALLERIA[r][c] == "g":
 				finestre.append(Vector2(CRIPTA + c * RIQUADRO + RIQUADRO * 0.5, CIELO + (r + 1) * RIQUADRO - RIQUADRO * 0.62))

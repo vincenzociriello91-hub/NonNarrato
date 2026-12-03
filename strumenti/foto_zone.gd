@@ -49,12 +49,23 @@ func _vai() -> void:
 			var C := load("res://script/crescita.gd") as GDScript
 			C.call("carica")
 			C.set("riparate", ["focolare", "porta", "scala", "dispensa"])
+			# Riga 62c: con gli ospiti nel rifugio (letti rifatti, giornata), salvo --senza_ospiti.
+			if _arg("senza_ospiti", "") == "":
+				var osp: Dictionary = C.get("ospiti")
+				for id: String in (load("res://script/ospiti.gd") as GDScript).get("ELENCO"):
+					osp[id] = {"stato": "salvato", "umore": 70, "bisogno": "", "trascurata": 0}
 			def_l = (load("res://script/rifugio.gd") as GDScript).call("definizione")
 		p.set("livello_attivo", L.call("costruisci", def_l, int(_arg("seme", "1"))))
 		p.call("ricomincia_stanza")
 		await _attendi(60)
 	var solo := _arg("solo", "")
-	var zone: Array = p.get("stanza").call("zone_foto")
+	var zone: Array = p.get("stanza").call("zone_foto").duplicate()
+	# Riga 62c: --punti=x,y;x,y = altre foto con chi gioca in quei punti (punto_1, punto_2...).
+	var n_punto := 0
+	for pt: String in _arg("punti", "").split(";", false):
+		n_punto += 1
+		var xy := pt.split(",")
+		zone.append(["punto_%d" % n_punto, Vector2(float(xy[0]), float(xy[1]))])
 	for z: Array in zone:
 		if solo != "" and not (z[0] as String) in solo.split(","):
 			continue

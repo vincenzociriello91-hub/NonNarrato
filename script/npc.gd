@@ -318,6 +318,12 @@ class Vita extends Node:
 	var occupato := Callable()      # -> vero mentre si parla con lui
 	var nel_rifugio := false
 	var velocita_routine := 1.0     # le prove la accelerano
+	# Riga 62c: la giornata (nel rifugio): -> {"stato", "dove"} (coordinate del genitore) secondo l'ora; vuota = a caso.
+	var giornata := Callable()
+	var percorso := Callable()      # (da, a) -> tappe (le scale fra un piano e l'altro)
+	var viaggi := 0
+	var _tappe: Array = []
+	var _giornata_vista := ""
 
 	var stato := "attesa"
 	var vicino := false
@@ -536,6 +542,9 @@ class Vita extends Node:
 
 	func _routine(delta: float) -> void:
 		_t_stato -= delta * velocita_routine
+		if giornata.is_valid():
+			_segui_giornata(delta)
+			return
 		if stato == "cammina":
 			var dx := _meta_x - figura.position.x
 			var passo := (28.0 if cammina != "" else 12.0) * delta * velocita_routine
@@ -588,6 +597,51 @@ class Vita extends Node:
 				return
 		sprite.flip_h = verso_iniziale
 		_mostra_posa()
+
+	func _segui_giornata(delta: float) -> void:
+		# Riga 62c: ognuno ha la sua giornata (Ospiti, dati/ospiti.json): dove sta e cosa fa a quell'ora. Quando l'ora
+		# cambia ci va a piedi (anche per le scale); se chi gioca l'ha svegliato, dopo un poco torna a quel che faceva.
+		if not _tappe.is_empty():
+			var meta: Vector2 = _tappe[0]
+			var passo := (28.0 if cammina != "" else 14.0) * delta * velocita_routine
+			var d := meta - figura.position
+			if d.length() <= passo:
+				figura.position = meta
+				_tappe.pop_front()
+				if _tappe.is_empty():
+					var g: Dictionary = giornata.call()
+					stato = String(g["stato"])
+					_t_stato = randf_range(6.0, 10.0)
+					sprite.flip_h = verso_iniziale
+					_mostra_posa()
+			else:
+				figura.position += d.normalized() * passo
+				if absf(d.x) > 0.5:
+					sprite.flip_h = d.x < 0.0
+				if cammina != "":
+					if sprite.animazione != cammina:
+						sprite.riproduci(cammina)
+				else:
+					_anima_posa()
+			return
+		var g: Dictionary = giornata.call()
+		var dove: Vector2 = g["dove"]
+		var chiave := "%s@%d,%d" % [g["stato"], roundi(dove.x), roundi(dove.y)]
+		if chiave != _giornata_vista:
+			_giornata_vista = chiave
+			casa = dove
+			_meta_x = dove.x
+			if figura.position.distance_to(dove) > 4.0:
+				_tappe = percorso.call(figura.position, dove) if percorso.is_valid() else [dove]
+				stato = "cammina"
+				viaggi += 1
+				Rapporto.conta("ospiti_spostati")
+				return
+		if stato != String(g["stato"]) and _t_stato <= 0.0:
+			stato = String(g["stato"])
+			sprite.flip_h = verso_iniziale
+			_mostra_posa()
+		_anima_posa()
 
 	func _posa_attuale() -> Dictionary:
 		var nome := stato

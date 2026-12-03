@@ -35,20 +35,23 @@ var _effetti: Array[AudioStreamPlayer2D] = []
 var _piatti: Array[AudioStreamPlayer] = []
 var _prossimo := 0
 var _prossimo_piatto := 0
-const STRATI := ["musica_base", "musica_presenza", "musica_lotta", "musica_boss"]
-const LIVELLI_TENSIONE := [[1.0, 0.0, 0.0, 0.0], [1.0, 0.75, 0.0, 0.0], [0.85, 0.6, 1.0, 0.0]]   # guadagno di ogni strato
+const STRATI := ["musica_base", "musica_presenza", "musica_lotta", "musica_boss", "musica_rifugio"]
+const LIVELLI_TENSIONE := [[1.0, 0.0, 0.0, 0.0, 0.0], [1.0, 0.75, 0.0, 0.0, 0.0], [0.85, 0.6, 1.0, 0.0, 0.0]]   # guadagno di ogni strato
 const STRATO_BOSS := 3   # controllo da capo (riga 14): coro, colpi e campana dei boss, sopra la lotta, solo con un boss
+const STRATO_RIFUGIO := 4   # riga 62c: il tema del rifugio, a tempo con gli altri strati
+const MIX_RIFUGIO := [0.4, 0.0, 0.0, 0.0, 1.0]   # nel rifugio: la base si ritira sotto il tema
 const ENTRATA_S := 1.5
 const USCITA_S := 3.5
-const AMBIENTI := ["ambiente_cripta", "ambiente_sotto"]
+const AMBIENTI := ["ambiente_cripta", "ambiente_sotto", "ambiente_rifugio"]   # riga 62c: fuoco, vento, gocce, voci lontane
 const ECO := {"cripta": [0.55, 0.1], "sotto": [0.8, 0.2]}   # zona -> [grandezza della stanza, quantità d'eco]
 
 var _musica: AudioStreamPlayer
 var _strati: AudioStreamSynchronized
-var _guadagni := [1.0, 0.0, 0.0, 0.0]
+var _guadagni := [1.0, 0.0, 0.0, 0.0, 0.0]
+var nel_rifugio := false           # riga 62c: tema e ambiente del rifugio
 var tensione := 0                  # 0 esplorazione, 1 presenza, 2 lotta (la decide la stanza)
 var _ambienti: Array[AudioStreamPlayer] = []
-var _guadagni_ambiente := [1.0, 0.0]
+var _guadagni_ambiente := [1.0, 0.0, 0.0]
 var zona := "cripta"
 var sotto_acqua := false
 var _ovattati: Array[AudioEffectLowPassFilter] = []
@@ -184,6 +187,12 @@ var livello_musica := ""
 var boss_attivo := false
 
 
+func imposta_rifugio(si: bool) -> void:
+	if si != nel_rifugio:
+		nel_rifugio = si
+		Rapporto.conta("musica_rifugio" if si else "musica_fuori_dal_rifugio")
+
+
 func imposta_livello(nome: String) -> void:
 	if nome != livello_musica:
 		livello_musica = nome
@@ -265,6 +274,8 @@ func _process(delta: float) -> void:
 			suona("battito", null, -3.0)
 	# Gli strati vanno verso i guadagni della tensione di adesso: salgono in fretta, scendono piano.
 	var obiettivo: Array = (LIVELLI_TENSIONE[tensione] as Array).duplicate()
+	if nel_rifugio and not boss_attivo:
+		obiettivo = MIX_RIFUGIO.duplicate()
 	if boss_attivo:
 		obiettivo[STRATO_BOSS] = 1.0
 		obiettivo[0] *= 0.6   # la base si ritira sotto il coro
@@ -276,7 +287,9 @@ func _process(delta: float) -> void:
 			var passo := delta / (ENTRATA_S if o > g else USCITA_S)
 			_guadagni[i] = move_toward(g, o, passo)
 			cambiato = true
-	var ambiente_obiettivo := [1.0, 0.0] if zona == "cripta" else [0.0, 1.0]
+	var ambiente_obiettivo := [1.0, 0.0, 0.0] if zona == "cripta" else [0.0, 1.0, 0.0]
+	if nel_rifugio:
+		ambiente_obiettivo = [0.0, 0.0, 1.0]
 	for i in _guadagni_ambiente.size():
 		if not is_equal_approx(_guadagni_ambiente[i], ambiente_obiettivo[i]):
 			_guadagni_ambiente[i] = move_toward(_guadagni_ambiente[i], ambiente_obiettivo[i], delta / 2.0)
@@ -464,6 +477,7 @@ func stanza_tolta() -> void:
 		silenzio_del_sogno = false   # il sogno del silenzio finisce con la sua stanza
 		applica()
 	imposta_zona(false)
+	imposta_rifugio(false)
 	imposta_sott_acqua(false)
 	imposta_boss(false)
 	imposta_tensione(0)

@@ -3296,6 +3296,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_riposo()
 	await _prova_rifugio()
 	await _prova_rifugio_riparato()
+	await _prova_rifugio_completo()   # riga 62c
 	await _prova_ospiti()
 	await _prova_scelte()
 	await _prova_racconto()
@@ -10266,6 +10267,164 @@ func _prova_rifugio_riparato() -> void:
 	_principale.livello_attivo = {}
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
+
+
+func _rifugio_scena() -> Node:
+	return _principale.stanza.get_node_or_null("RifugioScena")
+
+
+func _prova_rifugio_completo() -> void:
+	# Riga 62c (issue #35): il rifugio definitivo. Aspetto come i livelli (muro disegnato con finestre e raggi, focolare vero,
+	# arredi veri, drappi nel vento); cambia con morti, scelte, boss battuti, ospiti e notti; postazioni in ogni caso
+	# (mercante senza monete, fiasche piene, merce finita); ospiti con la loro giornata e frasi dell'ora e dei fatti;
+	# tema e ambiente suoi; la frase della stanza di prima non lo segue.
+	var crescita_vera := Crescita.stato()
+	Crescita.ripristina_stato({"materiali": 40, "riparate": ["focolare", "porta", "scala", "dispensa"],
+			"ospiti": {"cantore": {"stato": "salvato", "umore": 70, "bisogno": "", "trascurata": 0},
+				"lavandaia": {"stato": "salvato", "umore": 70, "bisogno": "", "trascurata": 0}}})
+	get_tree().call_group("hud", "messaggio", "Una frase della stanza di prima", 4.0)
+	Rifugio.ora_fissa = 19.0
+	_principale.vai_al_rifugio()
+	await _fotogrammi(30)
+	var hud := get_tree().get_first_node_in_group("hud")
+	var frase_tolta := float((hud.get("_messaggio") as Control).modulate.a) < 0.05
+	# Aspetto.
+	var grate := 0
+	var vento := 0
+	var nomi := {}
+	for n: Node in _principale.stanza.find_children("*", "SpriteAnimato", true, false):
+		var nome := str((n as SpriteAnimato)._nome)
+		nomi[nome] = true
+		if nome == "muro_grata":
+			grate += 1
+		if nome.begins_with("stendardo") and n.is_in_group("mossi_dal_vento"):
+			vento += 1
+	var raggi: int = (_principale.stanza.get("raggi") as Array).size()
+	var fuoco: Postazione = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "focolare":
+			fuoco = p
+	var fiamme := fuoco != null and fuoco.find_children("*", "GPUParticles2D", false, false).size() >= 3
+	var arredi := ["tavolo_crescita", "banco_mercante", "leggio_libro", "focolare", "letto", "panca"].all(func(k: String) -> bool: return nomi.has(k))
+	var scena := _rifugio_scena()
+	var letti := get_tree().get_nodes_in_group("letti_rifugio")
+	var rifatti := letti.filter(func(l: Node) -> bool: return str((l as SpriteAnimato)._nome) == "letto").size()
+	await _scatta("rifugio_completo")
+	_verifica("rifugio: muro disegnato con finestre e raggi, focolare acceso, arredi veri, drappi nel vento, letti rifatti per gli ospiti",
+			grate >= 4 and raggi >= 3 and fiamme and arredi and vento >= 2 and letti.size() == 2 and rifatti == 2 and scena != null,
+			"grate %d, raggi %d, fiamme %s, arredi %s, vento %d, letti %d (rifatti %d)" % [grate, raggi, fiamme, arredi, vento, letti.size(), rifatti])
+	_verifica("rifugio: la frase della stanza di prima non segue chi gioca", frase_tolta)
+	var tacche := int(scena.get_node("Tacche").get_meta("quante")) if scena != null else -1
+	var lumini0 := int(scena.get_node("Lumini").get_meta("accesi")) if scena != null else -1
+	var ragnatele0 := int(scena.get_node("Ragnatele").get_meta("gradi")) if scena != null else -1
+	# Cambia con chi gioca: crudeltà (crepe, meno lumini), pietà e sigilli (lumini e memorie), notti (ragnatele), chi se ne va.
+	Crescita.crudelta = 12
+	Crescita.misericordia = 9
+	Crescita.sigilli = ["penitenza"]
+	Crescita.notti = 20
+	Ospiti.stato("lavandaia")["stato"] = "andato"
+	_principale.rifai_rifugio()
+	await _fotogrammi(20)
+	scena = _rifugio_scena()
+	var crepe := scena != null and scena.get_node_or_null("Crepe") != null and int(scena.get_node("Crepe").get_meta("gradino")) == 3
+	var lumini1 := int(scena.get_node("Lumini").get_meta("accesi")) if scena != null else -1
+	var memorie := int(scena.get_node("Memorie").get_meta("quante")) if scena != null else -1
+	var ragnatele1 := int(scena.get_node("Ragnatele").get_meta("gradi")) if scena != null else -1
+	var freddo := false
+	for l: Node in get_tree().get_nodes_in_group("letti_rifugio"):
+		freddo = freddo or (String(l.get_meta("stato")) == "andato" and str((l as SpriteAnimato)._nome) == "letto_disfatto")
+	await _scatta("rifugio_cambiato")
+	_verifica("rifugio: cambia con morti, scelte, boss battuti, notti e ospiti andati (come l'occhio)",
+			tacche == mini(Memoria.sogni, RifugioScena.TACCHE_MASSIME) and lumini0 == 0 and crepe and lumini1 == RifugioScena.LUMINI_MASSIMI - 3
+			and memorie == 1 and ragnatele0 == 0 and ragnatele1 == 3 and freddo,
+			"tacche %d/%d, lumini %d -> %d, crepe %s, memorie %d, ragnatele %d -> %d, letto freddo %s" % [tacche, Memoria.sogni, lumini0, lumini1,
+			crepe, memorie, ragnatele0, ragnatele1, freddo])
+	Ospiti.stato("lavandaia")["stato"] = "salvato"
+	Crescita.crudelta = 0
+	_principale.rifai_rifugio()
+	await _fotogrammi(20)
+	# Postazioni in ogni caso: il mercante senza monete, con le fiasche piene, con la merce finita; ogni postazione si sente.
+	var banco: Postazione = null
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "banco":
+			banco = p
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	var g := _g()
+	Postazione._notte_vendite = -1   # banco pieno: le altre prove possono aver comprato in questa notte
+	var suoni0 := Rapporto.contatore("suoni_postazioni")
+	var rifiuti0 := Rapporto.contatore("mercante_rifiuta")
+	g.monete = 0
+	d.prossime_scelte = [1]
+	await banco.interagisci(g)
+	var senza_monete := Rapporto.contatore("mercante_rifiuta") == rifiuti0 + 1 and Crescita.materiali == 40
+	g.monete = 100
+	g.fiasche = g.fiasche_massime()
+	d.prossime_scelte = [0]
+	await banco.interagisci(g)
+	var piene := Rapporto.contatore("mercante_rifiuta") == rifiuti0 + 2 and g.monete == 100
+	for i in 3:
+		d.prossime_scelte = [1]
+		await banco.interagisci(g)
+	d.prossime_scelte = [1]
+	await banco.interagisci(g)
+	var finita := Crescita.materiali == 49 and Postazione.scorta("materiali") == 0 and Rapporto.contatore("mercante_rifiuta") == rifiuti0 + 3
+	g.fiasche = 0
+	d.prossime_scelte = [0]
+	await banco.interagisci(g)
+	await banco.interagisci(g)
+	d.prossime_scelte = [2]
+	await banco.interagisci(g)
+	for r: Node in get_tree().get_nodes_in_group("raccoglibili"):
+		r.queue_free()
+	var vuoto0 := Rapporto.contatore("mercante_vuoto")
+	await banco.interagisci(g)
+	var vuoto := Rapporto.contatore("mercante_vuoto") == vuoto0 + 1
+	Crescita.notti += 1   # una notte dopo la merce torna
+	var torna := Postazione.scorta("materiali") == 3 and Postazione.scorta("pozione") == 1
+	var suonano := Rapporto.contatore("suoni_postazioni") > suoni0
+	_verifica("rifugio: il mercante rifiuta senza monete e con le fiasche piene, la merce finisce e torna la notte dopo, le postazioni si sentono",
+			senza_monete and piene and finita and vuoto and torna and suonano,
+			"senza monete %s, piene %s, finita %s, vuoto %s, torna %s, suoni %s" % [senza_monete, piene, finita, vuoto, torna, suonano])
+	# La giornata degli ospiti: alle 19 il Cantore siede al focolare, alle 23 dorme nel suo letto (ci va a piedi, dalle scale).
+	var cantore: Ospite = null
+	for o: Node in get_tree().get_nodes_in_group("ospiti"):
+		if (o as Ospite).id == "cantore":
+			cantore = o
+	var sera := cantore != null and String(Rifugio.giornata_di("cantore")["luogo"]) == "focolare" and cantore.global_position.y > 400.0
+	g.global_position = Vector2(40, 216)   # lontano dal percorso: chi gioca accanto lo ferma a guardare
+	Rifugio.ora_fissa = 23.5
+	if cantore != null:
+		cantore.vita.velocita_routine = 16.0
+	var arrivato := false
+	for i in 600:
+		await _fotogrammi(1)
+		if cantore != null and cantore.global_position.distance_to(Rifugio.giornata_di("cantore")["dove"]) < 2.0 and cantore.vita.stato == "dorme":
+			arrivato = true
+			break
+	var a_letto := arrivato and cantore.global_position.y < 230.0 and cantore.vita.viaggi >= 1
+	Rifugio.ultima_notte = {"tipo": "furto"}
+	var fatti := Ospiti.frasi_dell_ora("cantore", Rifugio.fascia(), Rifugio.eventi())
+	var di_notte := Ospiti.frasi_dell_ora("cantore", "notte", [])
+	var parla := not fatti.is_empty() and (Ospiti.dati("cantore")["frasi"]["dopo_furto"] as Array).has(fatti[0]) \
+			and (Ospiti.dati("cantore")["frasi"]["notte"] as Array).has(di_notte[0]) and Rifugio.fascia(23.5) == "notte" and Rifugio.fascia(19.0) == "sera"
+	Rifugio.ultima_notte = {}
+	await _scatta("rifugio_notte")
+	_verifica("rifugio: ogni ospite ha la sua giornata (focolare la sera, a letto la notte, ci va dalle scale) e frasi dell'ora e dei fatti",
+			sera and a_letto and parla, "sera %s, a letto %s, frasi %s" % [sera, a_letto, parla])
+	# Il tema e l'ambiente del rifugio.
+	for i in 30:
+		Suoni.call("_process", 0.2)
+	var tema := Suoni.nel_rifugio and float(Suoni.guadagni_musica()[Suoni.STRATO_RIFUGIO]) > 0.95 and float(Suoni.guadagni_ambiente()[2]) > 0.95
+	Rifugio.ora_fissa = -1.0
+	Crescita.ripristina_stato(crescita_vera)
+	Crescita.salva()
+	_principale.in_rifugio = false
+	_principale.livello_attivo = {}
+	await _principale.ricomincia_con_velo("")
+	await _fotogrammi(10)
+	var fuori := not Suoni.nel_rifugio
+	_verifica("rifugio: tema e ambiente suoi (fuoco, vento, gocce, voci lontane), e fuori si torna alla cripta", tema and fuori,
+			"tema %s, fuori %s" % [tema, fuori])
 
 
 func _prova_ospiti() -> void:

@@ -1,0 +1,161 @@
+{
+	"_nota": "Riga 62c (issue #35): le leggende che possono vivere nel rifugio. Una leggenda nuova (Mondo 1 e oltre) = una voce qui, i suoi testi in dati/testi.json ('ospiti', 'epiloghi') e un posto in livelli/rifugio.json ('posti_ospiti', 'letti'). 'giornata' = [ora, luogo, cosa fa] dall'ora in cui comincia: luoghi 'letto' (il suo), 'lavoro' (il suo posto di lavoro, coordinate del rifugio), 'focolare', 'tavola' (livelli/rifugio.json 'luoghi'). 'frasi' = frasi d'ambiente per ora del rifugio (sera, notte, alba) e per ciò che è successo (dopo_furto, dopo_incubi, dopo_morte, dopo_boss, compagno_andato).",
+	"ospiti": {
+		"cantore": {
+			"nome": "Il Cantore",
+			"foglio": "scheletro",
+			"tinta": [
+				1.08,
+				1.0,
+				0.9
+			],
+			"posto": [
+				360,
+				1040
+			],
+			"dono": "il Dormiente si agita più piano",
+			"posa": [
+				"risveglio",
+				0.6
+			],
+			"lavoro": [
+				625,
+				216
+			],
+			"giornata": [
+				[
+					18,
+					"focolare",
+					"siede"
+				],
+				[
+					21,
+					"lavoro",
+					"lavora"
+				],
+				[
+					23,
+					"letto",
+					"dorme"
+				],
+				[
+					4,
+					"focolare",
+					"attesa"
+				]
+			],
+			"frasi": {
+				"sera": [
+					"La sera è l'unica ora che non fa male.",
+					"Il fuoco mi presta la voce."
+				],
+				"notte": [
+					"Batto il ferro piano: chi dorme non va svegliato.",
+					"Una strofa per ogni colpo d'incudine."
+				],
+				"alba": [
+					"Sta arrivando l'alba. Qui sotto la si indovina.",
+					"Un'altra notte passata. La segno."
+				],
+				"dopo_furto": [
+					"Ho sentito i passi, stanotte. Non ho cantato.",
+					"Hanno frugato fra le tue cose. Io ero di sopra."
+				],
+				"dopo_incubi": [
+					"Gli incubi conoscono la strada. Io conosco la loro canzone.",
+					"Ho le dita graffiate. Ho tenuto la porta."
+				],
+				"dopo_morte": [
+					"Sei tornato più freddo. Scaldati.",
+					"Ti ho sentito cadere, laggiù. Il fuoco ti aspettava."
+				],
+				"dopo_boss": [
+					"Una luce nuova sulla mensola. Ne canterò.",
+					"Hai riportato una memoria. Pesa, vero?"
+				],
+				"compagno_andato": [
+					"Il suo letto è freddo. Non lo rifaccio.",
+					"Cantavo per due. Ora per uno."
+				]
+			}
+		},
+		"lavandaia": {
+			"nome": "La Lavandaia",
+			"foglio": "mago",
+			"tinta": [
+				1.0,
+				1.12,
+				1.38
+			],
+			"posto": [
+				538,
+				1040
+			],
+			"dono": "un cuore in più",
+			"posa": [
+				"svanisce",
+				0.55
+			],
+			"lavoro": [
+				650,
+				216
+			],
+			"giornata": [
+				[
+					18,
+					"lavoro",
+					"lavora"
+				],
+				[
+					20,
+					"focolare",
+					"siede"
+				],
+				[
+					22,
+					"letto",
+					"dorme"
+				],
+				[
+					5,
+					"lavoro",
+					"lavora"
+				]
+			],
+			"frasi": {
+				"sera": [
+					"L'acqua è calda solo a quest'ora.",
+					"Stendo i panni dove il fumo non arriva."
+				],
+				"notte": [
+					"Dormi. Io lavo il sangue dalle tue cose.",
+					"Di notte l'acqua racconta di più."
+				],
+				"alba": [
+					"All'alba i panni sono asciutti. Quasi.",
+					"Un altro giorno che non vedremo."
+				],
+				"dopo_furto": [
+					"Mancano cose. Ho sentito l'acqua tremare.",
+					"Qualcuno ha toccato le tue cose con mani bagnate."
+				],
+				"dopo_incubi": [
+					"Stanotte l'acqua era nera. Ho strofinato fino all'alba.",
+					"Gli incubi lasciano impronte. Le ho lavate via."
+				],
+				"dopo_morte": [
+					"Ancora quel sangue. Lascia, ci penso io.",
+					"Sei tornato. L'acqua mi aveva detto di no."
+				],
+				"dopo_boss": [
+					"Una memoria nuova. Brilla come acqua ferma.",
+					"Hai portato giù qualcosa di grande, stanotte."
+				],
+				"compagno_andato": [
+					"Lavo anche i suoi panni. Non so perché.",
+					"Il silenzio di sopra pesa più dell'acqua."
+				]
+			}
+		}
+	}
+}
