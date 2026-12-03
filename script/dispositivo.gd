@@ -110,7 +110,10 @@ func _ready() -> void:
 	var scelta := consiglia_da(info)
 	livello_consigliato = scelta[0]
 	motivo_consiglio = scelta[1]
-	Impostazioni.cambiata.connect(func(_chiave: String) -> void: applica())
+	# Revisione 62 (06 C-14): solo grafica e schermo cambiano il profilo (volume o opacità dell'HUD no).
+	Impostazioni.cambiata.connect(func(chiave: String) -> void:
+		if chiave.begins_with("grafica/") or chiave.begins_with("schermo/"):
+			applica())
 	applica()
 	var timer := Timer.new()
 	timer.wait_time = 8.0

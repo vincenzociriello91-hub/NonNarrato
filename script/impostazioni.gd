@@ -7,6 +7,8 @@ extends Node
 signal cambiata(chiave: String)
 
 const PERCORSO := "user://impostazioni.cfg"
+const ATTESA_SALVATAGGIO := 0.5
+var _in_attesa := false
 
 const PREDEFINITE := {
 	# --- Gioco: comandi e partita
@@ -138,9 +140,14 @@ func scrivi(chiave: String, valore: Variant) -> void:
 
 
 func ripristina() -> void:
+	# Revisione 62 (06 C-14): si avvisa solo per le chiavi davvero cambiate (prima tutte, circa 75 applicazioni di fila).
+	var cambiate: Array[String] = []
+	for chiave: String in PREDEFINITE:
+		if _valori.get(chiave) != PREDEFINITE[chiave]:
+			cambiate.append(chiave)
 	_valori = PREDEFINITE.duplicate()
 	_salva()
-	for chiave: String in PREDEFINITE:
+	for chiave in cambiate:
 		cambiata.emit(chiave)
 
 
@@ -189,6 +196,26 @@ func tutte() -> Dictionary:
 
 
 func _salva() -> void:
+	# Revisione 62 (06 C-14): un cursore trascinato cambia il valore decine di volte al secondo: si scrive una volta
+	# sola mezzo secondo dopo (e subito se il gioco va in secondo piano o si chiude).
+	if _in_attesa:
+		return
+	_in_attesa = true
+	if is_inside_tree():
+		get_tree().create_timer(ATTESA_SALVATAGGIO, true, false, true).timeout.connect(salva_ora)
+	else:
+		salva_ora()
+
+
+func _notification(cosa: int) -> void:
+	if cosa in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST] and _in_attesa:
+		salva_ora()
+
+
+func salva_ora() -> void:
+	if not _in_attesa:
+		return
+	_in_attesa = false
 	var cfg := ConfigFile.new()
 	for chiave: String in _valori:
 		var parti := chiave.split("/")

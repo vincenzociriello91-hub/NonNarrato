@@ -970,6 +970,32 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	Impostazioni.ripristina_scheda("audio")
 	_verifica("impostazioni: il ripristino di una scheda tocca solo quella", is_equal_approx(Impostazioni.leggi("audio/musica"), 0.55)
 			and is_equal_approx(Impostazioni.leggi("acc/danni"), 0.5))
+	# Revisione 62 (06 C-14): il volume non riapplica la grafica, il ripristino avvisa solo per le chiavi cambiate, e un
+	# cursore trascinato scrive il file una volta sola, dopo.
+	var avvisi: Array = []
+	var profili: Array = [0]
+	var su_avviso := func(k: String) -> void: avvisi.append(k)
+	var su_profilo := func() -> void: profili[0] += 1
+	Impostazioni.cambiata.connect(su_avviso)
+	Dispositivo.profilo_cambiato.connect(su_profilo)
+	Impostazioni.salva_ora()
+	for v: float in [0.31, 0.32, 0.33, 0.34]:
+		Impostazioni.scrivi("audio/musica", v)
+	var letto := ConfigFile.new()
+	letto.load(Impostazioni.PERCORSO)
+	var non_subito := not is_equal_approx(float(letto.get_value("audio", "musica", 0.0)), 0.34)
+	await _fotogrammi(45)
+	letto.load(Impostazioni.PERCORSO)
+	var poi_scritto := is_equal_approx(float(letto.get_value("audio", "musica", 0.0)), 0.34)
+	var profili_audio: int = profili[0]
+	avvisi.clear()
+	Impostazioni.ripristina()
+	Impostazioni.cambiata.disconnect(su_avviso)
+	Dispositivo.profilo_cambiato.disconnect(su_profilo)
+	Impostazioni.scrivi("acc/danni", 0.5)   # come prima del controllo: lo usa la prova dei danni qui sotto
+	_verifica("impostazioni: il volume non riapplica la grafica, il ripristino avvisa solo per ciò che cambia, il file si scrive dopo",
+			profili_audio == 0 and avvisi.size() == 2 and avvisi.has("audio/musica") and avvisi.has("acc/danni") and non_subito
+			and poi_scritto, "profili %d, avvisi %s, non subito %s, poi scritto %s" % [profili_audio, avvisi, non_subito, poi_scritto])
 	# Danni ricevuti a metà: due colpi da 1 tolgono un cuore solo.
 	var g := _g()
 	if g.stato == Giocatore.Stato.MORTO:
