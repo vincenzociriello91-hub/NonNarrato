@@ -478,9 +478,12 @@ func _aggiorna_pezzi(st: Dictionary, subito: bool = false) -> void:
 		for e: Variant in _nemici_stanza[i]:
 			# Non process_mode DISABLED: un corpo fisico così esce dallo spazio della fisica (errori "get_space() is null").
 			if is_instance_valid(e):
-				(e as Nemico).set_physics_process(vicina)
-				(e as Nemico).set_process(vicina)
-				(e as Nemico).visible = vicina
+				# Revisione 62 (03 C-05): conta dove il nemico è adesso (chi ha inseguito chi gioca non sparisce).
+				var dove: int = livello["stanze"].find(Livello.stanza_di(livello, (e as Nemico).global_position))
+				var acceso := absi((dove if dove >= 0 else i) - qui) <= vicine
+				(e as Nemico).set_physics_process(acceso)
+				(e as Nemico).set_process(acceso)
+				(e as Nemico).visible = acceso
 
 
 func _costruisci_pezzo(i: int) -> void:

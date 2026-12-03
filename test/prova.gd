@@ -1618,6 +1618,22 @@ func _prova_livelli() -> void:
 	_verifica("livelli a pezzi: misure dei fotogrammi per stanza nel rapporto", st0.misure_pezzi().size() >= l["stanze"].size() - 1,
 			str(st0.misure_pezzi().keys()))
 	_verifica("livelli: zone da fotografare = una per stanza", _principale.stanza.zone_foto().size() == l["stanze"].size())
+	# Revisione 62 (03 C-05): un nemico nato all'inizio che ha seguito chi gioca fino in fondo resta acceso e visibile.
+	var inseguitore: Nemico = null
+	for nm: Variant in st0.get("_nemici_stanza")[0]:
+		if is_instance_valid(nm):
+			inseguitore = nm
+			break
+	var segue := true
+	if inseguitore != null:
+		var ultima: Dictionary = l["stanze"][l["stanze"].size() - 1]
+		inseguitore.global_position = (ultima["punto"] as Vector2) + Vector2(-40, -20)
+		st0.call("_aggiorna_pezzi", ultima, true)
+		segue = inseguitore.is_physics_processing() and inseguitore.visible
+	_verifica("livelli a pezzi: chi ha inseguito chi gioca in un'altra stanza non si ferma e non sparisce", inseguitore != null and segue)
+	if inseguitore != null:
+		inseguitore.remove_from_group("nemici")
+		inseguitore.queue_free()
 	# Muro di fondo (revisione 0.1.58): niente colonne d'un riquadro a metà parete, niente grate dietro le torce o a terra.
 	var muro_sbagliato: Array = []
 	for n: Node in _principale.stanza.get_children():
