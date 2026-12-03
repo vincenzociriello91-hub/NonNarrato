@@ -158,7 +158,7 @@ func interagisci(_g: Node) -> void:
 		"tavolo":
 			if p != null and "menu" in p and not Dispositivo.bot_attivo:   # controllo da capo: anche nelle prove (si verifica)
 				(p.get("menu") as Node).call("apri")
-				(p.get("menu") as Node).call("mostra_scheda", "sogno")   # riga 62d: crescita e abilità stanno nel sogno
+				(p.get("menu") as Node).call("mostra_scheda", "crescita")   # riga 62d: crescita e abilità stanno nel sogno
 			Rapporto.conta("rifugio_tavolo")
 		"leggio":
 			# Riga 46d: il diario, oppure i ricordi trovati nel sogno (una lettera alla volta).

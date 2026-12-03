@@ -11334,6 +11334,18 @@ func _prova_menu_pulito() -> void:
 			voci_viste == ["Riprendi", "Mappa e inventario", "Impostazioni", "Salva e torna al titolo"] and menu.vista == "radice",
 			str(voci_viste))
 	await _scatta("menu_pausa")
+	# Mappa e inventario: quattro schede (mappa, crescita, inventario con l'equipaggiamento trovato, diario).
+	(menu.voci["sogno"] as Button).pressed.emit()
+	await _fotogrammi(4)
+	var schede_sogno: bool = menu.vista == "sogno" and menu.pagina_visibile("sogno")
+	for nome: String in ["crescita", "inventario", "diario"]:
+		(menu.get("_linguette_sogno")[nome] as Button).pressed.emit()
+		await _fotogrammi(3)
+		schede_sogno = schede_sogno and menu.pagina_visibile(nome) and menu.vista == "sogno"
+		if nome == "inventario":
+			await _scatta("menu_inventario")
+	_verifica("menu pulito: Mappa e inventario in quattro schede (mappa, crescita, inventario, diario)", schede_sogno and menu.indietro())
+	await _fotogrammi(2)
 	# Le voci tecniche stanno nel pannello sviluppatore, le altre nella pagina della loro scheda.
 	var tecniche := ["gioco/debug", "gioco/sviluppatore", "schermo/scala", "schermo/adatta", "schermo/modo", "schermo/vsync",
 			"grafica/figure", "grafica/ombre_morbide", "grafica/atlante_ombre", "grafica/luci_doppie", "grafica/normali_figura",

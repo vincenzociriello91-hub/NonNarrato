@@ -12,6 +12,7 @@ signal bot_partita_richiesto   # solo la partita vera, senza prove tecniche (iss
 signal titolo_richiesto
 
 const SCHEDE := [["gioco", "Gioco"], ["schermo", "Schermo"], ["grafica", "Grafica"], ["audio", "Audio"], ["accessibilita", "Accessibilità"]]
+const SCHEDE_SOGNO := [["sogno", "Mappa"], ["crescita", "Crescita"], ["inventario", "Inventario"], ["diario", "Diario"]]   # riga 62d
 const SCHEDE_SVILUPPATORE := [["strumenti", "Strumenti e misure"], ["aspetto", "Aspetto e mosse"]]   # riga 62d
 const TOCCHI_SEGRETI := 7          # sulla versione, come le opzioni sviluppatore di Android
 const TOCCHI_ENTRO := 1.6          # secondi fra un tocco e l'altro
@@ -33,6 +34,8 @@ var dal_titolo := false           # aperto dalla schermata iniziale: "Indietro" 
 var _titolo_menu: Label
 var _linguette := {}              # scheda -> Button
 var _linguette_svil := {}         # scheda del pannello sviluppatore -> Button
+var _linguette_sogno := {}        # scheda del sogno -> Button
+var _barra_sogno: HBoxContainer
 var _radice: CenterContainer
 var _vista_pannello: CenterContainer
 var _barra: HBoxContainer
@@ -166,6 +169,7 @@ func _costruisci() -> void:
 	corpo.add_child(filo)
 	var gruppo := ButtonGroup.new()
 	_barra = _linguetta_barra(corpo, SCHEDE, gruppo, _linguette)
+	_barra_sogno = _linguetta_barra(corpo, SCHEDE_SOGNO, ButtonGroup.new(), _linguette_sogno)
 	_barra_svil = _linguetta_barra(corpo, SCHEDE_SVILUPPATORE, ButtonGroup.new(), _linguette_svil)
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 20)
@@ -193,7 +197,8 @@ func _costruisci() -> void:
 	var pagine := VBoxContainer.new()
 	pagine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scorri.add_child(pagine)
-	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto", "strumenti", "sogno", "licenze"]:
+	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto", "strumenti", "sogno", "crescita",
+			"inventario", "diario", "licenze"]:
 		var p := VBoxContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.add_theme_constant_override("separation", 8)
@@ -245,7 +250,7 @@ func _costruisci() -> void:
 	_costruisci_audio(_pagine["audio"])
 	_costruisci_accessibilita(_pagine["accessibilita"])
 	_costruisci_strumenti(_pagine["strumenti"])
-	_costruisci_sogno(_pagine["sogno"])
+	_costruisci_sogno()
 	_costruisci_licenze(_pagine["licenze"])
 	_mostra_radice()
 
@@ -287,9 +292,17 @@ func _voce(dove: Node, testo: String, azione: Callable, grandezza: int = 26) -> 
 	return b
 
 
-func _costruisci_sogno(p: VBoxContainer) -> void:
-	# Riga 43, riga 62d: la pagina del sogno, dalla voce "Mappa e inventario": crescita e abilità (prima nella scheda
-	# Gioco delle impostazioni), cosa porti addosso (solo ciò che hai trovato), mappa, inventario, bestiario, diario.
+func _costruisci_sogno() -> void:
+	# Riga 43, riga 62d: il sogno, dalla voce "Mappa e inventario", in quattro schede. Crescita e abilità erano nella
+	# scheda Gioco delle impostazioni; l'equipaggiamento mostra solo ciò che hai trovato.
+	var p: VBoxContainer = _pagine["sogno"]
+	_sezione(p, "Mappa")
+	_mappa = Control.new()
+	_mappa.custom_minimum_size = Vector2(0, 300)
+	_mappa.draw.connect(_disegna_mappa)
+	p.add_child(_mappa)
+	_nota(p, "Si disegna dove passi; il punto di domanda segna un muro che suona vuoto. Il cerchio dorato: un frammento di sigillo trovato.")
+	p = _pagine["crescita"]
 	_sezione(p, "Crescita")
 	_info["crescita"] = _nota(p, "")
 	for chiave: String in Crescita.STATISTICHE:
@@ -299,23 +312,19 @@ func _costruisci_sogno(p: VBoxContainer) -> void:
 	_nota(p, "Quattro rami da mescolare: ogni abilità costa un punto, come le statistiche.")
 	for ramo: String in Crescita.ALBERO:
 		_abilita_pulsanti[ramo] = _pulsante(p, "", _sblocca.bind(ramo))
+	p = _pagine["inventario"]
 	_sezione(p, "Equipaggiamento")
 	_nota(p, "Solo ciò che hai già trovato nel sogno. L'arma si cambia anche col tasto Arma.")
 	_righe_equipaggiamento(p, _equip_oggetto, _equip_colore)
-	_sezione(p, "Mappa")
-	_mappa = Control.new()
-	_mappa.custom_minimum_size = Vector2(0, 170)
-	_mappa.draw.connect(_disegna_mappa)
-	p.add_child(_mappa)
-	_nota(p, "Si disegna dove passi; il punto di domanda segna un muro che suona vuoto. Il cerchio dorato: un frammento di sigillo trovato.")
 	_sezione(p, "Inventario")
 	_info["inventario"] = _nota(p, "")
+	p = _pagine["diario"]
+	_sezione(p, "Diario del Non Narrato")
+	_info["diario"] = _nota(p, "")
 	_sezione(p, "Cosa i nemici sanno di te")
 	_info["abitudini"] = _nota(p, "")
 	_sezione(p, "Bestiario")
 	_info["bestiario"] = _nota(p, "")
-	_sezione(p, "Diario del Non Narrato")
-	_info["diario"] = _nota(p, "")
 	_sezione(p, "Statistiche e traguardi")   # riga 45
 	_info["statistiche"] = _nota(p, "")
 	_info["traguardi"] = _nota(p, "")
@@ -675,11 +684,12 @@ func _righe_equipaggiamento(colonna: VBoxContainer, oggetti: Dictionary, colori:
 		riga.add_theme_constant_override("separation", 8)
 		var e := Label.new()
 		e.text = Equipaggiamento.NOMI_POSTI[posto]
-		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		e.custom_minimum_size = Vector2(150, 0)
 		e.add_theme_font_size_override("font_size", 19)
 		riga.add_child(e)
 		var oggetto := OptionButton.new()
 		oggetto.custom_minimum_size = Vector2(250, 48)
+		oggetto.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # riga 62d: i nomi lunghi si leggono interi
 		oggetto.clip_text = true
 		oggetto.fit_to_longest_item = false   # riga 62d: con i nomi lunghi il pannello usciva dallo schermo
 		for id: String in Equipaggiamento.oggetti_del_posto(posto):
@@ -980,8 +990,10 @@ func mostra_scheda(nome: String) -> void:
 	scheda = nome
 	if nome in ["aspetto", "strumenti"]:
 		vista = "sviluppatore"
-	elif nome in ["sogno", "licenze"]:
+	elif nome == "licenze":
 		vista = nome
+	elif nome in ["sogno", "crescita", "inventario", "diario"]:
+		vista = "sogno"
 	else:
 		vista = "impostazioni"
 	for chiave: String in _pagine:
@@ -990,14 +1002,17 @@ func mostra_scheda(nome: String) -> void:
 		(_linguette[chiave] as Button).set_pressed_no_signal(chiave == nome)
 	for chiave: String in _linguette_svil:
 		(_linguette_svil[chiave] as Button).set_pressed_no_signal(chiave == nome)
+	for chiave: String in _linguette_sogno:
+		(_linguette_sogno[chiave] as Button).set_pressed_no_signal(chiave == nome)
 	_radice.visible = false
 	_vista_pannello.visible = true
 	_barra.visible = vista == "impostazioni"
 	_barra_svil.visible = vista == "sviluppatore"
+	_barra_sogno.visible = vista == "sogno"
 	_colonna_svil.visible = vista == "sviluppatore"
 	_titolo_menu.text = {"impostazioni": "Impostazioni", "sogno": "Il sogno", "licenze": "Licenze e crediti",
 			"sviluppatore": "Sviluppatore"}[vista]
-	_aiuto_schede.text = "LB e RB: scheda prima e dopo" if vista in ["impostazioni", "sviluppatore"] and Controlli.nome_modo() != "touch" else ""
+	_aiuto_schede.text = "LB e RB: scheda prima e dopo" if vista in ["impostazioni", "sviluppatore", "sogno"] and Controlli.nome_modo() != "touch" else ""
 	if _scorri != null:
 		_scorri.scroll_vertical = 0
 	_adatta_al_display()
@@ -1022,6 +1037,8 @@ func _fuoco_nel_pannello() -> void:
 		primo = _linguette.get(scheda)
 	elif vista == "sviluppatore":
 		primo = _linguette_svil.get(scheda)
+	elif vista == "sogno":
+		primo = _linguette_sogno.get(scheda)
 	if primo == null:
 		primo = _indietro
 	if primo != null and primo.is_visible_in_tree():
@@ -1217,7 +1234,7 @@ func _input(evento: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	# Con un controller o la tastiera: LB/RB (E/I) cambiano scheda dentro il pannello.
-	var schede: Array = SCHEDE if vista == "impostazioni" else (SCHEDE_SVILUPPATORE if vista == "sviluppatore" else [])
+	var schede: Array = {"impostazioni": SCHEDE, "sviluppatore": SCHEDE_SVILUPPATORE, "sogno": SCHEDE_SOGNO}.get(vista, [])
 	if schede.is_empty():
 		return
 	var verso := 0
@@ -1239,7 +1256,7 @@ func _adatta_al_display() -> void:
 	var area := get_viewport().get_visible_rect().size
 	_pannello.custom_minimum_size.x = minf(1180.0, area.x - 30.0)
 	var largo := _pannello.custom_minimum_size.x - 44.0 - (320.0 if vista == "sviluppatore" else 0.0)
-	var alto := maxf(240.0, area.y - (250.0 if vista in ["impostazioni", "sviluppatore"] else 190.0))
+	var alto := maxf(240.0, area.y - (250.0 if vista in ["impostazioni", "sviluppatore", "sogno"] else 190.0))
 	_scorri.custom_minimum_size = Vector2(maxf(420.0, largo), alto)
 	_colonna_svil.custom_minimum_size.y = alto
 

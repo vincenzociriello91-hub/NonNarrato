@@ -4155,7 +4155,9 @@ func _spendi_punti_dal_menu() -> void:
 	if not menu.aperto:
 		_principale._alterna_pausa()
 	await _fotogrammi_in_pausa(4)
-	(menu.voci["sogno"] as Button).pressed.emit()   # riga 62d: la voce della pausa, come chi gioca
+	(menu.voci["sogno"] as Button).pressed.emit()   # riga 62d: la voce della pausa e la scheda, come chi gioca
+	await _fotogrammi_in_pausa(2)
+	(menu.get("_linguette_sogno")["crescita"] as Button).pressed.emit()
 	await _fotogrammi_in_pausa(2)
 	var prima := Crescita.punti
 	var rami: Array = Crescita.ALBERO.keys()
@@ -4195,6 +4197,8 @@ func _cambia_dal_menu(posto: String, id: String) -> bool:
 		_principale._alterna_pausa()
 	await _fotogrammi_in_pausa(4)
 	(menu.voci["sogno"] as Button).pressed.emit()
+	await _fotogrammi_in_pausa(2)
+	(menu.get("_linguette_sogno")["inventario"] as Button).pressed.emit()
 	await _fotogrammi_in_pausa(2)
 	for i in scelta.item_count:
 		if scelta.get_item_metadata(i) == id:
