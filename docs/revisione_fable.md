@@ -47,6 +47,10 @@ provato solo leggendo il codice (dieci punti di uscita dopo lo stop). Fatte anch
 **Medi (03/12/2026, versione 0.1.137): corretti per tema** (salvataggi, combattimento, nemici, memoria, mondo,
 interfaccia, telefono e compilazione, aspetto, regole e documenti, prove che non provano), ognuno con la sua prova che
 fallisce senza la correzione. Quelli che restano a comportamento invariato (doppioni, codice morto) vanno nella Grande Pulizia.
+Restano aperti: 10 C-12 alle righe della prova dello sfondo 3D (`atteso`) e della 7307, senza una correzione proposta; i
+controlli del bot che si vedono solo nella partita completa (armi imparate, rapporto, `prova_mossa`, forziere con
+`vita_massima`, HUD del bottino, misura degli effetti) non hanno la controprova su una copia rotta; le lotte della prova
+dei colpi del bot contano ancora come disturbo. Si riguardano nella Grande Pulizia.
 
 Per chi gioca:
 

@@ -214,6 +214,14 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   `Suoni.silenzio_del_sogno`; stanze dei livelli costruite dopo con `_applica_profilo`. Armi in `crea_manichino.gd`:
   `"spesso"` (ingrossa i due assi corti), `"liscia"` (texture sfocata, niente normali), `"anelli"` (texture a cerchi
   generata per lo scudo tondo).
+- Prove che provano (0.1.137): `test/prova.gd` finisce con `PROVA FINE falliti: N, saltati: M` (`_salta(nome, motivo)` per i
+  controlli che servono lo schermo vero; la compilazione cerca ancora `PROVA FINE falliti: 0`); `--solo-prova=a,b` più prove
+  di fila. Bot: "disturbata" decisa controllo per controllo (colpi, morti e lotte al momento del controllo; `_lotta_voluta`
+  per il mimic della prova del bottino); `_cambia_dal_menu` conta solo i cambi riusciti; `_controlla_pause` conta anche un
+  nemico visibile e vivo con la fisica spenta. `Sogno.meteo_del_sogno(n)`. Ogni controllo nuovo provato su una copia rotta
+  apposta (deve fallire). Nella prova completa, dopo una prova che fa una stanza nuova si rilegge `_g()` e i nemici nuovi si
+  rimettono in tregua; un controllo che dipende dal posto parte da `_sposta(...)`; un'attesa della morte aspetta il segnale
+  `morto`, non un numero di fotogrammi.
 
 ## Procedura
 
