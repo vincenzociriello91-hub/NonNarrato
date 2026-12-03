@@ -2216,4 +2216,4 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
 - Versione corta (Firebase Test Lab, issue #34): `-- --bot-partita --durata-partita=N` c'era già.
 - Difetto trovato così: vinta l'arena, la parete che stringe tornava indietro e restava solida davanti alla porta
   (chiusi dentro). Ora `Arena` la toglie quando è tornata al suo posto; prova in `_prova_arena`.
-- Strumento: `bash $S/partita.sh NOME` nello scratchpad (solo la partita, `--prova --fasi=partita`, su una copia).
+- Solo la partita sul computer: `-- --prova --fasi=partita` (su una copia con la sua cartella dei dati, circa 40 minuti).
