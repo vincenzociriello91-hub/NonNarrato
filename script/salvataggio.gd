@@ -18,7 +18,7 @@ static func scrivi_cfg(cfg: ConfigFile, percorso: String) -> bool:
 		push_warning("Salvataggio: impossibile scrivere %s" % tmp)
 		return false
 	var verifica := ConfigFile.new()
-	if verifica.load(tmp) != OK or verifica.encode_to_text() != cfg.encode_to_text():   # revisione 62 (grave 9): vuoto o tagliato
+	if verifica.load(tmp) != OK or not _stesse_chiavi(verifica, cfg):   # revisione 62 (grave 9): vuoto o tagliato
 		push_warning("Salvataggio: %s scritto male, il file buono resta quello di prima" % tmp)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 		return false
@@ -52,6 +52,17 @@ static func leggi_cfg(cfg: ConfigFile, percorso: String) -> int:
 			return OK
 	cfg.clear()
 	return esito
+
+
+static func _stesse_chiavi(a: ConfigFile, b: ConfigFile) -> bool:
+	# Un file tagliato perde le ultime chiavi, uno vuoto tutte. Il testo non si confronta: i decimali riletti possono
+	# cambiare nell'ultima cifra (Godot scrive 16 cifre, non 17) e la memoria non si salverebbe mai.
+	if a.get_sections() != b.get_sections():
+		return false
+	for sezione: String in b.get_sections():
+		if a.get_section_keys(sezione) != b.get_section_keys(sezione):
+			return false
+	return true
 
 
 static func _buono(percorso: String) -> bool:

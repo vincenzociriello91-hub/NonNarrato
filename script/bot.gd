@@ -194,6 +194,7 @@ static func _rimetti(stato: Dictionary) -> void:
 		Impostazioni.scrivi(chiave, imp[chiave])
 	Equipaggiamento.ripristina_stato(stato.get("aspetto", {}))
 	if stato.has("crescita"):
+		Crescita.carica()   # revisione 62 (grave 13): prima il percorso del posto giusto, poi lo stato di chi gioca
 		Crescita.ripristina_stato(stato["crescita"])   # riga 28: livelli ed essenza di chi gioca restano i suoi
 		Crescita.salva()
 	# La memoria dei nemici NON si rimette mai com'era: una sola memoria che cresce sempre, con le partite
@@ -973,6 +974,9 @@ func _aspetta_trappola(v: int, meta_x: float) -> bool:
 		for i in 480:
 			await _fotogrammi(1)
 			if _combatte_minacce and _minaccia() != null:
+				return true
+			# Revisione 62 (grave 14): morto nell'attesa, la stanza riparte e la trappola di prima non c'è più.
+			if not is_instance_valid(t) or _g() == null or _g().stato == Giocatore.Stato.MORTO:
 				return true
 			if t.call("attraversabile", _g().global_position.x, v, Giocatore.VELOCITA * 0.92, 0.1):
 				return true
@@ -2595,10 +2599,14 @@ func _oggetti() -> void:
 	var cassa := _cassa_vicina(350.0)
 	await _vai_a(Vector2(cassa.position.x - 28.0, Stanza.PAVIMENTO), 4.0)
 	await _guarda(1)
+	if _sparita(cassa):   # revisione 62 (grave 14): morto per strada, la cassa di prima non c'è più
+		return
 	var cassa_x := cassa.position.x
 	await _tieni("destra", 70)
 	await _scatta("cassa")
 	await _fotogrammi(20)
+	if _sparita(cassa):
+		return
 	_verifica("cassa spinta", cassa.position.x > cassa_x + 12.0, "%.0f -> %.0f" % [cassa_x, cassa.position.x])
 
 	# I barili stanno oltre la cassa: si scavalca la cassa e li si colpisce.
@@ -3277,7 +3285,7 @@ func _rompi_struttura(s: Struttura, arma_tiro: String = "magia") -> bool:
 	else:
 		await _guarda(1 if c.x > _g().global_position.x else -1)
 	for i in 8:
-		if not s.integra or _g().stato == Giocatore.Stato.MORTO:
+		if not is_instance_valid(s) or not s.integra or _g().stato == Giocatore.Stato.MORTO:   # revisione 62 (grave 14)
 			break
 		if in_alto:
 			Input.action_press("su")
@@ -5696,17 +5704,25 @@ func _misura_effetti() -> void:
 		# Controllo da capo (rapporto del Pixel 0.1.126): le impostazioni si cambiano a velo già chiuso, altrimenti la
 		# preparazione degli effetti nuovi (scatti di 60-80 ms) si vedeva prima che il velo coprisse lo schermo.
 		await _principale.chiudi_velo()
+		if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+			await _mai
 		for k: String in cambi:
 			prima[k] = Impostazioni.leggi(k)
 			Impostazioni.scrivi(k, cambi[k])
 		await _principale.ricomincia_con_velo("Misura: " + nome.replace("_", " "))   # lo sfondo 3D cambia solo con la stanza
+		if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+			await _mai
 		await get_tree().create_timer(1.0).timeout
+		if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+			await _mai
 		var inizio := Time.get_ticks_usec()
 		var ultimo := inizio
 		var n := 0
 		var peggiore := 0.0
 		while ultimo - inizio < int(SECONDI_PER_EFFETTO * 1000000.0):
 			await get_tree().process_frame
+			if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+				await _mai
 			var ora := Time.get_ticks_usec()
 			peggiore = maxf(peggiore, (ora - ultimo) / 1000.0)
 			ultimo = ora
@@ -5716,6 +5732,8 @@ func _misura_effetti() -> void:
 				"qualita": String(Dispositivo.livello),
 				"stato_termico": Dispositivo.stato_termico}
 		await _principale.chiudi_velo()
+		if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+			await _mai
 		for k: String in prima:
 			Impostazioni.scrivi(k, prima[k])
 	await _misura_molti_nemici()
@@ -5732,6 +5750,8 @@ func _misura_molti_nemici() -> void:
 	# Controllo da capo (issue #16): FPS sul telefono con tanti nemici svegli insieme (quanti un'arena o un'ondata grossa
 	# ne mettono in campo). Sono evocati (niente esperienza, bottino né memoria) e il bot per la misura non può morire.
 	await _principale.ricomincia_con_velo("Misura: %d nemici svegli" % MOLTI_NEMICI)
+	if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+		await _mai
 	var invincibile_prima := Dispositivo.bot_invincibile
 	Dispositivo.bot_invincibile = true
 	var tipi := ["scheletro", "saltatore", "bestione", "mago", "arciere", "scheletro", "saltatore"]
@@ -5747,12 +5767,16 @@ func _misura_molti_nemici() -> void:
 		n.set("_ultimo_visto", g.global_position)
 		n.set("_ha_ricordo", true)
 	await get_tree().create_timer(1.0).timeout
+	if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+		await _mai
 	var inizio := Time.get_ticks_usec()
 	var ultimo := inizio
 	var conti := 0
 	var peggiore := 0.0
 	while ultimo - inizio < int(SECONDI_PER_EFFETTO * 1000000.0):
 		await get_tree().process_frame
+		if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+			await _mai
 		var ora := Time.get_ticks_usec()
 		peggiore = maxf(peggiore, (ora - ultimo) / 1000.0)
 		ultimo = ora
@@ -5766,6 +5790,8 @@ func _misura_molti_nemici() -> void:
 	_verifica("misura: FPS con %d nemici svegli insieme (issue #16)" % MOLTI_NEMICI, svegli >= MOLTI_NEMICI / 2
 			and float(effetti_misurati["molti_nemici"]["fps"]) > 0.0, str(effetti_misurati["molti_nemici"]))
 	await _principale.ricomincia_con_velo("Fine della misura")
+	if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+		await _mai
 
 
 func _prestazioni() -> void:
@@ -5798,6 +5824,8 @@ func _prova_limite_utente() -> void:
 		return
 	Impostazioni.scrivi("grafica/limite_fps", limite)
 	await get_tree().create_timer(3.5).timeout   # la richiesta della frequenza allo schermo dura 2,5 s
+	if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+		await _mai
 	_nuova_fase("prestazioni_%dfps" % limite)
 	for giro in 3:
 		for verso in ["destra", "sinistra"]:

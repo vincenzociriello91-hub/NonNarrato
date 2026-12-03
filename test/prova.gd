@@ -2741,6 +2741,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
 	await _prova_rifiniture()
+	await _prova_bot_fermato_bene()
 	await _prova_materiali()
 	await _prova_percorso()
 	await _prova_elementi_nei_livelli()
@@ -10415,6 +10416,51 @@ func _prova_comandi_e_traguardi() -> void:
 	Memoria.ripristina_stato(memoria_vera)
 	_verifica("comandi: licenze e crediti nel gioco; traguardi dalla memoria (non segnati nelle prove) e statistiche",
 			licenze and vale and nessuno_in_prova and stat, Traguardi.statistiche())
+
+
+func _prova_bot_fermato_bene() -> void:
+	# Revisione 62 (gravi 10, 12, 13): fermato durante un velo nero il bot aspetta che finisca e poi rimette la stanza di
+	# prova e il titolo (prima non succedeva niente e la partita di chi gioca non si salvava più); riparando un bot
+	# interrotto la crescita di chi gioca torna nel suo posto, non nel primo.
+	var titolo: Titolo = _principale.titolo
+	_principale.set("in_rifugio", true)
+	_principale.set("_in_transizione", true)   # un velo nero in corso (cambio di stanza, morte)
+	_principale.dopo_il_bot()
+	await _fotogrammi(30)
+	var aspetta := not titolo.visible
+	_principale.set("_in_transizione", false)
+	await _fotogrammi(60)
+	var pulito: bool = titolo.visible and not _principale.in_rifugio and _principale.livello_attivo.is_empty()
+	titolo.nascondi()
+	get_tree().paused = false
+	_principale.hud.visible = true
+	_principale.hud.in_pausa(false)
+	(_principale.get("_velo") as ColorRect).color.a = 0.0
+	await _fotogrammi(10)
+	_verifica("bot fermato durante un velo: aspetta, poi stanza di prova e titolo", aspetta and pulito,
+			"aspetta %s, titolo e stanza di prova %s" % [aspetta, pulito])
+	var crescita := Crescita.stato()
+	var posto_prima := Salvataggio.posto()
+	Salvataggio.cambia_posto(2)
+	Crescita.percorso = Crescita.PERCORSO   # come all'avvio, prima che qualcuno abbia letto la crescita
+	Crescita._caricata = false
+	var stato_bot := {"crescita": Crescita.stato()}
+	Crescita.percorso = Crescita.PERCORSO
+	Crescita._caricata = false
+	(stato_bot["crescita"] as Dictionary)["essenza"] = 555
+	var impronta_primo := FileAccess.get_md5(Crescita.PERCORSO) if FileAccess.file_exists(Crescita.PERCORSO) else ""
+	Bot._rimetti(stato_bot)
+	var primo_intatto := (FileAccess.get_md5(Crescita.PERCORSO) if FileAccess.file_exists(Crescita.PERCORSO) else "") == impronta_primo
+	var nel_posto := Crescita.percorso == Salvataggio.nel_posto("crescita.cfg", 2)
+	var letto := ConfigFile.new()
+	letto.load(Salvataggio.nel_posto("crescita.cfg", 2))
+	var scritta := int((letto.get_value("crescita", "stato", {}) as Dictionary).get("essenza", 0)) == 555
+	Salvataggio.cancella(Salvataggio.nel_posto("crescita.cfg", 2))
+	Salvataggio.cancella(Salvataggio.nel_posto("partita.cfg", 2))
+	Salvataggio.cambia_posto(posto_prima)
+	Crescita.ripristina_stato(crescita)
+	_verifica("bot interrotto col posto 2: riparando, la crescita torna nel posto 2 (il posto 1 non si tocca)", nel_posto
+			and scritta and primo_intatto, "percorso %s, scritta %s, posto 1 intatto %s" % [Crescita.percorso, scritta, primo_intatto])
 
 
 func _prova_rifiniture() -> void:

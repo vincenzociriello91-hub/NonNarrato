@@ -308,9 +308,10 @@ func apri_velo(secondi: float = 0.4) -> void:
 
 func dopo_il_bot() -> void:
 	# Il bot ha finito (o è stato fermato): stanza pulita e di nuovo il titolo, da cui si riprende il proprio sogno.
-	if _in_transizione:
-		return
+	while _in_transizione:   # revisione 62 (grave 10): fermato durante un velo o una morte, si aspetta che finisca
+		await get_tree().process_frame
 	_in_transizione = true
+	_scena_di_partenza()
 	var tw := create_tween()
 	tw.tween_property(_velo, "color:a", 1.0, 0.35)
 	await tw.finished
@@ -405,10 +406,19 @@ func avvia_bot(fasi: Array = [], origine: String = "menu") -> Bot:
 			bot.durata_partita = float(a.trim_prefix("--durata-partita="))
 		elif a.begins_with("--seme="):
 			bot.seme = int(a.trim_prefix("--seme="))
+	_scena_di_partenza()   # revisione 62 (grave 12): il bot parte sempre dalla stanza di prova, anche dal rifugio
 	add_child(bot)
 	if not Dispositivo.in_prova:
 		bot.avvia()
 	return bot
+
+
+func _scena_di_partenza() -> void:
+	_al_primo_livello()
+	in_rifugio = false
+	in_area_segreta = false
+	_ritorno = {}
+	punto_riposo = null
 
 
 func _al_primo_livello() -> void:
@@ -1115,6 +1125,7 @@ func _su_morte() -> void:
 		if c is Nemico and is_instance_valid(c):
 			chi = (c as Nemico).nome_da_mostrare()
 	var riassunto := Sogno.riassunto(chi)   # riga 34: le statistiche di fine sogno
+	var del_bot := Dispositivo.bot_attivo or Dispositivo.in_prova   # revisione 62 (grave 10): deciso adesso, non dopo il velo
 	# Riga 46d: la pagina della morte raccontata (chi, quanto, com'era il sogno).
 	var com_era := {"nebbia": " C'era una nebbia che non lasciava vedere le mani.", "pioggia": " Pioveva, dentro la pietra.",
 		"sangue": " Il cielo sanguinava.", "silenzio": " Non si sentiva niente, nemmeno il mio cuore."}
@@ -1130,10 +1141,10 @@ func _su_morte() -> void:
 	var frase := Scelte.frase_del_risveglio() if Scelte.attive() else ""   # riga 46c: il Non Narrato ricorda quello che ha fatto
 	if frase != "":
 		_scritta_velo.text += "\n" + frase
-	var persi := Rifugio.perdi_zaino()   # riga 46a: morendo, i materiali dello zaino restano nel sogno
+	var persi := 0 if del_bot and not Dispositivo.bot_attivo and not Dispositivo.in_prova else Rifugio.perdi_zaino()   # riga 46a (bot fermato nel velo: lo zaino di chi gioca non si tocca)
 	if persi > 0:
 		_scritta_velo.text += "\nNello zaino avevi %d materiali: sono rimasti laggiù." % persi
-	var al_rifugio := not Dispositivo.bot_attivo and not Dispositivo.in_prova   # riga 42: chi gioca si risveglia nel rifugio
+	var al_rifugio := not del_bot   # riga 42: chi gioca si risveglia nel rifugio
 	punto_riposo = null   # riga 41: morendo si rinasce all'inizio del mondo, non all'altare
 	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:
 		in_area_segreta = false
