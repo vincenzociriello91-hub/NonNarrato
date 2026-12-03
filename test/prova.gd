@@ -643,6 +643,19 @@ func _prova_titolo_e_salvataggi() -> void:
 	stanza.ondata = 2
 	await _fotogrammi(3)
 	_verifica("partita: una nuova ondata la salva", Partita.salvataggi > quante and int(Partita.dati.get("ondata", 0)) == 2)
+	# Revisione 62 (01 C-07): Continua non taglia i cuori in più (statistica Vita) né la faretra (+3 dardi).
+	var crescita := Crescita.stato()
+	Crescita.stat["vita"] = 4
+	if not Crescita.abilita.has("faretra"):
+		Crescita.abilita.append("faretra")
+	var vm := _g().vita_massima()
+	Partita.dati["vita"] = vm
+	Partita.dati["munizioni"] = {"dardi": _g().munizioni_massime("dardi")}
+	Partita.applica(stanza)
+	var tenuti := vm > Giocatore.VITA_MASSIMA and _g().vita == vm and int(_g().munizioni["dardi"]) == _g().munizioni_massime("dardi") \
+			and _g().munizioni_massime("dardi") > int(Giocatore.MUNIZIONI_MASSIME["dardi"])
+	_verifica("titolo: Continua tiene i cuori in più e la faretra", tenuti, "vita %d su %d, dardi %d" % [_g().vita, vm, _g().munizioni["dardi"]])
+	Crescita.ripristina_stato(crescita)
 	await _prova_entra_pulito(titolo)
 	Partita.attiva = false
 	Partita.cancella()

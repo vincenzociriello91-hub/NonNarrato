@@ -94,12 +94,12 @@ func applica(stanza: Stanza) -> void:
 	if not esiste() or not is_instance_valid(stanza) or not is_instance_valid(stanza.giocatore):
 		return
 	var g := stanza.giocatore
-	g.vita = clampi(int(dati.get("vita", Giocatore.VITA_MASSIMA)), 1, Giocatore.VITA_MASSIMA)
+	g.vita = clampi(int(dati.get("vita", g.vita_massima())), 1, g.vita_massima())   # revisione 62 (01 C-07): i cuori in più restano
 	g.energia = clampf(float(dati.get("energia", Giocatore.ENERGIA_MASSIMA)), 0.0, Giocatore.ENERGIA_MASSIMA)
 	var m: Variant = dati.get("munizioni", {})
 	if m is Dictionary:
 		for tipo: String in Giocatore.MUNIZIONI_MASSIME:
-			g.munizioni[tipo] = clampi(int((m as Dictionary).get(tipo, g.munizioni[tipo])), 0, int(Giocatore.MUNIZIONI_MASSIME[tipo]))
+			g.munizioni[tipo] = clampi(int((m as Dictionary).get(tipo, g.munizioni[tipo])), 0, g.munizioni_massime(tipo))
 	g.fiasche = clampi(int(dati.get("fiasche", g.fiasche_massime())), 0, g.fiasche_massime())
 	g.monete = maxi(0, int(dati.get("monete", 0)))
 	var r: Variant = dati.get("riposo", [])
