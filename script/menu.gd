@@ -681,6 +681,7 @@ func _righe_equipaggiamento(colonna: VBoxContainer, oggetti: Dictionary, colori:
 		var oggetto := OptionButton.new()
 		oggetto.custom_minimum_size = Vector2(250, 48)
 		oggetto.clip_text = true
+		oggetto.fit_to_longest_item = false   # riga 62d: con i nomi lunghi il pannello usciva dallo schermo
 		for id: String in Equipaggiamento.oggetti_del_posto(posto):
 			oggetto.add_item(Equipaggiamento.nome(id))
 			oggetto.set_item_metadata(oggetto.item_count - 1, id)
@@ -690,6 +691,7 @@ func _righe_equipaggiamento(colonna: VBoxContainer, oggetti: Dictionary, colori:
 		var colore := OptionButton.new()
 		colore.custom_minimum_size = Vector2(150, 48)
 		colore.clip_text = true
+		colore.fit_to_longest_item = false
 		for c: String in Equipaggiamento.COLORI:
 			colore.add_item(String(Equipaggiamento.COLORI[c][0]))
 			colore.set_item_metadata(colore.item_count - 1, c)

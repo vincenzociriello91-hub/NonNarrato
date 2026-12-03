@@ -11409,7 +11409,7 @@ func _prova_menu_pulito() -> void:
 	_verifica("menu sviluppatore: col controller si apre con le due levette insieme (una sola no)", da_controller and una_sola)
 	# Schermata iniziale: Continua, Nuovo sogno, Impostazioni (Esci sul computer); bot e sviluppatore solo se aperto.
 	titolo.mostra()
-	await _fotogrammi(10)
+	await _fotogrammi(60)   # la colonna entra sfumando in 0,8 s
 	var nascosti: bool = not (titolo.tasti["bot"] as Button).visible and not (titolo.tasti["sviluppatore"] as Button).visible
 	await _scatta("titolo_pulito")
 	Impostazioni.scrivi("gioco/sviluppatore", true)

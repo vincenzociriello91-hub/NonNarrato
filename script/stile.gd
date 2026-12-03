@@ -217,6 +217,10 @@ class Segno extends Control:
 
 	func _process(delta: float) -> void:
 		_t += delta
+		var b := get_parent() as Control
+		if b != null and size != b.size:   # sempre grande quanto la voce (le ancore non seguivano il primo ridimensionamento)
+			position = Vector2.ZERO
+			size = b.size
 		var prima := acceso
 		acceso = move_toward(acceso, 1.0 if _vuole else 0.0, delta * 7.0)
 		if acceso > 0.0 or prima != acceso:
