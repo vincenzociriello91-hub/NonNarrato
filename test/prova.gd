@@ -8848,14 +8848,17 @@ func _prova_abilita_effetti(g: Giocatore) -> void:
 	for con in [false, true]:
 		Crescita.abilita = ["sfera_veloce"] if con else []
 		g.energia = Giocatore.ENERGIA_MASSIMA
-		var prima_tiri := get_tree().get_nodes_in_group("tiri_eroe").size()
+		var prima_tiri: Array = get_tree().get_nodes_in_group("tiri_eroe")
 		g.call("_spara")
 		await _fotogrammi(2)
 		var v := 0.0
-		# revisione 62 (10 C-12): contati prima di liberarli (dopo il queue_free sono ancora nel gruppo: era sempre vero)
-		var partito := get_tree().get_nodes_in_group("tiri_eroe").size() > prima_tiri
+		# revisione 62 (10 C-12): conta solo la sfera nuova (prima: contati dopo il queue_free, sempre vero; e i tiri vecchi
+		# che spariscono intanto non devono nasconderla)
+		var partito := false
 		for t: Node in get_tree().get_nodes_in_group("tiri_eroe"):
-			v = maxf(v, (t as Proiettile).velocita.length())
+			if not prima_tiri.has(t):
+				partito = true
+				v = maxf(v, (t as Proiettile).velocita.length())
 			t.queue_free()
 		velocita.append(v if partito else 0.0)
 	esiti["sfera_veloce"] = velocita[1] > velocita[0] * 1.2
