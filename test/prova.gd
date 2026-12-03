@@ -3170,16 +3170,18 @@ func _prova_mosse_nemici() -> void:
 	await _prova_mondo_62()
 	await _prova_interfaccia_62()
 	g = _g()   # la morte durante un cambio di stanza fa una stanza nuova: il personaggio è nuovo
-	await _prova_effetti_armi(g)
-	await _prova_oggetti(g)
-	await _prova_stati(g)
-	await _prova_penitenza(g)
-	await _prova_segreti(g)
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		(n as Nemico).tregua(true)   # come nella stanza di prima: i nemici della stanza nuova non disturbano i controlli
+	await _prova_effetti_armi(_g())
+	await _prova_oggetti(_g())
+	await _prova_stati(_g())
+	await _prova_penitenza(_g())
+	await _prova_segreti(_g())
 	await _prova_sogno()
-	await _prova_dialoghi(g)
-	await _prova_forze(g)
-	await _prova_modo_colpo(g)
-	await _prova_boss(g)
+	await _prova_dialoghi(_g())
+	await _prova_forze(_g())
+	await _prova_modo_colpo(_g())
+	await _prova_boss(_g())
 	await _prova_boss_segreto()
 	await _prova_npc()
 	await _prova_finali()
@@ -8640,6 +8642,9 @@ func _prova_effetti_armi(g: Giocatore) -> void:
 		await _fotogrammi(60 * 4)
 		var tick := vita_dopo_colpo - n.vita
 		esiti[coppia[1]] = attivo and tick >= 1 and (lento if coppia[1] == "veleno" else true)
+		if not esiti[coppia[1]]:
+			print("  %s: colpito %s (vita %d -> %d), attivo %s, danno nel tempo %d, lento %s, stato %d" % [coppia[1],
+					vita_dopo_colpo < 20, 20, vita_dopo_colpo, attivo, tick, lento, stato_prima])
 		n.queue_free()
 		await _fotogrammi(2)
 	Equipaggiamento.ripristina_stato(aspetto)
