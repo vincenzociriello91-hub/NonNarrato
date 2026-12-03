@@ -251,18 +251,19 @@ func _entra(riprendi: bool) -> void:
 		frase = "Il Dormiente ti sogna ancora."
 	else:
 		# Nuovo sogno (o quello salvato era già finito): come rinascere, i nemici ricordano.
-		prima_volta = not Partita.esiste() and Memoria.sogni == 0 and not Dispositivo.bot_attivo and not Dispositivo.in_prova
+		# Revisione 62 (scelta 3): introduzione e numero del sogno sono del posto di salvataggio; la memoria dei nemici è una sola.
+		prima_volta = not Partita.esiste() and not Crescita.introduzione_vista and not Dispositivo.bot_attivo and not Dispositivo.in_prova
 		_al_primo_livello()
 		if Partita.esiste() or Memoria.sogni > 0:
-			sogno = int(Partita.dati.get("sogno", Memoria.sogni)) + 1
 			Memoria.nuovo_sogno()
-		else:
-			sogno = 1
+		sogno = int(Partita.dati.get("sogno", Crescita.ultimo_sogno)) + 1 if Partita.esiste() or Crescita.ultimo_sogno > 0 else 1
 		_nuova_stanza()
 		var sussurri: Array = Dialogo.testi().get("sussurri", [])
 		if not sussurri.is_empty() and not prima_volta:
 			frase = String(sussurri[sogno % sussurri.size()])   # riga 52: più storia, una frase diversa a ogni sogno
 	if prima_volta:
+		Crescita.introduzione_vista = true
+		Crescita.salva()
 		await dialogo.introduzione()
 	Rapporto.evento("partita", {"riprende": riprendi, "sogno": sogno, "ondata": stanza.ondata})
 	get_tree().paused = false

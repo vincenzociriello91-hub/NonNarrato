@@ -174,3 +174,7 @@ static func cambia_posto(numero: int) -> void:
 	Crescita.ripristina_stato({}, false)   # azzera senza scrivere: il file del posto nuovo si legge subito dopo
 	Crescita._caricata = false
 	Crescita.carica()
+	# Revisione 62 (scelta 3): ciò che il posto nuovo non ha trovato torna quello di partenza.
+	for p: String in Equipaggiamento.indossati.keys():
+		if not Crescita.sbloccato(String(Equipaggiamento.indossati[p])) and Equipaggiamento.PREDEFINITO.has(p):
+			Equipaggiamento.indossa(p, Equipaggiamento.PREDEFINITO[p])

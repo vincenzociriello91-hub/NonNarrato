@@ -70,6 +70,8 @@ static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati 
 static var reliquia := ""             # riga 30: la reliquia di questo sogno
 static var patti_sogno := 0           # riga 30: patti accettati in questo sogno (un cuore in meno, +1 da vicino ciascuno)
 static var sigilli: Array = []        # riga 33: frammenti di sigillo trovati (per sempre)
+static var ultimo_sogno := 0            # revisione 62 (scelta 3): il numero del sogno è di ogni posto di salvataggio
+static var introduzione_vista := false   # revisione 62 (scelta 3): un posto mai giocato comincia con l'introduzione
 static var sigilli_ciclo: Array = []  # revisione 62 (scelta 4): i sigilli presi in questo ciclo (la soglia si riapre solo con questi)
 static var mappa: Array = []          # riga 33: celle della stanza di prova già viste ("cx,cy", da 96 px)
 const CELLA_MAPPA := 96.0
@@ -123,7 +125,8 @@ static func stato() -> Dictionary:
 			"sigilli": sigilli.duplicate(), "sigilli_ciclo": sigilli_ciclo.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
 			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate(),
 			"riparate": riparate.duplicate(), "zaino": zaino, "veglia": veglia, "ospiti": ospiti.duplicate(true),
-			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true), "pagina_segreta": pagina_segreta, "in_tasca": in_tasca.duplicate()}
+			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true), "pagina_segreta": pagina_segreta, "in_tasca": in_tasca.duplicate(),
+			"ultimo_sogno": ultimo_sogno, "introduzione_vista": introduzione_vista}
 
 
 static func ripristina_stato(s: Dictionary, salva_dopo: bool = true) -> void:
@@ -164,6 +167,9 @@ static func ripristina_stato(s: Dictionary, salva_dopo: bool = true) -> void:
 	luoghi = (s.get("luoghi", {}) as Dictionary).duplicate(true)
 	pagina_segreta = String(s.get("pagina_segreta", ""))
 	in_tasca = (s.get("in_tasca", []) as Array).duplicate()
+	# Salvataggi di prima della scelta 3: un posto già giocato ha visto l'introduzione e contava i sogni della memoria.
+	introduzione_vista = bool(s.get("introduzione_vista", not s.is_empty()))
+	ultimo_sogno = int(s.get("ultimo_sogno", Memoria.sogni if not s.is_empty() else 0))
 	if salva_dopo:
 		salva()   # senza, ciò che bot e prove hanno scritto nel file (un resto finto) restava fino al salvataggio dopo
 

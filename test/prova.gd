@@ -10500,6 +10500,49 @@ func _prova_bot_fermato_bene() -> void:
 			and scritta and primo_intatto, "percorso %s, scritta %s, posto 1 intatto %s" % [Crescita.percorso, scritta, primo_intatto])
 
 
+func _prova_posti_propri(posto_vero: int) -> void:
+	# Revisione 62 (scelta 3): ogni posto ha la sua introduzione e il suo numero del sogno, e ciò che il posto nuovo non
+	# ha trovato (armi, armature) torna quello di partenza. La memoria dei nemici resta una sola.
+	var aspetto := Equipaggiamento.stato()
+	var arma_trovata := ""
+	for id: String in Equipaggiamento.oggetti_del_posto("arma"):
+		if not Crescita.BASE_SBLOCCATI.has(id):
+			arma_trovata = id
+			break
+	if not Crescita.sbloccati.has(arma_trovata):
+		Crescita.sbloccati.append(arma_trovata)
+	Crescita.ultimo_sogno = 9
+	Crescita.introduzione_vista = true
+	Crescita.salva()
+	Equipaggiamento.indossa("arma", arma_trovata)
+	var sogni_memoria := Memoria.sogni
+	Salvataggio.cancella(Salvataggio.nel_posto("crescita.cfg", 3))
+	Salvataggio.cancella(Salvataggio.nel_posto("partita.cfg", 3))
+	Salvataggio.cambia_posto(3)
+	var arma_base := String(Equipaggiamento.indossati["arma"]) == String(Equipaggiamento.PREDEFINITO["arma"])
+	var nuovo := Crescita.ultimo_sogno == 0 and not Crescita.introduzione_vista and Memoria.sogni == sogni_memoria
+	# Il numero del sogno del posto 3 cresce col suo salvataggio e resta anche se la partita si cancella.
+	var attiva := Partita.attiva
+	Partita.attiva = true
+	var sogno_vero: int = _principale.sogno
+	_principale.sogno = 4
+	Partita.salva(_principale)
+	_principale.sogno = sogno_vero
+	Partita.attiva = attiva
+	Partita.cancella()
+	Crescita._caricata = false
+	Crescita.carica()
+	var contato := Crescita.ultimo_sogno == 4
+	Salvataggio.cambia_posto(posto_vero)
+	var tornato := Crescita.ultimo_sogno == 9 and Crescita.introduzione_vista
+	Salvataggio.cancella(Salvataggio.nel_posto("crescita.cfg", 3))
+	Salvataggio.cancella(Salvataggio.nel_posto("partita.cfg", 3))
+	Equipaggiamento.ripristina_stato(aspetto)
+	_verifica("posti di salvataggio: introduzione, numero del sogno e armi trovate sono del posto (scelta 3)",
+			arma_trovata != "" and arma_base and nuovo and contato and tornato,
+			"arma %s base %s nuovo %s contato %s tornato %s" % [arma_trovata, arma_base, nuovo, contato, tornato])
+
+
 func _prova_rifiniture() -> void:
 	# Riga 45b: tasti a schermo spostati e ingranditi (e rimessi), tre posti di salvataggio separati, l'inglese.
 	var hud: Hud = _principale.hud
@@ -10565,6 +10608,7 @@ func _prova_rifiniture() -> void:
 	Salvataggio.cancella(Salvataggio.nel_posto("partita.cfg", 3))
 	_verifica("rifiniture: cambiando posto i dati di ogni posto restano i suoi (45b)", vuoto and tornati and restato
 			and Crescita.essenza == essenza_vera, "vuoto %s tornati %s restato %s" % [vuoto, tornati, restato])
+	await _prova_posti_propri(posto_vero)
 	Partita.percorso = partita_vera
 	Crescita.percorso = crescita_vera
 	Crescita.ripristina_stato(dati_crescita)

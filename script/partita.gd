@@ -83,6 +83,9 @@ func salva(principale: Node) -> bool:
 	var ok := Salvataggio.scrivi_cfg(cfg, percorso)
 	if ok:
 		salvataggi += 1
+		if Crescita.ultimo_sogno != int(dati["sogno"]):
+			Crescita.ultimo_sogno = int(dati["sogno"])   # revisione 62 (scelta 3): resta anche se la partita si cancella
+			Crescita.salva()
 	return ok
 
 
