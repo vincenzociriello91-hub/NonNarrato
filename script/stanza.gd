@@ -559,7 +559,9 @@ func nemici_vivi() -> int:
 
 
 func _controlla_ondate(delta: float) -> void:
-	if sogno_completato or not ondate_attive or not is_instance_valid(giocatore) or giocatore.stato == Giocatore.Stato.MORTO:
+	# Revisione 62 (grave 4, scelta 6): nei livelli (percorso, area segreta, rifugio, spedizioni) niente ondate: i caduti
+	# restano caduti. Le ondate restano nella stanza di prova; le arene hanno le loro.
+	if sogno_completato or not ondate_attive or not livello.is_empty() or not is_instance_valid(giocatore) or giocatore.stato == Giocatore.Stato.MORTO:
 		return
 	if _t_ondata >= 0.0:
 		_t_ondata -= delta

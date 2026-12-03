@@ -176,8 +176,14 @@ func etichetta() -> String:
 		"frammento":
 			return "Prendi"
 		"porta":
-			return "Entra" if accesa() else "Tocca"
+			return "Entra" if accesa() and not dorme() else "Tocca"
 	return "Tocca"
+
+
+func dorme() -> bool:
+	# Revisione 62, scelta 7: battuto il Custode, la porta dei sigilli resta chiusa fino al sogno dopo.
+	var p := get_tree().current_scene
+	return p != null and p.get("area_finita_nel_sogno") != null and int(p.get("area_finita_nel_sogno")) == int(p.get("sogno"))
 
 
 func interagisci(_g: Node) -> void:
@@ -203,6 +209,9 @@ func interagisci(_g: Node) -> void:
 			Rapporto.conta("sigilli_trovati")
 			queue_free()
 		"porta":
+			if accesa() and dorme():
+				get_tree().call_group("hud", "messaggio", "I tre simboli ardono, ma la porta dorme. Il Custode tornerà nel prossimo sogno.", 3.0)
+				return
 			if accesa():
 				Rapporto.conta("aree_segrete")
 				var p := get_tree().current_scene

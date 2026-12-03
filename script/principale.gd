@@ -243,6 +243,7 @@ func _entra(riprendi: bool) -> void:
 			vai_al_rifugio(false)   # riga 42: si era nel rifugio (grave 1: riprendere non fa passare un'altra notte)
 		else:
 			_nuova_stanza(clampi(int(Partita.dati.get("ondata", 1)), 1, Stanza.ONDATE))
+		area_finita_nel_sogno = int(Partita.dati.get("area_finita", -1))
 		var r: Variant = Partita.dati.get("riposo", [])
 		if r is Array and (r as Array).size() == 2:
 			punto_riposo = Vector2(float(r[0]), float(r[1]))   # riga 41: l'altare resta anche dopo un'altra ripresa
@@ -664,6 +665,7 @@ func torna_dall_area_segreta() -> void:
 		stanza.giocatore.camera.reset_smoothing()
 	_porta_con_te(porta)
 	_ritorno = {}
+	area_finita_nel_sogno = sogno   # si esce solo col boss battuto (l'uscita resta chiusa finché è vivo)
 	await _togli_velo()
 
 
@@ -945,6 +947,7 @@ var in_rifugio := false   # riga 42
 var _origine_bot := ""
 var punto_riposo: Variant = null   # riga 41: l'ultimo altare del riposo (Continua riparte da lì); morendo si perde
 var _ritorno: Dictionary = {}
+var area_finita_nel_sogno := -1   # revisione 62, scelta 7: battuto il Custode, la porta dei sigilli dorme fino al sogno dopo
 var giri_interrotti := 0   # giri delle zone interrotti perché la stanza è cambiata (per le prove)
 signal riscaldo_finito
 

@@ -106,6 +106,9 @@ func _ondata_nuova() -> void:
 		var n := Nemico.new()
 		n.tipo = String(voce[0])
 		n.position = Vector2(float(voce[1]), float(voce[2]))
+		if _muro != null:   # revisione 62 (grave 5): mai dietro o dentro la parete che avanza, l'arena non finirebbe più
+			var lato := int((dati["stringe"] as Dictionary)["lato"])
+			n.position.x = minf(n.position.x, _muro_x - 32.0) if lato > 0 else maxf(n.position.x, _muro_x + 32.0)
 		n.evocato = bool(dati.get("evocati", false))
 		n.set_meta("arena", true)
 		if String(dati.get("regola", "")) == "arco":

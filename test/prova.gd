@@ -7480,8 +7480,8 @@ func _prova_arena(g: Giocatore) -> void:
 	await _sposta(Vector2(300, Stanza.PAVIMENTO), 1)
 	var a := st.aggiungi_arena({"rett": Rect2(420, Stanza.PAVIMENTO - 200, 400, 200), "porte": [[400.0, float(Stanza.PAVIMENTO), 70.0],
 			[840.0, float(Stanza.PAVIMENTO), 70.0]], "ondate": [[["scheletro", 760.0, float(Stanza.PAVIMENTO)]],
-			[["scheletro", 700.0, float(Stanza.PAVIMENTO)]]], "evocati": true,
-			"stringe": {"lato": 1, "x": 830.0, "fino": 700.0, "velocita": 40.0}})
+			[["scheletro", 790.0, float(Stanza.PAVIMENTO)]]], "evocati": true,
+			"stringe": {"lato": 1, "x": 830.0, "fino": 700.0, "velocita": 40.0}})   # 790: dietro la parete quando arriva
 	await _fotogrammi(10)
 	var aperte_prima := not a.porte_chiuse()
 	g.global_position = Vector2(600, Stanza.PAVIMENTO)
@@ -7508,6 +7508,13 @@ func _prova_arena(g: Giocatore) -> void:
 			seconda = true
 			break
 	await _fotogrammi(10)
+	# Revisione 62 (grave 5): la seconda ondata nasce sempre nella parte libera, mai dietro o dentro la parete che avanza.
+	var dietro: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if n.has_meta("arena") and (n as Nemico).global_position.x > float(a.get("_muro_x")) - 16.0:
+			dietro.append((n as Nemico).global_position.x)
+	_verifica("arena: la seconda ondata nasce davanti alla parete che avanza", seconda and dietro.is_empty(),
+			"parete a %.0f, nemici dietro %s" % [float(a.get("_muro_x")), dietro])
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
 		if n.has_meta("arena"):
 			(n as Nemico).subisci(99, (n as Nemico).global_position + Vector2(10, 0), 0.0, "tiro")
@@ -8897,6 +8904,19 @@ func _prova_boss_segreto() -> void:
 	await _fotogrammi(20)
 	var battuto := custode != null and custode.stato == Nemico.Stato.MORTO and Crescita.sigilli.has("custode")
 	var riaperta: bool = _principale.stanza.uscita != null and _principale.stanza.uscita.aperta
+	# Revisione 62 (grave 4): battuto, il Custode non si rialza: nell'area segreta non ci sono ondate. Gli alleati che ha
+	# chiamato si tolgono, come se chi gioca li avesse battuti (con loro vivi l'ondata non partirebbe comunque).
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if n != custode and (n as Nemico).stato != Nemico.Stato.MORTO:
+			n.remove_from_group("nemici")
+			n.queue_free()
+	await _fotogrammi(360)
+	var rialzati: Array = []
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		if (n as Nemico).stato != Nemico.Stato.MORTO and not (n as Nemico).evocato:
+			rialzati.append((n as Nemico).tipo)
+	_verifica("boss segreto: battuto, il Custode non si rialza (niente ondate nell'area segreta)", custode != null
+			and rialzati.is_empty() and _principale.stanza.ondata == 1, "vivi %s, ondata %d" % [rialzati, _principale.stanza.ondata])
 	# Controllo da capo (riga 38): la ricompensa leggendaria (solo dal Custode, mai dai forzieri) e la pagina segreta.
 	var leggendaria := Crescita.sbloccato("lama_del_nome")
 	var pagina := Crescita.pagina_segreta != "" and (_principale.menu as Menu).has_method("apri")
@@ -8923,6 +8943,21 @@ func _prova_boss_segreto() -> void:
 		await _fotogrammi(5)
 		tornato = _principale.stanza.livello.is_empty() and absf(_g().global_position.x - porta_x()) < 80.0
 	_verifica("boss segreto: il varco riporta davanti alla porta dei sigilli", tornato, str(_g().global_position))
+	# Revisione 62 (scelta 7): il Custode una volta per sogno: la porta dorme fino al sogno dopo.
+	var porta2: Segreto = null
+	for s: Node in get_tree().get_nodes_in_group("segreti"):
+		if (s as Segreto).tipo == "porta":
+			porta2 = s
+	var dorme_ora := porta2 != null and porta2.accesa() and porta2.dorme() and porta2.etichetta() == "Tocca"
+	if porta2 != null:
+		porta2.interagisci(_g())
+	await _fotogrammi(5)
+	var resta_fuori: bool = not _principale.in_area_segreta and not _principale._in_transizione
+	_principale.sogno += 1
+	var sveglia := porta2 != null and not porta2.dorme() and porta2.etichetta() == "Entra"
+	_principale.sogno -= 1
+	_verifica("boss segreto: battuto il Custode la porta dorme fino al sogno dopo", dorme_ora and resta_fuori and sveglia,
+			"dorme %s, resta fuori %s, sveglia al sogno dopo %s" % [dorme_ora, resta_fuori, sveglia])
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
 	for n: Node in get_tree().get_nodes_in_group("nemici"):
