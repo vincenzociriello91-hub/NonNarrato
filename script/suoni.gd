@@ -59,6 +59,7 @@ var _compressore: AudioEffectCompressor
 var _bassi: AudioEffectLowShelfFilter
 var _mono: AudioEffectStereoEnhance
 var _in_pausa := false
+var silenzio_del_sogno := false   # revisione 62 (05 C-08): meteo "silenzio", ricordato come stato (la pausa non lo toglie)
 var suonati := 0                 # per le prove e il rapporto
 var ultimi: Array[String] = []   # ultimi suoni (per le prove)
 
@@ -359,6 +360,8 @@ func applica() -> void:
 		var v: float = clampf(Impostazioni.leggi(volumi[bus]), 0.0, 1.0)
 		if bus == &"Musica" and _in_pausa and Impostazioni.leggi("audio/pausa_attenua"):
 			v *= 0.4
+		if bus == &"Musica" and silenzio_del_sogno:
+			v *= 0.01   # circa -40 dB
 		AudioServer.set_bus_volume_linear(i, v)
 		AudioServer.set_bus_mute(i, v <= 0.001)
 	var master := AudioServer.get_bus_index(&"Master")
@@ -457,6 +460,9 @@ func _didascalia(nome: String, dove: Variant) -> void:
 func stanza_tolta() -> void:
 	# Prima di liberare una stanza i lettori posizionali tornano qui, altrimenti sparirebbero con lei.
 	# La stanza nuova parte dalla cripta, fuori dall'acqua e senza nemici svegli.
+	if silenzio_del_sogno:
+		silenzio_del_sogno = false   # il sogno del silenzio finisce con la sua stanza
+		applica()
 	imposta_zona(false)
 	imposta_sott_acqua(false)
 	imposta_boss(false)

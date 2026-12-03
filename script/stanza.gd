@@ -522,6 +522,8 @@ func _costruisci_pezzo(i: int) -> void:
 	_pezzi[i] = pezzo
 	pezzo.visible = absi(i - _stanza_pezzi) <= stanze_vicine()
 	pezzi_costruiti += 1
+	if Dispositivo.profilo_cambiato.is_connected(_applica_profilo):   # dopo la prima costruzione
+		_applica_profilo()   # revisione 62 (05 C-06): torce, muri e acque della stanza nuova prendono il profilo grafico
 
 
 func misure_pezzi() -> Dictionary:
@@ -2357,9 +2359,8 @@ func _meteo() -> void:
 						(cm as CanvasModulate).color = (cm as CanvasModulate).color.lerp(Color(0.5, 0.18, 0.2), 0.35)
 		"silenzio":
 			Suoni.imposta_tensione(0)
-			var bus := AudioServer.get_bus_index("Musica")
-			if bus >= 0:
-				AudioServer.set_bus_volume_db(bus, -40.0)
+			Suoni.silenzio_del_sogno = true
+			Suoni.applica()
 	if Sogno.meteo != "sereno" and not Dispositivo.in_prova:
 		get_tree().call_group("hud", "messaggio", Sogno.NOMI_METEO[Sogno.meteo], 3.0)
 
@@ -2372,6 +2373,8 @@ func _dormiente(delta: float) -> void:
 	# strani, pallidi e più duri (dal secondo). Nelle prove no.
 	if Dispositivo.in_prova or not is_instance_valid(giocatore) or giocatore.stato == Giocatore.Stato.MORTO:
 		return
+	if String(livello.get("nome", "")) == "rifugio":
+		return   # revisione 62 (05 C-09): il rifugio è il posto sicuro
 	var livello_ag := Sogno.agitazione()
 	if livello_ag > _agitazione_raccontata:
 		# Riga 24: il quaderno del Dormiente ricorda quando si è agitato e in quale sogno.
@@ -2401,9 +2404,17 @@ func _nemico_strano() -> void:
 	n.evocato = true
 	n.set_meta("strano", true)
 	var lato := -1.0 if randf() < 0.5 else 1.0
-	n.position = giocatore.global_position + Vector2(lato * 180.0, -10.0)
+	n.position = giocatore.global_position
 	n.add_to_group("nemici")
 	add_child(n)
+	# Revisione 62 (05 C-10): mai dentro la pietra né oltre un vuoto (come chi nasce accanto a un altro); prima dalla parte
+	# scelta, poi dall'altra se lì c'è un muro vicino.
+	var posto := n.posto_vicino(Vector2(lato * 180.0, 0.0), false)
+	if absf(posto.x - giocatore.global_position.x) < 60.0:
+		posto = n.posto_vicino(Vector2(-lato * 180.0, 0.0), false)
+	n.global_position = posto
+	if sotto_terra:
+		n.set_meta("sotterraneo", true)
 	n.vita += 2
 	n.set("_vita_massima", n.vita)
 	n.modulate = Color(0.75, 0.7, 1.0, 0.85)   # pallido: viene dal sonno del Dormiente
@@ -2755,9 +2766,10 @@ func _applica_profilo() -> void:
 	var primo := get_node_or_null("PrimoPiano") as CanvasItem
 	if primo != null:
 		primo.visible = profilo.get("primo_piano", true)
-	if _pulviscolo != null:
+	# Cambiare amount fa ripartire le particelle: solo quando cambia davvero (lo si richiama a ogni stanza costruita).
+	if _pulviscolo != null and _pulviscolo.amount != Effetti.quantita(PULVISCOLO):
 		_pulviscolo.amount = Effetti.quantita(PULVISCOLO)
-	if _cenere != null:
+	if _cenere != null and _cenere.amount != Effetti.quantita(CENERE):
 		_cenere.amount = Effetti.quantita(CENERE)
 	_aggiorna_luci()
 

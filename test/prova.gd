@@ -1581,6 +1581,10 @@ func _prova_livelli() -> void:
 	# Telecamera per stanza: in ogni stanza i limiti sono quelli della stanza (muri compresi).
 	var l := Livello.costruisci(def, 3)
 	_principale.livello_attivo = l
+	# Revisione 62 (05 C-06): in "bassa" le luci doppie delle torce sono spente anche nelle stanze costruite dopo.
+	var forzato_prima: String = Dispositivo.forzato
+	Dispositivo.forzato = "bassa"
+	Dispositivo.applica()
 	_principale.ricomincia_stanza()
 	await _fotogrammi(10)
 	# Fase 14.2: all'inizio solo l'ingresso e le stanze vicine sono costruite; i nemici lontani sono fermi e nascosti.
@@ -1618,6 +1622,14 @@ func _prova_livelli() -> void:
 	_verifica("livelli a pezzi: misure dei fotogrammi per stanza nel rapporto", st0.misure_pezzi().size() >= l["stanze"].size() - 1,
 			str(st0.misure_pezzi().keys()))
 	_verifica("livelli: zone da fotografare = una per stanza", _principale.stanza.zone_foto().size() == l["stanze"].size())
+	var torce_accese: Array = []
+	for t: Dictionary in st0.get("_torce"):
+		if (t["davanti"] as PointLight2D).visible:
+			torce_accese.append(Vector2i((t["nodo"] as Node2D).global_position))
+	_verifica("livelli a pezzi: anche le stanze costruite dopo l'ingresso seguono la qualità grafica", torce_accese.is_empty(),
+			"luci doppie accese in bassa %s" % [torce_accese.slice(0, 4)])
+	Dispositivo.forzato = forzato_prima
+	Dispositivo.applica()
 	# Revisione 62 (02 C-07): l'id dei veterani dei livelli dice la stanza e la posizione dentro la stanza (uguale in ogni sogno).
 	var id_buoni := true
 	for i in l["stanze"].size():
@@ -1628,17 +1640,19 @@ func _prova_livelli() -> void:
 	_verifica("livelli: i veterani hanno un posto legato alla stanza, non alla x del mondo", id_buoni)
 	# Revisione 62 (03 C-05): un nemico nato all'inizio che ha seguito chi gioca fino in fondo resta acceso e visibile.
 	var inseguitore: Nemico = null
-	for nm: Variant in st0.get("_nemici_stanza")[0]:
-		if is_instance_valid(nm):
-			inseguitore = nm
-			break
+	var ultima_i: int = l["stanze"].size() - 1
+	for i in maxi(0, ultima_i - vicine - 1):
+		for nm: Variant in st0.get("_nemici_stanza")[i]:
+			if inseguitore == null and is_instance_valid(nm) and (nm as Nemico).stato != Nemico.Stato.MORTO:
+				inseguitore = nm
 	var segue := true
 	if inseguitore != null:
 		var ultima: Dictionary = l["stanze"][l["stanze"].size() - 1]
 		inseguitore.global_position = (ultima["punto"] as Vector2) + Vector2(-40, -20)
 		st0.call("_aggiorna_pezzi", ultima, true)
 		segue = inseguitore.is_physics_processing() and inseguitore.visible
-	_verifica("livelli a pezzi: chi ha inseguito chi gioca in un'altra stanza non si ferma e non sparisce", inseguitore != null and segue)
+	_verifica("livelli a pezzi: chi ha inseguito chi gioca in un'altra stanza non si ferma e non sparisce", inseguitore != null and segue,
+			"nessun nemico lontano" if inseguitore == null else "")
 	if inseguitore != null:
 		inseguitore.remove_from_group("nemici")
 		inseguitore.queue_free()
@@ -2801,6 +2815,69 @@ func _prova_memoria_62() -> void:
 			parato_non_conta, invincibile_non_conta, restano, leggenda_sale])
 
 
+func _prova_mondo_62() -> void:
+	# Revisione 62, mondo (05 C-08, C-09, C-10): il sogno del silenzio resta muto anche dopo una pausa; nel rifugio il
+	# Dormiente non manda nemici; un nemico strano nasce sul pavimento, mai dentro la pietra o fuori dal mondo.
+	var meteo_prima := Sogno.meteo
+	Sogno.meteo = "silenzio"
+	_principale.stanza.call("_meteo")
+	Suoni.in_pausa(true)
+	Suoni.in_pausa(false)
+	var bus := AudioServer.get_bus_index(&"Musica")
+	var muta := AudioServer.get_bus_volume_linear(bus) <= 0.011 * maxf(0.01, float(Impostazioni.leggi("audio/musica")))
+	Sogno.meteo = meteo_prima
+	Suoni.silenzio_del_sogno = false
+	Suoni.applica()
+	_verifica("mondo: il sogno del silenzio resta muto anche dopo la pausa", muta, "volume %.3f" % AudioServer.get_bus_volume_linear(bus))
+	# Nemici strani accanto al muro di sinistra della cripta: sempre su un pavimento dentro il mondo.
+	var st := _principale.stanza
+	var g := _g()
+	await _sposta(Vector2(40, 380))
+	await _fotogrammi(10)
+	seed(62)
+	var sbagliati: Array = []
+	var strani: Array = []
+	var spazio := g.get_world_2d().direct_space_state
+	for k in 6:
+		var prima := get_tree().get_nodes_in_group("nemici").size()
+		st.call("_nemico_strano")
+		var tutti := get_tree().get_nodes_in_group("nemici")
+		var n: Nemico = tutti[tutti.size() - 1] as Nemico
+		if tutti.size() == prima or not n.has_meta("strano"):
+			sbagliati.append("non nato")
+			continue
+		strani.append(n)
+		var q := PhysicsPointQueryParameters2D.new()
+		q.position = n.global_position + Vector2(0, -8)
+		q.collision_mask = Effetti.S_MONDO
+		var dentro := not spazio.intersect_point(q, 1).is_empty()
+		var giu := PhysicsRayQueryParameters2D.create(n.global_position + Vector2(0, -4), n.global_position + Vector2(0, 40),
+				Effetti.S_MONDO | Effetti.S_PIATTAFORME)
+		var terra := not spazio.intersect_ray(giu).is_empty()
+		if dentro or not terra or not st.estensione().has_point(n.global_position):
+			sbagliati.append("%s dentro %s terra %s" % [Vector2i(n.global_position), dentro, terra])
+	for n: Nemico in strani:
+		n.queue_free()
+	randomize()
+	_verifica("mondo: il nemico strano del Dormiente nasce su un pavimento, mai nella pietra", sbagliati.is_empty(), str(sbagliati))
+	# Rifugio: il Dormiente agitato non manda nessuno (nelle prove il Dormiente è spento: qui si accende per un attimo).
+	_principale.vai_al_rifugio(false)
+	await _fotogrammi(10)
+	var rif := _principale.stanza
+	var giocati: float = Sogno.get("_giocati")
+	Sogno.set("_giocati", 3600.0 * 3.0)
+	rif.set("_t_strano", 0.0)
+	var strani_prima := Rapporto.contatore("nemici_strani")
+	Dispositivo.in_prova = false
+	rif.call("_dormiente", 0.1)
+	Dispositivo.in_prova = true
+	Sogno.set("_giocati", giocati)
+	_verifica("mondo: nel rifugio il Dormiente non manda nemici strani", Rapporto.contatore("nemici_strani") == strani_prima)
+	_principale.set("in_rifugio", false)
+	_principale.call("_al_primo_livello")
+	await _fotogrammi(10)
+
+
 func _prova_mosse_nemici() -> void:
 	# Moveset del Sepolto (0.1.61, ROADMAP riga 10a, issue #16): scheda come dati, sblocchi, tetto, mosse nel gioco.
 	var scheda := MosseNemici.di("scheletro")
@@ -2986,6 +3063,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_nemici_62()
 	await _prova_lunga_portata()
 	await _prova_memoria_62()
+	await _prova_mondo_62()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
