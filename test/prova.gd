@@ -8280,6 +8280,15 @@ func _prova_arena(g: Giocatore) -> void:
 			and stretta and seconda and a.stato == "finita" and not a.porte_chiuse(),
 			"aperte prima %s, chiuse %s, stretta %s (%.0f -> %.0f), seconda %s, stato %s" % [aperte_prima, chiuse, stretta, largo0,
 			a.larghezza_libera(), seconda, a.stato])
+	# 62e: finita l'arena, dove stava la parete si passa (prima restava solida davanti alla porta: chiusi dentro).
+	for i in 300:
+		if a.get("_muro") == null:
+			break
+		await _fotogrammi(1)
+	var raggio := PhysicsRayQueryParameters2D.create(Vector2(790, Stanza.PAVIMENTO - 30), Vector2(870, Stanza.PAVIMENTO - 30),
+			Effetti.S_MONDO)
+	var urto := g.get_world_2d().direct_space_state.intersect_ray(raggio)
+	_verifica("arena: vinta, la parete che stringeva non chiude più l'uscita", urto.is_empty(), str(urto.get("collider", "")))
 	# Porte chiuse dal custode: battuto lui si aprono, anche se l'altro è vivo.
 	g.global_position = Vector2(300, Stanza.PAVIMENTO)
 	await _fotogrammi(10)

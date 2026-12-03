@@ -78,6 +78,12 @@ func _physics_process(delta: float) -> void:
 				var st: Dictionary = dati["stringe"]
 				_muro_x = move_toward(_muro_x, float(st["x"]), 60.0 * delta)
 				_muro.position.x = _muro_x + int(st["lato"]) * 12.0
+				if is_equal_approx(_muro_x, float(st["x"])):
+					# 62e: tornata al suo posto la parete se ne va (rientra nella pietra). Prima restava lì, solida fra
+					# l'arena e la porta d'uscita: il bot è rimasto chiuso dentro 700 s nel Cuore della cripta.
+					Effetti.scoppio(get_parent(), _muro.position + Vector2(0, -40), Color(0.5, 0.45, 0.55, 0.8), 10, 40.0, 0.5, 0.0, false, 1.4)
+					_muro.queue_free()
+					_muro = null
 
 
 func comincia() -> void:
