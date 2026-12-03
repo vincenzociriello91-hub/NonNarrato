@@ -2166,3 +2166,10 @@ Tutte CC0 (licenza letta nel file o nella pagina), scaricate davvero, convertite
   `Suoni.imposta_rifugio(si)` dalla stanza. File e licenze in `arte/suoni/LICENZA_RIFUGIO.txt`.
 - `Hud.collega` toglie il messaggio della stanza di prima. `strumenti/foto_zone.gd -- --livello=rifugio --punti=x,y;x,y`
   (foto in più punti; con gli ospiti, salvo `--senza_ospiti`). Prova `_prova_rifugio_completo`.
+- Revisione delle foto (due Opus, 16 gravi): `RifugioScena._notte` (di notte `NOTTE_COLORE` sulla penombra e torce ×
+  (1 - `NOTTE_TORCE`), `quanto_notte(stanza)`); chi dorme a 15 px sopra i piedi del letto; telecamera del rifugio fino a
+  10 px sopra il fondo della stanza (i due piani interi); in `_costruisci_pezzo` i blocchi prima del muro (i raggi delle
+  finestre si fermano al primo piano di pietra: prima nei livelli non lo vedevano); pali sotto i pianerottoli in
+  `_scala_di_legno`; niente edera in primo piano nel rifugio; la leva a schermo a riposo sbiadisce come i tasti sopra
+  interagibili, nemici e chi gioca (`Hud.leva_trasparenza()`); gli arredi del rifugio sono in `Principale._riscalda`
+  (prova "tutti i fogli sono preparati dietro il velo": un foglio nuovo = una riga lì).

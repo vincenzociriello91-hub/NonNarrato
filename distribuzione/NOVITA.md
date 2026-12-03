@@ -16,6 +16,11 @@
 - **Musica e suoni del rifugio**: un tema suo, a tempo con la musica del gioco, e un ambiente di fuoco, vento, gocce e voci
   lontane (suoni liberi CC0 da OpenGameArt).
 - **La frase di una nemesi non ti segue più** nella stanza dopo.
+- **Rifugio rifinito dopo il controllo delle foto**: arrivi accanto al tavolo, non più dentro il fuoco; gli ospiti siedono
+  sulla panca e dormono sul materasso; la notte si vede (penombra più fonda e fredda, torce più basse); i letti hanno
+  cuscino e coperta; la scala ha i pali sotto i pianerottoli; il portale è un varco scuro con l'orlo di luce dentro la
+  porta; i lumini hanno la fiammella; la luna si ferma sul pavimento del piano di sopra; la telecamera mostra i due piani
+  interi; la leva a schermo si fa trasparente sopra l'altare e le cose da usare; topi più piccoli e scuri.
 
 ## 0.1 — Correzioni dalla revisione completa del gioco
 
