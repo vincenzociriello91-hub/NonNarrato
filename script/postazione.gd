@@ -48,7 +48,7 @@ func _ready() -> void:
 				add_child(crepita)
 		"porta":
 			s.carica("grata")   # riga 47a: la porta del rifugio, sbarrata
-			s.modulate = Color(0.85, 0.8, 0.75)
+			s.modulate = Color(1.15, 1.08, 1.0)   # revisione 62c: nell'angolo buio era una sagoma nera piena
 		"dispensa":
 			s.carica("barile_grande")
 			var cassa := SpriteAnimato.new()
