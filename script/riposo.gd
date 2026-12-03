@@ -56,7 +56,8 @@ func interagisci(g: Node) -> void:
 	gio.inginocchia(1.4)
 	var p := get_tree().current_scene
 	if p != null and "punto_riposo" in p:
-		p.set("punto_riposo", global_position)
+		# Revisione 62 (05 C-03): l'altare del rifugio non vale per i livelli (da lì si riparte comunque dal rifugio).
+		p.set("punto_riposo", null if bool(p.get("in_rifugio")) else global_position)
 		if Partita.attiva:
 			Partita.salva(p)
 	Effetti.scoppio(get_parent(), global_position + Vector2(0, -30), COLORE, 14, 40.0, 0.8, -40.0)

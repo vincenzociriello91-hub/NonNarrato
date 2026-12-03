@@ -479,6 +479,7 @@ func parti_in_spedizione(id: String) -> void:
 	tw.tween_property(_velo, "color:a", 1.0, 0.5)
 	await tw.finished
 	in_rifugio = false
+	punto_riposo = null   # revisione 62 (05 C-03)
 	Luoghi.visita(id)
 	livello_attivo = l
 	_scritta_velo.text = String(Luoghi.cerca(id).get("nome", ""))
@@ -580,6 +581,7 @@ func parti_dal_rifugio(mondo: int) -> void:
 	tw.tween_property(_velo, "color:a", 1.0, 0.5)
 	await tw.finished
 	in_rifugio = false
+	punto_riposo = null   # revisione 62 (05 C-03): gli altari valgono per il loro livello
 	mondo_attuale = clampi(mondo, 0, maxi(0, Percorso.mondi().size() - 1))
 	livello_attuale = 0
 	seme_livello = sogno * 100

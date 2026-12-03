@@ -9420,6 +9420,11 @@ func _prova_rifugio() -> void:
 			and rifiutato, "banco %s, venduto %s, rifiutato %s" % [banco != null, venduto, rifiutato])
 	_verifica("rifugio: altare, tavolo, leggio, portale e la Velata salvata; niente ondate; il diario si legge",
 			completo and letto, "postazioni %s, altare %s, velata %s" % [tipi.keys(), c_altare, c_velata])
+	# Revisione 62 (05 C-03): l'altare del rifugio non lascia un punto da cui riprendere nei livelli.
+	var altare_rifugio := get_tree().get_first_node_in_group("riposi") as Riposo
+	await altare_rifugio.interagisci(_g())
+	var nessun_punto: bool = _principale.get("punto_riposo") == null
+	_principale.set("punto_riposo", Vector2(100, 432))   # come un altare di un livello prima del rifugio
 	d.prossime_scelte = [0]
 	await portale.interagisci(_g())
 	var attesa := 0
@@ -9429,6 +9434,9 @@ func _prova_rifugio() -> void:
 	await _fotogrammi(5)
 	var partito: bool = not _principale.in_rifugio and _principale.mondo_attuale == 0 and _principale.stanza.livello.is_empty()
 	_verifica("rifugio: dal portale si riparte dal mondo scelto", partito)
+	_verifica("rifugio: l'altare del rifugio non vale per i livelli e partendo dal portale non resta un punto di ripresa",
+			nessun_punto and _principale.get("punto_riposo") == null, "dopo l'altare %s, dopo il portale %s" % [nessun_punto,
+			_principale.get("punto_riposo")])
 	Memoria.ripristina_stato(memoria_vera)
 	await _principale.ricomincia_con_velo("")
 	await _fotogrammi(10)
