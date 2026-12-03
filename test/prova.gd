@@ -634,8 +634,8 @@ func _prova_titolo_e_salvataggi() -> void:
 	# Impostazioni aperte dal titolo: chiudendole si resta al titolo.
 	(titolo.tasti["impostazioni"] as Button).pressed.emit()
 	await _fotogrammi(4)
-	var riprendi := menu.get("_riprendi") as Button
-	var aperto_bene := menu.aperto and riprendi.text == "Indietro" and not (menu.get("_al_titolo") as Button).visible
+	# Dalla 62d dal titolo si aprono subito le impostazioni (niente voci della pausa).
+	var aperto_bene: bool = menu.aperto and menu.vista == "impostazioni" and not (menu.get("_al_titolo") as Button).is_visible_in_tree()
 	menu.chiudi()
 	await _fotogrammi(4)
 	_verifica("titolo: le impostazioni si aprono e si torna al titolo", aperto_bene and titolo.visible and get_tree().paused)
@@ -11336,11 +11336,12 @@ func _prova_menu_pulito() -> void:
 	await _scatta("menu_pausa")
 	# Mappa e inventario: quattro schede (mappa, crescita, inventario con l'equipaggiamento trovato, diario).
 	(menu.voci["sogno"] as Button).pressed.emit()
-	await _fotogrammi(4)
+	await _fotogrammi(16)
+	await _scatta("menu_mappa")
 	var schede_sogno: bool = menu.vista == "sogno" and menu.pagina_visibile("sogno")
 	for nome: String in ["crescita", "inventario", "diario"]:
 		(menu.get("_linguette_sogno")[nome] as Button).pressed.emit()
-		await _fotogrammi(3)
+		await _fotogrammi(16)
 		schede_sogno = schede_sogno and menu.pagina_visibile(nome) and menu.vista == "sogno"
 		await _scatta("menu_" + nome)
 	_verifica("menu pulito: Mappa e inventario in quattro schede (mappa, crescita, inventario, diario)", schede_sogno and menu.indietro())
@@ -11362,13 +11363,14 @@ func _prova_menu_pulito() -> void:
 		menu.mostra_scheda(nome)
 		await _fotogrammi(2)
 		if nome != "gioco":
+			await _fotogrammi(14)   # la pagina entra sfumando
 			await _scatta("menu_impostazioni_" + nome)
 		for b: BaseButton in menu.find_children("*", "BaseButton", true, false):
 			var testo := String(b.get("text")) if b.get("text") != null else ""
 			if b.is_visible_in_tree() and (testo.contains("bot") or testo.contains("rapporto") or testo.contains("debug") or testo == "Aspetto e mosse"):
 				di_servizio.append(testo)
 	menu.mostra_scheda("gioco")
-	await _fotogrammi(4)
+	await _fotogrammi(16)
 	await _scatta("menu_impostazioni_gioco")
 	_verifica("menu pulito: nelle impostazioni niente bot, rapporti, debug né aspetto", di_servizio.is_empty(), str(di_servizio))
 	menu.mostra_scheda("licenze")
@@ -11421,10 +11423,18 @@ func _prova_menu_pulito() -> void:
 	var una_sola := not Menu.combinazione_segreta(ev_sola) and not bool(Impostazioni.leggi("gioco/sviluppatore"))
 	_verifica("menu sviluppatore: col controller si apre con le due levette insieme (una sola no)", da_controller and una_sola)
 	# Schermata iniziale: Continua, Nuovo sogno, Impostazioni (Esci sul computer); bot e sviluppatore solo se aperto.
+	# Come Principale.mostra_titolo (senza mettere in pausa né lasciare la stanza): niente HUD e il velo della penombra.
+	var hud_visibile: bool = _principale.hud.visible
+	var velo := _principale.get("_velo") as ColorRect
+	var velo_prima := velo.color.a
+	_principale.hud.visible = false
+	velo.color.a = 0.45
 	titolo.mostra()
 	await _fotogrammi(60)   # la colonna entra sfumando in 0,8 s
 	var nascosti: bool = not (titolo.tasti["bot"] as Button).visible and not (titolo.tasti["sviluppatore"] as Button).visible
 	await _scatta("titolo_pulito")
+	_principale.hud.visible = hud_visibile
+	velo.color.a = velo_prima
 	Impostazioni.scrivi("gioco/sviluppatore", true)
 	titolo.nascondi()
 	titolo.mostra()

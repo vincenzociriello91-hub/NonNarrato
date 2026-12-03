@@ -84,7 +84,7 @@ static func controlla() -> Array:
 
 static func statistiche() -> String:
 	carica()
-	return "Sogni: %d · Nemici battuti: %d · Nemesi a riposo: %d · Esecuzioni: %d\nLivello: %d · Sigilli: %d · Finali visti: %d · Traguardi: %d di %d" % [
+	return "Sogni vissuti: %d · Nemici battuti: %d · Nemesi a riposo: %d · Esecuzioni: %d\nLivello: %d · Sigilli: %d · Finali visti: %d · Traguardi: %d di %d" % [
 			Memoria.sogni, battuti_totali(), Memoria.cronaca.size(), Memoria.esecuzioni_totali, Crescita.livello,
 			Crescita.sigilli.size(), Crescita.finali.size(), raggiunti.size(), ELENCO.size()]
 
@@ -93,5 +93,6 @@ static func elenco_testo() -> String:
 	carica()
 	var righe: Array = []
 	for v: Array in ELENCO:
-		righe.append("%s %s: %s" % ["◆" if raggiunti.has(v[0]) else "◇", String(v[1]), String(v[2])])
+		# Revisione 62d: quelli non ancora presi non svelano nomi e segreti.
+		righe.append(("◆ %s: %s" % [String(v[1]), String(v[2])]) if raggiunti.has(v[0]) else "◇ ???")
 	return "\n".join(righe)

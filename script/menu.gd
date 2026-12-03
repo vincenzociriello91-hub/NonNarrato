@@ -194,9 +194,13 @@ func _costruisci() -> void:
 	_scorri.custom_minimum_size = Vector2(820, 470)
 	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	destra.add_child(_scorri)
+	var margine := MarginContainer.new()   # revisione 62d: i controlli non toccano la barra di scorrimento
+	margine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margine.add_theme_constant_override("margin_right", 28)
+	_scorri.add_child(margine)
 	var pagine := VBoxContainer.new()
 	pagine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scorri.add_child(pagine)
+	margine.add_child(pagine)
 	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita", "aspetto", "strumenti", "sogno", "crescita",
 			"inventario", "diario", "licenze"]:
 		var p := VBoxContainer.new()
@@ -237,10 +241,11 @@ func _costruisci() -> void:
 	_segno_svil.text = "◆ sviluppatore"
 	_segno_svil.add_theme_font_size_override("font_size", 16)
 	_segno_svil.add_theme_color_override("font_color", Stile.TESTO_SPENTO)
-	_segno_svil.anchor_top = 1.0
-	_segno_svil.anchor_bottom = 1.0
-	_segno_svil.offset_left = 22.0
-	_segno_svil.offset_top = -40.0
+	_segno_svil.anchor_left = 1.0
+	_segno_svil.anchor_right = 1.0
+	_segno_svil.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_segno_svil.offset_right = -22.0
+	_segno_svil.offset_top = 12.0
 	_segno_svil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fondo.add_child(_segno_svil)
 
@@ -302,14 +307,12 @@ func _costruisci_sogno() -> void:
 	# Riga 43, riga 62d: il sogno, dalla voce "Mappa e inventario", in quattro schede. Crescita e abilità erano nella
 	# scheda Gioco delle impostazioni; l'equipaggiamento mostra solo ciò che hai trovato.
 	var p: VBoxContainer = _pagine["sogno"]
-	_sezione(p, "Mappa")
 	_mappa = Control.new()
 	_mappa.custom_minimum_size = Vector2(0, 300)
 	_mappa.draw.connect(_disegna_mappa)
 	p.add_child(_mappa)
 	_nota(p, "Si disegna dove passi; il punto di domanda segna un muro che suona vuoto. Il cerchio dorato: un frammento di sigillo trovato.")
 	p = _pagine["crescita"]
-	_sezione(p, "Crescita")
 	_info["crescita"] = _nota(p, "")
 	for chiave: String in Crescita.STATISTICHE:
 		_crescita_pulsanti[chiave] = _pulsante(p, "", _assegna.bind(chiave))
@@ -320,7 +323,7 @@ func _costruisci_sogno() -> void:
 		_abilita_pulsanti[ramo] = _pulsante(p, "", _sblocca.bind(ramo))
 	p = _pagine["inventario"]
 	_sezione(p, "Equipaggiamento")
-	_nota(p, "Solo ciò che hai già trovato nel sogno. L'arma si cambia anche col tasto Arma.")
+	_nota(p, "Solo ciò che hai già trovato nel sogno; a destra il colore di ogni pezzo. L'arma si cambia anche col tasto Arma.")
 	_righe_equipaggiamento(p, _equip_oggetto, _equip_colore)
 	_sezione(p, "Inventario")
 	_info["inventario"] = _nota(p, "")
@@ -526,7 +529,7 @@ func _costruisci_schermo(p: VBoxContainer) -> void:
 	_sezione(p, "Fluidità")
 	_scelta(p, "Limite FPS", "grafica/limite_fps", [[0, "Consigliato"]],
 			"Più immagini al secondo rendono tutto più fluido, ma consumano più batteria e scaldano il telefono.")
-	_sezione(p, "Telefono")
+	_sezione(p, "Dispositivo")
 	_scelta(p, "Orientamento", "schermo/orientamento", [["sensore", "Si gira da solo"], ["normale", "Orizzontale"], ["capovolto", "Orizzontale capovolto"]])
 	_interruttore(p, "Schermo sempre acceso durante il gioco", "schermo/sempre_acceso")
 	_pulsante(p, "Ripristina i valori consigliati di questa scheda", Impostazioni.ripristina_scheda.bind("schermo"))
@@ -536,7 +539,7 @@ func _costruisci_grafica(p: VBoxContainer) -> void:
 	# Riga 62d: il livello, gli effetti che si vedono e l'ingrandimento; i dettagli tecnici nel menu sviluppatore.
 	_sezione(p, "Qualità")
 	_info["grafica_breve"] = _nota(p, "")
-	var q := _scelta(p, "Livello", "grafica/qualita", [["auto", "Automatica"], ["bassa", "Bassa"], ["media", "Media"], ["alta", "Alta"], ["ultra", "Ultra"]],
+	var q := _scelta(p, "Livello", "grafica/qualita", [["auto", "Automatico"], ["bassa", "Basso"], ["media", "Medio"], ["alta", "Alto"], ["ultra", "Ultra"]],
 			"Scegliere un livello rimette in automatico tutti gli effetti qui sotto.")
 	q["livello"] = true   # vedi _scelta: usa Impostazioni.scegli_qualita
 	_interruttore(p, "Riduci da solo la qualità se il gioco va a scatti", "grafica/adattamento")
@@ -756,6 +759,7 @@ func _pulsante(dove: Node, testo: String, azione: Callable) -> Button:
 	var b := Button.new()
 	b.text = testo
 	b.custom_minimum_size = Vector2(0, 52)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT   # revisione 62d: in fila con le altre voci (centrati sembravano scritte)
 	b.pressed.connect(func() -> void: Suoni.suona("ui_tocco"))
 	b.pressed.connect(azione)
 	dove.add_child(b)
@@ -872,6 +876,7 @@ static func _icone_interruttori(tema: Theme) -> void:
 	vuoto.content_margin_right = 4
 	for stato in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:   # "focus" resta: serve col controller
 		tema.set_stylebox(stato, "CheckButton", vuoto)
+		tema.set_stylebox(stato, "CheckBox", vuoto)   # revisione 62d: la casella "Auto" sembrava una voce scelta
 
 
 func _interruttore(dove: Node, testo: String, chiave: String) -> CheckButton:
@@ -1018,7 +1023,7 @@ func mostra_scheda(nome: String) -> void:
 	_colonna_svil.visible = vista == "sviluppatore"
 	_titolo_menu.text = {"impostazioni": "Impostazioni", "sogno": "Il sogno", "licenze": "Licenze e crediti",
 			"sviluppatore": "Sviluppatore"}[vista]
-	_aiuto_schede.text = "LB e RB: scheda prima e dopo" if vista in ["impostazioni", "sviluppatore", "sogno"] and Controlli.nome_modo() != "touch" else ""
+	_aiuto_schede.text = "LB / RB: cambia scheda" if vista in ["impostazioni", "sviluppatore", "sogno"] and Controlli.nome_modo() != "touch" else ""
 	if _scorri != null:
 		_scorri.scroll_vertical = 0
 	_adatta_al_display()
@@ -1255,6 +1260,7 @@ func _input(evento: InputEvent) -> void:
 	var nomi: Array = schede.map(func(c: Array) -> String: return c[0])
 	var i := nomi.find(scheda)
 	mostra_scheda(nomi[wrapi(i + verso, 0, nomi.size())])
+	_fuoco_nel_pannello()   # revisione 62d: il fuoco del controller segue la scheda aperta (prima restava sulla prima)
 	Suoni.suona("ui_tocco")
 	get_viewport().set_input_as_handled()
 
@@ -1372,7 +1378,7 @@ func _etichette_automatiche() -> void:
 		if _controlli.has(chiave):
 			(_controlli[chiave]["nodo"] as OptionButton).set_item_text(0, nomi[chiave])
 	var q: OptionButton = _controlli["grafica/qualita"]["nodo"]
-	q.set_item_text(0, "Automatica (%s)" % Dispositivo.livello)
+	q.set_item_text(0, "Automatico (%s)" % Dispositivo.livello)
 	if Impostazioni.personalizzata():
 		q.set_item_text(q.selected, q.get_item_text(q.selected) + " + personalizzata")
 
@@ -1431,18 +1437,21 @@ func _testi_informativi() -> void:
 	var lette := Memoria.abitudini_lette()
 	(_info["abitudini"] as Label).text = "\n".join(lette) if not lette.is_empty() else "Ancora niente: i tuoi movimenti non hanno un'abitudine che spicca."
 	var uscite := {"altoparlante": "altoparlante del telefono", "cuffie": "cuffie con il filo", "bluetooth": "dispositivo Bluetooth",
-			"usb": "uscita USB", "hdmi": "schermo esterno (HDMI)", "altro": "altra uscita", "": "non rilevata (computer o versione senza plugin)"}
+			"usb": "uscita USB", "hdmi": "schermo esterno (HDMI)", "altro": "altra uscita", "": ""}
 	var suonerie := {0: "silenziosa", 1: "vibrazione", 2: "normale", -1: "non rilevata"}
-	var testo_audio := "Il suono esce da: %s · suoneria %s" % [uscite.get(d.uscita_audio, d.uscita_audio), suonerie.get(d.suoneria, "?")]
+	# Revisione 62d: senza lettura del telefono (computer) niente parole tecniche: si dice solo ciò che si sa.
+	var uscita := String(uscite.get(d.uscita_audio, d.uscita_audio))
+	var testo_audio := ("Il suono esce da: %s" % uscita) if uscita != "" else "Il suono esce dall'uscita del dispositivo."
+	if d.suoneria >= 0:
+		testo_audio += " · suoneria %s" % suonerie.get(d.suoneria, "?")
 	if Suoni.silenziato():
 		testo_audio += "\nIl telefono è silenzioso: il gioco tace (lo puoi cambiare qui sotto)."
 	if d.uscita_audio == "bluetooth":
 		testo_audio += "\nCon il Bluetooth i suoni arrivano con un leggero ritardo: dipende dal dispositivo, non dal gioco."
 	(_info["audio"] as Label).text = testo_audio
-	var comandi := "In uso: %s" % _nome_comandi()
-	if Controlli.controller != "":
-		comandi += " · controller collegato: %s" % Controlli.controller
-	(_info["comandi"] as Label).text = comandi
+	# Revisione 62d: "In uso" ripeteva la tendina qui sotto; resta solo il nome del controller collegato.
+	(_info["comandi"] as Label).text = ("Controller collegato: %s" % Controlli.controller) if Controlli.controller != "" else ""
+	(_info["comandi"] as Label).visible = Controlli.controller != ""
 	if tasto_versione != null:
 		tasto_versione.text = "Versione installata: %s" % Aggiornatore.versione_attuale
 	(_info["grafica_breve"] as Label).text = "In uso: qualità %s (consigliata per il tuo dispositivo: %s)" % [d.livello, d.livello_consigliato]
@@ -1537,7 +1546,8 @@ func _testi_crescita() -> void:
 	if not _info.has("crescita"):
 		return
 	var testo := "Livello %d · essenza %d su %d" % [Crescita.livello, Crescita.essenza, Crescita.costo_livello()]
-	testo += " · punti da assegnare: %d" % Crescita.punti if Crescita.punti > 0 else ""
+	testo += " · punti da assegnare: %d" % Crescita.punti if Crescita.punti > 0 else \
+			"\nNessun punto da assegnare: l'essenza dei nemici battuti fa salire di livello, e ogni livello dà un punto."
 	if Crescita.reliquia != "":
 		testo += "\nReliquia: %s — %s" % Crescita.RELIQUIE[Crescita.reliquia]
 	if Crescita.patti_sogno > 0:
