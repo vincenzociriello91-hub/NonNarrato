@@ -2830,7 +2830,7 @@ func _prova_mondo_62() -> void:
 	Suoni.applica()
 	_verifica("mondo: il sogno del silenzio resta muto anche dopo la pausa", muta, "volume %.3f" % AudioServer.get_bus_volume_linear(bus))
 	# Nemici strani accanto al muro di sinistra della cripta: sempre su un pavimento dentro il mondo.
-	var st := _principale.stanza
+	var st: Stanza = _principale.stanza
 	var g := _g()
 	await _sposta(Vector2(40, 380))
 	await _fotogrammi(10)
@@ -2863,15 +2863,15 @@ func _prova_mondo_62() -> void:
 	# Rifugio: il Dormiente agitato non manda nessuno (nelle prove il Dormiente è spento: qui si accende per un attimo).
 	_principale.vai_al_rifugio(false)
 	await _fotogrammi(10)
-	var rif := _principale.stanza
-	var giocati: float = Sogno.get("_giocati")
-	Sogno.set("_giocati", 3600.0 * 3.0)
+	var rif: Stanza = _principale.stanza
+	var giocati: float = Sogno._giocati
+	Sogno._giocati = 3600.0 * 3.0
 	rif.set("_t_strano", 0.0)
 	var strani_prima := Rapporto.contatore("nemici_strani")
 	Dispositivo.in_prova = false
 	rif.call("_dormiente", 0.1)
 	Dispositivo.in_prova = true
-	Sogno.set("_giocati", giocati)
+	Sogno._giocati = giocati
 	_verifica("mondo: nel rifugio il Dormiente non manda nemici strani", Rapporto.contatore("nemici_strani") == strani_prima)
 	_principale.set("in_rifugio", false)
 	_principale.call("_al_primo_livello")
