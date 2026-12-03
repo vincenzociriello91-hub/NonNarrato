@@ -264,6 +264,11 @@ func _linguetta_barra(dove: VBoxContainer, schede: Array, gruppo: ButtonGroup, e
 	scelta.border_color = Stile.CREMISI
 	scelta.border_width_bottom = 3
 	scelta.set_corner_radius_all(1)
+	var fuoco := StyleBoxFlat.new()   # riga 62d: col controller la linguetta col fuoco ha solo un contorno, non sembra aperta
+	fuoco.draw_center = false
+	fuoco.border_color = Color(Stile.OSSO, 0.55)
+	fuoco.set_border_width_all(1)
+	fuoco.set_corner_radius_all(1)
 	for coppia: Array in schede:
 		var b := Button.new()
 		b.text = coppia[1]
@@ -271,6 +276,7 @@ func _linguetta_barra(dove: VBoxContainer, schede: Array, gruppo: ButtonGroup, e
 		b.button_group = gruppo
 		b.add_theme_stylebox_override("pressed", scelta)
 		b.add_theme_stylebox_override("hover_pressed", scelta)
+		b.add_theme_stylebox_override("focus", fuoco)
 		b.custom_minimum_size = Vector2(0, 52)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 20)
@@ -1032,6 +1038,8 @@ func mostra_scheda(nome: String) -> void:
 
 
 func _fuoco_nel_pannello() -> void:
+	if Controlli.nome_modo() == "touch":
+		return   # col dito il fuoco non serve e sembrerebbe una seconda scelta
 	var primo: Button = null
 	if vista == "impostazioni":
 		primo = _linguette.get(scheda)
