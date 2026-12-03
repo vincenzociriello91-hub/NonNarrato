@@ -697,6 +697,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     pulizia (la pulizia è a comportamento invariato: i difetti vanno corretti prima). Ordine in `docs/revisione_fable.md`:
     le 8 scelte di Vincenzo, poi i 15 gravi (prima le prove e gli strumenti che scrivono sui file veri), poi i medi per
     tema; ogni correzione con la sua prova vera, foto dove si vede, partita del bot e versione pubblicata.
+    Fatti nella 0.1.136: i 15 gravi e le scelte 1-8 (stato in `docs/revisione_fable.md`). Restano i medi per tema.
 63. [ ] FERMARSI PRIMA (issue #26): finita la revisione, fermarsi di nuovo anche se il modello è già cambiato; proporre a
     Vincenzo modello e impegno per la pulizia (col motivo in poche parole) e la Ricerca accesa o spenta; poi aspettare "via".
     Grande Pulizia (issue #25), a comportamento invariato: codice morto, doppioni, file e risorse non usati fuori

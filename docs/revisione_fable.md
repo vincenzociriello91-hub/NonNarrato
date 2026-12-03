@@ -39,6 +39,11 @@ un centinaio medi, il resto minori.
 
 ## Da correggere: i 15 gravi
 
+**Stato (03/12/2026, versione 0.1.136): tutti e 15 corretti**, ognuno con una prova in `test/prova.gd` che fallisce senza
+la correzione, tranne tre da sapere: l'8 non si riproduce sul computer (simulato l'evento doppio: da confermare sul Pixel);
+il 13 era già protetto per caso da `Equipaggiamento` (la prova passa anche senza: ora non dipende più da quello); l'11 è
+provato solo leggendo il codice (dieci punti di uscita dopo lo stop). Fatte anche le scelte 3-7. Restano i medi.
+
 Per chi gioca:
 
 1. **«Continua» nel rifugio fa passare una notte ogni volta** (`01 C-02`, `06 C-01`; verificata). Riaprire il gioco dentro

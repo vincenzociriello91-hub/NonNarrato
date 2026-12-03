@@ -16,8 +16,13 @@
 - **Un tocco vale una volta sola**: nei dialoghi, nell'introduzione e nei finali un tocco passa una riga, non due.
 - **Salvataggi più sicuri**: un file rimasto vuoto o tagliato (telefono spento di colpo, memoria piena) non prende più il
   posto di quello buono e non rovina la copia di riserva.
+- **Ogni posto di salvataggio è una partita sua**: un posto nuovo comincia con l'introduzione e dal primo sogno, e le armi e
+  le armature che quel posto non ha ancora trovato tornano quelle di partenza. I nemici ricordano tutto, in ogni posto.
+- **Il mimic si accuccia prima del morso**: come il ghoul, ora il suo balzo si vede arrivare.
+- **La soglia dei finali si riapre solo ribattendo i boss**: dopo un finale, il ciclo nuovo chiede di nuovo i sigilli.
 - **Il bot di prova**: fermato durante uno schermo nero torna sempre al titolo e la tua partita si salva di nuovo; avviato
   dal rifugio fa le prove nella cripta; fermato durante le misure non cambia più niente.
+- Da confermare sul telefono: il tocco che valeva doppio non si riproduce sul computer (corretto simulandolo).
 
 ## 0.1 — Il bottino ti segue sempre
 

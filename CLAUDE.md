@@ -178,6 +178,14 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   boss del ciclo. Scelte di Claude, che Vincenzo può cambiare: posti di salvataggio con introduzione, armi trovate e numero
   del sogno propri (memoria e Velata comuni); mimic che si accuccia prima del morso; niente ondate nei livelli del percorso
   (sì nella stanza di prova e nelle arene); Custode una volta per sogno; rapporti del Pixel letti se ci sono, mai aspettati.
+- Correzioni dei gravi (0.1.136): `Salvataggio.cartella` / `usa_cartella(c)` / `file(nome)`: le prove girano in
+  `user://prove/`, gli strumenti delle foto in `user://strumenti/` (`Principale.entra_per_strumento()`, niente consigli né
+  introduzione); `test/prova.gd` controlla che i file veri (`FILE_VERI`) non cambino. Ogni file salvato passa da
+  `Salvataggio.file()` tranne impostazioni ed equipaggiamento (bot e prove li rimettono). La scrittura sicura confronta
+  sezioni e chiavi (`_stesse_chiavi`), mai il testo: Godot riscrive i numeri con altre cifre. `Principale._cosa_porta` /
+  `_porta_con_te`: ciò che passa fra livelli, rifugio e area segreta. `Crescita.sigilli_ciclo` (soglia dei finali),
+  `ultimo_sogno` e `introduzione_vista` (del posto), `Principale.area_finita_nel_sogno` (Custode), `Segreto.dorme()`.
+  Le prove che guidano un nemico a mano (fisica spenta) chiamano `_physics_process` da sé.
 
 ## Procedura
 
