@@ -159,7 +159,8 @@ func testo_di(l: Array) -> String:
 
 
 func _process(_delta: float) -> void:
-	var spento: bool = not Impostazioni.leggi("gioco/consigli") or ((Dispositivo.in_prova or Dispositivo.bot_attivo) and not attivo_in_prova)
+	var spento: bool = not Impostazioni.leggi("gioco/consigli") or ((Dispositivo.in_prova or Dispositivo.bot_attivo) and not attivo_in_prova) \
+			or Salvataggio.cartella == Salvataggio.CARTELLA_STRUMENTI   # le foto degli strumenti partono da una cartella pulita
 	var g := _giocatore()
 	if spento or g == null:
 		_mostra("")

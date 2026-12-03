@@ -211,6 +211,7 @@ func nuovo_sogno() -> void:
 # crescita e la memoria veri di chi gioca restano come sono (revisione 62, grave 15).
 func entra_per_strumento() -> void:
 	Salvataggio.usa_cartella(Salvataggio.CARTELLA_STRUMENTI)
+	Crescita.introduzione_vista = true   # le foto partono dal gioco, non dalle pagine dell'introduzione
 	await _entra(false)
 
 

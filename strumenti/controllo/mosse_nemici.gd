@@ -28,7 +28,7 @@ func _foto(strip: Array) -> void:
 	if is_instance_valid(nem):
 		dove = (dove + nem.get_global_transform_with_canvas().origin) * 0.5
 	var sp := dove * (vp / tela)
-	var largo := 560 if _arg("tipo", "scheletro") == "figure" else (440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature", "gigante", "arpia"] else 320)   # il bestione è più alto: ritaglio più ampio
+	var largo := 560 if _arg("tipo", "scheletro") == "figure" else (440 if _arg("tipo", "scheletro") in ["bestione", "mago", "arciere", "saltatore", "creature", "gigante", "arpia", "mimic"] else 320)   # il bestione è più alto: ritaglio più ampio
 	var alto := largo * 9 / 16
 	var c := Vector2i(clampi(int(sp.x), largo / 2, int(vp.x) - largo / 2), clampi(int(sp.y) + alto / 10, alto * 9 / 10, int(vp.y) - alto / 10))
 	var pezzo := im.get_region(Rect2i(c.x - largo / 2, c.y - alto * 9 / 10, largo, alto))   # spazio sopra per armi alzate
@@ -172,6 +172,8 @@ func _vai() -> void:
 		await _righe_gigante(stanza, righe)
 	elif _arg("tipo", "scheletro") == "arpia":
 		await _righe_arpia(stanza, righe)
+	elif _arg("tipo", "scheletro") == "mimic":
+		await _righe_mimic(stanza, righe)
 	else:
 		await _righe_sepolto(stanza, righe)
 	_salva(righe)
@@ -281,6 +283,14 @@ func _righe_ghoul(stanza: Node, righe: Array) -> void:
 	await _attendi(2)
 	n.call("_inizia_frenesia")
 	await _riga(n, 18, righe)
+
+
+func _righe_mimic(stanza: Node, righe: Array) -> void:
+	# Revisione 62 (scelta 5): il mimic si accuccia prima del morso, poi balza. Una riga ogni fotogramma.
+	var n := _nemico(stanza, 110.0, [])
+	await _attendi(2)
+	n.call("_inizia_balzo", g, false)
+	await _riga(n, 16, righe)
 
 
 func _righe_arciere(stanza: Node, righe: Array) -> void:
