@@ -2675,8 +2675,11 @@ func _prova_combattimento_62() -> void:
 	# Revisione 62: (04 C-02) il tasto Arma non vale a metà di un tiro (prima lo stato TIRO non finiva più); (04 C-06) forza e
 	# migliorie danno tutto il danno in più che spetta, non al massimo +1 a colpo; (04 C-05) il conto della reliquia passa
 	# fra le stanze del sogno.
+	# Nella prova completa le prove prima lasciano chi gioca girato o in un altro punto: si parte da un posto noto, girati
+	# verso il bersaglio, con la stamina piena.
+	await _sposta(Vector2(600, Stanza.PAVIMENTO))
 	var g := _g()
-	_rilascia_tutto()
+	g.stamina = Giocatore.STAMINA_MASSIMA
 	var aspetto := Equipaggiamento.stato()
 	g.arma_distanza = "frecce"   # impugna l'arco
 	g.munizioni["frecce"] = 5
@@ -2690,7 +2693,8 @@ func _prova_combattimento_62() -> void:
 	await _fotogrammi(90)
 	var finito := g.stato == Giocatore.Stato.NORMALE
 	_verifica("combattimento: il tasto Arma non cambia arma a metà di un tiro, e il tiro finisce", in_tiro and stessa and finito,
-			"in tiro %s, stessa arma %s, finito %s (stato %d)" % [in_tiro, stessa, finito, g.stato])
+			"in tiro %s, stessa arma %s, finito %s (stato %d, a terra %s, frecce %d, posto %s)" % [in_tiro, stessa, finito, g.stato,
+			g.is_on_floor(), int(g.munizioni.get("frecce", 0)), str(g.global_position)])
 	Equipaggiamento.ripristina_stato(aspetto)
 	Equipaggiamento.indossa("arma", "spada_viandante")
 	await _fotogrammi(5)
@@ -3165,6 +3169,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_memoria_62()
 	await _prova_mondo_62()
 	await _prova_interfaccia_62()
+	g = _g()   # la morte durante un cambio di stanza fa una stanza nuova: il personaggio è nuovo
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
