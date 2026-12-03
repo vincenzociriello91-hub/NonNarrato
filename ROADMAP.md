@@ -698,7 +698,7 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     le 8 scelte di Vincenzo, poi i 15 gravi (prima le prove e gli strumenti che scrivono sui file veri), poi i medi per
     tema; ogni correzione con la sua prova vera, foto dove si vede, partita del bot e versione pubblicata.
     Fatti nella 0.1.136: i 15 gravi e le scelte 1-8; nella 0.1.137 i medi per tema (stato in `docs/revisione_fable.md`).
-62c. [ ] Rifugio completo (issue #35, Vincenzo 03/12/2026), prima della Grande Pulizia. Se è un lavoro grosso, prima
+62c. [x] Rifugio completo (issue #35, Vincenzo 03/12/2026), prima della Grande Pulizia. Se è un lavoro grosso, prima
     impegno, modello e Ricerca e aspettare "via". C'è già (righe 42, 46, 47: non si rifà né si toglie). Da finire:
     (1) aspetto definitivo con la cura dei livelli (piani dello sfondo, Forward+, luce, fuoco, polvere, piccoli movimenti;
     controllare alone squadrato, griglia calda e sarcofago della voce 12 del controllo da capo); (2) mercante, altare,
@@ -708,6 +708,17 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     ambiente (fuoco, vento, gocce, voci lontane), suoni di ogni interazione; (5) rifugio che cambia con scelte, morti e
     tempo (come l'occhio della riga 60). Preparato perché ospiti, stanze e ricordi dei boss dei mondi si aggiungano dopo
     senza rifarlo. Fonti: quelle CC0 già in uso (Sketchfab e Freesound solo con le regole dell'issue #33).
+    Fatto nella 0.1.138: (1) muro disegnato (alcova dell'altare, finestre coi raggi di luna, porta del portale), arredi
+    veri da Quaternius Fantasy Props MegaKit (tavolo, bancarella, letti, panca, incudine, leggio...), focolare acceso con
+    fumo, faville, foschia e luce che guizza, drappi nel vento anche nei livelli; alone squadrato, griglia calda e
+    sarcofago della voce 12 sono della stanza di prova (rimandati al Mondo 1 da Vincenzo), nel rifugio non ci sono.
+    (2) mercante con merce che finisce e torna la notte dopo, niente fiasche se piene, banco vuoto; zaino pieno, ritorno
+    dall'altare e morte erano già a posto (righe 46a, 47a) e restano provati; ogni postazione ha il suo suono.
+    (3) ospiti come dati (`dati/ospiti.json`) con la loro giornata (focolare, lavoro, letto; scale a piedi) e frasi per
+    ora e per fatti. (4) tema `musica_rifugio` (quinto strato a tempo), ambiente di fuoco, vento, gocce e voci lontane
+    (CC0, OpenGameArt). (5) `RifugioScena`: tacche delle morti, lumini della pietà, crepe della crudeltà, memorie dei
+    boss, letti, ragnatele. Riferimenti di composizione (solo studio): Hades (Casa di Ade), This War of Mine (rifugio in
+    sezione), Hollow Knight (Dirtmouth), Blasphemous (Albero), Dead Cells (leggibilità), misure di cripte vere.
 62d. [ ] Menu pulito per chi gioca e menu sviluppatore nascosto (issue #37, Vincenzo 03/12/2026), prima della Grande
     Pulizia. Titolo: Continua, Nuovo sogno, Impostazioni, Esci. Pausa: Riprendi, Mappa e diario, Impostazioni, Salva e
     torna al titolo. Impostazioni a linguette con solo le voci per chi gioca, ordinate e spiegate; "Torna ai valori
