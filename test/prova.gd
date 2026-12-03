@@ -8673,17 +8673,23 @@ func _prova_impara(g: Giocatore) -> void:
 		await _fotogrammi(3)
 		bersaglio.vita = 40
 		g.set("_resto_maestria", 0.0)
+		var arrivati := 0
 		for colpo in 5:
 			bersaglio.apri_guardia(3.0)
 			_rilascia_tutto()
+			var vita_prima := bersaglio.vita
 			await _tocca("attacca")
 			await _fotogrammi(70)
-		danni_maestria.append(40 - bersaglio.vita)
+			if bersaglio.vita < vita_prima:
+				arrivati += 1
+		# Danno medio per colpo arrivato: un colpo che manca il bersaglio non deve decidere l'esito.
+		danni_maestria.append(snappedf(float(40 - bersaglio.vita) / maxf(1.0, float(arrivati)), 0.01))
 		bersaglio.queue_free()
 		await _fotogrammi(2)
-	var piu_danno := int(danni_maestria[1]) > int(danni_maestria[0]) and Rapporto.contatore("colpi_da_maestria") > maestria_conti
+	var piu_danno := float(danni_maestria[1]) > float(danni_maestria[0]) and float(danni_maestria[0]) > 0.0 \
+			and Rapporto.contatore("colpi_da_maestria") > maestria_conti
 	Equipaggiamento.ripristina_stato(aspetto_prima)
-	_verifica("impara: contro chi conosci bene i colpi fanno di più", piu_danno, "danni senza / con maestria %s" % [danni_maestria])
+	_verifica("impara: contro chi conosci bene i colpi fanno di più", piu_danno, "danno medio per colpo senza / con maestria %s" % [danni_maestria])
 	Memoria.ripristina_stato(vera)
 	_verifica("impara: la maestria cresce coi nemici battuti, il loro attacco si vede prima, le abitudini si leggono senza numeri",
 			m0 == 0 and m3 == 3 and lampo and lette.size() == 1 and String(lette[0]).begins_with("Rotoli spesso") and not String(lette[0]).contains("14"),
