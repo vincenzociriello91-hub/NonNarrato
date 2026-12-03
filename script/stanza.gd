@@ -141,7 +141,7 @@ const MISURE_VERE := {
 	"grata_bassa": [2.2, 3.0], "stendardo": [1.8, 2.6], "ossa": [0.2, 0.6], "rocce": [0.4, 1.0], "maceria": [0.2, 0.7],
 	"munizioni_frecce": [0.5, 0.9], "munizioni_dardi": [0.3, 0.55],   # riga 50: faretra e fascio di dardi a misura vera
 	# Riga 62c: gli arredi del rifugio (Quaternius, Fantasy Props MegaKit).
-	"tavolo_crescita": [0.6, 1.1], "banco_mercante": [2.0, 2.8], "letto": [0.6, 1.1], "letto_disfatto": [0.6, 1.1],
+	"tavolo_crescita": [0.6, 1.1], "banco_mercante": [2.0, 2.8], "letto": [0.6, 1.3], "letto_disfatto": [0.6, 1.3],
 	"panca": [0.3, 0.6], "sgabello": [0.4, 0.8], "incudine": [0.4, 0.7], "leggio_libro": [1.2, 1.6], "barile_mele": [0.8, 1.1],
 	"mensola_bottiglie": [0.5, 0.8], "candela_alta": [1.1, 1.5], "focolare": [0.3, 0.8],
 }
@@ -520,9 +520,11 @@ func _costruisci_pezzo(i: int) -> void:
 	add_child(_mondo)
 	var caso := RandomNumberGenerator.new()
 	caso.seed = int(livello.get("seme", 0)) + i * 7919
-	_muro_della_stanza(st["muro"]["rett"], caso, st["muro"].get("sigle", ""))
 	for b: Rect2 in st["blocchi"]:
 		_blocco(b, _quote_piani.has(roundi(b.position.y)), b.size.y > 60.0)
+	# Dopo i blocchi (revisione 62c): i raggi delle finestre si fermano al primo piano di pietra sotto, e lo trovano
+	# solo se i blocchi della stanza ci sono già (prima nel rifugio attraversavano il pavimento del piano di sopra).
+	_muro_della_stanza(st["muro"]["rett"], caso, st["muro"].get("sigle", ""))
 	for p: Array in st["piattaforme"]:
 		if p.size() > 3 and p[3]:
 			continue   # riga 20: la muove un evento (beccheggio)
@@ -1021,14 +1023,10 @@ func _scala_di_legno(basso: Vector2, alto: Vector2) -> void:
 	# Sotto ci va la struttura: una trave obliqua dal pavimento al piano di sopra e i montanti che la reggono. Solo
 	# disegno, dietro a chi gioca (si passa sotto la scala).
 	var asse := (alto - basso).normalized()
-	var normale := Vector2(-asse.y, asse.x) * 4.0
-	var trave := Polygon2D.new()
+	var normale := Vector2(-asse.y, asse.x) * 5.0
+	var trave := Polygon2D.new()   # revisione 62c: con la texture delle assi la trave si leggeva come un filo di 2 px
 	trave.polygon = PackedVector2Array([basso - normale, alto - normale, alto + normale, basso + normale])
-	trave.texture = SpriteAnimato.foglio("assi")["texture"]
-	trave.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	trave.uv = PackedVector2Array([Vector2(0, 0), Vector2(basso.distance_to(alto), 0), Vector2(basso.distance_to(alto), 8),
-			Vector2(0, 8)])
-	trave.color = Color(0.85, 0.8, 0.78)
+	trave.color = Color(0.36, 0.25, 0.17)
 	trave.light_mask = Effetti.L_DAVANTI
 	trave.z_index = -9
 	add_child(trave)
@@ -1044,13 +1042,29 @@ func _scala_di_legno(basso: Vector2, alto: Vector2) -> void:
 		var montante := Polygon2D.new()
 		montante.polygon = PackedVector2Array([punto + Vector2(-3, 0), punto + Vector2(3, 0), Vector2(punto.x + 3, basso.y),
 				Vector2(punto.x - 3, basso.y)])
-		montante.texture = trave.texture
-		montante.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		montante.uv = PackedVector2Array([Vector2(0, 0), Vector2(6, 0), Vector2(6, basso.y - punto.y), Vector2(0, basso.y - punto.y)])
-		montante.color = Color(0.72, 0.68, 0.66)
+		montante.color = Color(0.3, 0.21, 0.15)
 		montante.light_mask = Effetti.L_DAVANTI
 		montante.z_index = -10
 		add_child(montante)
+	# Revisione 62c ("pianerottoli che galleggiano"): sotto ogni pianerottolo della scala due pali fino al pavimento.
+	var da_x := minf(basso.x, alto.x) - 40.0
+	var a_x := maxf(basso.x, alto.x) + 40.0
+	for p: Array in (livello.get("piattaforme", []) if not livello.is_empty() else []):
+		var cx := float(p[0]) + float(p[2]) * 0.5
+		if cx < da_x or cx > a_x:
+			continue
+		var y_linea := lerpf(basso.y, alto.y, clampf((cx - basso.x) / (alto.x - basso.x), 0.0, 1.0))
+		if absf(y_linea - float(p[1])) > 40.0:
+			continue
+		for x: float in [float(p[0]) + 6.0, float(p[0]) + float(p[2]) - 6.0]:
+			var palo := Polygon2D.new()
+			palo.polygon = PackedVector2Array([Vector2(x - 2.5, float(p[1]) + 6.0), Vector2(x + 2.5, float(p[1]) + 6.0),
+					Vector2(x + 2.5, basso.y), Vector2(x - 2.5, basso.y)])
+			palo.color = Color(0.3, 0.21, 0.15)
+			palo.light_mask = Effetti.L_DAVANTI
+			palo.z_index = -10
+			add_child(palo)
+			Rapporto.conta("pali_scala")
 
 
 func _piattaforma(x: float, y: float, larghezza: float) -> void:

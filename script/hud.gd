@@ -1057,6 +1057,20 @@ func _scopri_sotto_i_tasti() -> void:
 			nodo.modulate.a = move_toward(nodo.modulate.a, alfa, 0.12)
 		if coperto:
 			_coperti += 1
+	# Revisione 62c: anche la leva a riposo copriva per intero l'altare del rifugio e i lumini davanti.
+	var centro_leva := _leva.position + _leva.size * _leva.initial_offset_ratio
+	var leva_coperta := false
+	for punto: Vector2 in sotto:
+		if punto.distance_to(centro_leva) < _leva.joystick_size * 0.5 + 18.0:
+			leva_coperta = true
+			break
+	var alfa_leva := TASTO_SOPRA_QUALCUNO if leva_coperta else 1.0
+	if not is_equal_approx(_leva.modulate.a, alfa_leva):
+		_leva.modulate.a = move_toward(_leva.modulate.a, alfa_leva, 0.12)
+
+
+func leva_trasparenza() -> float:
+	return _leva.modulate.a
 
 
 func tasto_sopra(azione: String, punto: Vector2) -> bool:

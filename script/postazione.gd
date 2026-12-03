@@ -75,16 +75,34 @@ func _ready() -> void:
 			_luce.position = Vector2(0, -36)
 			add_child(_luce)
 		"portale":
-			var arco := Polygon2D.new()   # un arco di luce fredda: uno squarcio verso i mondi
+			# Uno squarcio verso i mondi dentro la porta: vuoto scuro, orlo di luce fredda e un velo che respira (revisione
+			# 62c: l'ovale chiaro pieno sopra la porta sembrava un adesivo e lasciava vedere la finestra della porta).
 			var punti := PackedVector2Array()
-			for i in 13:
-				var a := float(i) / 12.0 * TAU
-				punti.append(Vector2(cos(a) * 16.0, -36.0 + sin(a) * 34.0))
-			arco.polygon = punti
-			arco.color = Color(0.42, 0.5, 0.95, 0.55)   # riga 62c: a 0,8 col bagliore diventava una macchia bianca
+			for i in 24:
+				var a := float(i) / 24.0 * TAU
+				punti.append(Vector2(cos(a) * 13.0, -32.0 + sin(a) * 29.0))
+			var vuoto := Polygon2D.new()
+			vuoto.polygon = punti
+			vuoto.color = Color(0.05, 0.04, 0.1)
+			vuoto.material = Effetti.materiale_piatto()
+			add_child(vuoto)
+			var arco := Polygon2D.new()   # il velo di luce dentro il vuoto
+			var interno := PackedVector2Array()
+			for v: Vector2 in punti:
+				interno.append(Vector2(0, -32) + (v - Vector2(0, -32)) * 0.8)
+			arco.polygon = interno
+			arco.color = Color(0.32, 0.38, 0.9, 0.3)
 			arco.material = Effetti.materiale_luminoso()
 			arco.light_mask = 0
 			add_child(arco)
+			var orlo := Line2D.new()
+			orlo.points = punti
+			orlo.closed = true
+			orlo.width = 1.5
+			orlo.default_color = Color(0.55, 0.62, 1.0, 0.85)
+			orlo.material = Effetti.materiale_luminoso()
+			orlo.light_mask = 0
+			add_child(orlo)
 			_luce = Effetti.luce(Color(0.55, 0.62, 1.0), 90.0, 0.7, 30.0)
 			_luce.position = Vector2(0, -36)
 			add_child(_luce)

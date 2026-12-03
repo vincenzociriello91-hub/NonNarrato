@@ -12,6 +12,8 @@ extends RefCounted
 
 const TACCHE_MASSIME := 60           # oltre, il muro è pieno: le tacche restano 60
 const RAGNATELE_NOTTI := [3, 8, 15]  # quante notti servono per il primo, il secondo, il terzo giro di ragnatele
+const NOTTE_TORCE := 0.45                        # di notte le torce calano di tanto
+const NOTTE_COLORE := Color(0.17, 0.19, 0.34)    # penombra della notte (sera: 0,27 0,27 0,4)
 const LUMINI_MASSIMI := 7
 const COLORE_TACCA := Color(0.2, 0.18, 0.21, 0.85)
 const COLORE_GRAFFIO := Color(0.5, 0.48, 0.54)
@@ -143,21 +145,41 @@ static func _lumini(radice: Node2D, dove: Vector2, accesi: int) -> void:
 	radice.add_child(lumini)
 	for i in accesi:
 		var p := dove + Vector2(28.0 + (float(i) - float(accesi - 1) * 0.5) * 7.0, -1.0 - float(i % 3))
-		var cera := Polygon2D.new()   # un mozzicone di cera chiara con la fiammella
-		cera.polygon = PackedVector2Array([p + Vector2(-1.5, 0), p + Vector2(1.5, 0), p + Vector2(1.3, -4), p + Vector2(-1.3, -4)])
-		cera.color = Color(0.82, 0.78, 0.68)
+		var cera := Polygon2D.new()   # un mozzicone di cera color osso (revisione 62c: chiara alla luce sembrava un lumino a pile)
+		cera.polygon = PackedVector2Array([p + Vector2(-1.5, 0), p + Vector2(1.5, 0), p + Vector2(1.4, -3), p + Vector2(0.4, -3.6),
+				p + Vector2(-1.4, -3)])
+		cera.color = Color(0.46, 0.4, 0.33)
 		cera.light_mask = Effetti.L_DAVANTI
 		cera.z_index = 3
 		lumini.add_child(cera)
+		var alone := Polygon2D.new()   # alone caldo attorno alla fiammella
+		var giro := PackedVector2Array()
+		for k in 10:
+			giro.append(p + Vector2(0, -6) + Vector2.from_angle(TAU * k / 10.0) * Vector2(3.4, 4.2))
+		alone.polygon = giro
+		alone.color = Color(1.0, 0.55, 0.2, 0.28)
+		alone.material = Effetti.materiale_luminoso()
+		alone.light_mask = 0
+		alone.z_index = 4
+		alone.set_meta("fase", float(i) * 1.7)
+		alone.add_to_group("lumini_rifugio")
+		lumini.add_child(alone)
 		var fiamma := Polygon2D.new()
-		fiamma.polygon = PackedVector2Array([p + Vector2(-1.1, -4.5), p + Vector2(0, -8.5), p + Vector2(1.1, -4.5), p + Vector2(0, -3.6)])
-		fiamma.color = Color(1.0, 0.82, 0.45)
+		fiamma.polygon = PackedVector2Array([p + Vector2(-1.1, -4.0), p + Vector2(0, -8.5), p + Vector2(1.1, -4.0), p + Vector2(0, -3.4)])
+		fiamma.color = Color(1.0, 0.6, 0.2)
 		fiamma.material = Effetti.materiale_luminoso()
 		fiamma.light_mask = 0
-		fiamma.z_index = 4
+		fiamma.z_index = 5
 		fiamma.set_meta("fase", float(i) * 1.7)
 		fiamma.add_to_group("lumini_rifugio")
 		lumini.add_child(fiamma)
+		var cuore := Polygon2D.new()   # il cuore chiaro della fiammella
+		cuore.polygon = PackedVector2Array([p + Vector2(-0.5, -4.2), p + Vector2(0, -6.4), p + Vector2(0.5, -4.2)])
+		cuore.color = Color(1.0, 0.93, 0.72)
+		cuore.material = Effetti.materiale_luminoso()
+		cuore.light_mask = 0
+		cuore.z_index = 6
+		lumini.add_child(cuore)
 	if accesi > 0:
 		var luce := Effetti.luce(Color(1.0, 0.78, 0.48), 40.0 + 8.0 * accesi, 0.25 + 0.06 * accesi, 14.0)
 		luce.position = dove + Vector2(28, -8)
@@ -170,9 +192,25 @@ static func _memorie(radice: Node2D, dove: Vector2, elenco: Array) -> void:
 	mensola.name = "Memorie"
 	mensola.set_meta("quante", elenco.size())
 	radice.add_child(mensola)
+	if not elenco.is_empty():   # revisione 62c: una boccia senza appoggio sembrava sospesa nel muro
+		var asse := Polygon2D.new()
+		var fine := -20.0 + (elenco.size() - 1) * 9.0 + 6.0
+		asse.polygon = PackedVector2Array([dove + Vector2(-26, -6), dove + Vector2(fine, -6), dove + Vector2(fine, -4),
+				dove + Vector2(-26, -4)])
+		asse.color = Color(0.34, 0.24, 0.17)
+		asse.light_mask = Effetti.L_DAVANTI
+		asse.z_index = -19
+		mensola.add_child(asse)
+		for x: float in [-23.0, fine - 3.0]:   # due mensoloni sotto l'asse
+			var staffa := Polygon2D.new()
+			staffa.polygon = PackedVector2Array([dove + Vector2(x - 1, -4), dove + Vector2(x + 1, -4), dove + Vector2(x + 1, 0)])
+			staffa.color = Color(0.28, 0.2, 0.14)
+			staffa.light_mask = Effetti.L_DAVANTI
+			staffa.z_index = -19
+			mensola.add_child(staffa)
 	for i in elenco.size():
 		var colore: Color = elenco[i][1]
-		var p := dove + Vector2(-20.0 + i * 9.0, -9.0)
+		var p := dove + Vector2(-20.0 + i * 9.0, -9.2)
 		var vetro := Polygon2D.new()
 		var punti := PackedVector2Array()
 		for k in 10:
@@ -272,7 +310,31 @@ static func _ragnatele(radice: Node2D, origine: Vector2, angoli: Array, gradi: i
 
 static func anima(stanza: Stanza, tempo: float) -> void:
 	# I lumini tremano (la stanza lo chiama a ogni fotogramma, solo nel rifugio).
+	_notte(stanza)
 	for n: Node in stanza.get_tree().get_nodes_in_group("lumini_rifugio"):
 		var p := n as Polygon2D
 		var f := float(p.get_meta("fase"))
 		p.modulate.a = 0.8 + 0.2 * sin(tempo * 6.0 + f) * sin(tempo * 2.3 + f * 0.5)
+
+
+static func _notte(stanza: Stanza) -> void:
+	# Revisione 62c ("la notte non si vede"): di notte la penombra si fa più fonda e fredda e le torce calano; si torna
+	# piano alla sera e all'alba. Il focolare e i lumini restano come sono: sono loro a scaldare la stanza.
+	var voluto := 1.0 if Rifugio.fascia() == "notte" else 0.0
+	var k := move_toward(float(stanza.get_meta("notte", voluto)), voluto, 0.01)
+	stanza.set_meta("notte", k)
+	for t: Dictionary in stanza._torce:
+		t["energia"] = Stanza.ENERGIA_TORCIA * (1.0 - NOTTE_TORCE * k)
+	if not stanza.has_meta("penombra"):
+		for n: Node in stanza.get_children():
+			if n is CanvasModulate:
+				stanza.set_meta("penombra", n)
+				stanza.set_meta("penombra_sera", (n as CanvasModulate).color)
+				break
+	var cm := stanza.get_meta("penombra", null) as CanvasModulate
+	if cm != null:
+		cm.color = (stanza.get_meta("penombra_sera") as Color).lerp(NOTTE_COLORE, k)
+
+
+static func quanto_notte(stanza: Stanza) -> float:
+	return float(stanza.get_meta("notte", 0.0))

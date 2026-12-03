@@ -280,7 +280,7 @@ static func giornata_di(id: String) -> Dictionary:
 		"letto":
 			var letti: Array = def.get("letti", [])
 			if sopra and i < letti.size():
-				dove = punto(letti[i]) + Vector2(0, -13)   # disteso sul materasso (13 px sopra i piedi del letto)
+				dove = punto(letti[i]) + Vector2(0, -15)   # disteso sul materasso (15 px sopra i piedi del letto)
 		"lavoro":
 			var l: Array = Ospiti.dati(id).get("lavoro", [])
 			if sopra and not l.is_empty():
