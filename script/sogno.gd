@@ -20,7 +20,12 @@ static func comincia(n: int) -> void:
 	_giocati = 0.0
 	_uccisi_inizio = Rapporto.contatore("nemici_uccisi")
 	# Nelle prove e col bot sempre sereno: il meteo cambierebbe luce e suoni che le prove misurano.
-	meteo = "sereno" if Dispositivo.in_prova or Dispositivo.bot_attivo else METEO[absi(hash(n * 7919 + 13)) % METEO.size()]
+	meteo = "sereno" if Dispositivo.in_prova or Dispositivo.bot_attivo else meteo_del_sogno(n)
+
+
+static func meteo_del_sogno(n: int) -> String:
+	# Revisione 62 (10 C-06): il meteo che spetta al sogno n (fuori dalle prove e dal bot); la prova chiama questa, non una copia.
+	return METEO[absi(hash(n * 7919 + 13)) % METEO.size()]
 
 
 static func continua(n: int) -> void:
