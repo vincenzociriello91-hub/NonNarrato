@@ -1085,10 +1085,11 @@ func _usa(nodo: Node2D) -> bool:
 	await _fotogrammi(4)
 	var a_portata := _g().interagibile_vicino() == nodo
 	var tipo_usato := _tipo_interagibile(nodo)
+	var luogo := _luogo_attuale() if _in_partita else ""   # (un'uscita o il portale cambiano posto subito dopo)
 	await _tocca("afferra")
 	await _fotogrammi(30)
 	if a_portata and _in_partita:
-		_segna_uso(tipo_usato)   # 62e: il rapporto dice, posto per posto, cosa il bot ha usato
+		_segna_uso(tipo_usato, luogo)   # 62e: il rapporto dice, posto per posto, cosa il bot ha usato
 	return a_portata
 
 
@@ -6131,6 +6132,7 @@ var _rifugio_raggiunto := false
 var _portale_usato := false
 var _segreti_cercati := 0
 var _dopo_completato := -1.0   # secondi passati dal sogno completato, quando è ora di proseguire (-1 = non ancora)
+var _arrivo_qui := 0           # fotogramma d'arrivo nel posto di adesso (livello, rifugio, stanza di prova)
 
 
 func _tipo_interagibile(n: Node) -> String:
@@ -6174,10 +6176,12 @@ func _censisci_luogo() -> void:
 	_luoghi[luogo] = {"presenti": presenti, "usati": {}}
 
 
-func _segna_uso(tipo: String) -> void:
+func _segna_uso(tipo: String, luogo: String = "") -> void:
 	_interazioni[tipo] = int(_interazioni.get(tipo, 0)) + 1
 	_censisci_luogo()
-	var usati: Dictionary = (_luoghi[_luogo_attuale()] as Dictionary)["usati"]
+	if luogo == "" or not _luoghi.has(luogo):
+		luogo = _luogo_attuale()
+	var usati: Dictionary = (_luoghi[luogo] as Dictionary)["usati"]
 	usati[tipo] = int(usati.get(tipo, 0)) + 1
 
 
@@ -6195,6 +6199,7 @@ func _stanza_nuova_in_partita() -> void:
 	# Livello nuovo, rifugio o sogno nuovo: un navigatore per le superfici di qui, e il censimento di cosa c'è.
 	_nav = Navigatore.new(_principale.stanza.superfici_qui(), _principale.stanza.passaggi_qui())
 	_nav.condizione = func(nome: String) -> bool: return _principale.stanza.condizione(nome)
+	_arrivo_qui = Engine.get_physics_frames()
 	_censisci_luogo()   # (_visitate resta: gli id delle superfici sono diversi per ogni stanza e uguali fra un sogno e l'altro)
 	Rapporto.evento("bot_luogo", {"luogo": _luogo_attuale(), "livelli_superati": _livelli_superati})
 
@@ -6238,12 +6243,14 @@ func _candidati_da_giocatore(candidati: Array, minaccia: Nemico, calma: float, c
 	var uscita := stanza.uscita as Node2D
 	var aperta := portale != null or (is_instance_valid(uscita) and uscita.is_visible_in_tree() and bool(uscita.call("puo_interagire")))
 	if aperta and minaccia == null:
-		var punti_uscita := 12.0 + (90.0 if tutto_fatto else 0.0)
+		# Nei livelli e nel rifugio prima si usa e si esplora; più si resta in un posto, più viene voglia di andare avanti.
+		var qui_da := (Engine.get_physics_frames() - _arrivo_qui) / 60.0
+		var punti_uscita := 8.0 + (90.0 if tutto_fatto else 0.0) + clampf((qui_da - 90.0) / 3.0, 0.0, 120.0)
 		if stanza.livello.is_empty() and not _principale.in_rifugio:
 			# Stanza di prova: prima il sogno, poi ciò che resta da usare, poi via (al più tardi dopo DOPO_IL_SOGNO).
 			punti_uscita = 140.0 if _dopo_completato > DOPO_IL_SOGNO or (_dopo_completato >= 0.0 and niente_da_usare) else 8.0
 		else:
-			punti_uscita += 25.0 * float(_umore["coraggio"])
+			punti_uscita *= float(_umore["coraggio"])
 		candidati.append({"nome": "prosegui", "punti": punti_uscita})
 	# Il rifugio: dopo almeno un livello, da un altare del riposo ("Torna al rifugio"), una volta per partita.
 	if not _principale.in_rifugio and not _rifugio_raggiunto and _livelli_superati >= 1 and minaccia == null:
@@ -6328,8 +6335,6 @@ func _prosegui() -> bool:
 		if d != null:
 			d.prossime_scelte = []
 		_portale_usato = Rapporto.contatore("partenze_dal_rifugio") > partenze
-		if _portale_usato:
-			_segna_uso("postazione_portale")
 		return _portale_usato
 	var uscita := _principale.stanza.uscita as Node2D
 	if not is_instance_valid(uscita):
