@@ -11342,8 +11342,7 @@ func _prova_menu_pulito() -> void:
 		(menu.get("_linguette_sogno")[nome] as Button).pressed.emit()
 		await _fotogrammi(3)
 		schede_sogno = schede_sogno and menu.pagina_visibile(nome) and menu.vista == "sogno"
-		if nome == "inventario":
-			await _scatta("menu_inventario")
+		await _scatta("menu_" + nome)
 	_verifica("menu pulito: Mappa e inventario in quattro schede (mappa, crescita, inventario, diario)", schede_sogno and menu.indietro())
 	await _fotogrammi(2)
 	# Le voci tecniche stanno nel pannello sviluppatore, le altre nella pagina della loro scheda.
@@ -11362,6 +11361,8 @@ func _prova_menu_pulito() -> void:
 	for nome: String in ["gioco", "schermo", "grafica", "audio", "accessibilita"]:
 		menu.mostra_scheda(nome)
 		await _fotogrammi(2)
+		if nome != "gioco":
+			await _scatta("menu_impostazioni_" + nome)
 		for b: BaseButton in menu.find_children("*", "BaseButton", true, false):
 			var testo := String(b.get("text")) if b.get("text") != null else ""
 			if b.is_visible_in_tree() and (testo.contains("bot") or testo.contains("rapporto") or testo.contains("debug") or testo == "Aspetto e mosse"):
