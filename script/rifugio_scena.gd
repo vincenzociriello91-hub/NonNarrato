@@ -12,8 +12,8 @@ extends RefCounted
 
 const TACCHE_MASSIME := 60           # oltre, il muro è pieno: le tacche restano 60
 const RAGNATELE_NOTTI := [3, 8, 15]  # quante notti servono per il primo, il secondo, il terzo giro di ragnatele
-const NOTTE_TORCE := 0.45                        # di notte le torce calano di tanto
-const NOTTE_COLORE := Color(0.17, 0.19, 0.34)    # penombra della notte (sera: 0,27 0,27 0,4)
+const NOTTE_TORCE := 0.35                        # di notte le torce calano di tanto (a 0,45 non si vedeva più la stanza)
+const NOTTE_COLORE := Color(0.2, 0.22, 0.37)    # penombra della notte (sera: 0,27 0,27 0,4)
 const LUMINI_MASSIMI := 7
 const COLORE_TACCA := Color(0.2, 0.18, 0.21, 0.85)
 const COLORE_GRAFFIO := Color(0.5, 0.48, 0.54)
@@ -67,6 +67,7 @@ static func costruisci(stanza: Stanza, def: Dictionary) -> void:
 	_memorie(radice, origine + _v(def.get("memorie", [250, 170])), s["memorie"])
 	_crudelta(stanza, radice, origine, int(s["crudelta"]))
 	_ragnatele(radice, origine, def.get("angoli", [[48, 48, 1], [624, 48, -1]]), gradi_ragnatele(int(s["notti"])))
+	_alcove_buie(stanza)
 	Rapporto.conta("rifugio_aspetto")
 
 
@@ -338,3 +339,27 @@ static func _notte(stanza: Stanza) -> void:
 
 static func quanto_notte(stanza: Stanza) -> float:
 	return float(stanza.get_meta("notte", 0.0))
+
+
+static func _alcove_buie(stanza: Stanza) -> void:
+	# Revisione 62c: dentro gli archi del muro (l'alcova dell'altare) si vedeva il fondo lontano dei livelli, una lastra
+	# lilla chiara e piatta. In casa l'alcova è buia: un fondo scuro dietro il varco (stesse misure del buco del foglio:
+	# 30 px di largo, dal pavimento a 56 px).
+	var forma := PackedVector2Array([Vector2(-16, -4), Vector2(16, -4), Vector2(16, -41)])
+	for k in 9:
+		forma.append(Vector2(0, -41) + Vector2.from_angle(-float(k) / 8.0 * PI) * Vector2(16, 16))
+	forma.append(Vector2(-16, -41))
+	for n: Node in stanza.find_children("*", "SpriteAnimato", true, false):
+		var muro := n as SpriteAnimato
+		if not String(muro._nome) in ["muro_arco", "muro_varco", "muro_varco2"]:
+			continue
+		var fondo := Polygon2D.new()
+		var punti := PackedVector2Array()
+		for v: Vector2 in forma:
+			punti.append(v / muro.scale)
+		fondo.polygon = punti
+		fondo.color = Color(0.07, 0.06, 0.09)
+		fondo.material = Effetti.materiale_piatto()
+		fondo.show_behind_parent = true
+		fondo.add_to_group("alcove_buie")
+		muro.add_child(fondo)

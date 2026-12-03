@@ -10314,6 +10314,14 @@ func _prova_rifugio_completo() -> void:
 	_verifica("rifugio: muro disegnato con finestre e raggi, focolare acceso, arredi veri, drappi nel vento, letti rifatti per gli ospiti",
 			grate >= 4 and raggi >= 3 and fiamme and arredi and vento >= 2 and letti.size() == 2 and rifatti == 2 and scena != null,
 			"grate %d, raggi %d, fiamme %s, arredi %s, vento %d, letti %d (rifatti %d)" % [grate, raggi, fiamme, arredi, vento, letti.size(), rifatti])
+	# Revisione 62c: si arriva lontano dal fuoco (prima dentro il focolare) e le alcove del muro sono buie.
+	var lontano_dal_fuoco := true
+	for p: Node in get_tree().get_nodes_in_group("postazioni"):
+		if (p as Postazione).tipo == "focolare" and absf((p as Node2D).global_position.x - _g().global_position.x) < 50.0:
+			lontano_dal_fuoco = false
+	var alcove := get_tree().get_nodes_in_group("alcove_buie").size()
+	_verifica("rifugio: si arriva lontano dal focolare e le alcove del muro sono buie", lontano_dal_fuoco and alcove >= 2,
+			"lontano %s, alcove %d" % [lontano_dal_fuoco, alcove])
 	_verifica("rifugio: la frase della stanza di prima non segue chi gioca", frase_tolta)
 	var tacche := int(scena.get_node("Tacche").get_meta("quante")) if scena != null else -1
 	var lumini0 := int(scena.get_node("Lumini").get_meta("accesi")) if scena != null else -1
@@ -10409,7 +10417,7 @@ func _prova_rifugio_completo() -> void:
 	for l: Node in get_tree().get_nodes_in_group("letti_rifugio"):
 		if cantore != null and String(l.get_meta("ospite", "")) == "cantore":
 			var dy := (l as Node2D).global_position.y - cantore.global_position.y
-			sul_materasso = dy >= 12.0 and dy <= 20.0 and absf((l as Node2D).global_position.x - cantore.global_position.x) < 20.0
+			sul_materasso = dy >= 10.0 and dy <= 16.0 and absf((l as Node2D).global_position.x - cantore.global_position.x) < 20.0
 	var st: Stanza = _principale.stanza
 	var torce_notte: Array = []
 	for t: Dictionary in st._torce:

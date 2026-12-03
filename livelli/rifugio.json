@@ -86,12 +86,12 @@
 				],
 				[
 					"barile_mele",
-					878,
+					940,
 					432
 				],
 				[
 					"cassetta_mele",
-					904,
+					966,
 					432
 				],
 				[
@@ -164,7 +164,7 @@
 				],
 				[
 					"banco",
-					950,
+					860,
 					432
 				]
 			],
@@ -239,7 +239,7 @@
 					"postazioni": [
 						[
 							"porta",
-							30,
+							48,
 							432
 						]
 					]
@@ -250,7 +250,7 @@
 				"mmgmmgmmmgmgm",
 				"mmmmmmmmmmmmm",
 				"mcmmmmmmgmmmm",
-				"mammcmmammmpm",
+				"pammcmmammmpm",
 				"mmmmmmmmmmmmm"
 			],
 			"letti": [
