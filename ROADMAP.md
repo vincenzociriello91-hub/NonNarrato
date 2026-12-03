@@ -719,6 +719,10 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     (CC0, OpenGameArt). (5) `RifugioScena`: tacche delle morti, lumini della pietà, crepe della crudeltà, memorie dei
     boss, letti, ragnatele. Riferimenti di composizione (solo studio): Hades (Casa di Ade), This War of Mine (rifugio in
     sezione), Hollow Knight (Dirtmouth), Blasphemous (Albero), Dead Cells (leggibilità), misure di cripte vere.
+    Revisione delle foto: due Opus (16 gravi) e un giro Sonnet (5 gravi), tutti corretti (arrivo dentro il fuoco, ospiti
+    seduti nel vuoto e per terra, scala senza appoggi, portale piatto, notte uguale alla sera, letti illeggibili, raggi
+    attraverso il pavimento, banco dentro la scala, alcove chiare, leva sopra l'altare); restano minori (tacche troppo
+    regolari, rastrelliera vuota, mensola delle bottiglie piccola, archi lilla nei livelli).
 62d. [ ] Menu pulito per chi gioca e menu sviluppatore nascosto (issue #37, Vincenzo 03/12/2026), prima della Grande
     Pulizia. Titolo: Continua, Nuovo sogno, Impostazioni, Esci. Pausa: Riprendi, Mappa e diario, Impostazioni, Salva e
     torna al titolo. Impostazioni a linguette con solo le voci per chi gioca, ordinate e spiegate; "Torna ai valori
