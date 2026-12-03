@@ -10415,7 +10415,7 @@ func _prova_rifugio_completo() -> void:
 	for t: Dictionary in st._torce:
 		torce_notte.append(float(t["energia"]))
 	var penombra := st.get_meta("penombra", null) as CanvasModulate
-	var notte_vista := RifugioScena.quanto_notte(st) > 0.9 and not torce_notte.is_empty() \
+	var notte_vista: bool = RifugioScena.quanto_notte(st) > 0.9 and not torce_notte.is_empty() \
 			and torce_notte.max() < Stanza.ENERGIA_TORCIA * 0.7 and penombra != null \
 			and penombra.color.get_luminance() < (st.get_meta("penombra_sera") as Color).get_luminance() - 0.04
 	_verifica("rifugio: di notte chi dorme sta sul materasso e la stanza si fa più buia e fredda",

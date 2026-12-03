@@ -2620,7 +2620,9 @@ func _primo_piano() -> void:
 	# Forme irregolari: dalla 0.1.41 "pilastro" e "stendardo" erano una colonna dritta e un drappo col braccio di legno,
 	# e in controluce diventavano rettangoli neri pieni sul bordo dello schermo (issue #7).
 	var e := estensione()
-	for i in ceili(e.size.x / 560.0):
+	# Nel rifugio niente edera che pende in primo piano (revisione 62c): sotto il soffitto di casa, con la telecamera che
+	# mostra i due piani, se ne vedeva solo la punta, una macchia nera piena in alto.
+	for i in (0 if nel_rifugio() else ceili(e.size.x / 560.0)):
 		var edera := _sagoma(["rampicante", "rampicante_corto"][i % 2], Vector2(e.position.x + 300.0 + i * 560.0, e.position.y + 30.0), 2.0, strato)
 		edera.flip_h = i % 2 == 1
 	if not livello.is_empty():
