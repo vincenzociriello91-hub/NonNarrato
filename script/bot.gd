@@ -93,7 +93,7 @@ var _ignorati := {}              # nemici che non si riesce a raggiungere: lasci
 
 const MORTI_PER_INVINCIBILE := 4    # riga 48a (Vincenzo): se il bot muore troppo o resta indietro diventa invincibile (con 8 arrivava a 905 s e non finiva)
 const META_SENZA_ONDATE := 0.35      # ...o se a un terzo del tempo non ha superato la prima ondata (come nel gioco dei Varchi)
-const DURATA_PARTITA := 1500.0   # 11.3: la partita completa finisce a sogno completato; questo è solo il tetto (secondi di gioco)
+const DURATA_PARTITA := 2400.0   # 11.3/62e: la partita finisce dopo livelli, rifugio e portale; questo è solo il tetto (secondi di gioco)
 const DOPO_IL_SOGNO := 120.0     # a sogno completato, ancora al massimo tanto per ciò che non ha visto o usato
 const PARTITA_BOT := "user://bot_partita.cfg"   # il sogno del bot: quello di chi gioca non si tocca mai
 const MOSSE_DA_USARE := ["ROTOLATA", "SCHIVATA", "SCAVALCO", "PRESA", "TIRO", "PARATA", "ARRAMPICATA", "NUOTO", "CARICA"]
@@ -1084,8 +1084,11 @@ func _usa(nodo: Node2D) -> bool:
 	await _guarda(1 if nodo.global_position.x > _g().global_position.x else -1)
 	await _fotogrammi(4)
 	var a_portata := _g().interagibile_vicino() == nodo
+	var tipo_usato := _tipo_interagibile(nodo)
 	await _tocca("afferra")
 	await _fotogrammi(30)
+	if a_portata and _in_partita:
+		_segna_uso(tipo_usato)   # 62e: il rapporto dice, posto per posto, cosa il bot ha usato
 	return a_portata
 
 
@@ -3895,6 +3898,16 @@ func _partita() -> void:
 	_invincibile_da = -1.0
 	_sogni_completati = 0
 	_fine_partita = ""
+	# 62e (issue #36): come un giocatore, per livelli, rifugio e portale; cosa c'era in ogni posto e cosa ha usato.
+	_usati = {}
+	_interazioni = {}
+	_luoghi = {}
+	_livelli_superati = 0
+	_rifugio_raggiunto = false
+	_portale_usato = false
+	_segreti_cercati = 0
+	_dopo_completato = -1.0
+	_censisci_luogo()
 	_ferite = []
 	_vita_vista = _g().vita
 	_colpi_visti = Rapporto.contatore("colpi_subiti")
@@ -3924,24 +3937,36 @@ func _partita() -> void:
 	var ultimi: Array = []
 	var completato_a := -1.0
 	var stanza_ora: Node = _principale.stanza
+	var morti_viste := Rapporto.contatore("morti")
 	while not _fermato:
 		var secondi := (Engine.get_physics_frames() - inizio) / 60.0
 		if secondi >= durata_partita:
 			_fine_partita = "tempo finito"
 			break
+		if bool(_principale.get("_in_transizione")) and Rapporto.contatore("morti") == morti_viste:
+			await _fotogrammi(10)   # 62e: un cambio di livello o il rifugio, non una morte: si aspetta che il velo si apra
+			continue
 		if _principale.stanza != stanza_ora and is_instance_valid(_principale.stanza):
-			stanza_ora = _principale.stanza   # morto: sogno nuovo, si ricomincia come chi gioca
-			_sogni_giocati += 1
+			stanza_ora = _principale.stanza
+			if Rapporto.contatore("morti") > morti_viste:
+				_sogni_giocati += 1   # morto: sogno nuovo, si ricomincia come chi gioca
+			morti_viste = Rapporto.contatore("morti")
 			completato_a = -1.0
+			_dopo_completato = -1.0
+			_stanza_nuova_in_partita()
+			await _fotogrammi(20)
+			continue
+		if _portale_usato and not _principale.in_rifugio:
+			_fine_partita = "giro completo (livelli, rifugio, portale)"
+			break
 		if is_instance_valid(_principale.stanza) and _principale.stanza.sogno_completato:
 			if completato_a < 0.0:
 				completato_a = secondi
 				_sogni_completati += 1
 				Rapporto.evento("bot_sogno_completato", {"secondi": roundi(secondi), "sogno": _principale.sogno})
-			if secondi - completato_a > DOPO_IL_SOGNO or (_prossima_scoperta().is_empty() and _da_rompere() == null
-					and _arma_da_provare() == ""):
-				_fine_partita = "sogno completato"
-				break
+			# 62e: a sogno completato non si chiude più la partita: dopo il tempo per ciò che manca si va all'uscita.
+			_dopo_completato = secondi - completato_a if (secondi - completato_a > DOPO_IL_SOGNO
+					or (_prossima_scoperta().is_empty() and _da_rompere() == null and _arma_da_provare() == "")) else -1.0
 		if not Dispositivo.bot_invincibile and (Rapporto.contatore("morti") - morti_prima >= MORTI_PER_INVINCIBILE \
 				or (secondi > DURATA_PARTITA * META_SENZA_ONDATE and Rapporto.contatore("ondate") - ondate_prima < 1)):
 			# Riga 48a: solo per il bot, che deve arrivare in fondo per provare tutto; i nemici restano come sono.
@@ -3988,6 +4013,17 @@ func _partita() -> void:
 	_obiettivo_ora = ""
 	if _fermato:
 		_fine_partita = "fermato da chi gioca"
+	elif _principale.in_rifugio or not (_principale.stanza.livello as Dictionary).is_empty():
+		# 62e: finita per tempo in un livello o nel rifugio: le fasi dopo vogliono la stanza di prova.
+		if _principale.in_rifugio:
+			_principale.parti_dal_rifugio(0)
+			await _fotogrammi(120)
+		else:
+			_principale._al_primo_livello()
+			await _principale.ricomincia_con_velo("Torno alla stanza di prova")
+			await _fotogrammi(20)
+		_nav = Navigatore.new(_principale.stanza.superfici_qui(), _principale.stanza.passaggi_qui())
+		_nav.condizione = func(nome: String) -> bool: return _principale.stanza.condizione(nome)
 	var durata := (Engine.get_physics_frames() - inizio) / 60.0
 	_salva_cervello()
 	_rimetti_salvataggio()
@@ -4053,6 +4089,14 @@ func _partita() -> void:
 	_verifica("partita completa: non va all'infinito verso oggetti che non può prendere", raccolte < 60, "raccogli scelto %d volte" % raccolte)
 	_verifica("partita completa: cambia le armi dal menu di pausa, come chi gioca", _cambi_dal_menu > cambi_prima,
 			"cambi riusciti %d" % (_cambi_dal_menu - cambi_prima))
+	# 62e (issue #36): come un giocatore, non solo la stanza di prova.
+	_verifica("partita (62e): dall'uscita passa al livello dopo", _livelli_superati >= 1, "livelli superati %d" % _livelli_superati)
+	_verifica("partita (62e): usa cose di almeno quattro tipi diversi (persone, scritte, altari, meccanismi...)",
+			_interazioni.size() >= 4, str(_interazioni))
+	_verifica("partita (62e): cerca un segreto (muri e assi, frammenti, lapidi, scorciatoie)", _segreti_cercati >= 1,
+			"segreti cercati %d" % _segreti_cercati)
+	_verifica("partita (62e): arriva al rifugio e riparte dal portale", _rifugio_raggiunto and _portale_usato,
+			"rifugio %s, portale %s, %s" % [_rifugio_raggiunto, _portale_usato, _fine_partita])
 	_verifica("partita completa: affronta più ondate", Rapporto.contatore("ondate") - ondate_prima >= 1 or _sogni_completati > 0,
 			"ondate %d, %s dopo %.0f s" % [Rapporto.contatore("ondate") - ondate_prima, _fine_partita, durata])
 	_partita_finale = {
@@ -4068,6 +4112,8 @@ func _partita() -> void:
 		"fermate_lunghe": _fermate, "sovrapposti_massimo_s": snappedf(_sovrapposti_massimo, 0.25),
 		"sovrapposti_chi": _sovrapposti_chi, "sul_posto_massimo_s": snappedf(_sul_posto_massimo, 0.25),
 		"sul_posto_chi": _sul_posto_chi, "colpi_nuovi": colpi_partita,
+		"livelli_superati": _livelli_superati, "rifugio": _rifugio_raggiunto, "portale": _portale_usato,
+		"interazioni": _interazioni, "segreti_cercati": _segreti_cercati, "luoghi": _resoconto_luoghi(),
 	}
 	if Dispositivo.in_prova:
 		print("PROVA partita libera: %s" % JSON.stringify(_partita_finale))
@@ -4266,7 +4312,7 @@ func _osserva_copertura() -> void:
 	if not is_instance_valid(stanza) or not is_instance_valid(g):
 		return
 	var qui := g.global_position
-	for z: Array in Stanza.ZONE_FOTO:
+	for z: Array in stanza.zone_foto():   # 62e: anche le stanze dei livelli
 		_atteso("zone", z[0])
 		var vicino := qui.distance_to(z[1]) < (200.0 if z[0] == "sott_acqua" else 150.0)
 		if vicino and (z[0] != "sott_acqua" or g.stato == Giocatore.Stato.NUOTO):
@@ -4432,7 +4478,7 @@ func _prossima_scoperta() -> Dictionary:
 	var da := _nav.superficie_di(g.global_position)
 	var migliore := {}
 	var meglio := INF
-	for z: Array in Stanza.ZONE_FOTO:
+	for z: Array in _principale.stanza.zone_foto():   # 62e: anche le stanze dei livelli
 		var nome: String = z[0]
 		if _coperto("zone", nome) or nome == "sott_acqua" or int(_tentativi_scoperta.get(nome, 0)) >= 2:
 			continue
@@ -4575,14 +4621,15 @@ func _decidi(ultimi: Array) -> Dictionary:
 		candidati.append({"nome": "ritirata", "punti": 115.0 * _umore["prudenza"], "nemico": affrontabili[0]})
 	elif not affrontabili.is_empty() and minaccia == null:
 		candidati.append({"nome": "combatti", "punti": 70.0 * _umore["coraggio"], "nemico": affrontabili[0]})
-	if not (mecc["forziere_alcova"] as Forziere).aperto or not (mecc["leva_alcova"] as Leva).accesa:
-		candidati.append({"nome": "alcova", "punti": (45.0 * _umore["curiosita"] + cura) * calma})
-	if not (mecc["forziere_torre"] as Forziere).aperto:
-		candidati.append({"nome": "torre", "punti": (42.0 * _umore["avidita"] + cura * 0.8) * calma})
-	if not (mecc["forziere_tesoro"] as Forziere).aperto:
-		candidati.append({"nome": "cassa", "punti": (40.0 * _umore["curiosita"] + (cura * 0.5 if (mecc["piastra_tesoro"] as Piastra).da_cassa else 0.0)) * calma})
-	if not (mecc["forziere_oro"] as Forziere).aperto:
-		candidati.append({"nome": "bracieri", "punti": 40.0 * _umore["avidita"] * calma})
+	if mecc.has("forziere_alcova"):   # 62e: i quattro enigmi ci sono solo nella stanza di prova (non nei livelli né nel rifugio)
+		if not (mecc["forziere_alcova"] as Forziere).aperto or not (mecc["leva_alcova"] as Leva).accesa:
+			candidati.append({"nome": "alcova", "punti": (45.0 * _umore["curiosita"] + cura) * calma})
+		if not (mecc["forziere_torre"] as Forziere).aperto:
+			candidati.append({"nome": "torre", "punti": (42.0 * _umore["avidita"] + cura * 0.8) * calma})
+		if not (mecc["forziere_tesoro"] as Forziere).aperto:
+			candidati.append({"nome": "cassa", "punti": (40.0 * _umore["curiosita"] + (cura * 0.5 if (mecc["piastra_tesoro"] as Piastra).da_cassa else 0.0)) * calma})
+		if not (mecc["forziere_oro"] as Forziere).aperto:
+			candidati.append({"nome": "bracieri", "punti": 40.0 * _umore["avidita"] * calma})
 	var vivi := _nemici_vivi().filter(func(n: Nemico) -> bool: return not _ignorato(n) and _conosciuto(n))
 	var qui := g.global_position
 	vivi.sort_custom(func(a: Nemico, b: Nemico) -> bool:   # il più vicino (un'altra zona conta come più lontano)
@@ -4592,8 +4639,8 @@ func _decidi(ultimi: Array) -> Dictionary:
 		var bonus_ondate := 25.0 if vivi.size() <= 3 and not stanza.sogno_completato else 0.0
 		candidati.append({"nome": "caccia", "punti": 38.0 * _umore["coraggio"] + bonus_ondate - (25.0 if poca_vita else 0.0),
 				"nemico": vivi[0]})
-	elif not stanza.sogno_completato and stanza.nemici_vivi() == 0:
-		candidati.append({"nome": "aspetta", "punti": 22.0})   # la prossima ondata (quelli del sotterraneo non contano)
+	elif not stanza.sogno_completato and stanza.nemici_vivi() == 0 and stanza.livello.is_empty() and not _principale.in_rifugio:
+		candidati.append({"nome": "aspetta", "punti": 22.0})   # la prossima ondata (quelli del sotterraneo non contano; nei livelli niente ondate)
 	var da_vedere := _nav.superfici.keys().filter(func(id: String) -> bool:
 		return not _visitate.has(id) and not _nav.superfici[id].get("fragile", false) and not _nav.superfici[id].has("condizione"))
 	if not da_vedere.is_empty():
@@ -4653,6 +4700,7 @@ func _decidi(ultimi: Array) -> Dictionary:
 		# Controllo da capo (voce 3): a sogno completato le armi mai usate diventano la cosa da fare (prima restavano
 		# arco, balestra, bacchetta, pugnale e mani nude mai provati: la partita finiva senza).
 		candidati.append({"nome": "prova_arma", "punti": 34.0 - 2.5 * _armi_provate.size() + (70.0 if stanza.sogno_completato else 0.0)})
+	_candidati_da_giocatore(candidati, minaccia, calma, cura, da_vedere.is_empty() and scoperta.is_empty() and da_rompere == null)
 	# Quello che ha imparato, un po' di caso, e niente ostinazione su ciò che è appena fallito.
 	var migliore: Dictionary = {"nome": "aspetta", "punti": 0.0}
 	for c: Dictionary in candidati:
@@ -4755,6 +4803,8 @@ func _agisci(scelta: Dictionary) -> bool:
 			if scelta.has("struttura"):
 				var s_rompi: Struttura = scelta["struttura"]
 				var rotta: bool = await _rompi_struttura(s_rompi)
+				if rotta:
+					_segreti_cercati += 1   # 62e: dietro muri crepati e assi ci sono le stanze segrete
 				if not rotta and is_instance_valid(s_rompi):
 					var chiave := "rompi:" + s_rompi.nome
 					_tentativi_scoperta[chiave] = int(_tentativi_scoperta.get(chiave, 0)) + 1
@@ -4834,6 +4884,12 @@ func _agisci(scelta: Dictionary) -> bool:
 			Input.action_release("afferra")
 			await _fotogrammi(6)
 			return presa
+		"interagisci":
+			return await _interagisci(scelta["cosa"] as Node2D)
+		"prosegui":
+			return await _prosegui()
+		"rifugio":
+			return await _al_rifugio(scelta["altare"] as Node2D)
 		"scopri":
 			# Una zona mai vista: ci va. Dopo due tentativi falliti la lascia stare e lo scrive nel rapporto.
 			var zona: String = scelta["zona"]
@@ -6048,3 +6104,253 @@ func _esito(motivo: String) -> Dictionary:
 					"saltatore": Rapporto.contatore("uccisi_saltatore"), "bestione": Rapporto.contatore("uccisi_bestione")},
 		},
 	}
+
+
+# ------------------------------------------------------------------ il bot gioca come un giocatore (62e, issue #36)
+
+const VOGLIA_INTERAZIONE := {"npc": 40.0, "ospite": 36.0, "viandante": 36.0, "ricordo": 38.0, "segreto_lapide": 34.0,
+		"segreto_frammento": 48.0, "segreto_porta": 30.0, "scorciatoia": 30.0, "veggente": 28.0, "resto": 44.0,
+		"riposo": 16.0, "altare": 16.0, "leva": 30.0, "postazione_banco": 32.0, "postazione_leggio": 30.0,
+		"postazione_focolare": 24.0, "postazione_tavolo": 22.0}
+const NON_DA_USARE := ["forziere", "uscita", "soglia", "postazione_portale"]   # forzieri e uscite hanno obiettivi loro; la soglia chiude il sogno
+const SEGRETI := ["segreto_lapide", "segreto_frammento", "segreto_porta", "scorciatoia"]
+
+var _usati := {}               # id dell'interagibile -> true (in questa partita)
+var _interazioni := {}         # tipo -> volte
+var _luoghi := {}              # posto -> {"presenti": {tipo: n}, "usati": {tipo: n}}
+var _livelli_superati := 0
+var _rifugio_raggiunto := false
+var _portale_usato := false
+var _segreti_cercati := 0
+var _dopo_completato := -1.0   # secondi passati dal sogno completato, quando è ora di proseguire (-1 = non ancora)
+
+
+func _tipo_interagibile(n: Node) -> String:
+	if n is Forziere: return "forziere"
+	if n is Leva: return "leva"
+	if n is Npc: return "npc"
+	if n is Ospite: return "ospite"
+	if n is Viandante: return "viandante"
+	if n is Ricordo: return "ricordo"
+	if n is Riposo: return "riposo"
+	if n is Altare: return "altare"
+	if n is Veggente: return "veggente"
+	if n is Scorciatoia: return "scorciatoia"
+	if n is RestoEssenza: return "resto"
+	if n is Uscita: return "uscita"
+	if n is Soglia: return "soglia"
+	if n is Segreto: return "segreto_" + String(n.get("tipo"))
+	if n is Postazione: return "postazione_" + (String(n.get("tipo")) if (n as Postazione).id_riparazione() == "" else "ripara")
+	return n.get_class().to_lower()
+
+
+func _luogo_attuale() -> String:
+	if _principale.in_rifugio:
+		return "rifugio"
+	var nome := String(Percorso.livello(_principale.mondo_attuale, _principale.livello_attuale).get("nome", "?"))
+	if bool(_principale.get("in_area_segreta")):
+		nome = "area segreta"
+	return "sogno %d · %s" % [_principale.sogno, nome]
+
+
+func _censisci_luogo() -> void:
+	# Cosa c'è di interagibile qui, una volta per posto: il resoconto dice poi cosa è rimasto mai toccato.
+	var luogo := _luogo_attuale()
+	if _luoghi.has(luogo):
+		return
+	var presenti := {}
+	for n: Node in get_tree().get_nodes_in_group("interagibili"):
+		if (n as CanvasItem).is_visible_in_tree():
+			var tipo := _tipo_interagibile(n)
+			presenti[tipo] = int(presenti.get(tipo, 0)) + 1
+	_luoghi[luogo] = {"presenti": presenti, "usati": {}}
+
+
+func _segna_uso(tipo: String) -> void:
+	_interazioni[tipo] = int(_interazioni.get(tipo, 0)) + 1
+	_censisci_luogo()
+	var usati: Dictionary = (_luoghi[_luogo_attuale()] as Dictionary)["usati"]
+	usati[tipo] = int(usati.get(tipo, 0)) + 1
+
+
+func _resoconto_luoghi() -> Dictionary:
+	var r := {}
+	for luogo: String in _luoghi:
+		var l: Dictionary = _luoghi[luogo]
+		var mai: Array = (l["presenti"] as Dictionary).keys().filter(func(t: String) -> bool:
+			return not (l["usati"] as Dictionary).has(t) and t not in ["soglia"])
+		r[luogo] = {"presenti": l["presenti"], "usati": l["usati"], "mai_toccati": mai}
+	return r
+
+
+func _stanza_nuova_in_partita() -> void:
+	# Livello nuovo, rifugio o sogno nuovo: un navigatore per le superfici di qui, e il censimento di cosa c'è.
+	_nav = Navigatore.new(_principale.stanza.superfici_qui(), _principale.stanza.passaggi_qui())
+	_nav.condizione = func(nome: String) -> bool: return _principale.stanza.condizione(nome)
+	_censisci_luogo()   # (_visitate resta: gli id delle superfici sono diversi per ogni stanza e uguali fra un sogno e l'altro)
+	Rapporto.evento("bot_luogo", {"luogo": _luogo_attuale(), "livelli_superati": _livelli_superati})
+
+
+func _candidati_da_giocatore(candidati: Array, minaccia: Nemico, calma: float, cura: float, niente_da_vedere: bool) -> void:
+	var g := _g()
+	var stanza: Stanza = _principale.stanza
+	var mecc: Dictionary = stanza.meccanismi
+	# Persone, scritte, altari, postazioni, segreti: il più vicino non ancora usato che si può raggiungere.
+	var scelto: Node2D = null
+	var meglio := INF
+	for n: Node in get_tree().get_nodes_in_group("interagibili"):
+		var nodo := n as Node2D
+		if nodo == null or not nodo.is_visible_in_tree() or _usati.has(nodo.get_instance_id()) or mecc.values().has(nodo):
+			continue   # (leve e forzieri della stanza di prova li usano gli enigmi)
+		var tipo := _tipo_interagibile(nodo)
+		if tipo in NON_DA_USARE or not bool(nodo.call("puo_interagire")) \
+				or int(_tentativi_scoperta.get("usa:%d" % nodo.get_instance_id(), 0)) >= 2:
+			continue
+		var sup := _nav.superficie_per(nodo.global_position)
+		if sup == "" or not _raggiungibile(sup):
+			continue
+		var d := nodo.global_position.distance_to(g.global_position)
+		if d < meglio:
+			meglio = d
+			scelto = nodo
+	var niente_da_usare := scelto == null
+	if scelto != null and minaccia == null:
+		var tipo := _tipo_interagibile(scelto)
+		var punti := float(VOGLIA_INTERAZIONE.get(tipo, 24.0)) * float(_umore["curiosita"]) * calma
+		if tipo == "riposo":
+			punti += cura
+		candidati.append({"nome": "interagisci", "punti": punti, "cosa": scelto})
+	# L'uscita del livello (o il portale nel rifugio): poca voglia finché c'è altro, tanta quando non resta niente.
+	var tutto_fatto := niente_da_usare and niente_da_vedere
+	var portale: Node2D = null
+	if _principale.in_rifugio:
+		for p: Node in get_tree().get_nodes_in_group("postazioni"):
+			if String(p.get("tipo")) == "portale":
+				portale = p as Node2D
+	var uscita := stanza.uscita as Node2D
+	var aperta := portale != null or (is_instance_valid(uscita) and uscita.is_visible_in_tree() and bool(uscita.call("puo_interagire")))
+	if aperta and minaccia == null:
+		var punti_uscita := 12.0 + (90.0 if tutto_fatto else 0.0)
+		if stanza.livello.is_empty() and not _principale.in_rifugio:
+			punti_uscita = 140.0 if _dopo_completato >= 0.0 else 8.0   # stanza di prova: prima il sogno, poi il resto, poi via
+		else:
+			punti_uscita += 25.0 * float(_umore["coraggio"])
+		candidati.append({"nome": "prosegui", "punti": punti_uscita})
+	# Il rifugio: dopo almeno un livello, da un altare del riposo ("Torna al rifugio"), una volta per partita.
+	if not _principale.in_rifugio and not _rifugio_raggiunto and _livelli_superati >= 1 and minaccia == null:
+		var altare: Node2D = null
+		for r: Node in get_tree().get_nodes_in_group("riposi"):
+			var sup := _nav.superficie_per((r as Node2D).global_position)
+			if (r as Node2D).is_visible_in_tree() and sup != "" and _raggiungibile(sup):
+				altare = r as Node2D
+		if altare != null and int(_tentativi_scoperta.get("rifugio", 0)) < 3:
+			candidati.append({"nome": "rifugio", "punti": (40.0 + 50.0 * float(_livelli_superati - 1) + (60.0 if tutto_fatto else 0.0))
+					* float(_umore["prudenza"]), "altare": altare})
+
+
+func _aspetta_dialogo(massimo: int = 900) -> void:
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	for i in massimo:
+		if d == null or not d.in_corso():
+			return
+		await _fotogrammi(1)
+
+
+func _scelta_dal_banco(g: Giocatore) -> int:
+	# Compra quando ha senso: la fiasca se ne manca una, poi una pozione, poi i materiali; altrimenti "Niente".
+	var merce: Array = Postazione.MERCE
+	var ordine := ["fiasca", "pozione", "materiali"]
+	for cosa: String in ordine:
+		for i in merce.size():
+			var m: Array = merce[i]
+			if String(m[2]) != cosa or Postazione.scorta(cosa) <= 0 or g.monete < int(m[1]):
+				continue
+			if cosa == "fiasca" and g.fiasche >= g.fiasche_massime():
+				continue
+			return i
+	return merce.size()   # "Niente"
+
+
+func _interagisci(nodo: Node2D) -> bool:
+	if not is_instance_valid(nodo):
+		return false
+	var id := nodo.get_instance_id()
+	var tipo := _tipo_interagibile(nodo)
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	if tipo == "postazione_banco" and d != null:
+		d.prossime_scelte = [_scelta_dal_banco(_g())]
+		Rapporto.conta("bot_compere_pensate")
+	var riuscito: bool = await _usa(nodo)
+	await _aspetta_dialogo()
+	if d != null:
+		d.prossime_scelte = []
+	if riuscito:
+		_usati[id] = true
+		if tipo in SEGRETI:
+			_segreti_cercati += 1
+		Rapporto.evento("bot_usa", {"tipo": tipo, "luogo": _luogo_attuale()})
+	else:
+		var chiave := "usa:%d" % id
+		_tentativi_scoperta[chiave] = int(_tentativi_scoperta.get(chiave, 0)) + 1
+	return riuscito
+
+
+func _prosegui() -> bool:
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	if _principale.in_rifugio:
+		var portale: Node2D = null
+		for p: Node in get_tree().get_nodes_in_group("postazioni"):
+			if String(p.get("tipo")) == "portale":
+				portale = p as Node2D
+		if portale == null:
+			return false
+		var partenze := Rapporto.contatore("partenze_dal_rifugio")
+		if d != null:
+			d.prossime_scelte = [0]   # il primo mondo della mappa dei sogni; la veglia prende l'ultima opzione ("Parti subito")
+		await _usa(portale)
+		for i in 600:
+			if not _principale.in_rifugio and not bool(_principale.get("_in_transizione")):
+				break
+			await _fotogrammi(1)
+		if d != null:
+			d.prossime_scelte = []
+		_portale_usato = Rapporto.contatore("partenze_dal_rifugio") > partenze
+		if _portale_usato:
+			_segna_uso("postazione_portale")
+		return _portale_usato
+	var uscita := _principale.stanza.uscita as Node2D
+	if not is_instance_valid(uscita):
+		return false
+	var passati := Rapporto.contatore("livelli_passati")
+	var ritorni := Rapporto.contatore("ritorni_al_rifugio")
+	await _usa(uscita)
+	for i in 600:
+		if (Rapporto.contatore("livelli_passati") > passati or Rapporto.contatore("ritorni_al_rifugio") > ritorni) \
+				and not bool(_principale.get("_in_transizione")):
+			break
+		await _fotogrammi(1)
+	if Rapporto.contatore("ritorni_al_rifugio") > ritorni:
+		_rifugio_raggiunto = true   # l'uscita di una spedizione porta a casa
+		return true
+	if Rapporto.contatore("livelli_passati") > passati:
+		_livelli_superati += 1
+		return true
+	return false
+
+
+func _al_rifugio(altare: Node2D) -> bool:
+	var d := get_tree().get_first_node_in_group("dialogo") as Dialogo
+	if d == null or not is_instance_valid(altare):
+		return false
+	var ritorni := Rapporto.contatore("ritorni_al_rifugio")
+	d.prossime_scelte = [0]   # "Torna al rifugio" (l'ultima, "Riposa qui", è quella di sempre)
+	await _usa(altare)
+	for i in 600:
+		if _principale.in_rifugio and not bool(_principale.get("_in_transizione")):
+			break
+		await _fotogrammi(1)
+	d.prossime_scelte = []
+	_rifugio_raggiunto = _rifugio_raggiunto or (_principale.in_rifugio and Rapporto.contatore("ritorni_al_rifugio") > ritorni)
+	if not _rifugio_raggiunto:
+		_tentativi_scoperta["rifugio"] = int(_tentativi_scoperta.get("rifugio", 0)) + 1
+	return _rifugio_raggiunto
