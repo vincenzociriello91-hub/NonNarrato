@@ -731,8 +731,8 @@ func _scala_scelto(fattore: float) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if not modifica:
-		return
+	if not modifica or evento.device == InputEvent.DEVICE_ID_EMULATION:
+		return   # revisione 62 (grave 8): il clic simulato da un tocco sposterebbe il tasto del doppio
 	var punto := Vector2.INF
 	if evento is InputEventScreenTouch and (evento as InputEventScreenTouch).pressed:
 		punto = (evento as InputEventScreenTouch).position

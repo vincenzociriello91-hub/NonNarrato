@@ -330,6 +330,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if not _attivo or _automatico:
 		return
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return   # revisione 62 (grave 8): sul telefono ogni tocco arriva anche come clic simulato: conta una volta sola
 	var premuto := false
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
 		premuto = event.pressed

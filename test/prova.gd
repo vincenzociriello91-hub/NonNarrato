@@ -8513,6 +8513,36 @@ func _prova_dialoghi(g: Giocatore) -> void:
 			fermo and scorre and completa and ancora and incisione and istantanea and ripreso,
 			"fermo %s, scorre %s (%d), completa %s, ancora %s, incisione %s, istantanea %s, ripreso %s" % [fermo, scorre, parziale,
 			completa, ancora, incisione, istantanea, ripreso])
+	# Revisione 62 (grave 8): un tocco vero sullo schermo (che il motore manda anche come clic simulato) passa una riga sola.
+	Impostazioni.scrivi("gioco/velocita_testo", 3.0)
+	d.mostra([{"chi": "Uno", "testo": "Prima riga.", "verso": "verso_voce"}, {"chi": "Due", "testo": "Seconda riga.", "verso": "verso_voce"},
+			{"chi": "Tre", "testo": "Terza riga.", "verso": "verso_voce"}])
+	await _fotogrammi(6)
+	var tocco := InputEventScreenTouch.new()
+	tocco.index = 0
+	tocco.position = Vector2(get_viewport().get_visible_rect().size) * 0.5
+	tocco.pressed = true
+	Input.parse_input_event(tocco)
+	var clic := InputEventMouseButton.new()   # sul telefono il motore manda lo stesso tocco anche come clic simulato
+	clic.device = InputEvent.DEVICE_ID_EMULATION
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.position = tocco.position
+	clic.pressed = true
+	Input.parse_input_event(clic)
+	await _fotogrammi(2)
+	var lasciato := tocco.duplicate() as InputEventScreenTouch
+	lasciato.pressed = false
+	Input.parse_input_event(lasciato)
+	var clic_su := clic.duplicate() as InputEventMouseButton
+	clic_su.pressed = false
+	Input.parse_input_event(clic_su)
+	await _fotogrammi(4)
+	var dopo_un_tocco := String(d.riga_attuale().get("chi", ""))
+	while d.in_corso():
+		d.avanza()
+		await _fotogrammi(2)
+	Impostazioni.scrivi("gioco/velocita_testo", 1.0)
+	_verifica("dialoghi: un tocco sullo schermo passa una riga sola (non due)", dopo_un_tocco == "Due", "dopo un tocco: %s" % dopo_un_tocco)
 	# Introduzione: pagine sul nero, una dopo l'altra.
 	d.forza_attesa = false
 	var p0 := d.pagine_mostrate
