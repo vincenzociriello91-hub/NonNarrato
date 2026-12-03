@@ -20,7 +20,8 @@ static func sigilli_per(gradi: Array) -> Array:
 
 
 static func mancano(gradi: Array) -> Array:
-	return sigilli_per(gradi).filter(func(s: String) -> bool: return not Crescita.sigilli.has(s))
+	# Revisione 62 (scelta 4 di Vincenzo): contano i sigilli di questo ciclo: dopo un finale i boss vanno ribattuti.
+	return sigilli_per(gradi).filter(func(s: String) -> bool: return not Crescita.sigilli_ciclo.has(s))
 
 
 static func disponibili() -> Array:
@@ -46,6 +47,7 @@ static func conclude(nome: String) -> void:
 	if not Crescita.finali.has(nome):
 		Crescita.finali.append(nome)
 	Crescita.ciclo += 1
+	Crescita.sigilli_ciclo = []   # la soglia resta chiusa finché non si ribattono i boss del ciclo nuovo
 	Crescita.salva()
 	Equipaggiamento.sblocca_colore(Equipaggiamento.COLORE_FINALE)
 	Rapporto.conta("finali_" + nome)

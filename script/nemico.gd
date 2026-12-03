@@ -2933,31 +2933,35 @@ func _inizia_balzo(g: Giocatore, dall_alto: bool) -> void:
 		sprite.flip_h = verso < 0
 	var salto := -200.0 if dall_alto else (-250.0 if mossa == "frenesia" else -310.0)
 	velocity = Vector2(clampf(dx * 2.0, -260.0, 260.0), salto)
-	if tipo == "saltatore":
-		# Il ghoul si accuccia prima di lanciarsi (revisione 0.1.65: partiva senza segnale): la spinta arriva dopo.
+	if tipo in SALTANO:
+		# Il ghoul si accuccia prima di lanciarsi (revisione 0.1.65: partiva senza segnale): la spinta arriva dopo. Anche
+		# il mimic (revisione 62, scelta 5: "difficile ma giusto", il suo morso da 2 si vede arrivare).
 		_spinta_balzo = velocity
 		velocity = Vector2.ZERO
 	_forma_colpo.position.x = 12.0 * verso
 	_cambia(Stato.ATTACCO)
 	sprite.riproduci("balzo", true)
-	_deforma(Vector2(-0.12, 0.14))   # slancio: un attimo allungato verso l'alto
+	if tipo in SALTANO:
+		_deforma(Vector2(0.16, -0.14))   # accucciato: lo slancio arriva con la spinta (in _balzo)
+	else:
+		_deforma(Vector2(-0.12, 0.14))   # slancio: un attimo allungato verso l'alto
 	Rapporto.conta("balzi_saltatore")
 
 
 func _balzo(g: Giocatore) -> void:
-	if tipo == "saltatore" and _spinta_balzo != Vector2.ZERO:
+	if tipo in SALTANO and _spinta_balzo != Vector2.ZERO:
 		velocity.x = 0.0
 		if _t_stato < CARICA_BALZO:
 			return   # accucciato: sta per lanciarsi
 		velocity = _spinta_balzo
 		_spinta_balzo = Vector2.ZERO
 		_deforma(Vector2(-0.12, 0.14))
-	if _t_stato > 0.08 + (CARICA_BALZO if tipo == "saltatore" else 0.0):
+	if _t_stato > 0.08 + (CARICA_BALZO if tipo in SALTANO else 0.0):
 		var danno := 2 if tipo == "mimic" else 1
 		if mossa == "frenesia" and _salti_frenesia <= 1:
 			danno = int(MosseNemici.mossa(tipo, "frenesia").get("danno_ultimo", 2))   # l'ultimo balzo della frenesia morde forte
 		_colpisci_a_contatto(g, danno, 200.0 if tipo == "mimic" else 170.0)
-	if is_on_floor() and _t_stato > 0.12 + (CARICA_BALZO if tipo == "saltatore" else 0.0):
+	if is_on_floor() and _t_stato > 0.12 + (CARICA_BALZO if tipo in SALTANO else 0.0):
 		velocity.x = move_toward(velocity.x, 0.0, 30.0)
 		if tipo == "saltatore":
 			_scosta_da_chi_gioca(g)   # a terra non scivola dentro chi gioca

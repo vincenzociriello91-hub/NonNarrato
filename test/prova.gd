@@ -2532,6 +2532,35 @@ func _bersaglio_colpi(tipo: String, dx: float) -> Nemico:
 	return n
 
 
+func _prova_mimic_si_accuccia() -> void:
+	# Revisione 62 (scelta 5): anche il mimic si accuccia prima del balzo (il suo morso da 2 si vede arrivare).
+	var g := _g()
+	var m := _bersaglio_colpi("mimic", 90.0)
+	await _fotogrammi(2)
+	for i in 3:
+		m.call("_physics_process", 1.0 / 60.0)   # il primo passo lo sistema sul pavimento
+		await _fotogrammi(1)
+	m.velocity = Vector2.ZERO
+	var x0 := m.global_position.x
+	var vita0 := g.vita
+	m.call("_inizia_balzo", g, false)
+	var fermo := true
+	for i in int(Nemico.CARICA_BALZO * 60.0) - 2:
+		m.call("_physics_process", 1.0 / 60.0)
+		await _fotogrammi(1)
+		if absf(m.global_position.x - x0) > 1.0 or g.vita < vita0:
+			fermo = false
+	for i in 30:
+		m.call("_physics_process", 1.0 / 60.0)
+		await _fotogrammi(1)
+	var partito := absf(m.global_position.x - x0) > 10.0
+	m.queue_free()
+	g.vita = vita0
+	await _fotogrammi(5)
+	_verifica("mimic: si accuccia prima del balzo (fermo e innocuo), poi si lancia", fermo and partito,
+			"fermo %s, partito %s (%.0f -> %.0f)" % [fermo, partito, x0, m.global_position.x if is_instance_valid(m) else -1.0])
+
+
 func _prova_mosse_nemici() -> void:
 	# Moveset del Sepolto (0.1.61, ROADMAP riga 10a, issue #16): scheda come dati, sblocchi, tetto, mosse nel gioco.
 	var scheda := MosseNemici.di("scheletro")
@@ -2712,6 +2741,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_abilita_effetti(g)
 	await _prova_mosse_speciali()
 	await _prova_giu_salto_direzione()
+	await _prova_mimic_si_accuccia()
 	await _prova_effetti_armi(g)
 	await _prova_oggetti(g)
 	await _prova_stati(g)
@@ -9176,6 +9206,13 @@ func _prova_finali() -> void:
 	n.queue_free()
 	_verifica("finali: le pagine del finale e i titoli di coda, poi il ciclo dopo più duro e il colore del finale",
 			pagine_ok and ciclo and colore and vita_ciclo, "pagine %s, ciclo %s, colore %s, vita %s" % [pagine_ok, ciclo, colore, vita_ciclo])
+	# Revisione 62 (scelta 4 di Vincenzo): dopo un finale la soglia si richiude; si riapre ribattendo i boss del ciclo.
+	var chiusa_dopo := Finale.disponibili().is_empty()
+	for s: String in Finale.sigilli_per(["mid", "boss"]):
+		Crescita.prendi_sigillo(s)
+	var riaperta := Finale.disponibili() == ["sogno"]
+	_verifica("finali: dopo un finale la soglia si richiude finché non si ribattono i boss del ciclo", chiusa_dopo and riaperta,
+			"chiusa %s, riaperta %s" % [chiusa_dopo, riaperta])
 	var pac := Salvataggio.pacchetto()
 	var testo := JSON.stringify(pac)
 	var riletto: Variant = JSON.parse_string(testo)

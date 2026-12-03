@@ -1,5 +1,24 @@
 # Novità di NonNarrato
 
+## 0.1 — Correzioni dalla revisione completa del gioco
+
+- **Monete, fiasche e pozioni passano con te**: cambiando livello, entrando e uscendo dalla porta dei sigilli e partendo dal
+  portale del rifugio le monete restano, le pozioni in corso continuano e le fiasche non si riempiono più da sole (solo
+  all'altare del riposo).
+- **«Continua» riprende davvero da dove eri**: riaprire il gioco nel rifugio non fa più passare un'altra notte (né furti),
+  l'altare del riposo resta, e la porta dei sigilli non resta bloccata dopo essere tornati al titolo.
+- **Nei livelli i caduti restano caduti**: niente più ondate fuori dalla cripta di prova. Il Custode del Nome, battuto, non
+  si rialza più quattro secondi dopo; la porta dei sigilli si addormenta fino al sogno seguente.
+- **L'arena con la parete che avanza finisce sempre**: la seconda ondata nasce davanti alla parete, mai dietro.
+- **Giù + salto tenendo una direzione** ti fa scendere dalla piattaforma senza riprenderla con le mani, e dopo le
+  piattaforme reggono come sempre.
+- **Spostando i tasti a schermo il gioco resta in pausa**, e «Fatto» riapre il menu sempre in pausa.
+- **Un tocco vale una volta sola**: nei dialoghi, nell'introduzione e nei finali un tocco passa una riga, non due.
+- **Salvataggi più sicuri**: un file rimasto vuoto o tagliato (telefono spento di colpo, memoria piena) non prende più il
+  posto di quello buono e non rovina la copia di riserva.
+- **Il bot di prova**: fermato durante uno schermo nero torna sempre al titolo e la tua partita si salva di nuovo; avviato
+  dal rifugio fa le prove nella cripta; fermato durante le misure non cambia più niente.
+
 ## 0.1 — Il bottino ti segue sempre
 
 - **Tutto ciò che si raccoglie ti viene incontro**: anche le pozioni dei forzieri e i dardi del ripiano di legno volano verso

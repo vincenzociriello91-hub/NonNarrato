@@ -70,6 +70,7 @@ static var sbloccati: Array = []      # riga 30: armi, armature ed elmi trovati 
 static var reliquia := ""             # riga 30: la reliquia di questo sogno
 static var patti_sogno := 0           # riga 30: patti accettati in questo sogno (un cuore in meno, +1 da vicino ciascuno)
 static var sigilli: Array = []        # riga 33: frammenti di sigillo trovati (per sempre)
+static var sigilli_ciclo: Array = []  # revisione 62 (scelta 4): i sigilli presi in questo ciclo (la soglia si riapre solo con questi)
 static var mappa: Array = []          # riga 33: celle della stanza di prova già viste ("cx,cy", da 96 px)
 const CELLA_MAPPA := 96.0
 static var scorciatoie: Array = []    # riga 41: scorciatoie aperte (restano per sempre)
@@ -119,7 +120,7 @@ static func stato() -> Dictionary:
 	return {"livello": livello, "punti": punti, "stat": stat.duplicate(), "essenza": essenza, "resto": resto.duplicate(),
 			"fantasma": fantasma, "morti_passate": morti_passate.duplicate(true), "abilita": abilita.duplicate(),
 			"usi_armi": usi_armi.duplicate(), "sbloccati": sbloccati.duplicate(), "reliquia": reliquia, "patti_sogno": patti_sogno,
-			"sigilli": sigilli.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
+			"sigilli": sigilli.duplicate(), "sigilli_ciclo": sigilli_ciclo.duplicate(), "mappa": mappa.duplicate(), "diario": diario.duplicate(), "finali": finali.duplicate(),
 			"ciclo": ciclo, "scorciatoie": scorciatoie.duplicate(), "materiali": materiali, "migliorie": migliorie.duplicate(),
 			"riparate": riparate.duplicate(), "zaino": zaino, "veglia": veglia, "ospiti": ospiti.duplicate(true),
 			"crudelta": crudelta, "misericordia": misericordia, "dono_in_arrivo": dono_in_arrivo, "ricordi": ricordi.duplicate(), "notti": notti, "luoghi": luoghi.duplicate(true), "pagina_segreta": pagina_segreta, "in_tasca": in_tasca.duplicate()}
@@ -143,6 +144,7 @@ static func ripristina_stato(s: Dictionary, salva_dopo: bool = true) -> void:
 	reliquia = String(s.get("reliquia", ""))
 	patti_sogno = int(s.get("patti_sogno", 0))
 	sigilli = (s.get("sigilli", []) as Array).duplicate()
+	sigilli_ciclo = (s.get("sigilli_ciclo", sigilli) as Array).duplicate()   # salvataggi di prima: quelli presi finora
 	mappa = (s.get("mappa", []) as Array).duplicate()
 	diario = (s.get("diario", []) as Array).duplicate()
 	finali = (s.get("finali", []) as Array).duplicate()
@@ -364,8 +366,11 @@ static func essenza_con_reliquia(n: int) -> int:
 
 static func prendi_sigillo(id: String) -> void:
 	carica()
-	if not sigilli.has(id):
-		sigilli.append(id)
+	if not sigilli.has(id) or not sigilli_ciclo.has(id):
+		if not sigilli.has(id):
+			sigilli.append(id)
+		if not sigilli_ciclo.has(id):
+			sigilli_ciclo.append(id)
 		salva()
 
 
