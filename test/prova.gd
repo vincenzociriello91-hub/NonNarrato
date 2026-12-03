@@ -3313,6 +3313,7 @@ func _prova_mosse_nemici() -> void:
 	await _prova_avvio()
 	await _prova_schermate()
 	await _prova_menu_pulito()
+	await _prova_bot_giocatore()
 	await _prova_consigli()
 	await _prova_comandi_e_traguardi()
 	await _prova_rifiniture()
@@ -11315,6 +11316,46 @@ func _prova_schermate() -> void:
 	Crescita.ripristina_stato(crescita_vera)
 	Crescita.salva()
 	await _fotogrammi(4)
+
+
+func _prova_bot_giocatore() -> void:
+	# 62e (issue #36): i pezzi nuovi del cervello del bot, su un bot nuovo non avviato. La partita intera (livelli,
+	# rifugio, portale, persone, segreti) la controlla il bot stesso nella prova completa.
+	var b := Bot.new()
+	_principale.add_child(b)
+	b.set_process(false)
+	b.set_physics_process(false)
+	await _fotogrammi(2)
+	var g := _g()
+	var monete := g.monete
+	var fiasche := g.fiasche
+	g.monete = 0
+	_verifica("62e: senza monete il bot dal mercante sceglie «Niente»", int(b.call("_scelta_dal_banco", g)) == Postazione.MERCE.size())
+	g.monete = 999
+	g.fiasche = 0
+	var i := int(b.call("_scelta_dal_banco", g))
+	var compra_bene := i >= 0 and i < Postazione.MERCE.size() and Postazione.scorta(String(Postazione.MERCE[i][2])) > 0
+	_verifica("62e: con le monete compra una cosa che il banco ha ancora", compra_bene, "scelta %d" % i)
+	g.fiasche = g.fiasche_massime()
+	i = int(b.call("_scelta_dal_banco", g))
+	_verifica("62e: a fiasche piene non compra una fiasca", i >= Postazione.MERCE.size() or String(Postazione.MERCE[i][2]) != "fiasca",
+			"scelta %d" % i)
+	g.monete = monete
+	g.fiasche = fiasche
+	# Ogni cosa interagibile della stanza ha un nome che il rapporto capisce (non il nome di classe di Godot).
+	var sconosciuti: Array = []
+	for n: Node in get_tree().get_nodes_in_group("interagibili"):
+		var tipo := String(b.call("_tipo_interagibile", n))
+		if tipo == n.get_class().to_lower():
+			sconosciuti.append(n.name)
+	_verifica("62e: il bot riconosce ogni cosa interagibile della stanza", sconosciuti.is_empty(), str(sconosciuti))
+	# Il resoconto dei posti dice cosa c'era e non è stato toccato.
+	b.set("_luoghi", {"posto": {"presenti": {"npc": 1, "ricordo": 2, "soglia": 1}, "usati": {"npc": 1}}})
+	var r: Dictionary = b.call("_resoconto_luoghi")
+	_verifica("62e: il rapporto elenca ciò che resta mai toccato (la soglia dei finali no)",
+			(r["posto"]["mai_toccati"] as Array) == ["ricordo"], str(r))
+	b.queue_free()
+	await _fotogrammi(2)
 
 
 func _prova_menu_pulito() -> void:
