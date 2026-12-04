@@ -252,6 +252,183 @@ func _rimetti_da_parte(d: Dictionary) -> void:
 	Memoria.ripristina_stato(d["memoria"])
 
 
+# Elenco unico delle prove (revisione 62, 09 P-01 e 10 P-01). PROVE = la catena dopo le mosse del Sepolto: [nome, breve];
+# `--solo-mosse` lancia solo quelle brevi. Ognuna riceve chi gioca (o la stanza) preso al momento di partire, mai uno
+# portato da una prova di prima. Una prova nuova = una riga qui (e una in PROVE_DOPO_IL_BOT se va nel giro intero).
+const PROVE := [
+	["_prova_mosse_bestione", false],
+	["_prova_mosse_mago", false],
+	["_prova_mosse_arciere", false],
+	["_prova_mosse_saltatore", false],
+	["_prova_difficile_ma_giusto", false],
+	["_prova_mosse_in_partita", true],
+	["_prova_creature", true],
+	["_prova_figure_composte", false],
+	["_prova_gigante", true],
+	["_prova_arpia", true],
+	["_prova_taglio", false],
+	["_prova_atmosfera_zone", false],
+	["_prova_figure_13", false],
+	["_prova_suoni_14", false],
+	["_prova_ambiente_arma", false],
+	["_prova_marea", false],
+	["_prova_colpi_in_stato", true],
+	["_prova_nemici_acqua_parete", true],
+	["_prova_bordi_nemici", false],
+	["_prova_fuori_dal_mondo", false],
+	["_prova_proiettili", true],
+	["_prova_misure_proiettili", true],
+	["_prova_tiri_con_arma", true],
+	["_prova_scritte_brevi", true],
+	["_prova_npc_vivi", true],
+	["_prova_forward_plus", true],
+	["_prova_ui_viva", true],
+	["_prova_routine_nemici", true],
+	["_prova_occhio", true],
+	["_prova_profondita", true],
+	["_prova_sfondo_3d", true],
+	["_prova_mondo_vivo", true],
+	["_prova_luce_acqua", true],
+	["_prova_hdr", true],
+	["_prova_fluidita", true],
+	["_prova_schermo_veloce", true],
+	["_prova_eventi", true],
+	["_prova_finti", true],
+	["_prova_arena", true],
+	["_prova_aiuto", false],
+	["_prova_quaderni", false],
+	["_prova_gruppo", false],
+	["_prova_osservatori", false],
+	["_prova_nemesi_profonde", false],
+	["_prova_impara", false],
+	["_prova_crescita", false],
+	["_prova_abilita", false],
+	["_prova_abilita_effetti", false],
+	["_prova_mosse_speciali", false],
+	["_prova_giu_salto_direzione", false],
+	["_prova_mimic_si_accuccia", false],
+	["_prova_combattimento_62", false],
+	["_prova_nemici_62", false],
+	["_prova_lunga_portata", false],
+	["_prova_memoria_62", false],
+	["_prova_mondo_62", false],
+	["_prova_interfaccia_62", false],
+	["_prova_effetti_armi", false],
+	["_prova_oggetti", false],
+	["_prova_stati", false],
+	["_prova_penitenza", false],
+	["_prova_segreti", false],
+	["_prova_sogno", false],
+	["_prova_dialoghi", false],
+	["_prova_forze", false],
+	["_prova_modo_colpo", true],
+	["_prova_boss", false],
+	["_prova_boss_segreto", false],
+	["_prova_npc", false],
+	["_prova_finali", false],
+	["_prova_riposo", false],
+	["_prova_rifugio", false],
+	["_prova_rifugio_riparato", false],
+	["_prova_rifugio_completo", false],
+	["_prova_ospiti", false],
+	["_prova_scelte", false],
+	["_prova_racconto", false],
+	["_prova_notti", false],
+	["_prova_luoghi", false],
+	["_prova_48a", false],
+	["_prova_attrazione_tutto", false],
+	["_prova_48d", false],
+	["_prova_avvio", false],
+	["_prova_schermate", false],
+	["_prova_menu_pulito", false],
+	["_prova_bot_giocatore", false],
+	["_prova_consigli", false],
+	["_prova_comandi_e_traguardi", false],
+	["_prova_rifiniture", false],
+	["_prova_bot_fermato_bene", false],
+	["_prova_materiali", false],
+	["_prova_percorso", false],
+	["_prova_elementi_nei_livelli", false],
+	["_prova_guardia", false],
+	["_prova_ronda_senza_incastri", false],
+	["_prova_incastro_alterno", false],
+]
+
+# Il giro intero dopo il bot, nell'ordine in cui girano.
+const PROVE_DOPO_IL_BOT := [
+	"_prova_lezione_fallita",
+	"_prova_controlli_del_bot",
+	"_prova_impostazioni_suoni_aggiornamenti",
+	"_prova_dispositivo",
+	"_prova_compenetrazioni",
+	"_prova_da_giocatore",
+	"_prova_hud",
+	"_prova_avvio_bot",
+	"_prova_livelli",
+	"_prova_riscaldo",
+	"_prova_trappole_bot",
+	"_prova_ritirata_bot",
+	"_prova_bot_ambiente",
+	"_prova_bot_contro_tiratore",
+	"_prova_navigatore_impara",
+	"_prova_riparo_bot",
+	"_prova_ombre",
+	"_prova_movimenti",
+	"_prova_atmosfera",
+	"_prova_figure",
+	"_prova_sensazioni",
+	"_prova_colpi",
+	"_prova_mosse_nemici",
+	"_prova_catena",
+	"_prova_disposizione",
+	"_prova_interagibili_distanti",
+	"_prova_proporzioni",
+	"_prova_armonia",
+	"_prova_quaternius",
+	"_prova_titolo_e_salvataggi",
+	"_prova_sotterraneo",
+	"_prova_bottino",
+	"_prova_armi_e_bestione",
+	"_prova_nemesi_e_veterani",
+	"_prova_meccanismi",
+	"_prova_ondate",
+]
+
+
+func _chiama_prova(nome: String) -> void:
+	if not has_method(nome):
+		# Revisione 62 (09 C-09): un nome sbagliato diceva "falliti: 0" senza aver provato niente.
+		_verifica("la prova %s esiste" % nome, false)
+	elif get_method_argument_count(nome) > 0:
+		var primo: Variant = _g()
+		for m: Dictionary in get_method_list():
+			if m["name"] == nome and String((m["args"] as Array)[0]["class_name"]) == "Stanza":
+				primo = _principale.stanza   # _prova_sul_posto e simili vogliono la stanza
+		await call(nome, primo)
+	else:
+		await call(nome)
+
+
+func _prova_catena() -> void:
+	await _gruppo_catena(false)
+
+
+# Le prove di PROVE una dopo l'altra, sotto una sola copia della memoria. Se una ricomincia la stanza, i nemici della
+# stanza nuova si rimettono in tregua (compilazioni 138 e 139: uccidevano chi gioca nelle prove dopo).
+func _gruppo_catena(solo_brevi: bool) -> void:
+	var memoria := Memoria.stato()
+	for voce: Array in PROVE:
+		if solo_brevi and not voce[1]:
+			continue
+		var g_prima := _g()
+		await _chiama_prova(voce[0])
+		if _g() != g_prima:
+			for n: Node in get_tree().get_nodes_in_group("nemici"):
+				(n as Nemico).tregua(true)
+	Memoria.ripristina_stato(memoria)
+	await _fotogrammi(2)
+
+
 func _esegui() -> void:
 	if OS.get_cmdline_user_args().has("--solo-foto"):
 		await _solo_foto()
@@ -268,17 +445,7 @@ func _esegui() -> void:
 				(n as Nemico).tregua(true)
 			# Più prove separate da virgole (--solo-prova=_prova_a,_prova_b), una dopo l'altra.
 			for nome: String in arg.trim_prefix("--solo-prova=").split(",", false):
-				if not has_method(nome):
-					# Revisione 62 (09 C-09): un nome sbagliato diceva "falliti: 0" senza aver provato niente.
-					_verifica("--solo-prova: la prova %s esiste" % nome, false)
-				elif get_method_argument_count(nome) > 0:
-					var primo: Variant = _g()
-					for m: Dictionary in get_method_list():
-						if m["name"] == nome and String((m["args"] as Array)[0]["class_name"]) == "Stanza":
-							primo = _principale.stanza   # _prova_sul_posto e simili vogliono la stanza
-					await call(nome, primo)
-				else:
-					await call(nome)
+				await _chiama_prova(nome)
 			_rimetti_da_parte(da_parte)
 			print(_riga_finale())
 			get_tree().quit()
@@ -291,32 +458,7 @@ func _esegui() -> void:
 		await _fotogrammi(30)
 		for n: Node in get_tree().get_nodes_in_group("nemici"):
 			(n as Nemico).tregua(true)
-		await _prova_mosse_in_partita(_g())
-		await _prova_creature(_g())
-		await _prova_gigante(_g())
-		await _prova_arpia(_g())
-		await _prova_modo_colpo(_g())
-		await _prova_colpi_in_stato(_g())
-		await _prova_nemici_acqua_parete(_g())
-		await _prova_proiettili(_g())
-		await _prova_misure_proiettili(_g())
-		await _prova_tiri_con_arma(_g())
-		await _prova_scritte_brevi(_g())
-		await _prova_npc_vivi(_g())
-		await _prova_forward_plus(_g())
-		await _prova_ui_viva(_g())
-		await _prova_routine_nemici(_g())
-		await _prova_occhio()
-		await _prova_profondita(_g())
-		await _prova_sfondo_3d(_g())
-		await _prova_mondo_vivo(_g())
-		await _prova_luce_acqua(_g())
-		await _prova_hdr(_g())
-		await _prova_fluidita(_g())
-		await _prova_schermo_veloce(_g())
-		await _prova_eventi(_g())
-		await _prova_finti(_g())
-		await _prova_arena(_g())
+		await _gruppo_catena(true)
 		_rimetti_da_parte(da_parte)
 		print(_riga_finale())
 		get_tree().quit()
@@ -406,41 +548,8 @@ func _esegui() -> void:
 	# da parte e si rimette intera alla fine (niente si perde: è solo per questi controlli sul computer).
 	var da_parte := _metti_da_parte()
 	var memoria_vera: Dictionary = da_parte["memoria"]
-	_prova_lezione_fallita()
-	await _prova_controlli_del_bot()
-	await _prova_impostazioni_suoni_aggiornamenti()
-	await _prova_dispositivo()
-	await _prova_compenetrazioni()
-	await _prova_da_giocatore()
-	await _prova_hud()
-	_prova_avvio_bot()
-	await _prova_livelli()
-	await _prova_riscaldo()
-	await _prova_trappole_bot()
-	await _prova_ritirata_bot()
-	await _prova_bot_ambiente()
-	await _prova_bot_contro_tiratore()
-	_prova_navigatore_impara()
-	await _prova_riparo_bot()
-	await _prova_ombre()
-	await _prova_movimenti()
-	await _prova_atmosfera()
-	await _prova_figure()
-	await _prova_sensazioni()
-	await _prova_colpi()
-	await _prova_mosse_nemici()
-	await _prova_disposizione()
-	await _prova_interagibili_distanti()
-	_prova_proporzioni()
-	_prova_armonia()
-	_prova_quaternius()
-	await _prova_titolo_e_salvataggi()
-	await _prova_sotterraneo()
-	await _prova_bottino()
-	await _prova_armi_e_bestione()
-	await _prova_nemesi_e_veterani()
-	await _prova_meccanismi()
-	await _prova_ondate()
+	for nome: String in PROVE_DOPO_IL_BOT:
+		await _chiama_prova(nome)
 	if bot.solo_fasi.is_empty() or bot.solo_fasi.has("prestazioni"):
 		_verifica("il bot prova anche il limite FPS di chi gioca", bot.fasi.any(func(f: Dictionary) -> bool: return f["nome"] == "prestazioni_120fps"))
 	print("PROVA bot: %d controlli, fasi %s" % [bot.controlli.size(), JSON.stringify(bot.fasi.map(func(f: Dictionary) -> String: return "%s %.0fs" % [f["nome"], f["secondi"]]))])
@@ -3225,109 +3334,6 @@ func _prova_mosse_nemici() -> void:
 	s.queue_free()
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(2)
-	await _prova_mosse_bestione(g)
-	await _prova_mosse_mago(g)
-	await _prova_mosse_arciere(g)
-	await _prova_mosse_saltatore(g)
-	await _prova_difficile_ma_giusto()
-	await _prova_mosse_in_partita(g)
-	await _prova_creature(g)
-	await _prova_figure_composte(g)
-	await _prova_gigante(g)
-	await _prova_arpia(g)
-	await _prova_taglio(g)
-	await _prova_atmosfera_zone(g)
-	await _prova_figure_13(g)
-	await _prova_suoni_14()
-	await _prova_ambiente_arma(g)
-	await _prova_marea(g)
-	await _prova_colpi_in_stato(g)
-	await _prova_nemici_acqua_parete(g)
-	g = _g()   # la prova dei bordi ricomincia la stanza: il personaggio è nuovo
-	for n: Node in get_tree().get_nodes_in_group("nemici"):
-		(n as Nemico).tregua(true)   # compilazione 139: i nemici della stanza nuova uccidevano chi gioca nelle prove dopo
-	await _prova_proiettili(g)
-	await _prova_misure_proiettili(g)
-	await _prova_tiri_con_arma(g)
-	await _prova_scritte_brevi(g)
-	await _prova_npc_vivi(g)
-	await _prova_forward_plus(g)
-	await _prova_ui_viva(g)
-	await _prova_routine_nemici(g)
-	await _prova_occhio()
-	g = _g()   # compilazione 138: un ghoul della stanza ha ucciso chi gioca durante l'occhio, la stanza è ricominciata
-	for n: Node in get_tree().get_nodes_in_group("nemici"):
-		(n as Nemico).tregua(true)
-	await _prova_profondita(g)
-	await _prova_sfondo_3d(g)
-	await _prova_mondo_vivo(g)
-	await _prova_luce_acqua(g)
-	await _prova_hdr(g)
-	await _prova_fluidita(g)
-	await _prova_schermo_veloce(g)
-	await _prova_eventi(g)
-	await _prova_finti(g)
-	await _prova_arena(g)
-	await _prova_aiuto(g)
-	await _prova_quaderni()
-	await _prova_gruppo(g)
-	await _prova_osservatori(g)
-	await _prova_nemesi_profonde(g)
-	await _prova_impara(g)
-	await _prova_crescita(g)
-	await _prova_abilita(g)
-	await _prova_abilita_effetti(g)
-	await _prova_mosse_speciali()
-	await _prova_giu_salto_direzione()
-	await _prova_mimic_si_accuccia()
-	await _prova_combattimento_62()
-	await _prova_nemici_62()
-	await _prova_lunga_portata()
-	await _prova_memoria_62()
-	await _prova_mondo_62()
-	await _prova_interfaccia_62()
-	g = _g()   # la morte durante un cambio di stanza fa una stanza nuova: il personaggio è nuovo
-	for n: Node in get_tree().get_nodes_in_group("nemici"):
-		(n as Nemico).tregua(true)   # come nella stanza di prima: i nemici della stanza nuova non disturbano i controlli
-	await _prova_effetti_armi(_g())
-	await _prova_oggetti(_g())
-	await _prova_stati(_g())
-	await _prova_penitenza(_g())
-	await _prova_segreti(_g())
-	await _prova_sogno()
-	await _prova_dialoghi(_g())
-	await _prova_forze(_g())
-	await _prova_modo_colpo(_g())
-	await _prova_boss(_g())
-	await _prova_boss_segreto()
-	await _prova_npc()
-	await _prova_finali()
-	await _prova_riposo()
-	await _prova_rifugio()
-	await _prova_rifugio_riparato()
-	await _prova_rifugio_completo()   # riga 62c
-	await _prova_ospiti()
-	await _prova_scelte()
-	await _prova_racconto()
-	await _prova_notti()
-	await _prova_luoghi()
-	await _prova_48a()
-	await _prova_attrazione_tutto()
-	await _prova_48d()
-	await _prova_avvio()
-	await _prova_schermate()
-	await _prova_menu_pulito()
-	await _prova_bot_giocatore()
-	await _prova_consigli()
-	await _prova_comandi_e_traguardi()
-	await _prova_rifiniture()
-	await _prova_bot_fermato_bene()
-	await _prova_materiali()
-	await _prova_percorso()
-	await _prova_elementi_nei_livelli()
-	await _prova_guardia()
-	await _prova_ronda_senza_incastri()
-	await _prova_incastro_alterno()
 	Memoria.ripristina_stato(memoria)
 	await _fotogrammi(2)
 
@@ -6841,8 +6847,6 @@ func _prova_nemici_acqua_parete(g: Giocatore) -> void:
 	g.call("_stacca", false)
 	g.vita = Giocatore.VITA_MASSIMA
 	await _fotogrammi(30)
-	await _prova_bordi_nemici()
-	await _prova_fuori_dal_mondo()
 
 
 func _prova_fuori_dal_mondo() -> void:
