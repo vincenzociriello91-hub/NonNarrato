@@ -1943,10 +1943,14 @@ func _sotterraneo() -> void:
 	dardi.permanente = true
 	dardi.position = Vector2(490, 960)
 	add_child(dardi)
+	# Il lambda non cattura "dardi" ma un riferimento debole: se i dardi sono già stati raccolti (e liberati) prima che il
+	# ripiano si rompa, catturarli dava "Lambda capture at index 0 was freed" (visto in una partita del bot, 04/12/2026).
+	var dardi_deboli := weakref(dardi)
 	ripiano.rotta.connect(func() -> void:
-		if is_instance_valid(dardi):
-			var tw := dardi.create_tween()
-			tw.tween_property(dardi, "position:y", float(PAVIMENTO_SOTTO), 0.35).set_ease(Tween.EASE_IN))
+		var d := dardi_deboli.get_ref() as Raccoglibile
+		if d != null:
+			var tw := d.create_tween()
+			tw.tween_property(d, "position:y", float(PAVIMENTO_SOTTO), 0.35).set_ease(Tween.EASE_IN))
 	# Vasca allagata.
 	for a: Dictionary in ACQUE:
 		var acqua := Acqua.new()
