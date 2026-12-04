@@ -75,12 +75,16 @@ var _luce: PointLight2D
 var _foschia: ColorRect
 
 
+static var _shader: Shader
+
+
 func _ready() -> void:
 	z_index = 15
-	var s := Shader.new()
-	s.code = SHADER
+	if _shader == null:   # uno shader solo per tutte le vasche (revisione 62, 05 P-08): una compilazione sola
+		_shader = Shader.new()
+		_shader.code = SHADER
 	var m := ShaderMaterial.new()
-	m.shader = s
+	m.shader = _shader
 	var velo := ColorRect.new()
 	velo.position = rett.position - Vector2(0, 3)
 	velo.size = rett.size + Vector2(0, 3)
