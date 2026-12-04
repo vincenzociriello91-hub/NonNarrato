@@ -91,8 +91,9 @@ var _pacchi_ignorati := {}        # oggetti a terra che non si è riusciti a pre
 var _ignorati := {}              # nemici che non si riesce a raggiungere: lasciati stare per un po'
 
 const MORTI_PER_INVINCIBILE := 4    # riga 48a (Vincenzo): se il bot muore troppo o resta indietro diventa invincibile (con 8 arrivava a 905 s e non finiva)
-const META_SENZA_ONDATE := 0.35      # ...o se a un terzo del tempo non ha superato la prima ondata (come nel gioco dei Varchi)
-const DURATA_PARTITA := 2400.0   # 11.3/62e: la partita finisce dopo livelli, rifugio e portale; questo è solo il tetto (secondi di gioco)
+const META_SENZA_ONDATE := 0.28      # ...o se a un quarto del tempo non ha superato la prima ondata (come nel gioco dei Varchi)
+const META_INDIETRO := 0.3           # ...o se a quasi un terzo del tempo non è ancora invincibile: la partita deve arrivare in fondo con tempo di scorta (62e)
+const DURATA_PARTITA := 3000.0   # 11.3/62e: la partita finisce dopo livelli, rifugio e portale; questo è solo il tetto (secondi di gioco; la 0.1.145 lo alza da 2400: giri puliti finivano fra 1750 e 2400 s)
 const DOPO_IL_SOGNO := 120.0     # a sogno completato, ancora al massimo tanto per ciò che non ha visto o usato
 const PARTITA_BOT := "user://bot_partita.cfg"   # il sogno del bot: quello di chi gioca non si tocca mai
 const MOSSE_DA_USARE := ["ROTOLATA", "SCHIVATA", "SCAVALCO", "PRESA", "TIRO", "PARATA", "ARRAMPICATA", "NUOTO", "CARICA"]
@@ -3974,6 +3975,7 @@ func _partita() -> void:
 			if _dopo_completato >= 0.0 and secondi - completato_a > DOPO_IL_SOGNO:
 				_dopo_completato = secondi - completato_a
 		if not Dispositivo.bot_invincibile and (Rapporto.contatore("morti") - morti_prima >= MORTI_PER_INVINCIBILE \
+				or secondi > DURATA_PARTITA * META_INDIETRO \
 				or (secondi > DURATA_PARTITA * META_SENZA_ONDATE and Rapporto.contatore("ondate") - ondate_prima < 1)):
 			# Riga 48a: solo per il bot, che deve arrivare in fondo per provare tutto; i nemici restano come sono.
 			Dispositivo.bot_invincibile = true
