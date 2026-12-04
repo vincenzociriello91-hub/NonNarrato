@@ -159,6 +159,8 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   minaccia; storie che restano e scelte che pesano; difficile ma giusto; mondi che vivono e ricordano.
 - Consumo: oggi abbonamento Max, Opus impegno Alto per chat e Code; alla scadenza Vincenzo passa a Pro e lo dice lui, poi si
   decide insieme. Fino ad allora non si cambia nulla; i cambi di modello e impegno li fa Vincenzo (Code propone, aspetta "via").
+  Vincenzo (04/12/2026): "Ho l'abbonamento pro no max". Limite d'uso molto più basso: modello e impegno di ogni riga si
+  decidono insieme, prima Sonnet dove basta, Opus solo sulle parti delicate, Fable mai senza il suo ok; meno aiutanti.
 - Allo stop del Mondo 1 (riga 64) partono Conversazione Controllo, divisione dell'autonomia e riepilogo delle 21 (dettagli
   nella riga 64 di `ROADMAP.md`). La "bibbia del gioco" è SOSPESA: non si scrive finché Vincenzo non lo dice.
 
