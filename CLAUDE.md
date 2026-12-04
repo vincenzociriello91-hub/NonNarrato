@@ -278,8 +278,8 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
   nuova = una riga lì) e i file `test/prove/*.gd` (una catena di `extends`, ogni file estende il precedente: le prove si
   chiamano fra loro per nome; una prova nuova va nel file del suo argomento; un aiuto usato da due file va in `base.gd`).
 
-- File lunghi (riga 63, passo 4): `menu.gd`, `hud.gd`, `stanza.gd`, `nemico.gd` sono catene di `extends` (la classe vera
-  resta nel file in `script/`, le parti sono in `script/menu/`, `hud/`, `stanza/`, `nemico/`; ogni file estende il
+- File lunghi (riga 63, passo 4): `menu.gd`, `hud.gd`, `stanza.gd`, `nemico.gd`, `principale.gd` sono catene di `extends` (la classe vera
+  resta nel file in `script/`, le parti sono in `script/menu/`, `hud/`, `stanza/`, `nemico/`, `principale/`; ogni file estende il
   precedente e non può chiamare ciò che sta nei file sotto di lui: se serve, la funzione va in un file più in alto).
   Le classi interne (`class X extends ...`) restano nel file dove le usa il primo. Prima di tagliare altri file si provano
   con una catena; `bot.gd` e `giocatore.gd` non si tagliano così (chiamate circolari).
