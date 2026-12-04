@@ -767,6 +767,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     dall'APK, file troppo lunghi divisi, calcoli inutili a ogni fotogramma, messaggi di prova spenti, `CLAUDE.md`
     riordinato; dopo ogni passo prove e partita del bot (se qualcosa cambia, il passo si annulla); alla fine verifica leggera.
     In mezzo, appena esce stabile: Godot 4.8 (issue #25), con prove complete del bot e foto di tutte le zone.
+    IN CORSO (04/12/2026, Pro: Sonnet 5.5 Alto, Opus solo sulle parti delicate). Fatti: passo 2 (elenco unico delle prove), 4 solo per
+    `test/prova.gd` (8 file in `test/prove/`), 5 (14 pezzi mai usati), 7 (sfondo 3D in pausa, menu, tasti a schermo), 8 (shader di
+    acqua e contorni), 9 (messaggi del bot), 11 (CLAUDE.md 379 righe, `docs/sistemi.md`, `docs/dispositivi.md`), 12. Mancano: 3
+    (transizioni, con Opus), 4 per bot, nemico, stanza, giocatore, menu, hud, principale, memoria (il bot è troppo intrecciato per
+    una catena di `extends`: serve un disegno a mano), 6, 10, Godot 4.8.
 63b. [ ] Ordine fisso di ricerca delle risorse (issue #33, dopo la Grande Pulizia; regola in `CLAUDE.md`): workflow di
     GitHub Actions lanciabile a mano che cerca su Sketchfab (solo CC0) e Freesound (solo CC0), controlla la licenza di
     ogni risorsa sulla sua pagina, scarica, converte e mette i file in un ramo con l'elenco delle licenze; segreti

@@ -1,5 +1,15 @@
 # Novità di NonNarrato
 
+## 0.1 — Pulizia, prima parte
+
+- **Il gioco spreca meno**: con il menu o la schermata iniziale davanti, lo sfondo in 3D non si ridisegna più per niente
+  (meno calore e batteria); il menu non si ricarica mentre è chiuso; i tasti a schermo controllano cosa c'è sotto ogni 3
+  fotogrammi e non a ogni fotogramma.
+- **Meno scatti di compilazione**: le vasche d'acqua e i contorni chiari usano un solo shader invece di uno ciascuno.
+- **Sul telefono il bot non scrive più messaggi di prova**: restano solo nelle prove sul computer.
+- Dietro le quinte (non si vede): 14 pezzi di codice mai usati tolti, le prove automatiche hanno un elenco solo e sono
+  divise in otto file, il file delle istruzioni di lavoro è passato da 2221 a circa 380 righe.
+
 ## 0.1 — Il bot gioca come te
 
 - **Corretto: chiusi dentro l'arena.** Vinta l'arena del Cuore della cripta, la parete che stringe tornava indietro ma

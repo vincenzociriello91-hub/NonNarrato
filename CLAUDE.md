@@ -274,7 +274,9 @@ lì non c'è. (Errore da non ripetere: per i coni neri delle torce erano state t
 - Luci: maschera 1 = muro di fondo (riceve le ombre), maschera 2 = ciò che sta davanti. Vedi `Effetti`.
 - Ogni cosa che può rallentare va legata a `Dispositivo.profilo`.
 - Le letture dirette da Android (batteria, temperatura) passano da `Dispositivo._leggi_android`, protette dal file-segnale: non aggiungerne altrove.
-- Ogni nuova funzione va coperta in `test/prova.gd`.
+- Ogni nuova funzione va coperta in una prova: `test/prova.gd` (lanciatore e tabelle `PROVE` e `PROVE_DOPO_IL_BOT`, una prova
+  nuova = una riga lì) e i file `test/prove/*.gd` (una catena di `extends`, ogni file estende il precedente: le prove si
+  chiamano fra loro per nome; una prova nuova va nel file del suo argomento; un aiuto usato da due file va in `base.gd`).
 
 ## Si corregge il difetto, non si toglie ciò che funziona (regola di Vincenzo, 27/11/2026)
 
