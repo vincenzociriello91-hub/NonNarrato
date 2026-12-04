@@ -1945,7 +1945,7 @@ func _sotterraneo() -> void:
 	add_child(dardi)
 	# Il lambda non cattura "dardi" ma un riferimento debole: se i dardi sono già stati raccolti (e liberati) prima che il
 	# ripiano si rompa, catturarli dava "Lambda capture at index 0 was freed" (visto in una partita del bot, 04/12/2026).
-	var dardi_deboli := weakref(dardi)
+	var dardi_deboli: WeakRef = weakref(dardi)
 	ripiano.rotta.connect(func() -> void:
 		var d := dardi_deboli.get_ref() as Raccoglibile
 		if d != null:
