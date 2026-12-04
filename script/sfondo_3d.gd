@@ -83,17 +83,6 @@ func segui(centro_px: Vector2, schermo: Vector2) -> void:
 		vista.size = dimensione
 
 
-func _notification(what: int) -> void:
-	# In pausa (menu e titolo davanti) l'immagine non cambia: niente nebbia, SSAO e bagliore ridisegnati per niente
-	# (revisione 62, 07 P-13).
-	if vista == null:
-		return
-	if what == NOTIFICATION_PAUSED:
-		vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	elif what == NOTIFICATION_UNPAUSED:
-		vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-
-
 func _process(delta: float) -> void:
 	# Riga 58 (vita lontana): qualcuno con una lanterna attraversa le gallerie, anche quando chi gioca non guarda.
 	for l: Array in _lanterne:
