@@ -227,9 +227,7 @@ func _entra(riprendi: bool) -> void:
 		return
 	_in_transizione = true
 	titolo.nascondi()
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.3)
-	await tw.finished
+	await _vela(0.3)
 	var frase := "Il Dormiente ti sogna."
 	var prima_volta := false   # riga 35: il primissimo sogno comincia con l'introduzione
 	# Revisione 62 (grave 2): entrando dal titolo la scena riparte pulita; rifugio e altare li rimette il salvataggio.
@@ -332,9 +330,7 @@ func dopo_il_bot() -> void:
 		await get_tree().process_frame
 	_in_transizione = true
 	_scena_di_partenza()
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.35)
-	await tw.finished
+	await _vela(0.35)
 	_nuova_stanza()
 	_in_transizione = false
 	mostra_titolo()
@@ -492,24 +488,16 @@ func parti_in_spedizione(id: String) -> void:
 	if l.is_empty():
 		return
 	_in_transizione = true
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.5)
-	await tw.finished
+	await _vela(0.5)
 	in_rifugio = false
 	punto_riposo = null   # revisione 62 (05 C-03)
 	Luoghi.visita(id)
 	livello_attivo = l
-	_scritta_velo.text = String(Luoghi.cerca(id).get("nome", ""))
-	_scritta_velo.modulate.a = 1.0
+	_scritta(String(Luoghi.cerca(id).get("nome", "")))
 	_nuova_stanza(Luoghi.ondata_iniziale())   # più notti sono passate, più forti partono i nemici
 	stanza.ondate_attive = false
 	Crescita.scrivi_diario("Sono sceso in %s." % String(Luoghi.cerca(id).get("nome", "")).to_lower())
-	var tw2 := create_tween()
-	tw2.tween_interval(1.0)
-	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
-	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
-	await tw2.finished
-	_in_transizione = false
+	await _togli_velo(1.0)
 
 
 func torna_al_rifugio() -> void:
@@ -520,41 +508,28 @@ func torna_al_rifugio() -> void:
 	_in_transizione = true
 	var monete := stanza.giocatore.monete
 	Rifugio.deposita()
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.6)
-	await tw.finished
+	await _vela(0.6)
 	Crescita.scrivi_diario("Sono tornato al rifugio con le mie gambe, prima che il sogno mi prendesse.")
 	sogno += 1
 	Memoria.nuovo_sogno()
 	punto_riposo = null
-	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:
-		in_area_segreta = false
-		_ritorno = {}
-		_al_primo_livello()
-	_scritta_velo.text = "Torni al rifugio prima dell'alba."
-	_scritta_velo.modulate.a = 1.0
+	_riparti_dal_primo_livello()
+	_scritta("Torni al rifugio prima dell'alba.")
 	vai_al_rifugio(true, "ritorno")
 	stanza.giocatore.monete = monete
 	stanza.giocatore.armi_cambiate.emit()
 	if Partita.attiva:
 		Partita.salva(self)
 	Rapporto.conta("ritorni_al_rifugio")
-	var tw2 := create_tween()
-	tw2.tween_interval(1.2)
-	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
-	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
-	await tw2.finished
-	_in_transizione = false
+	await _togli_velo(1.2)
 
 
 var carboncino := 0.0   # riga 46d: quanto il mondo è disegnato a carboncino adesso (0-1)
-var momenti_cupi := 0   # per le prove
 
 
 func momento_cupo(secondi: float = 3.5) -> void:
 	# Riga 46d (spunti da This War of Mine): quando succede qualcosa di grave (un ospite se ne va, un gradino di crudeltà)
 	# il mondo per qualche secondo si spegne in un disegno a carboncino, poi torna.
-	momenti_cupi += 1
 	Rapporto.conta("momenti_cupi")
 	var tw := create_tween()
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)   # anche mentre un dialogo tiene fermo il gioco
@@ -594,17 +569,14 @@ func parti_dal_rifugio(mondo: int) -> void:
 		return
 	_in_transizione = true
 	var porta := _cosa_porta(stanza.giocatore) if is_instance_valid(stanza) and is_instance_valid(stanza.giocatore) else {}
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.5)
-	await tw.finished
+	await _vela(0.5)
 	in_rifugio = false
 	punto_riposo = null   # revisione 62 (05 C-03): gli altari valgono per il loro livello
 	mondo_attuale = clampi(mondo, 0, maxi(0, Percorso.mondi().size() - 1))
 	livello_attuale = 0
 	seme_livello = sogno * 100
 	livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
-	_scritta_velo.text = Percorso.nome(mondo_attuale, livello_attuale)
-	_scritta_velo.modulate.a = 1.0
+	_scritta(Percorso.nome(mondo_attuale, livello_attuale))
 	_nuova_stanza()
 	_porta_con_te(porta)   # scelta 1 di Vincenzo: le monete del rifugio partono con te
 	Rapporto.conta("partenze_dal_rifugio")
@@ -625,9 +597,7 @@ func passa_livello() -> void:
 	var porta := _cosa_porta(g)
 	var dopo := Percorso.prossimo(mondo_attuale, livello_attuale)
 	Rifugio.deposita()   # riga 46a: superato un livello, i materiali dello zaino sono al sicuro
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.5)
-	await tw.finished
+	await _vela(0.5)
 	if dopo.x < 0:
 		dopo = Vector2i(0, 0)
 		sogno += 1
@@ -638,8 +608,7 @@ func passa_livello() -> void:
 	livello_attuale = dopo.y
 	seme_livello = sogno * 100 + livello_attuale
 	livello_attivo = Percorso.costruisci(mondo_attuale, livello_attuale, seme_livello)
-	_scritta_velo.text = Percorso.nome(mondo_attuale, livello_attuale)
-	_scritta_velo.modulate.a = 0.0
+	_scritta(Percorso.nome(mondo_attuale, livello_attuale), 0.0)
 	var tw1 := create_tween()
 	tw1.tween_property(_scritta_velo, "modulate:a", 1.0, 0.5)
 	_nuova_stanza()
@@ -653,12 +622,7 @@ func passa_livello() -> void:
 		_ultima_ondata = stanza.ondata
 		Partita.salva(self)
 	await tw1.finished
-	var tw2 := create_tween()
-	tw2.tween_interval(1.2)
-	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
-	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
-	await tw2.finished
-	_in_transizione = false
+	await _togli_velo(1.2)
 
 
 func entra_area_segreta(nome: String, porta: Vector2) -> void:
@@ -670,11 +634,8 @@ func entra_area_segreta(nome: String, porta: Vector2) -> void:
 	_ritorno = {"mondo": mondo_attuale, "livello": livello_attuale, "seme": seme_livello, "porta": porta, "ondata": stanza.ondata,
 			"completato": stanza.sogno_completato}
 	_ritorno.merge(_cosa_porta(g))
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.5)
-	await tw.finished
-	_scritta_velo.text = "Oltre la porta dei sigilli"
-	_scritta_velo.modulate.a = 1.0
+	await _vela(0.5)
+	_scritta("Oltre la porta dei sigilli")
 	livello_attivo = Livello.costruisci(Livello.carica(nome), sogno * 100 + 77)
 	livello_attivo["ritorno"] = true
 	in_area_segreta = true
@@ -689,9 +650,7 @@ func torna_dall_area_segreta() -> void:
 		return
 	_in_transizione = true
 	var porta := _cosa_porta(stanza.giocatore)
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.5)
-	await tw.finished
+	await _vela(0.5)
 	_scritta_velo.text = ""
 	in_area_segreta = false
 	mondo_attuale = int(_ritorno.get("mondo", 0))
@@ -736,9 +695,30 @@ func _porta_con_te(d: Dictionary) -> void:
 	nuovo.armi_cambiate.emit()
 
 
-func _togli_velo() -> void:
+# I pezzi in comune dei cambi di stanza (la sequenza di ognuno resta scritta nella sua funzione): velo che si chiude,
+# scritta sul nero, velo che si apre (con la scritta che sfuma) e fine del cambio.
+func _vela(secondi: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, secondi)
+	await tw.finished
+
+
+func _scritta(testo: String, alfa: float = 1.0) -> void:
+	_scritta_velo.text = testo
+	_scritta_velo.modulate.a = alfa
+
+
+# Morendo o tornando al rifugio si ricomincia dal primo livello (a stanza di prova e primo livello non si tocca niente).
+func _riparti_dal_primo_livello() -> void:
+	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:
+		in_area_segreta = false
+		_ritorno = {}
+		_al_primo_livello()
+
+
+func _togli_velo(attesa: float = 0.8) -> void:
 	var tw2 := create_tween()
-	tw2.tween_interval(0.8)
+	tw2.tween_interval(attesa)
 	tw2.tween_property(_scritta_velo, "modulate:a", 0.0, 0.4)
 	tw2.tween_property(_velo, "color:a", 0.0, 0.6)
 	await tw2.finished
@@ -750,9 +730,7 @@ func finale(nome: String, al_titolo: bool = true) -> void:
 	if _in_transizione:
 		return
 	_in_transizione = true
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 1.2)
-	await tw.finished
+	await _vela(1.2)
 	Rapporto.evento("finale", {"nome": nome, "sogno": sogno})
 	await dialogo.mostra_pagine(Finale.pagine(nome))
 	Finale.conclude(nome)
@@ -780,11 +758,8 @@ func ricomincia_con_velo(testo: String = "") -> void:
 		ricomincia_stanza()
 		return
 	_in_transizione = true
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.35)
-	await tw.finished
-	_scritta_velo.text = testo
-	_scritta_velo.modulate.a = 1.0 if testo != "" else 0.0
+	await _vela(0.35)
+	_scritta(testo, 1.0 if testo != "" else 0.0)
 	ricomincia_stanza()
 	await get_tree().create_timer(0.7).timeout
 	var tw2 := create_tween()
@@ -1180,9 +1155,7 @@ func _su_morte() -> void:
 			String(com_era.get(Sogno.meteo, ""))])
 	sogno += 1
 	Rapporto.evento("nuovo_sogno", {"sogno": sogno})
-	var tw := create_tween()
-	tw.tween_property(_velo, "color:a", 1.0, 0.6)
-	await tw.finished
+	await _vela(0.6)
 	_scritta_velo.text = riassunto + "\n\nIl Dormiente ti sogna di nuovo."
 	Memoria.nuovo_sogno()
 	var frase := Scelte.frase_del_risveglio() if Scelte.attive() else ""   # riga 46c: il Non Narrato ricorda quello che ha fatto
@@ -1193,10 +1166,7 @@ func _su_morte() -> void:
 		_scritta_velo.text += "\nNello zaino avevi %d materiali: sono rimasti laggiù." % persi
 	var al_rifugio := not del_bot   # riga 42: chi gioca si risveglia nel rifugio
 	punto_riposo = null   # riga 41: morendo si rinasce all'inizio del mondo, non all'altare
-	if mondo_attuale != 0 or livello_attuale != 0 or in_area_segreta:
-		in_area_segreta = false
-		_ritorno = {}
-		_al_primo_livello()   # riga 36: morendo si ricomincia dal primo livello (le prove e il bot non passano di qui)
+	_riparti_dal_primo_livello()   # riga 36: morendo si ricomincia dal primo livello (le prove e il bot non passano di qui)
 	if al_rifugio:
 		vai_al_rifugio()
 	else:
