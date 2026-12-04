@@ -208,6 +208,7 @@ func apri(da_titolo: bool = false) -> void:
 	_anteprima.texture = vetrina.anteprima()
 	prova_azione("fermo")
 	_aggiorna_opzioni_dispositivo()
+	_carica_valori()
 	_fondo.visible = true
 	_pannello.modulate.a = 1.0
 	if da_titolo:

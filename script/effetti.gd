@@ -350,13 +350,8 @@ static func numero_danno(genitore: Node, dove: Vector2, danno: int) -> void:
 	tw.chain().tween_callback(e.queue_free)
 
 
-static func materiale_contorno(colore: Color, spessore: int = 1) -> ShaderMaterial:
-	# Accessibilità "contorni chiari": linea di 1 pixel di gioco del colore scelto attorno allo sprite
-	# ("spessore" pixel del foglio: 2 nella doppia definizione).
-	var chiave := "%s/%d" % [colore.to_html(), spessore]
-	if not _contorni.has(chiave):
-		var s := Shader.new()
-		s.code = """
+static var _shader_contorno: Shader
+const CONTORNO_SHADER := """
 shader_type canvas_item;
 uniform vec4 contorno : source_color;
 uniform float spessore = 1.0;
@@ -383,8 +378,18 @@ void fragment() {
 	}
 }
 """
+
+
+static func materiale_contorno(colore: Color, spessore: int = 1) -> ShaderMaterial:
+	# Accessibilità "contorni chiari": linea di 1 pixel di gioco del colore scelto attorno allo sprite
+	# ("spessore" pixel del foglio: 2 nella doppia definizione).
+	var chiave := "%s/%d" % [colore.to_html(), spessore]
+	if not _contorni.has(chiave):
+		if _shader_contorno == null:   # uno shader solo per tutti i colori e gli spessori (07 P-19)
+			_shader_contorno = Shader.new()
+			_shader_contorno.code = CONTORNO_SHADER
 		var m := ShaderMaterial.new()
-		m.shader = s
+		m.shader = _shader_contorno
 		m.set_shader_parameter("contorno", colore)
 		m.set_shader_parameter("spessore", float(spessore))
 		_contorni[chiave] = m

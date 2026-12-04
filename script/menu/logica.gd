@@ -432,7 +432,8 @@ func _imposta_opzioni(chiave: String, opzioni: Array) -> void:
 
 
 func _carica_valori() -> void:
-	if _in_caricamento or _riprendi == null:
+	# A menu chiuso non c'è niente da rifare (07 P-01): lo si rifà aprendolo e a ogni scheda mostrata.
+	if _in_caricamento or _riprendi == null or not aperto:
 		return
 	_in_caricamento = true
 	for chiave: String in _controlli:
