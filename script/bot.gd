@@ -302,6 +302,13 @@ func _rilascia_tutto() -> void:
 			Input.action_release(azione)
 
 
+# I messaggi di prova escono solo nella prova e sul computer (build di debug): sul telefono non servono, il rapporto
+# dice già tutto (revisione 62, 08 P-05).
+func _dica(testo: String, resto: Variant = null) -> void:
+	if Dispositivo.in_prova or OS.is_debug_build():
+		print(testo if resto == null else testo + str(resto))
+
+
 func _verifica(nome: String, riuscita: bool, dettaglio: String = "") -> void:
 	if _in_partita:
 		# Nella partita libera il bot sceglie da sé: quello che riesce o no è un risultato da raccontare.
@@ -309,7 +316,7 @@ func _verifica(nome: String, riuscita: bool, dettaglio: String = "") -> void:
 		if not riuscita and dettaglio != "":
 			_dettagli_partita[nome] = dettaglio.left(200)
 		if Dispositivo.in_prova:
-			print("PROVA partita: %s %s %s" % ["riuscito" if riuscita else "non riuscito", nome, dettaglio])
+			_dica("PROVA partita: %s %s %s" % ["riuscito" if riuscita else "non riuscito", nome, dettaglio])
 		return
 	var c := {"nome": nome, "ok": riuscita, "dettaglio": dettaglio.left(200), "fase": fase_nome,
 			"t": snappedf((Time.get_ticks_msec() - _inizio_ms) / 1000.0, 0.1)}
@@ -346,7 +353,7 @@ func _lotta_voluta(n: Nemico) -> void:
 
 func _registra(c: Dictionary) -> void:
 	c.erase("disturbo")
-	print("PROVA %s: %s %s" % ["ok" if c["ok"] else "FALLITA", c["nome"], c["dettaglio"]])
+	_dica("PROVA %s: %s %s" % ["ok" if c["ok"] else "FALLITA", c["nome"], c["dettaglio"]])
 	controlli.append(c)
 	if not c["ok"]:
 		falliti += 1
@@ -617,7 +624,7 @@ func _vai_a(dove: Vector2, tolleranza: float = 8.0) -> bool:
 		var riuscito := await _esegui_arco(arco)
 		_nav.esito(arco, riuscito, Rapporto.contatore("colpi_subiti") > colpi_prima)
 		if Dispositivo.in_prova:
-			print("PROVA passaggio: %s>%s %s %s -> %s" % [arco["da"], arco["a"], arco["tipo"], "ok" if riuscito else "NO",
+			_dica("PROVA passaggio: %s>%s %s %s -> %s" % [arco["da"], arco["a"], arco["tipo"], "ok" if riuscito else "NO",
 					str(_g().global_position.round())])
 		_passaggi[arco["tipo"]] = int(_passaggi.get(arco["tipo"], 0)) + 1
 	return false
@@ -719,7 +726,7 @@ func _arrampica(arco: Dictionary) -> bool:
 		return false
 	_arrampicate += 1
 	if Dispositivo.in_prova:
-		print("PROVA arrampicata: presa a %s, stamina %.0f" % [str(_g().global_position.round()), _g().stamina])
+		_dica("PROVA arrampicata: presa a %s, stamina %.0f" % [str(_g().global_position.round()), _g().stamina])
 	var stanza: Stanza = _principale.stanza
 	var mensola: Variant = null
 	var scendo := false   # deciso di posarsi sulla mensola: giù finché non ci si è sopra
@@ -739,7 +746,7 @@ func _arrampica(arco: Dictionary) -> bool:
 			if mensola == null:
 				mensola = _mensola_per_riposare(g, stanza)
 				if mensola != null and Dispositivo.in_prova:
-					print("PROVA arrampicata: sosta sulla mensola a y %.0f (piedi %.0f, stamina %.0f)" % [(mensola as Rect2).position.y,
+					_dica("PROVA arrampicata: sosta sulla mensola a y %.0f (piedi %.0f, stamina %.0f)" % [(mensola as Rect2).position.y,
 							g.global_position.y, g.stamina])
 			if mensola != null and (scendo or g.global_position.y < (mensola as Rect2).position.y - 3.0):
 				# Coi piedi sopra la mensola: giù, ci si posa e la parete si lascia da sola.
@@ -769,7 +776,7 @@ func _arrampica(arco: Dictionary) -> bool:
 		await _fotogrammi(1)
 	_rilascia_tutto()
 	if Dispositivo.in_prova:
-		print("PROVA arrampicata: fine a %s, stamina %.0f, %s" % [str(_g().global_position.round()), _g().stamina,
+		_dica("PROVA arrampicata: fine a %s, stamina %.0f, %s" % [str(_g().global_position.round()), _g().stamina,
 				Giocatore.Stato.keys()[_g().stato]])
 	return _g().stato != Giocatore.Stato.MORTO
 
@@ -995,7 +1002,7 @@ func _aspetta_trappola(v: int, meta_x: float) -> bool:
 			continue
 		if t.call("attraversabile", px, v, Giocatore.VELOCITA * 0.92, 0.1):
 			if Dispositivo.in_prova:
-				print("PROVA trappola: passa %s da %.0f verso %d" % [t.name, px, v])
+				_dica("PROVA trappola: passa %s da %.0f verso %d" % [t.name, px, v])
 			return false
 		_rilascia_tutto()
 		_attese_trappole += 1
@@ -1464,7 +1471,7 @@ func _difenditi(n: Node2D, pericolo: String, forzata: String = "") -> void:
 		if not is_instance_valid(n):
 			return   # il pericolo è già passato (la sfera si è spenta, il nemico è morto)
 	if Dispositivo.in_prova:
-		print("PROVA difesa: %s contro %s%s a %.0f px, stato %s, a terra %s" % [mossa, pericolo, origine,
+		_dica("PROVA difesa: %s contro %s%s a %.0f px, stato %s, a terra %s" % [mossa, pericolo, origine,
 				n.global_position.distance_to(g.global_position + Vector2(0, -22)), Giocatore.Stato.keys()[g.stato], g.is_on_floor()])
 	_rilascia_tutto()
 	if g.verso != v and mossa in ["scatto_indietro", "rotolo_indietro", "parata", "deviazione"]:
@@ -1498,7 +1505,7 @@ func _difenditi(n: Node2D, pericolo: String, forzata: String = "") -> void:
 		var d: Array = _difese.get(mossa, [0, 0, 0])
 		_difese[mossa] = [int(d[0]) + 1, int(d[1]) + (1 if ok else 0), int(d[2] if d.size() > 2 else 0) + (1 if piena else 0)]
 		if Dispositivo.in_prova:
-			print("PROVA difesa %s: %s%s" % [mossa, "non colpito" if ok else "colpito", ", nemico stordito" if piena else ""])
+			_dica("PROVA difesa %s: %s%s" % [mossa, "non colpito" if ok else "colpito", ", nemico stordito" if piena else ""])
 		return
 	await _fotogrammi(30)
 	var riuscita := _g().vita >= vita_prima
@@ -1738,7 +1745,7 @@ func _caricato_contro(n: Nemico, mossa: String = "caricato", pieno: bool = true)
 			_colpi_bot["pieni_a_segno"] = int(_colpi_bot.get("pieni_a_segno", 0)) + 1
 	_ricorda_mossa(tipo, mossa, ok)
 	if Dispositivo.in_prova:
-		print("PROVA colpo caricato contro %s (%s): %s, carica %.2f, %s" % [tipo, mossa, "a segno" if ok else "non riuscito",
+		_dica("PROVA colpo caricato contro %s (%s): %s, carica %.2f, %s" % [tipo, mossa, "a segno" if ok else "non riuscito",
 				float(_ultimo_caricato.get("k", 0.0)), str(_ultimo_caricato)])
 
 
@@ -1841,7 +1848,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 			if ora == istantanea:
 				Rapporto.conta("stalli_bot")
 				if Dispositivo.in_prova:
-					print("PROVA stallo contro %s" % (n.tipo if is_instance_valid(n) else "?"))
+					_dica("PROVA stallo contro %s" % (n.tipo if is_instance_valid(n) else "?"))
 				if is_instance_valid(n):
 					_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 20   # non lo si ri-sceglie subito
 				break
@@ -2144,7 +2151,7 @@ func _contro_pipistrello(n: Nemico, puo_tirare: bool) -> bool:
 				_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 30
 				Rapporto.conta("pipistrelli_irraggiungibili")
 				if Dispositivo.in_prova:
-					print("PROVA pipistrello appeso: non arriva a %s da %s" % [str(posto), str(_g().global_position.round())])
+					_dica("PROVA pipistrello appeso: non arriva a %s da %s" % [str(posto), str(_g().global_position.round())])
 		await _fotogrammi(10)
 		return false
 	var pericolo := _pericolo(n)
@@ -2275,7 +2282,7 @@ func _controlla_sovrapposti() -> void:
 					for i in e.get_slide_collision_count():
 						var c := e.get_slide_collision(i)
 						urto += "%s(%s n%s) " % [str((c.get_collider() as Node).get_path()), str((c.get_collider() as Node).get_parent().name), str(c.get_normal().snapped(Vector2(0.01, 0.01)))]
-					print("PROVA sul posto: %s a %s stato %s tattica %s verso %d vel %s muro %s vuoto %s corpo %s anim %s urti %s giocatore %s %s fisica %s incastro %.2f pausa %.2f può %s modo %d padre %s t_stato %.2f id %d stanza %s" % [
+					_dica("PROVA sul posto: %s a %s stato %s tattica %s verso %d vel %s muro %s vuoto %s corpo %s anim %s urti %s giocatore %s %s fisica %s incastro %.2f pausa %.2f può %s modo %d padre %s t_stato %.2f id %d stanza %s" % [
 						e.tipo, str(e.global_position.round()), Nemico.Stato.keys()[e.stato], e.tattica, e.verso,
 						str(e.velocity.round()), e.is_on_wall(), e._vuoto_davanti(), e._corpo_davanti(), e.sprite.animazione,
 						urto, str(_g().global_position.round()), Giocatore.Stato.keys()[_g().stato],
@@ -2284,11 +2291,11 @@ func _controlla_sovrapposti() -> void:
 					for o: Node in get_tree().get_nodes_in_group("nemici"):
 						var vicino := o as Nemico
 						if vicino != e and vicino.global_position.distance_to(e.global_position) < 50.0:
-							print("PROVA   vicino: %s a %s stato %s solido %s tregua %s" % [vicino.tipo,
+							_dica("PROVA   vicino: %s a %s stato %s solido %s tregua %s" % [vicino.tipo,
 								str(vicino.global_position), Nemico.Stato.keys()[vicino.stato], vicino.solido(), vicino.in_tregua])
 					for f: Node in get_tree().get_nodes_in_group("forzieri") + get_tree().get_nodes_in_group("casse"):
 						if (f as Node2D).global_position.distance_to(e.global_position) < 60.0:
-							print("PROVA   oggetto vicino: %s a %s" % [f.name, str((f as Node2D).global_position)])
+							_dica("PROVA   oggetto vicino: %s a %s" % [f.name, str((f as Node2D).global_position)])
 				if float(_sul_posto[id]) > _sul_posto_massimo:
 					_sul_posto_massimo = float(_sul_posto[id])
 					_sul_posto_chi = "%s a %s (%s)" % [e.tipo, str(e.global_position.round()), Nemico.Stato.keys()[e.stato]]
@@ -2346,7 +2353,7 @@ func _process(delta: float) -> void:
 				# Fermo da 20 secondi: lo si annota (dove, mentre faceva cosa) per capire e correggere.
 				_fermate.append({"obiettivo": _obiettivo_ora, "x": roundi(qui.x), "y": roundi(qui.y)})
 				if Dispositivo.in_prova:
-					print("PROVA fermo da 20 s: %s a %s, %s" % [_obiettivo_ora, str(qui.round()), Giocatore.Stato.keys()[_g().stato]])
+					_dica("PROVA fermo da 20 s: %s a %s, %s" % [_obiettivo_ora, str(qui.round()), Giocatore.Stato.keys()[_g().stato]])
 	if in_corso and Engine.get_process_frames() % 30 == 0:
 		_aggiorna_scritta()
 		_controlla_pause()
@@ -2361,7 +2368,7 @@ func _process(delta: float) -> void:
 		_scatta("giro_" + fase_nome)
 	if Dispositivo.in_prova and in_corso and Engine.get_process_frames() % 600 == 0 and _principale.stanza != null:
 		var g := _g()
-		print("PROVA traccia: %s %s %s" % [fase_nome, str(g.global_position.round()), Giocatore.Stato.keys()[g.stato]])
+		_dica("PROVA traccia: %s %s %s" % [fase_nome, str(g.global_position.round()), Giocatore.Stato.keys()[g.stato]])
 	if _fase.is_empty() or (get_tree().paused and fase_nome != "menu_mosse"):
 		return
 	var ms := delta * 1000.0
@@ -2843,7 +2850,7 @@ func _menu_e_aspetto() -> void:
 	for p: String in Equipaggiamento.tutti_i_pezzi():
 		if not figura.get("_pezzi").has(p):
 			tutti_presenti = false
-			print("PROVA pezzo mancante nel manichino: ", p)
+			_dica("PROVA pezzo mancante nel manichino: ", p)
 	_verifica("aspetto: ogni oggetto ha i suoi pezzi nel manichino", tutti_presenti)
 	var gruppi_mancanti: Array = []
 	for id: String in Equipaggiamento.MOSSE:
@@ -3559,7 +3566,7 @@ func _colpi() -> void:
 		var n := _avversario_da_mischia()
 		if n == null:
 			if Dispositivo.in_prova:
-				print("PROVA colpi: nessun nemico da mischia vicino (%s, piano %s)" % [str(g.global_position.round()), _nav.superficie_di(g.global_position)])
+				_dica("PROVA colpi: nessun nemico da mischia vicino (%s, piano %s)" % [str(g.global_position.round()), _nav.superficie_di(g.global_position)])
 			if ricominciata >= 3:
 				break
 			ricominciata += 1   # nessuno qui vicino: una stanza nuova (con il velo, come fra le prove), non si va lontano
@@ -4000,7 +4007,7 @@ func _partita() -> void:
 		_bersaglio_ora = ""   # un combattimento interrotto non lascia il bersaglio vecchio (revisione di Gemini, issue #14)
 		_diario.append("%.0fs %s" % [(Engine.get_physics_frames() - inizio) / 60.0, scelta["nome"]])
 		if Dispositivo.in_prova:
-			print("PROVA cervello: %s (%.0f) vita %d" % [scelta["nome"], float(scelta["punti"]), _g().vita])
+			_dica("PROVA cervello: %s (%.0f) vita %d" % [scelta["nome"], float(scelta["punti"]), _g().vita])
 		var vita_prima := _g().vita
 		var fotogramma := Engine.get_physics_frames()
 		var riuscito: bool = await _agisci(scelta)
@@ -4120,7 +4127,7 @@ func _partita() -> void:
 		"interazioni": _interazioni, "segreti_cercati": _segreti_cercati, "luoghi": _resoconto_luoghi(),
 	}
 	if Dispositivo.in_prova:
-		print("PROVA partita libera: %s" % JSON.stringify(_partita_finale))
+		_dica("PROVA partita libera: %s" % JSON.stringify(_partita_finale))
 
 
 # ------------------------------------------------------------------ partita completa (11.3)
@@ -4751,7 +4758,7 @@ func _agisci(scelta: Dictionary) -> bool:
 			if not is_instance_valid(n):
 				return false
 			if Dispositivo.in_prova:
-				print("PROVA %s: %s a %s %s" % [scelta["nome"], n.tipo, str(n.global_position.round()), Nemico.Stato.keys()[n.stato]])
+				_dica("PROVA %s: %s a %s %s" % [scelta["nome"], n.tipo, str(n.global_position.round()), Nemico.Stato.keys()[n.stato]])
 			await _arma_adatta(n)
 			var famiglia := _g().famiglia_arma()
 			var morti := Rapporto.contatore("morti")
@@ -4827,7 +4834,7 @@ func _agisci(scelta: Dictionary) -> bool:
 					if int(_tentativi_scoperta[chiave]) >= 2:
 						_saltati["meccanismi/" + s_rompi.nome] = "due tentativi di romperla falliti; l'ultimo: " + come
 					elif Dispositivo.in_prova:
-						print("PROVA rompi %s non riuscito: %s" % [s_rompi.nome, come])
+						_dica("PROVA rompi %s non riuscito: %s" % [s_rompi.nome, come])
 				return rotta
 			var barile: Node2D = scelta["barile"]
 			if not is_instance_valid(barile):
@@ -5211,7 +5218,7 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 					c["disturbata"] = true
 					c.erase("disturbo")
 					disturbate.append(c)
-					print("PROVA DISTURBATA: %s %s" % [c["nome"], c["dettaglio"]])
+					_dica("PROVA DISTURBATA: %s %s" % [c["nome"], c["dettaglio"]])
 					continue
 				_registra(c)
 			_tentativo = []
@@ -5219,7 +5226,7 @@ func _prova_tecnica(fase: Callable, nome: String) -> void:
 		_prove_ripetute[nome] = int(_prove_ripetute.get(nome, 0)) + 1
 		Rapporto.conta("prove_ripetute")
 		if Dispositivo.in_prova:
-			print("PROVA ripeto %s: disturbata dai nemici (%s)" % [nome, ", ".join(PackedStringArray(fallite.map(func(c: Dictionary) -> String: return c["nome"])))])
+			_dica("PROVA ripeto %s: disturbata dai nemici (%s)" % [nome, ", ".join(PackedStringArray(fallite.map(func(c: Dictionary) -> String: return c["nome"])))])
 		_tentativo = []
 		_rilascia_tutto()
 		if _principale.menu.aperto:
@@ -5400,7 +5407,7 @@ func _interrotta(stanza_fase: Variant) -> bool:
 	if is_instance_valid(stanza_fase) and _principale.stanza == stanza_fase:
 		return false
 	if not _fase_interrotta and Dispositivo.in_prova:
-		print("PROVA fase interrotta: %s (morto davvero)" % fase_nome)
+		_dica("PROVA fase interrotta: %s (morto davvero)" % fase_nome)
 	_fase_interrotta = true
 	return true
 
@@ -6025,7 +6032,7 @@ func _concludi(motivo: String) -> void:
 		_verifica("nessun errore del motore", int(dati["errori_motore"]) - persi == 0,
 				"errori: %d (più %d di schermo tolto da Android, contati a parte)" % [int(dati["errori_motore"]) - persi, persi])
 		for riga: String in dati["registro_motore"]:
-			print("PROVA registro: ", riga)
+			_dica("PROVA registro: ", riga)
 	# Il rapporto definitivo contiene anche questi ultimi due controlli.
 	Rapporto.sezione("bot", _esito(motivo))
 	Rapporto.salva(motivo)
