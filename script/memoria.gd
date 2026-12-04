@@ -150,26 +150,30 @@ var _caso := RandomNumberGenerator.new()
 var _contatore_id := 0
 
 
+# Un solo elenco dei campi che si salvano: [nome nel file, variabile, valore di partenza] (riga 63, passo 6).
+const CAMPI := [
+	["nemesi", "nemesi", []], ["abitudini", "abitudini", {}], ["tattiche", "tattiche", {}], ["sogni", "sogni", 0],
+	["armi", "armi", {}], ["veterani", "veterani", {}], ["sogni_completati", "sogni_completati", 0],
+	["morti_con_aiuto", "morti_con_aiuto", 0], ["contatore", "_contatore_id", 0],
+	["abitudini_totali", "abitudini_totali", {}], ["armi_totali", "armi_totali", {}], ["cronaca", "cronaca", []],
+	["quaderni", "quaderni", {}], ["esecuzioni_totali", "esecuzioni_totali", 0], ["battuti_per_tipo", "battuti_per_tipo", {}],
+]
+
+
+func _valore(v: Variant, iniziale: Variant) -> Variant:
+	# Interi come interi; elenchi e dizionari copiati, così la costante e lo stato salvato non si toccano.
+	if iniziale is int:
+		return int(v)
+	return v.duplicate(true)
+
+
 func _ready() -> void:
 	_caso.seed = 7331
 	var cfg := ConfigFile.new()
 	if Salvataggio.leggi_cfg(cfg, Salvataggio.file("memoria.cfg")) != OK:
 		return
-	nemesi = cfg.get_value("memoria", "nemesi", [])
-	abitudini = cfg.get_value("memoria", "abitudini", {})
-	tattiche = cfg.get_value("memoria", "tattiche", {})
-	sogni = int(cfg.get_value("memoria", "sogni", 0))
-	armi = cfg.get_value("memoria", "armi", {})
-	veterani = cfg.get_value("memoria", "veterani", {})
-	sogni_completati = int(cfg.get_value("memoria", "sogni_completati", 0))
-	morti_con_aiuto = int(cfg.get_value("memoria", "morti_con_aiuto", 0))
-	_contatore_id = int(cfg.get_value("memoria", "contatore", 0))
-	abitudini_totali = cfg.get_value("memoria", "abitudini_totali", {})
-	armi_totali = cfg.get_value("memoria", "armi_totali", {})
-	cronaca = cfg.get_value("memoria", "cronaca", [])
-	quaderni = cfg.get_value("memoria", "quaderni", {})
-	esecuzioni_totali = int(cfg.get_value("memoria", "esecuzioni_totali", 0))
-	battuti_per_tipo = cfg.get_value("memoria", "battuti_per_tipo", {})
+	for c: Array in CAMPI:
+		set(c[1], _valore(cfg.get_value("memoria", c[0], c[2]), c[2]))
 
 
 # ------------------------------------------------------------------ abitudini
@@ -655,29 +659,15 @@ func _metti(rec: Dictionary) -> void:
 # ------------------------------------------------------------------ stato e salvataggio
 
 func stato() -> Dictionary:
-	return {"nemesi": nemesi.duplicate(true), "abitudini": abitudini.duplicate(), "tattiche": tattiche.duplicate(true),
-			"sogni": sogni, "contatore": _contatore_id, "armi": armi.duplicate(), "veterani": veterani.duplicate(true),
-			"sogni_completati": sogni_completati, "abitudini_totali": abitudini_totali.duplicate(), "morti_con_aiuto": morti_con_aiuto,
-			"armi_totali": armi_totali.duplicate(), "cronaca": cronaca.duplicate(true), "quaderni": quaderni.duplicate(true),
-			"esecuzioni_totali": esecuzioni_totali, "battuti_per_tipo": battuti_per_tipo.duplicate()}
+	var d := {}
+	for c: Array in CAMPI:
+		d[c[0]] = _valore(get(c[1]), c[2])
+	return d
 
 
 func ripristina_stato(s: Dictionary) -> void:
-	nemesi = (s.get("nemesi", []) as Array).duplicate(true)
-	abitudini = (s.get("abitudini", {}) as Dictionary).duplicate()
-	tattiche = (s.get("tattiche", {}) as Dictionary).duplicate(true)
-	sogni = int(s.get("sogni", 0))
-	_contatore_id = int(s.get("contatore", 0))
-	armi = (s.get("armi", {}) as Dictionary).duplicate()
-	veterani = (s.get("veterani", {}) as Dictionary).duplicate(true)
-	sogni_completati = int(s.get("sogni_completati", 0))
-	morti_con_aiuto = int(s.get("morti_con_aiuto", 0))
-	abitudini_totali = (s.get("abitudini_totali", {}) as Dictionary).duplicate()
-	armi_totali = (s.get("armi_totali", {}) as Dictionary).duplicate()
-	quaderni = (s.get("quaderni", {}) as Dictionary).duplicate(true)
-	esecuzioni_totali = int(s.get("esecuzioni_totali", 0))
-	battuti_per_tipo = (s.get("battuti_per_tipo", {}) as Dictionary).duplicate()
-	cronaca = (s.get("cronaca", []) as Array).duplicate(true)
+	for c: Array in CAMPI:
+		set(c[1], _valore(s.get(c[0], c[2]), c[2]))
 	_salva()
 
 
@@ -762,20 +752,7 @@ func _notification(cosa: int) -> void:
 
 func _salva() -> void:
 	var cfg := ConfigFile.new()
-	cfg.set_value("memoria", "armi", armi)
-	cfg.set_value("memoria", "veterani", veterani)
-	cfg.set_value("memoria", "sogni_completati", sogni_completati)
-	cfg.set_value("memoria", "morti_con_aiuto", morti_con_aiuto)
-	cfg.set_value("memoria", "nemesi", nemesi)
-	cfg.set_value("memoria", "abitudini", abitudini)
-	cfg.set_value("memoria", "tattiche", tattiche)
-	cfg.set_value("memoria", "sogni", sogni)
-	cfg.set_value("memoria", "contatore", _contatore_id)
-	cfg.set_value("memoria", "abitudini_totali", abitudini_totali)
-	cfg.set_value("memoria", "armi_totali", armi_totali)
-	cfg.set_value("memoria", "cronaca", cronaca)
-	cfg.set_value("memoria", "quaderni", quaderni)
-	cfg.set_value("memoria", "esecuzioni_totali", esecuzioni_totali)
-	cfg.set_value("memoria", "battuti_per_tipo", battuti_per_tipo)
+	for c: Array in CAMPI:
+		cfg.set_value("memoria", c[0], get(c[1]))
 	Salvataggio.scrivi_cfg(cfg, Salvataggio.file("memoria.cfg"))
 	cambiata.emit()

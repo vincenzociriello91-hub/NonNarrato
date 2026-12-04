@@ -241,6 +241,7 @@ const PROVE := [
 	["_prova_nemici_62", false],
 	["_prova_lunga_portata", false],
 	["_prova_memoria_62", false],
+	["_prova_memoria_campi", false],
 	["_prova_mondo_62", false],
 	["_prova_interfaccia_62", false],
 	["_prova_effetti_armi", false],

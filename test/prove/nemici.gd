@@ -102,6 +102,28 @@ func _prova_lunga_portata() -> void:
 	await _fotogrammi(2)
 
 
+func _prova_memoria_campi() -> void:
+	# Riga 63, passo 6: i 15 campi della memoria passano tutti da stato, ripristino e file, con i valori scritti a mano qui.
+	var vera := Memoria.stato()
+	var d := {"nemesi": [{"id": 7}], "abitudini": {"a": 2.0}, "tattiche": {"t": {"x": [1, 2]}}, "sogni": 4, "contatore": 9,
+			"armi": {"spada": 1.5}, "veterani": {"p": {"xp": 3}}, "sogni_completati": 2, "abitudini_totali": {"b": 3.0},
+			"morti_con_aiuto": 5, "armi_totali": {"arco": 2.0}, "cronaca": [{"c": 1}], "quaderni": {"q": {"r": 1}},
+			"esecuzioni_totali": 6, "battuti_per_tipo": {"mago": 8}}
+	Memoria.ripristina_stato(d)
+	var s := Memoria.stato()
+	_verifica("memoria: stato rende tutti e 15 i campi come scritti", s.size() == 15 and s == d, "%d campi" % s.size())
+	(Memoria.abitudini as Dictionary)["a"] = 99.0
+	_verifica("memoria: stato è una copia, non il dizionario vivo", float((s["abitudini"] as Dictionary)["a"]) == 2.0)
+	var cfg := ConfigFile.new()
+	var letto := Salvataggio.leggi_cfg(cfg, Salvataggio.file("memoria.cfg")) == OK
+	var uguali := letto
+	for chiave: String in d:
+		if letto and cfg.get_value("memoria", chiave, null) != d[chiave]:
+			uguali = false
+	_verifica("memoria: il file salvato ha tutti i campi", uguali)
+	Memoria.ripristina_stato(vera)
+
+
 func _prova_memoria_62() -> void:
 	# Revisione 62, memoria (02 C-04, C-05, C-06, C-08): un colpo parato non è "riuscito"; contro il bot invincibile non si
 	# scrive niente; una vendetta non butta fuori una nemesi forte; la leggenda conta le nemesi messe a riposo.
