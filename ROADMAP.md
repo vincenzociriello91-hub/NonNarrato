@@ -771,8 +771,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     `test/prova.gd` (8 file in `test/prove/`), 5 (14 pezzi mai usati), 9 (messaggi del bot), 11 (CLAUDE.md 379 righe, `docs/sistemi.md`, `docs/dispositivi.md`), 12. Mancano: 7 e 8 (sfondo 3D in pausa, menu non ricaricato da chiuso, tasti a schermo ogni 3 fotogrammi, shader di acqua e contorni
     condivisi: provati e TOLTI il 04/12 perché con loro la partita del bot non passava più, 0 su 5 contro 6 su 6 senza; da
     ripensare una alla volta con una misura dopo ciascuna), 3
-    (transizioni, con Opus), 4 per bot, nemico, stanza, giocatore, menu, hud, principale, memoria (il bot è troppo intrecciato per
-    una catena di `extends`: serve un disegno a mano), 6, 10, Godot 4.8.
+    (transizioni, con Opus), 4 per principale e memoria (principale con il passo 3), 6, 10, Godot 4.8.
+    Passo 4 fatto per menu (4 file in `script/menu/`), hud (3 in `script/hud/`), stanza (4 in `script/stanza/`), nemico (5 in
+    `script/nemico/`), con lo strumento `divide.py` che sposta in alto ciò che i file sotto chiamano. NON diviso, per scelta:
+    `bot.gd` (6378 righe) e `giocatore.gd` (2503): le funzioni si chiamano in cerchio e la catena le raccoglie quasi tutte nel
+    primo file (4757 e 1406 righe), quindi non serve; si tagliano solo con un disegno a mano.
 63b. [ ] Ordine fisso di ricerca delle risorse (issue #33, dopo la Grande Pulizia; regola in `CLAUDE.md`): workflow di
     GitHub Actions lanciabile a mano che cerca su Sketchfab (solo CC0) e Freesound (solo CC0), controlla la licenza di
     ogni risorsa sulla sua pagina, scarica, converte e mette i file in un ramo con l'elenco delle licenze; segreti

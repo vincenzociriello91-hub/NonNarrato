@@ -5,7 +5,7 @@
 - **Sul telefono il bot non scrive più messaggi di prova**: restano solo nelle prove sul computer.
 - **Corretto: errore se i dardi del ripiano erano già stati raccolti** quando il ripiano si rompeva.
 - Dietro le quinte (non si vede): 14 pezzi di codice mai usati tolti, le prove automatiche hanno un elenco solo e sono
-  divise in otto file, il file delle istruzioni di lavoro è passato da 2221 a circa 380 righe.
+  divise in otto file, menu, HUD, stanza e nemici spezzati in più file ciascuno, il file delle istruzioni di lavoro è passato da 2221 a circa 380 righe.
 
 ## 0.1 — Il bot gioca come te
 
