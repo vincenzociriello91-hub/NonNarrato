@@ -1289,6 +1289,7 @@ func _prova_ui_viva(g: Giocatore) -> void:
 	var hud: Hud = _principale.hud
 	var barre: Object = hud.get("_barre")
 	var soglia := int((JSON.parse_string(FileAccess.get_file_as_string("res://dati/musica.json")) as Dictionary)["pericolo"]["vita"])
+	g = _g()   # durante le attese una morte può aver rifatto la stanza: il giocatore passato non esiste più
 	var vita_prima := g.vita
 	var massima := Giocatore.VITA_MASSIMA
 	var colpi: Array = []
