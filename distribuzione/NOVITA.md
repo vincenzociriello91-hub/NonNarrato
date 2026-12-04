@@ -4,6 +4,7 @@
 
 - **Sul telefono il bot non scrive più messaggi di prova**: restano solo nelle prove sul computer.
 - **Corretto: errore se i dardi del ripiano erano già stati raccolti** quando il ripiano si rompeva.
+- **La partita di prova del bot ha più tempo di scorta**: finiva a volte a metà (due livelli fatti, rifugio no) perché il tetto era stretto. Nemici e memoria non cambiano.
 - Dietro le quinte (non si vede): 14 pezzi di codice mai usati tolti, le prove automatiche hanno un elenco solo e sono
   divise in otto file, menu, HUD, stanza e nemici spezzati in più file ciascuno, il file delle istruzioni di lavoro è passato da 2221 a circa 380 righe.
 
