@@ -25,6 +25,11 @@ static var _tema: Theme
 static var _titoli: Font
 
 
+static func voce_accesa(alfa: float) -> Color:
+	# Fondo della voce scelta (cremisi scurissimo), scritto prima a mano in tre posti.
+	return Color(0.2, 0.05, 0.07, alfa)
+
+
 static func carattere_titoli() -> Font:
 	if _titoli == null:
 		_titoli = load("res://arte/font/titoli.tres") as Font
@@ -110,7 +115,7 @@ static func tema() -> Theme:
 	t.default_font = load("res://arte/font/testo.tres") as Font
 	t.default_font_size = 22
 	var normale := _tasto_stile(Color(INCHIOSTRO, 0.45), 0, Color(FILO, 0.45))
-	var scelto := _tasto_stile(Color(0.2, 0.05, 0.07, 0.62), 3, Color(0, 0, 0, 0))
+	var scelto := _tasto_stile(voce_accesa(0.62), 3, Color(0, 0, 0, 0))
 	var premuto := _tasto_stile(Color(0.3, 0.06, 0.08, 0.75), 3, Color(0, 0, 0, 0))
 	var spento := _tasto_stile(Color(0, 0, 0, 0.0), 0, Color(FILO, 0.2))
 	for classe: String in ["Button", "OptionButton", "CheckButton", "CheckBox", "MenuButton"]:
@@ -132,7 +137,7 @@ static func tema() -> Theme:
 	t.set_color("font_color", "PopupMenu", TESTO)
 	t.set_color("font_hover_color", "PopupMenu", TESTO_SCELTO)
 	var su_menu := StyleBoxFlat.new()
-	su_menu.bg_color = Color(0.2, 0.05, 0.07, 0.8)
+	su_menu.bg_color = voce_accesa(0.8)
 	t.set_stylebox("hover", "PopupMenu", su_menu)
 	# Cursori: un filo d'argento, la parte piena cremisi.
 	var guida := StyleBoxFlat.new()

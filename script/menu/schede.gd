@@ -17,7 +17,7 @@ func _linguetta_barra(dove: VBoxContainer, schede: Array, gruppo: ButtonGroup, e
 	barra.add_theme_constant_override("separation", 6)
 	dove.add_child(barra)
 	var scelta := StyleBoxFlat.new()   # linguetta della scheda aperta: filo cremisi sotto, fondo appena scaldato
-	scelta.bg_color = Color(0.2, 0.05, 0.07, 0.55)
+	scelta.bg_color = Stile.voce_accesa(0.55)
 	scelta.border_color = Stile.CREMISI
 	scelta.border_width_bottom = 3
 	scelta.set_corner_radius_all(1)
