@@ -306,10 +306,6 @@ func immagine() -> Image:
 	return _vp_colore.get_texture().get_image()
 
 
-func immagine_normali() -> Image:
-	return _vp_normali.get_texture().get_image()
-
-
 func _ready() -> void:
 	if _manichino != null:
 		_avvia_in_albero()

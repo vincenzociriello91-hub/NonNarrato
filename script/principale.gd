@@ -458,10 +458,6 @@ func _al_primo_livello() -> void:
 	livello_attivo = {}
 
 
-func _scordati_il_riposo() -> void:
-	punto_riposo = null
-
-
 func vai_al_rifugio(passa_la_notte: bool = true, come: String = "morte") -> void:
 	# Riga 42: il rifugio fra un sogno e l'altro (dopo una morte di chi gioca). Niente ondate: si cresce, si legge il
 	# diario, si parla con chi è stato salvato, e dal portale si sceglie il mondo da cui ripartire.

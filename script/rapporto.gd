@@ -231,10 +231,6 @@ func _scrivi_nel_gioco(testo: String) -> void:
 		ultimo_percorso = ProjectSettings.globalize_path(percorso)
 
 
-func testo_completo() -> String:
-	return JSON.stringify(_componi("richiesta"), "\t")
-
-
 func _componi(motivo: String) -> Dictionary:
 	var dispositivo := get_node_or_null("/root/Dispositivo")
 	var controlli := get_node_or_null("/root/Controlli")

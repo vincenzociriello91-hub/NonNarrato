@@ -170,10 +170,6 @@ func _fallisci() -> void:
 	Rapporto.conta("sfide_fallite")
 
 
-func tempo_restante() -> float:
-	return maxf(0.0, float(dati.get("tempo", 0.0)) - _t_sfida)
-
-
 func _apri_porte() -> void:
 	for p: Porta in _porte:
 		p.apri()

@@ -65,7 +65,6 @@ var _tana_vista := false         # il ghoul sotto terra che si sta evitando è g
 var _ombra_vista := false        # il mago sparito che si sta aspettando è già contato
 var _contro_mosse := {}          # risposte alle mosse dei nemici (parate, rotolate) per il rapporto
 var _usa_tiri := true            # spento quando una fase vuole provare il corpo a corpo
-var _stanza_segnalata: Node = null
 var _fase_interrotta := false
 var _pericolo_da_chi: Nemico = null
 var _esito_ondate := {}
@@ -1138,10 +1137,6 @@ func _nemici_vivi(tipo: String = "") -> Array:
 	elenco.sort_custom(func(a: Nemico, b: Nemico) -> bool:
 		return a.global_position.distance_to(g.global_position) < b.global_position.distance_to(g.global_position))
 	return elenco
-
-
-func _nemici_cripta() -> Array:
-	return _nemici_vivi().filter(func(n: Nemico) -> bool: return n.global_position.x < Stanza.CRIPTA and not n.has_meta("sotterraneo"))
 
 
 func _minaccia() -> Nemico:

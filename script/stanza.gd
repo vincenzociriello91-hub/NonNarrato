@@ -1123,7 +1123,6 @@ func _riempi(nome: String, rett: Rect2, maschera: int, z: int) -> void:
 	add_child(s)
 
 
-const PILASTRO_ALTO := 98.0       # altezza del foglio "pilastro" sopra il pavimento
 var _pilastri: Array[Vector2] = []   # x e quota del pavimento sotto
 
 

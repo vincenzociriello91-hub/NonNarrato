@@ -16,7 +16,6 @@ const SCHEDE_SOGNO := [["sogno", "Mappa"], ["crescita", "Crescita"], ["inventari
 const SCHEDE_SVILUPPATORE := [["strumenti", "Strumenti e misure"], ["aspetto", "Aspetto e mosse"]]   # riga 62d
 const TOCCHI_SEGRETI := 7          # sulla versione, come le opzioni sviluppatore di Android
 const TOCCHI_ENTRO := 1.6          # secondi fra un tocco e l'altro
-const QUALITA := ["auto", "bassa", "media", "alta", "ultra"]
 const SI_NO_AUTO := [[-1, "Automatico"], [0, "No"], [1, "Sì"]]
 
 var aperto := false

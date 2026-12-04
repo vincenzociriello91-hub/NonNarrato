@@ -6,7 +6,6 @@ extends Node2D
 const COLORE := Color(1.0, 0.78, 0.45)
 
 var _luce: PointLight2D
-var _fiamme: Array = []
 
 
 func _ready() -> void:

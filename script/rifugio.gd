@@ -14,7 +14,6 @@ const RIPARAZIONI := {
 	"dispensa": ["La dispensa", 8, "lo zaino tiene il doppio"],
 	"porta": ["La porta sbarrata", 7, "di notte il rifugio si difende meglio"],   # riga 47a
 }
-const ORDINE := ["focolare", "porta", "scala", "dispensa"]
 const RICHIEDE := {"dispensa": "scala"}   # la dispensa è al piano di sopra
 const ZAINO_BASE := 5
 const ZAINO_DISPENSA := 5

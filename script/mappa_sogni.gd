@@ -7,7 +7,6 @@ extends CanvasLayer
 
 signal scelto(indice: int)
 
-const CARTA := Color(0.16, 0.14, 0.13, 1.0)
 const INCHIOSTRO := Color(0.72, 0.66, 0.56)
 const ACCENTO := Color(0.78, 0.22, 0.2)
 

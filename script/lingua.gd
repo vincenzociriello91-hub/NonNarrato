@@ -38,7 +38,3 @@ static func carica() -> void:
 static func applica() -> void:
 	carica()
 	TranslationServer.set_locale(String(Impostazioni.leggi("gioco/lingua")))
-
-
-static func traduci(testo: String) -> String:
-	return TranslationServer.translate(testo)

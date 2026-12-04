@@ -1069,10 +1069,6 @@ func _scopri_sotto_i_tasti() -> void:
 		_leva.modulate.a = move_toward(_leva.modulate.a, alfa_leva, 0.12)
 
 
-func leva_trasparenza() -> float:
-	return _leva.modulate.a
-
-
 func tasto_sopra(azione: String, punto: Vector2) -> bool:
 	# Il tasto copre quel punto dello schermo (con mezzo corpo di margine)?
 	var nodo := _pulsanti[azione]["nodo"] as TouchScreenButton
