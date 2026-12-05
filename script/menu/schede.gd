@@ -259,7 +259,7 @@ func _costruisci_strumenti(p: VBoxContainer) -> void:
 	_scelta(p, "Dettaglio delle ombre", "grafica/atlante_ombre", [[-1, "Automatico"], [512, "Basso"], [1024, "Medio"], [2048, "Alto"]])
 	_scelta(p, "Luce di riempimento", "grafica/luci_doppie", SI_NO_AUTO)
 	_scelta(p, "Rilievo del personaggio", "grafica/normali_figura", SI_NO_AUTO)
-	_scelta(p, "Colori del film", "grafica/toni", SI_NO_AUTO, "Ombre fredde, luci calde e bordi dello schermo più scuri.")
+	_scelta(p, "Colori del film", "grafica/toni", SI_NO_AUTO, "Ombre fredde, luci calde, bordi dello schermo più scuri e un po' di grana di pellicola nel buio.")
 	_scelta(p, "Sagome in primo piano", "grafica/primo_piano", SI_NO_AUTO)
 	_interruttore(p, "Filtro pixel art (palette fissa)", "grafica/palette")
 

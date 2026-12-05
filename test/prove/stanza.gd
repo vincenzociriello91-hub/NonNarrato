@@ -1119,6 +1119,13 @@ func _prova_eventi(g: Giocatore) -> void:
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 
 
+func _aria_del_finto(f: Finto) -> ColorRect:
+	for c: Node in f.get_children():
+		if c is ColorRect:
+			return c as ColorRect
+	return null
+
+
 func _prova_finti(g: Giocatore) -> void:
 	# Riga 21 (fase 15.9): riflessi nell'acqua legati alla grafica; piattaforma finta che non regge, figura finta che
 	# svanisce, pietra veggente che rivela per qualche secondo.
@@ -1194,6 +1201,31 @@ func _prova_finti(g: Giocatore) -> void:
 	_verifica("finti: il muro finto si attraversa e dentro si vede appena", passato and alfa_min < 0.6,
 			"x %.0f, trasparenza minima %.2f" % [g.global_position.x, alfa_min])
 	muro.queue_free()
+	# Riga 63c (punto 1): l'aria ondeggia sopra ciò che è finto, con le altre cose d'atmosfera (profilo "nebbia"); si ferma
+	# mentre la pietra veggente lo rivela e riparte dopo; con la nebbia spenta non c'è.
+	var nebbia_prima: Variant = Dispositivo.profilo.get("nebbia", false)
+	Dispositivo.profilo["nebbia"] = true
+	var con_aria := st.aggiungi_finto("piattaforma", Rect2(560, Stanza.PAVIMENTO - 80, 96, 8))
+	Dispositivo.profilo["nebbia"] = false
+	var senza_aria := st.aggiungi_finto("piattaforma", Rect2(560, Stanza.PAVIMENTO - 80, 96, 8))
+	Dispositivo.profilo["nebbia"] = nebbia_prima
+	var aria_con := _aria_del_finto(con_aria)
+	var aria_senza := _aria_del_finto(senza_aria)
+	var aria_ok: bool = aria_con != null and aria_con.material is ShaderMaterial \
+			and ((aria_con.material as ShaderMaterial).shader.resource_path == "res://shader/miraggio.gdshader")
+	await _fotogrammi(3)
+	var visibile_prima: bool = aria_con != null and aria_con.visible
+	con_aria.rivela(1.0)
+	await _fotogrammi(3)
+	var ferma_rivelato: bool = aria_con != null and not aria_con.visible
+	for i in 90:
+		await _fotogrammi(1)
+	var riparte: bool = aria_con != null and aria_con.visible
+	_verifica("finti: l'aria ondeggia sopra il miraggio (si ferma mentre è rivelato, non c'è con la nebbia spenta)",
+			aria_ok and aria_senza == null and visibile_prima and ferma_rivelato and riparte,
+			"aria %s, senza %s, visibile %s, ferma %s, riparte %s" % [aria_ok, aria_senza == null, visibile_prima, ferma_rivelato, riparte])
+	con_aria.queue_free()
+	senza_aria.queue_free()
 	for n: Node in [finta, pietra, figura]:
 		if is_instance_valid(n):
 			n.queue_free()

@@ -6,7 +6,7 @@ shader_type canvas_item;
 //  - luminosità (gamma) e contrasto;
 //  - correzione per il daltonismo (1 protanopia, 2 deuteranopia, 3 tritanopia);
 //  - bagliore (0.1.36): le parti luminose sfocate dalla tela piccola di bagliore.gdshader, sommate;
-//  - colori del film (0.1.36): ombre fredde, luci calde, un po' meno saturazione, bordi più scuri.
+//  - colori del film (0.1.36): ombre fredde, luci calde, un po' meno saturazione, bordi più scuri, grana di pellicola nel buio.
 // L'immagine arriva in "sorgente" (la imposta principale.gd): le funzioni non possono ricevere TEXTURE.
 //
 // La parte SGSR è un adattamento di sgsr1_shader_mobile.frag:
@@ -270,6 +270,17 @@ vec3 nitido(sampler2D tex, vec2 uv) {
 	return texelFetch(tex, clamp(ivec2(floor(uv * vec2(dim))), ivec2(0), dim - ivec2(1)), 0).rgb;
 }
 
+// Grana di pellicola più forte dove l'immagine è più buia (riga 63c, punto 1).
+// Adattata da "Darkness-Weighted Film Grain Effect" di Joshulties (godotshaders.com/shader/darkness-weighted-film-grain-effect/,
+// CC0, a sua volta da "Grain (Old Movie)" di zuwiwano). Cambiato: niente inversione finale dell'immagine, il tempo gira su
+// 50 secondi (con TIME grande i numeri perdono precisione), forza ed esponente tarati sul buio del gioco.
+vec3 grana_nel_buio(vec3 c, vec2 uv, float t) {
+	float buio = 1.0 - dot(c, vec3(0.299, 0.587, 0.114));
+	float x = (uv.x + 4.0) * (uv.y + 4.0) * (mod(t, 50.0) * 10.0 + 1.0);
+	float grano = mod(mod(x, 13.0) * mod(x, 123.0), 0.01) - 0.005;
+	return c + grano * pow(max(buio, 0.0), 8.0) * 20.0;
+}
+
 vec3 colori_del_film(vec3 c, vec2 uv) {
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	c *= mix(vec3(0.86, 0.93, 1.1), vec3(1.07, 1.0, 0.9), smoothstep(0.12, 0.65, l));   // ombre fredde, luci calde
@@ -298,6 +309,7 @@ void fragment() {
 	}
 	if (toni) {
 		c = colori_del_film(c, UV);
+		c = grana_nel_buio(c, FRAGCOORD.xy * SCREEN_PIXEL_SIZE, TIME);
 	}
 	if (daltonismo > 0) {
 		c = daltonizza(clamp(c, 0.0, 1.0), daltonismo);

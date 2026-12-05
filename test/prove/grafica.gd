@@ -1654,6 +1654,36 @@ func _prova_schermo_veloce(_g_: Giocatore) -> void:
 				"pixel di passaggio fsr %.0f, bilineare %.0f, nitido %.0f; luce %.3f / %.3f" % [fsr.x, bilineare.x, nitido.x, fsr.y, bilineare.y])
 	else:   # revisione 62 (10 C-11): senza schermo non si guarda, ma lo si dice
 		_salta("schermo veloce: FSR più nitido del filtro liscio sull'immagine")
+	# Riga 63c (punto 1): la grana di pellicola dei colori del film si vede nel buio, non nel chiaro, e non c'è senza i colori
+	# del film. Si misura sull'immagine: quanto cambiano in media due pixel vicini di un'immagine piatta (la sfumatura dei
+	# bordi scuri cambia piano, la grana no).
+	if DisplayServer.get_name() != "headless":
+		var buio_film := await _ruvido_vista(0.08, true)
+		var buio_senza := await _ruvido_vista(0.08, false)
+		var chiaro_film := await _ruvido_vista(0.85, true)
+		_verifica("grafica: la grana di pellicola c'è nel buio con i colori del film, non nel chiaro e non senza i colori del film (misurato sull'immagine)",
+				buio_film > 0.002 and buio_film > 3.0 * (buio_senza + 0.0002) and buio_film > 2.0 * chiaro_film,
+				"buio con film %.4f, buio senza %.4f, chiaro con film %.4f" % [buio_film, buio_senza, chiaro_film])
+		# Riga 63c (punto 1): l'aria sopra i miraggi sposta davvero l'immagine dietro nel centro e lascia ferma quella ai bordi
+		# (niente cucitura). Righe verticali di 4 pixel, con e senza lo shader sopra.
+		var con_aria := await _righe_con_aria(true)
+		var senza_aria := await _righe_con_aria(false)
+		var centro := 0.0
+		var bordo := 0.0
+		for y in range(32, 64):
+			for x in range(32, 64):
+				centro += absf(con_aria.get_pixel(x, y).r - senza_aria.get_pixel(x, y).r)
+		for y in range(0, 96):
+			for x in range(0, 3):
+				bordo += absf(con_aria.get_pixel(x, y).r - senza_aria.get_pixel(x, y).r)
+				bordo += absf(con_aria.get_pixel(95 - x, y).r - senza_aria.get_pixel(95 - x, y).r)
+		centro /= 1024.0
+		bordo /= 576.0
+		_verifica("grafica: l'aria sopra i miraggi sposta l'immagine nel centro e non ai bordi (misurato sull'immagine)",
+				centro > 0.03 and bordo < 0.01, "differenza al centro %.3f, ai bordi %.3f" % [centro, bordo])
+	else:
+		_salta("grafica: grana di pellicola nel buio sull'immagine")
+		_salta("grafica: aria sopra i miraggi sull'immagine")
 	var ultra: Dictionary = Dispositivo.PROFILI["ultra"]
 	var alta: Dictionary = Dispositivo.PROFILI["alta"]
 	var massimo := true
@@ -1718,6 +1748,66 @@ func _misura_bordo(img: Image) -> Vector2:
 			if l > 0.12 and l < 0.88:
 				passaggio += 1
 	return Vector2(passaggio, somma / (80.0 * 88.0))
+
+
+func _righe_con_aria(con: bool) -> Image:
+	# Righe verticali bianche e nere di 4 pixel (96x96); con `con`, sopra c'è lo shader dei miraggi.
+	var src := Image.create(96, 96, false, Image.FORMAT_RGBA8)
+	for y in 96:
+		for x in 96:
+			src.set_pixel(x, y, Color.WHITE if (x / 4) % 2 == 0 else Color.BLACK)
+	var vp := SubViewport.new()
+	vp.size = Vector2i(96, 96)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var righe := TextureRect.new()
+	righe.texture = ImageTexture.create_from_image(src)
+	righe.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	vp.add_child(righe)
+	if con:
+		var aria := ColorRect.new()
+		aria.size = Vector2(96, 96)
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://shader/miraggio.gdshader")
+		mat.set_shader_parameter("rumore", load("res://arte/ambiente/rumore.png"))
+		mat.set_shader_parameter("forza", 4.0)
+		aria.material = mat
+		vp.add_child(aria)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	return img
+
+
+func _ruvido_vista(grigio: float, toni: bool) -> float:
+	# L'immagine piatta del grigio dato passa dallo shader della vista (filtro nitido); restituisce la differenza media di
+	# luce fra pixel vicini nel centro dell'immagine.
+	var src := Image.create(96, 96, false, Image.FORMAT_RGBA8)
+	src.fill(Color(grigio, grigio, grigio))
+	var vp := SubViewport.new()
+	vp.size = Vector2i(96, 96)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var rett := ColorRect.new()
+	rett.size = Vector2(96, 96)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shader/vista.gdshader")
+	mat.set_shader_parameter("sorgente", ImageTexture.create_from_image(src))
+	mat.set_shader_parameter("toni", toni)
+	rett.material = mat
+	vp.add_child(rett)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	var somma := 0.0
+	var n := 0
+	for y in range(24, 72):
+		for x in range(24, 71):
+			somma += absf(img.get_pixel(x, y).get_luminance() - img.get_pixel(x + 1, y).get_luminance())
+			n += 1
+	return somma / float(n)
 
 
 func _bordo_bilineare() -> Vector2:

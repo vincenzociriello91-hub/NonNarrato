@@ -44,6 +44,8 @@ migliori; **Riga N** = si fa lì (scritto nella roadmap).
 | Voce | Dove | Stato | Forward+ |
 |---|---|---|---|
 | Vista finale (filtri, SGSR, gamma, daltonismo, toni, carboncino) | `shader/vista.gdshader` | **Fatto** (riga 56c): con `hdr` legge il passaggio HDR e torna allo schermo con la codifica sRGB esatta (sotto il bianco identico); oltre il bianco tiene la tinta | HDR 2D |
+| Grana di pellicola nel buio (con i colori del film) | `shader/vista.gdshader` (`grana_nel_buio`) | **Fatto** (63c): nello stesso passaggio della vista, nessuna lettura in più; sta con `toni` (profilo) | — |
+| Aria che ondeggia sui miraggi | `shader/miraggio.gdshader`, `script/finto.gd` | **Fatto** (63c): legge il mondo del fotogramma (come l'acqua), solo con `nebbia` nel profilo | — |
 | Bagliore fatto a mano | `shader/bagliore.gdshader`, `principale.gd` | Resta acceso anche con l'HDR (è l'alone arancio di sempre, da 0,5 di luminosità); il glow del motore si aggiunge solo sopra il bianco (riga 56c) | glow dell'Environment: fatto |
 | Palette fissa | `shader/palette.gdshader` | Va bene: lavora nel mondo, che resta com'era anche con l'HDR (riga 56c) | — |
 | Acqua | `script/acqua.gd` | Rifatta nella riga 56 (rifrazione, caustiche, creste, riflesso) | screen texture |

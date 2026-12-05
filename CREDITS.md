@@ -83,6 +83,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## Shader da Godot Shaders (riga 63c)
+
+Due shader piccoli, entrambi CC0 (scheda controllata il 05/12/2026), adattati a mano per il gioco:
+
+- `shader/vista.gdshader`, funzione `grana_nel_buio`: da "Darkness-Weighted Film Grain Effect" di Joshulties
+  (https://godotshaders.com/shader/darkness-weighted-film-grain-effect/), a sua volta da "Grain (Old Movie)" di zuwiwano.
+  Cambiato: niente inversione finale dell'immagine, tempo ripetuto ogni 50 secondi, forza ed esponente per il buio del gioco.
+- `shader/miraggio.gdshader`: da "Yoshi's Island Shimmer - Heat Haze Distortion" di Gerardo LCDF
+  (https://godotshaders.com/shader/yoshis-island-shimmer-heat-haze-distortion/).
+  Cambiato: spostamento in pixel dello schermo, che scende a zero sui bordi del rettangolo.
+
 ## Motore
 
 Godot Engine 4.7 — licenza MIT (godotengine.org).

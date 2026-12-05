@@ -6,6 +6,8 @@
 - **Corretto: errore se i dardi del ripiano erano già stati raccolti** quando il ripiano si rompeva.
 - **La partita di prova del bot ha più tempo di scorta**: finiva a volte a metà (due livelli fatti, rifugio no) perché il tetto era stretto. Nemici e memoria non cambiano.
 - **Due brani nuovi di sottofondo** (scuri, senza ritmo, di libero uso) si aggiungono alla musica nelle stanze tranquille e si ritirano nella lotta e nel rifugio.
+- **Grana di pellicola nel buio**: con «Colori del film» acceso, le zone più scure hanno un velo di grana che si muove piano (shader di libero uso, adattato). Si spegne con «Colori del film».
+- **L'aria ondeggia sopra i miraggi**: piattaforme, muri e figure finte tremano piano, come l'aria calda; si fermano quando la pietra veggente li rivela. Con la nebbia spenta (o col caldo del telefono) non c'è.
 - **Un po' meno lavoro per il telefono**: l'acqua e i contorni usano uno shader solo invece di uno per ogni vasca o pezzo, lo sfondo 3D si ferma quando il gioco è in pausa e il menu non si ricarica mentre è chiuso. Niente è stato tolto.
 - Dietro le quinte (non si vede): 14 pezzi di codice mai usati tolti, le prove automatiche hanno un elenco solo e sono
   divise in otto file, menu, HUD, stanza e nemici spezzati in più file ciascuno, il file delle istruzioni di lavoro è passato da 2221 a circa 380 righe.

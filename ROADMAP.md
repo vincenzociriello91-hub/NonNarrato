@@ -804,9 +804,15 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     spenti nel rifugio e ritirati nella lotta; il controllo automatico c'è, l'ascolto NO (Claude non può ascoltare: guardare
     il volume sul telefono). (5) PREPARATA, non online: `pagina/index.html` (una pagina sola, collegamento all'ultima versione);
     per metterla online serve l'ok di Vincenzo e l'attivazione di GitHub Pages da parte sua (Settings, Pages, cartella `pagina`
-    dal ramo main, oppure un workflow di pubblicazione). BLOCCATI: (1) shader e Asset Library: dal sandbox `godotshaders.com`
-    e `godotengine.org` danno 403 (dominio non consentito); (2) palette: `lospec.com` dà 403; Free Music Archive
-    (`freemusicarchive.org`) idem ma non serve; (4) Firebase Test Lab: servono un progetto Firebase nel piano Spark, il suo
+    dal ramo main, oppure un workflow di pubblicazione). Domini sbloccati da Vincenzo il 05/12/2026 (`godotshaders.com`,
+    `godotengine.org`, `lospec.com`, `sketchfab.com`, `api.sketchfab.com`). (1) FATTO (parte Godot Shaders): due shader CC0
+    (scheda controllata) adattati e legati al profilo: grana di pellicola nel buio dentro `vista.gdshader` (con i colori del
+    film, `toni`) e aria che ondeggia sui miraggi `shader/miraggio.gdshader` (con `nebbia`, `Finto`); crediti in `CREDITS.md`;
+    due prove che guardano l'immagine (grana, aria) e una su `Finto`. Asset Library: non c'è niente che serva ora (nessun
+    componente o shader mancante nelle basi); si riguarda quando un mondo ne avrà bisogno. (2) PROPOSTE FATTE, sceglie
+    Vincenzo: Apollo, SLSO8, Lost Century con foto del gioco ricolorato (`docs/palette_mondo1.md`; la palette in uso non è
+    toccata). Free Music Archive (`freemusicarchive.org`) non serve. BLOCCATI su Vincenzo: (2) la scelta della palette;
+    (4) Firebase Test Lab: servono un progetto Firebase nel piano Spark, il suo
     identificativo e la chiave dell'account di servizio messi da Vincenzo come segreti (`FIREBASE_PROGETTO`,
     `FIREBASE_CHIAVE`); il gioco poi deve rispondere alla prova "game loop" (intent `com.google.intent.action.TEST_LOOP`),
     cosa da fare nel plugin Java quando c'è la chiave per provarla.

@@ -14,6 +14,7 @@ var colore := Color.WHITE          # tinta di base (i fantasmi delle partite pas
 var _t_rivelato := 0.0
 var _svanisce := false
 var _figura: SpriteAnimato
+var _calore: ColorRect             # aria che ondeggia sopra il miraggio (si ferma quando la pietra veggente lo rivela)
 
 
 func _ready() -> void:
@@ -42,6 +43,20 @@ func _ready() -> void:
 			_figura.position = rett.position
 			_figura.flip_h = rett.size.x < 0.0
 			add_child(_figura)
+	# Riga 63c: l'aria ondeggia sopra ciò che è finto (con le altre cose d'atmosfera: si spegne con nebbia spenta o col caldo).
+	if Dispositivo.profilo.get("nebbia", false):
+		_calore = ColorRect.new()
+		_calore.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_calore.color = Color.WHITE
+		var area := rett if tipo != "figura" else Rect2(rett.position + Vector2(-26, -64), Vector2(52, 68))
+		_calore.position = area.position
+		_calore.size = area.size
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shader/miraggio.gdshader")
+		m.set_shader_parameter("rumore", load("res://arte/ambiente/rumore.png"))
+		m.set_shader_parameter("scala", clampf(maxf(area.size.x, area.size.y) / 96.0, 0.6, 4.0))
+		_calore.material = m
+		add_child(_calore)
 
 
 func rivela(secondi: float) -> void:
@@ -54,6 +69,8 @@ func rivelato() -> bool:
 
 func _process(delta: float) -> void:
 	var g := get_tree().get_first_node_in_group("giocatore") as Node2D
+	if _calore != null:
+		_calore.visible = _t_rivelato <= 0.0 and not _svanisce
 	if _t_rivelato > 0.0:
 		_t_rivelato -= delta
 		modulate = TINTA_RIVELATO
