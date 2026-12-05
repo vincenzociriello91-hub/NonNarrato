@@ -182,9 +182,9 @@ func _prova_bot_ambiente() -> void:
 	await _sposta(Vector2(z.position.x - 70.0, Stanza.PAVIMENTO), 1)
 	var g := _g()
 	var spinte := Rapporto.contatore("bot_spinte_ambiente")
-	# Il Sepolto è sveglio e reagisce (para, schiva, colpisce): un incontro può finire senza l'occasione buona. Fino a tre
-	# incontri, ognuno da capo (in compilazione uno solo a volte non bastava).
-	for tentativo in 3:
+	# Il Sepolto è sveglio e reagisce (para, schiva, colpisce): un incontro può finire senza l'occasione buona. Fino a cinque
+	# incontri, ognuno da capo (in compilazione uno solo a volte non bastava; con tre falliva ancora ogni tanto, 05/12).
+	for tentativo in 5:
 		if Rapporto.contatore("bot_spinte_ambiente") > spinte:
 			break
 		await _sposta(Vector2(z.position.x - 70.0, Stanza.PAVIMENTO), 1)
