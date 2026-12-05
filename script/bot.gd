@@ -89,6 +89,7 @@ var _obiettivo_ora := ""
 var _esito_armi := {}            # tipo di nemico -> famiglia d'arma -> [combattimenti, vinti]
 var _pacchi_ignorati := {}        # oggetti a terra che non si è riusciti a prendere: lasciati stare per un po'
 var _ignorati := {}              # nemici che non si riesce a raggiungere: lasciati stare per un po'
+var _ignorati_volte := {}         # quante volte un nemico è stato lasciato stare: ogni volta si aspetta di più (fino a 6 volte)
 
 const MORTI_PER_INVINCIBILE := 4    # riga 48a (Vincenzo): se il bot muore troppo o resta indietro diventa invincibile (con 8 arrivava a 905 s e non finiva)
 const META_SENZA_ONDATE := 0.28      # ...o se a un quarto del tempo non ha superato la prima ondata (come nel gioco dei Varchi)
@@ -1193,6 +1194,15 @@ func _tiratore_che_colpisce() -> Nemico:
 	return n
 
 
+func _ignora(n: Nemico, secondi: int) -> void:
+	# Un nemico che non si raggiunge si lascia stare per un po'; se si ripresenta lo stesso problema si aspetta di più
+	# (partita q12 del 05/12: 1300 s a ritentare lo stesso salto verso un mago che non si raggiungeva).
+	var id := n.get_instance_id()
+	var volte := int(_ignorati_volte.get(id, 0)) + 1
+	_ignorati_volte[id] = volte
+	_ignorati[id] = Engine.get_physics_frames() + 60 * secondi * mini(volte, 6)
+
+
 func _ignorato(n: Nemico) -> bool:
 	return int(_ignorati.get(n.get_instance_id(), 0)) > Engine.get_physics_frames()
 
@@ -1834,7 +1844,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 		elif Engine.get_physics_frames() - ultimo_progresso > 60 * 15:
 			# Quindici secondi senza ferire né essere feriti: irraggiungibile, per ora lo si lascia stare.
 			if is_instance_valid(n):
-				_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 25
+				_ignora(n, 25)
 			Rapporto.conta("bot_rinunce")
 			break
 		if Engine.get_physics_frames() - inizio_ms >= 480:
@@ -1846,7 +1856,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 				if Dispositivo.in_prova:
 					_dica("PROVA stallo contro %s" % (n.tipo if is_instance_valid(n) else "?"))
 				if is_instance_valid(n):
-					_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 20   # non lo si ri-sceglie subito
+					_ignora(n, 20)   # non lo si ri-sceglie subito
 				break
 			istantanea = ora
 		if not is_instance_valid(n) or n.stato == Nemico.Stato.MORTO:
@@ -1874,7 +1884,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 					_rilascia_tutto()
 					await _vai_a(posto, 16.0)
 					continue
-				_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 20
+				_ignora(n, 20)
 				break
 			if await _contro_pipistrello(n, t_tiro <= 0):
 				t_tiro = 36
@@ -2084,7 +2094,7 @@ func _combatti_contro(n: Nemico, massimo: int = 1200) -> void:
 					await _tira_contro(n, arma)
 					bloccato = 46
 				else:
-					_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 20
+					_ignora(n, 20)
 					Rapporto.conta("bot_rinunce")
 					break
 		else:
@@ -2144,7 +2154,7 @@ func _contro_pipistrello(n: Nemico, puo_tirare: bool) -> bool:
 			if not arrivato and is_instance_valid(n):   # nel frattempo può essere morto (0.1.89: istanza già liberata)
 				# Non ci si arriva da qui: lo si lascia stare per un po' (0.1.81: 133 s fermo sullo zoccolo della torre a
 				# riprovare un pipistrello appeso irraggiungibile).
-				_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 30
+				_ignora(n, 30)
 				Rapporto.conta("pipistrelli_irraggiungibili")
 				if Dispositivo.in_prova:
 					_dica("PROVA pipistrello appeso: non arriva a %s da %s" % [str(posto), str(_g().global_position.round())])
@@ -3577,7 +3587,7 @@ func _colpi() -> void:
 		if absf(d.y) > 40.0 or (absf(d.x) > 140.0 and not stesso_piano):
 			_rilascia_tutto()
 			if not await _vai_a(n.global_position + Vector2(-v * 48.0, 0.0), 20.0) and is_instance_valid(n):
-				_ignorati[n.get_instance_id()] = Engine.get_physics_frames() + 60 * 20
+				_ignora(n, 20)
 			await _fotogrammi(2)
 			continue   # per strada si difende e combatte come sempre (_vai_a): se muore, la stanza è nuova e si smette
 		if n.stordito():
@@ -5277,7 +5287,7 @@ func _ripulisci_sotterraneo() -> void:
 		if is_instance_valid(bersaglio) and bersaglio.stato != Nemico.Stato.MORTO:
 			await _combatti_contro(bersaglio, 3600)
 		if is_instance_valid(bersaglio) and bersaglio.stato != Nemico.Stato.MORTO:
-			_ignorati[bersaglio.get_instance_id()] = Engine.get_physics_frames() + 60 * 30   # non ci si arriva: si va avanti
+			_ignora(bersaglio, 30)   # non ci si arriva: si va avanti
 		Rapporto.conta("bot_ripulisce_sotterraneo")
 
 

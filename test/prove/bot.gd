@@ -233,6 +233,16 @@ func _prova_bot_giocatore() -> void:
 			"scelta %d" % i)
 	g.monete = monete
 	g.fiasche = fiasche
+	# Un nemico che non si raggiunge si lascia stare, e ogni volta più a lungo (fino a sei volte): niente giri senza fine.
+	var raro := Nemico.new()
+	var durate: Array = []
+	for volta in 8:
+		b.call("_ignora", raro, 10)
+		durate.append(int((b.get("_ignorati") as Dictionary)[raro.get_instance_id()]) - Engine.get_physics_frames())
+	_verifica("63: un nemico irraggiungibile si ignora sempre più a lungo, fino a sei volte",
+			absi(int(durate[0]) - 600) <= 2 and absi(int(durate[1]) - 1200) <= 2 and absi(int(durate[5]) - 3600) <= 2 and absi(int(durate[7]) - 3600) <= 2,
+			str(durate))
+	raro.free()
 	# Ogni cosa interagibile della stanza ha un nome che il rapporto capisce (non il nome di classe di Godot).
 	var sconosciuti: Array = []
 	for n: Node in get_tree().get_nodes_in_group("interagibili"):
