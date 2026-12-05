@@ -1,0 +1,103 @@
+name: Cerca risorse
+
+# Si lancia a mano dalla pagina delle Actions (o con `gh api .../actions/workflows/risorse.yml/dispatches`).
+# Cerca su Sketchfab (modelli) e Freesound (suoni) SOLO risorse CC0, ricontrolla la licenza sulla
+# scheda di ognuna, le scarica e le mette nel ramo "risorse-nuove" (cartella risorse/, con LICENZA.txt).
+# Non tocca main e non fa partire la compilazione: le risorse buone le porta in main chi lavora al gioco,
+# dopo averle guardate. I segreti SKETCHFAB_TOKEN e FREESOUND_TOKEN li mette Vincenzo nelle impostazioni
+# del repository; qui si leggono solo dall'ambiente e non vengono mai stampati.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fonte:
+        description: "Dove cercare"
+        type: choice
+        options: [sketchfab, freesound, entrambe]
+        default: entrambe
+      query_modelli:
+        description: "Parole per i modelli (Sketchfab, in inglese)"
+        default: "coral"
+      query_suoni:
+        description: "Parole per i suoni (Freesound, in inglese)"
+        default: "sea waves"
+      tema:
+        description: "Nome della cartella (es. coralli, mare)"
+        default: "coralli"
+      massimo:
+        description: "Quante risorse al massimo per fonte"
+        default: "5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cerca-risorse
+  cancel-in-progress: false
+
+jobs:
+  cerca:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Scarica il codice
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+
+      - name: Controlli dello script (senza rete)
+        run: python3 strumenti/cerca_risorse.py --prova
+
+      - name: Cerca e scarica
+        shell: bash
+        env:
+          SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+          FREESOUND_TOKEN: ${{ secrets.FREESOUND_TOKEN }}
+          FONTE: ${{ inputs.fonte }}
+          Q_MODELLI: ${{ inputs.query_modelli }}
+          Q_SUONI: ${{ inputs.query_suoni }}
+          TEMA: ${{ inputs.tema }}
+          MASSIMO: ${{ inputs.massimo }}
+        run: |
+          set -uo pipefail
+          mkdir -p "${RUNNER_TEMP}/ris"
+          esito=0
+          if [ "${FONTE}" != "freesound" ]; then
+            python3 strumenti/cerca_risorse.py --fonte sketchfab --query "${Q_MODELLI}" --tema "${TEMA}" \
+              --massimo "${MASSIMO}" --uscita "${RUNNER_TEMP}/ris" 2>&1 | tee -a "${RUNNER_TEMP}/ris/registro.txt" || esito=1
+          fi
+          if [ "${FONTE}" != "sketchfab" ]; then
+            python3 strumenti/cerca_risorse.py --fonte freesound --query "${Q_SUONI}" --tema "${TEMA}" \
+              --massimo "${MASSIMO}" --uscita "${RUNNER_TEMP}/ris" 2>&1 | tee -a "${RUNNER_TEMP}/ris/registro.txt" || esito=1
+          fi
+          exit "${esito}"
+
+      - name: Metti tutto nel ramo risorse-nuove
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          [ -d "${RUNNER_TEMP}/ris" ] || exit 0
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf "${RUNNER_TEMP}/ramo"
+          if git ls-remote --exit-code --heads "${url}" risorse-nuove >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch risorse-nuove "${url}" "${RUNNER_TEMP}/ramo"
+          else
+            git init -q -b risorse-nuove "${RUNNER_TEMP}/ramo"
+          fi
+          mkdir -p "${RUNNER_TEMP}/ramo/risorse"
+          cp -r "${RUNNER_TEMP}/ris/." "${RUNNER_TEMP}/ramo/risorse/"
+          mv "${RUNNER_TEMP}/ramo/risorse/registro.txt" "${RUNNER_TEMP}/ramo/risorse/registro_${GITHUB_RUN_NUMBER}.txt" 2>/dev/null || true
+          cd "${RUNNER_TEMP}/ramo"
+          git config user.name "risorse"
+          git config user.email "risorse@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Risorse CC0 trovate dal giro ${GITHUB_RUN_NUMBER}"
+          git push -q "${url}" risorse-nuove

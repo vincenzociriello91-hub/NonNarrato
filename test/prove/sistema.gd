@@ -400,12 +400,22 @@ func _prova_impostazioni_suoni_aggiornamenti() -> void:
 	# Musica a strati: stessi 64 s per tutti (suonano insieme), si ripetono senza fine.
 	var lunghezze: Array = []
 	var ripetuti := true
-	for nome: String in Suoni.STRATI:
+	for nome: String in Suoni.STRATI.slice(0, 5):
 		var b := load(Suoni.CARTELLA + nome + ".ogg") as AudioStreamOggVorbis
 		lunghezze.append(snappedf(b.get_length(), 0.01))
 		ripetuti = ripetuti and (Suoni.get("_strati") as AudioStreamSynchronized).get_sync_stream(Suoni.STRATI.find(nome)).loop
 	_verifica("musica: gli strati (anche quello dei boss) lunghi uguali e ripetuti", lunghezze.all(func(l: float) -> bool: return is_equal_approx(l, 64.0)) and ripetuti,
 			str(lunghezze))
+	# Brani esterni CC0 (63c punto 3): lunghi, ripetuti, con la loro licenza scritta, spenti nel rifugio e nella quiete salgono a metà.
+	var esterni_ok := true
+	for nome: String in Suoni.STRATI.slice(5):
+		var e := load(Suoni.CARTELLA + nome + ".ogg") as AudioStreamOggVorbis
+		esterni_ok = esterni_ok and e.get_length() > 60.0 and (Suoni.get("_strati") as AudioStreamSynchronized).get_sync_stream(Suoni.STRATI.find(nome)).loop
+	var licenza := FileAccess.get_file_as_string(Suoni.CARTELLA + "LICENZA_MUSICA_ESTERNA.txt")
+	for nome: String in Suoni.STRATI.slice(5):
+		esterni_ok = esterni_ok and licenza.contains(nome + ".ogg") and licenza.contains("| CC0 |")
+	_verifica("musica: brani esterni CC0 lunghi, ripetuti e con la licenza scritta", esterni_ok and Suoni.STRATI.size() == Suoni.MIX_RIFUGIO.size()
+			and Suoni.MIX_RIFUGIO[5] == 0.0 and Suoni.MIX_RIFUGIO[6] == 0.0 and (Suoni.LIVELLI_TENSIONE as Array).all(func(l: Array) -> bool: return l.size() == Suoni.STRATI.size()))
 	# La tensione alza e abbassa gli strati: la lotta entra in fretta ed esce piano.
 	_principale.stanza.tensione_automatica = false
 	Suoni.imposta_tensione(2)

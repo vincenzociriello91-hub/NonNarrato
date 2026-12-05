@@ -35,11 +35,13 @@ var _effetti: Array[AudioStreamPlayer2D] = []
 var _piatti: Array[AudioStreamPlayer] = []
 var _prossimo := 0
 var _prossimo_piatto := 0
-const STRATI := ["musica_base", "musica_presenza", "musica_lotta", "musica_boss", "musica_rifugio"]
-const LIVELLI_TENSIONE := [[1.0, 0.0, 0.0, 0.0, 0.0], [1.0, 0.75, 0.0, 0.0, 0.0], [0.85, 0.6, 1.0, 0.0, 0.0]]   # guadagno di ogni strato
+const STRATI := ["musica_base", "musica_presenza", "musica_lotta", "musica_boss", "musica_rifugio", "musica_gelo", "musica_caverna"]
+# Guadagno di ogni strato. Gli ultimi due (63c punto 3) sono brani CC0 senza ritmo, lunghi e di fondo: non vanno a tempo
+# con gli altri ma si ripetono senza scatti; si ritirano nella lotta e spariscono nel rifugio.
+const LIVELLI_TENSIONE := [[1.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0], [1.0, 0.75, 0.0, 0.0, 0.0, 0.4, 0.35], [0.85, 0.6, 1.0, 0.0, 0.0, 0.2, 0.15]]
 const STRATO_BOSS := 3   # controllo da capo (riga 14): coro, colpi e campana dei boss, sopra la lotta, solo con un boss
 const STRATO_RIFUGIO := 4   # riga 62c: il tema del rifugio, a tempo con gli altri strati
-const MIX_RIFUGIO := [0.4, 0.0, 0.0, 0.0, 1.0]   # nel rifugio: la base si ritira sotto il tema
+const MIX_RIFUGIO := [0.4, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]   # nel rifugio: la base si ritira sotto il tema
 const ENTRATA_S := 1.5
 const USCITA_S := 3.5
 const AMBIENTI := ["ambiente_cripta", "ambiente_sotto", "ambiente_rifugio"]   # riga 62c: fuoco, vento, gocce, voci lontane
@@ -47,7 +49,7 @@ const ECO := {"cripta": [0.55, 0.1], "sotto": [0.8, 0.2]}   # zona -> [grandezza
 
 var _musica: AudioStreamPlayer
 var _strati: AudioStreamSynchronized
-var _guadagni := [1.0, 0.0, 0.0, 0.0, 0.0]
+var _guadagni := [1.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]
 var nel_rifugio := false           # riga 62c: tema e ambiente del rifugio
 var tensione := 0                  # 0 esplorazione, 1 presenza, 2 lotta (la decide la stanza)
 var _ambienti: Array[AudioStreamPlayer] = []

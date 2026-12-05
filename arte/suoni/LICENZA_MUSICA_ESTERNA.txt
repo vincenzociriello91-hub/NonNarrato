@@ -1,0 +1,5 @@
+Musica esterna CC0 (ROADMAP 63c punto 3). Ordine di ricerca: CLAUDE.md, riga 63b.
+Una voce per file: file | nome | autore | indirizzo | licenza (letta sulla scheda) | data | modifiche
+
+musica_gelo.ogg | Cold Silence | Nukaze | https://opengameart.org/content/cold-silence | CC0 | 2026-12-04 | tolti gli ultimi 20 s (dissolvenza finale), ultimi 4 s sfumati nei primi 4 per ricominciare senza scatti, mono, volume portato a -26 LUFS, ogg q1
+musica_caverna.ogg | Dark Cavern Ambient (versione 2, il ciclo continuo) | Paul Wortmann | https://opengameart.org/content/dark-cavern-ambient | CC0 | 2026-12-04 | tolti gli ultimi 12 s, ultimi 4 s sfumati nei primi 4 per ricominciare senza scatti, mono, volume portato a -26 LUFS, ogg q1
