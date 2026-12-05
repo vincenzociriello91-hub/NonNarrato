@@ -4,6 +4,7 @@ extends "res://script/hud/tasti.gd"
 const TASTO_SOPRA_QUALCUNO := 0.22   # trasparenza di un tasto con un nemico o chi gioca sotto: il nemico si deve vedere
 const TASTO_PRINCIPALE_SOPRA := 0.45  # Colpo e Salto servono in combattimento: sbiadiscono meno (a 0,25 sparivano)
 var _coperti := 0
+var _giro_sotto_i_tasti := 0   # 63 passo 8: il controllo gira un fotogramma su tre (la dissolvenza avanza tre volte più in fretta)
 var _stanza: Stanza
 var _sogno := 1
 var _avviso_oggetto: Tween
@@ -201,6 +202,9 @@ func fiato_visibile() -> bool:
 func _scopri_sotto_i_tasti() -> void:
 	# Un nemico (o chi gioca) sotto un tasto a schermo non deve restare nascosto: quel tasto si fa quasi trasparente
 	# finché c'è qualcuno sotto (issue #7: "Salto" copriva un nemico in basso a destra).
+	_giro_sotto_i_tasti += 1
+	if _giro_sotto_i_tasti % 3 != 0:
+		return
 	_coperti = 0
 	var principale := get_parent()
 	if not _touch.visible or not is_instance_valid(_stanza) or not principale.has_method("schermo_da_mondo"):
@@ -244,7 +248,7 @@ func _scopri_sotto_i_tasti() -> void:
 		var minimo := TASTO_PRINCIPALE_SOPRA if azione in ["attacca", "salta"] else TASTO_SOPRA_QUALCUNO
 		var alfa := minimo if coperto else 1.0
 		if not is_equal_approx(nodo.modulate.a, alfa):
-			nodo.modulate.a = move_toward(nodo.modulate.a, alfa, 0.12)
+			nodo.modulate.a = move_toward(nodo.modulate.a, alfa, 0.36)
 		if coperto:
 			_coperti += 1
 	# Revisione 62c: anche la leva a riposo copriva per intero l'altare del rifugio e i lumini davanti.
@@ -256,7 +260,7 @@ func _scopri_sotto_i_tasti() -> void:
 			break
 	var alfa_leva := TASTO_SOPRA_QUALCUNO if leva_coperta else 1.0
 	if not is_equal_approx(_leva.modulate.a, alfa_leva):
-		_leva.modulate.a = move_toward(_leva.modulate.a, alfa_leva, 0.12)
+		_leva.modulate.a = move_toward(_leva.modulate.a, alfa_leva, 0.36)
 
 
 func tasto_sopra(azione: String, punto: Vector2) -> bool:
