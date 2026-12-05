@@ -797,6 +797,17 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     Freesound) che si aggiunge agli strati di adesso; (4) Firebase Test Lab nel piano gratuito Spark (mai Blaze né carta),
     il bot su telefoni di altre marche, segreto messo da Vincenzo; (5) pagina del gioco su GitHub Pages, online solo con
     l'ok di Vincenzo.
+    Stato 05/12/2026: (3) FATTO: due brani CC0 di OpenGameArt come strati di fondo (`musica_gelo` di Nukaze, `musica_caverna` di
+    Paul Wortmann; licenza letta sulla scheda, `arte/suoni/LICENZA_MUSICA_ESTERNA.txt`), senza ritmo, ripetuti senza scatti,
+    spenti nel rifugio e ritirati nella lotta; il controllo automatico c'è, l'ascolto NO (Claude non può ascoltare: guardare
+    il volume sul telefono). (5) PREPARATA, non online: `pagina/index.html` (una pagina sola, collegamento all'ultima versione);
+    per metterla online serve l'ok di Vincenzo e l'attivazione di GitHub Pages da parte sua (Settings, Pages, cartella `pagina`
+    dal ramo main, oppure un workflow di pubblicazione). BLOCCATI: (1) shader e Asset Library: dal sandbox `godotshaders.com`
+    e `godotengine.org` danno 403 (dominio non consentito); (2) palette: `lospec.com` dà 403; Free Music Archive
+    (`freemusicarchive.org`) idem ma non serve; (4) Firebase Test Lab: servono un progetto Firebase nel piano Spark, il suo
+    identificativo e la chiave dell'account di servizio messi da Vincenzo come segreti (`FIREBASE_PROGETTO`,
+    `FIREBASE_CHIAVE`); il gioco poi deve rispondere alla prova "game loop" (intent `com.google.intent.action.TEST_LOOP`),
+    cosa da fare nel plugin Java quando c'è la chiave per provarla.
 64. [ ] FERMARSI QUI e chiedere l'ok a Vincenzo prima di partire (sua regola del 29/11/2026). 13.2 Regole e controlli di
     composizione per le stanze nuove, poi 12.1 Mondo 1, base. Il Mondo 1 si crea per
     ultimo, solo con tutte le basi pronte e ogni punto delle issue fatto.
