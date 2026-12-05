@@ -768,9 +768,11 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     riordinato; dopo ogni passo prove e partita del bot (se qualcosa cambia, il passo si annulla); alla fine verifica leggera.
     In mezzo, appena esce stabile: Godot 4.8 (issue #25), con prove complete del bot e foto di tutte le zone.
     IN CORSO (04/12/2026, Pro: Sonnet 5.5 Alto, Opus solo sulle parti delicate). Fatti: passo 2 (elenco unico delle prove), 4 solo per
-    `test/prova.gd` (8 file in `test/prove/`), 5 (14 pezzi mai usati), 9 (messaggi del bot), 11 (CLAUDE.md 379 righe, `docs/sistemi.md`, `docs/dispositivi.md`), 12. Mancano: 7 e 8 (sfondo 3D in pausa, menu non ricaricato da chiuso, tasti a schermo ogni 3 fotogrammi, shader di acqua e contorni
-    condivisi: provati e TOLTI il 04/12 perché con loro la partita del bot non passava più, 0 su 5 contro 6 su 6 senza; da
-    ripensare una alla volta con una misura dopo ciascuna). Fatti il 04/12 con Opus: 3 (transizioni, con Opus: i pezzi in comune dei dieci cambi di stanza in `_vela`, `_scritta`, `_togli_velo`, `_riparti_dal_primo_livello`; comportamento invariato; la sequenza di ogni cambio resta nella sua funzione, scelta per non rischiare),
+    `test/prova.gd` (8 file in `test/prove/`), 5 (14 pezzi mai usati), 9 (messaggi del bot), 11 (CLAUDE.md 379 righe, `docs/sistemi.md`, `docs/dispositivi.md`), 12. Passi 7 e 8 FATTI il 05/12 uno alla volta: shader di acqua e contorni condivisi, sfondo 3D fermo in pausa, menu non ricaricato da chiuso,
+    poi tasti a schermo ogni 3 fotogrammi; ognuno con prova completa e partite del bot (13 partite su 14 pulite; la
+    14ª si era bloccata 1300 s su un salto fallito verso un mago irraggiungibile, ora i nemici irraggiungibili si ignorano
+    sempre più a lungo, fino a 6 volte, con prova; 1 partita su 14 si è fermata per un errore del motore Godot, mai visto prima e
+    non più ripetuto in altre 8). Il 04/12 erano stati tolti per un tetto della partita troppo stretto, non per colpa loro. Fatti il 04/12 con Opus: 3 (transizioni, con Opus: i pezzi in comune dei dieci cambi di stanza in `_vela`, `_scritta`, `_togli_velo`, `_riparti_dal_primo_livello`; comportamento invariato; la sequenza di ogni cambio resta nella sua funzione, scelta per non rischiare),
     4 per principale (4 file in `script/principale/`) e memoria (campi in un elenco solo), 6 (fatti: campi della memoria in un elenco solo, colore della voce accesa in `Stile`; giocatore e nemico non hanno doppioni veri e i colori dell'HUD nemmeno (solo tre neri
     semitrasparenti uguali, lasciati); resta solo l'interno del bot), 10 (misurato sulla 0.1.143: APK 158 MB = motore 67 + `modelli/manichino.scn` 29 + sprite e mappe
     delle normali 52 + codice Java 4; `sorgenti3d/` è già fuori grazie a `.gdignore`; il candidato è il manichino: 110 clip (186 mila chiavi), 63 pezzi (8 MB di maglie), 90 texture;
