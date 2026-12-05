@@ -146,7 +146,15 @@ jobs:
             echo "Firma: chiave di prova"
           fi
           # Compilazione Gradle (serve al plugin): Godot installa il modello e poi esporta.
-          godot --headless --path . --install-android-build-template --export-release "Android" build/NonNarrato.apk 2>&1 | tee build/registro_export.txt
+          # Maven a volte risponde 429 (troppe richieste): in quel caso, e solo in quel caso, si riprova (fino a 3 volte).
+          : > build/registro_export.txt
+          for tentativo in 1 2 3; do
+            godot --headless --path . --install-android-build-template --export-release "Android" build/NonNarrato.apk 2>&1 | tee -a build/registro_export.txt || true
+            [ -s build/NonNarrato.apk ] && break
+            grep -q "status code 429" build/registro_export.txt || break
+            echo "Maven ha risposto 429: nuovo tentativo ($((tentativo + 1)) di 3) fra $((tentativo * 60)) s" | tee -a build/registro_export.txt
+            sleep $((tentativo * 60))
+          done
           test -s build/NonNarrato.apk
           firmatore=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/apksigner
           "${firmatore}" verify --print-certs build/NonNarrato.apk 2>&1 | tee -a build/registro_export.txt

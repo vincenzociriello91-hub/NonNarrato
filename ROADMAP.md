@@ -780,10 +780,17 @@ mappa, primo avvio, rifiniture). Il Mondo 1 per ultimo, poi gli altri mondi uno 
     `script/nemico/`), con lo strumento `divide.py` che sposta in alto ciò che i file sotto chiamano. NON diviso, per scelta:
     `bot.gd` (6378 righe) e `giocatore.gd` (2503): le funzioni si chiamano in cerchio e la catena le raccoglie quasi tutte nel
     primo file (4757 e 1406 righe), quindi non serve; si tagliano solo con un disegno a mano.
-63b. [ ] Ordine fisso di ricerca delle risorse (issue #33, dopo la Grande Pulizia; regola in `CLAUDE.md`): workflow di
+63b. [x] FATTO 05/12/2026 (script e workflow pronti; il primo giro aspetta i segreti di Vincenzo). Ordine fisso di ricerca delle risorse (issue #33, dopo la Grande Pulizia; regola in `CLAUDE.md`): workflow di
     GitHub Actions lanciabile a mano che cerca su Sketchfab (solo CC0) e Freesound (solo CC0), controlla la licenza di
     ogni risorsa sulla sua pagina, scarica, converte e mette i file in un ramo con l'elenco delle licenze; segreti
     `SKETCHFAB_TOKEN` e `FREESOUND_TOKEN` messi da Vincenzo, mai stampati. Primo uso: coralli, meduse e suoni di mare.
+    Fatto: `strumenti/cerca_risorse.py` (controlli senza rete con `--prova`, provati anche su una copia rotta apposta) e
+    `.github/workflows/risorse.yml` ("Cerca risorse", solo a mano: fonte, parole, cartella, massimo); mette tutto nel ramo
+    `risorse-nuove` (cartella `risorse/`, con `LICENZA.txt` e il registro del giro), mai in `main`. Licenza CC0 riletta sulla
+    scheda di ogni risorsa (Sketchfab `license.slug`, Freesound `license`), modelli oltre 30 MB e suoni oltre 60 s scartati.
+    NON provato con la rete vera: dal sandbox sketchfab.com non si apre e i segreti non si vedono; il primo giro lo lancia
+    Vincenzo (o Claude con `gh api .../actions/workflows/risorse.yml/dispatches`) dopo aver messo i due segreti nelle
+    impostazioni del repository (Settings, Secrets and variables, Actions).
 63c. [ ] Altre risorse esterne gratuite (issue #34, dopo la Grande Pulizia, un punto per volta): (1) Godot Shaders e Asset
     Library, solo CC0 e MIT (mai GPL né porte da Shadertoy), legati a `Dispositivo.profilo`; (2) palette del Mondo 1 da
     Lospec: 2-3 proposte con foto del gioco ricolorato, sceglie Vincenzo; (3) musica CC0 (OpenGameArt, Free Music Archive,

@@ -1033,6 +1033,8 @@ func _prova_eventi(g: Giocatore) -> void:
 	# Riga 20 (fase 15.8): terremoto annunciato (polvere e ombre a terra) prima dei sassi; faro che passa e illumina;
 	# ponte che si annuncia e poi beccheggia portando chi ci sta sopra.
 	var st: Stanza = _principale.stanza
+	for n: Node in get_tree().get_nodes_in_group("nemici"):
+		(n as Nemico).tregua(true)   # un colpo di un nemico dopo 19 fotogrammi faceva fallire il controllo ogni tanto (05/12)
 	await _sposta(Vector2(600, Stanza.PAVIMENTO), 1)
 	g.vita = Giocatore.VITA_MASSIMA
 	var t := st.aggiungi_evento({"tipo": "terremoto", "rett": Rect2(560, Stanza.PAVIMENTO - 220, 80, 200), "ogni": [60, 60],
