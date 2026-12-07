@@ -5860,21 +5860,9 @@ func _misura_effetti() -> void:
 		await get_tree().create_timer(1.0).timeout
 		if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
 			await _mai
-		var inizio := Time.get_ticks_usec()
-		var ultimo := inizio
-		var n := 0
-		var peggiore := 0.0
-		while ultimo - inizio < int(SECONDI_PER_EFFETTO * 1000000.0):
-			await get_tree().process_frame
-			if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
-				await _mai
-			var ora := Time.get_ticks_usec()
-			peggiore = maxf(peggiore, (ora - ultimo) / 1000.0)
-			ultimo = ora
-			n += 1
-		var secondi := (ultimo - inizio) / 1000000.0
-		effetti_misurati[nome] = {"fps": snappedf(n / secondi, 0.1), "peggiore_ms": snappedf(peggiore, 0.1), "fotogrammi": n,
-				"secondi": snappedf(secondi, 0.01),
+		var misura := await _campiona_fotogrammi()
+		effetti_misurati[nome] = {"fps": misura.fps, "peggiore_ms": misura.peggiore_ms, "fotogrammi": misura.fotogrammi,
+				"secondi": snappedf(misura.secondi, 0.01),
 				"qualita": String(Dispositivo.livello),
 				"stato_termico": Dispositivo.stato_termico}
 		await _principale.chiudi_velo()
@@ -5923,22 +5911,11 @@ func _misura_molti_nemici() -> void:
 	await get_tree().create_timer(1.0).timeout
 	if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
 		await _mai
-	var inizio := Time.get_ticks_usec()
-	var ultimo := inizio
-	var conti := 0
-	var peggiore := 0.0
-	while ultimo - inizio < int(SECONDI_PER_EFFETTO * 1000000.0):
-		await get_tree().process_frame
-		if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
-			await _mai
-		var ora := Time.get_ticks_usec()
-		peggiore = maxf(peggiore, (ora - ultimo) / 1000.0)
-		ultimo = ora
-		conti += 1
+	var misura := await _campiona_fotogrammi()
 	var svegli := get_tree().get_nodes_in_group("nemici").filter(func(n: Node) -> bool:
 		return (n as Nemico).stato not in [Nemico.Stato.DORME, Nemico.Stato.RISVEGLIO, Nemico.Stato.MORTO]).size()   # anche di ronda
-	effetti_misurati["molti_nemici"] = {"fps": snappedf(conti / ((ultimo - inizio) / 1000000.0), 0.1),
-			"peggiore_ms": snappedf(peggiore, 0.1), "nemici_svegli": svegli, "qualita": String(Dispositivo.livello),
+	effetti_misurati["molti_nemici"] = {"fps": misura.fps,
+			"peggiore_ms": misura.peggiore_ms, "nemici_svegli": svegli, "qualita": String(Dispositivo.livello),
 			"stato_termico": Dispositivo.stato_termico}
 	Dispositivo.bot_invincibile = invincibile_prima
 	_verifica("misura: FPS con %d nemici svegli insieme (issue #16)" % MOLTI_NEMICI, svegli >= MOLTI_NEMICI / 2
@@ -5948,6 +5925,24 @@ func _misura_molti_nemici() -> void:
 		await _mai
 
 
+func _campiona_fotogrammi() -> Dictionary:
+	var inizio := Time.get_ticks_usec()
+	var ultimo := inizio
+	var fotogrammi := 0
+	var peggiore := 0.0
+	while ultimo - inizio < int(SECONDI_PER_EFFETTO * 1000000.0):
+		await get_tree().process_frame
+		if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
+			await _mai
+		var ora := Time.get_ticks_usec()
+		peggiore = maxf(peggiore, (ora - ultimo) / 1000.0)
+		ultimo = ora
+		fotogrammi += 1
+	var secondi := (ultimo - inizio) / 1000000.0
+	return {"fps": snappedf(fotogrammi / secondi, 0.1), "peggiore_ms": snappedf(peggiore, 0.1),
+			"fotogrammi": fotogrammi, "secondi": secondi}
+
+
 func _prestazioni() -> void:
 	# La stessa corsa con colpi per ogni qualità: dice quanto regge il telefono.
 	for q in ["bassa", "media", "alta", "ultra"]:   # ultra (0.1.36): per i telefoni più potenti del Pixel
@@ -5955,20 +5950,24 @@ func _prestazioni() -> void:
 		await _vai_a(Vector2(560, Stanza.PAVIMENTO), 10.0)
 		await _fotogrammi(20)
 		_nuova_fase("prestazioni_" + q)
-		for giro in 3:
-			for verso in ["destra", "sinistra"]:
-				Input.action_press(verso)
-				for i in 5:
-					await _tocca("attacca")
-					await _fotogrammi(9)
-				Input.action_release(verso)
-				await _tocca("rotola")
-				await _fotogrammi(20)
-		_rilascia_tutto()
+		await _corsa_prestazioni()
 	_chiudi_fase()
 	await _prova_limite_utente()
 	Impostazioni.scrivi("grafica/qualita", "auto")
 	await _fotogrammi(10)
+
+
+func _corsa_prestazioni() -> void:
+	for giro in 3:
+		for verso in ["destra", "sinistra"]:
+			Input.action_press(verso)
+			for i in 5:
+				await _tocca("attacca")
+				await _fotogrammi(9)
+			Input.action_release(verso)
+			await _tocca("rotola")
+			await _fotogrammi(20)
+	_rilascia_tutto()
 
 
 func _prova_limite_utente() -> void:
@@ -5981,16 +5980,7 @@ func _prova_limite_utente() -> void:
 	if _fermato:   # revisione 62 (grave 11): fermato a metà misura, il bot non tocca più niente
 		await _mai
 	_nuova_fase("prestazioni_%dfps" % limite)
-	for giro in 3:
-		for verso in ["destra", "sinistra"]:
-			Input.action_press(verso)
-			for i in 5:
-				await _tocca("attacca")
-				await _fotogrammi(9)
-			Input.action_release(verso)
-			await _tocca("rotola")
-			await _fotogrammi(20)
-	_rilascia_tutto()
+	await _corsa_prestazioni()
 	var t: float = _fase["tempo"]
 	var fps := float(_fase["fotogrammi"]) / t if t > 0.0 else 0.0
 	_chiudi_fase()

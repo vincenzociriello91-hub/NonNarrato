@@ -4,8 +4,7 @@ name: Compila APK
 # nelle Release del repository. I registri dell'ultima compilazione finiscono sempre nel ramo
 # "log-compilazione", così si possono leggere senza entrare nella pagina delle Actions.
 #
-# Usa solo ciò che è già sulla macchina di GitHub (git, Java 17, Android SDK, gh) più Godot,
-# scaricato dalle versioni ufficiali: nessuna immagine o azione di terzi da tenere aggiornata.
+# La modalità manuale per emulatore produce un APK x86_64 di debug e lo passa al job di prova.
 
 on:
   push:
@@ -13,6 +12,11 @@ on:
     paths-ignore:
       - "**.md"
   workflow_dispatch:
+    inputs:
+      prova_emulatore:
+        description: Prova il bot su un emulatore Android senza pubblicare una release
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -124,7 +128,41 @@ jobs:
           strumenti/compila_plugin.sh "${piattaforma}/android.jar" "${RUNNER_TEMP}/godot-classes.jar" 2>&1 | tee build/registro_plugin.txt
           test -s addons/nonnarrato_android.jar
 
+      - name: Prepara l'APK di debug per l'emulatore
+        if: inputs.prova_emulatore
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed -i 's/^architectures\/arm64-v8a=true$/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=false$/architectures\/x86_64=true/' export_presets.cfg
+          grep -Fxq 'architectures/arm64-v8a=false' export_presets.cfg
+          grep -Fxq 'architectures/x86_64=true' export_presets.cfg
+          chiave="${RUNNER_TEMP}/nonnarrato-emulatore.keystore"
+          keytool -genkeypair -keystore "${chiave}" -storepass android -alias androiddebugkey -keypass android \
+            -dname 'CN=NonNarrato Android Debug' -keyalg RSA -keysize 2048 -validity 3650
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=${chiave}"
+            echo 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey'
+            echo 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android'
+          } >> "${GITHUB_ENV}"
+          godot --headless --path . --install-android-build-template --export-debug Android build/NonNarrato-emulatore.apk \
+            2>&1 | tee build/registro_export.txt
+          test -s build/NonNarrato-emulatore.apk
+          strumenti_sdk=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)
+          "${strumenti_sdk}/apksigner" verify build/NonNarrato-emulatore.apk
+          "${strumenti_sdk}/aapt2" dump badging build/NonNarrato-emulatore.apk > build/emulatore-badging.txt
+          grep -Eq "^native-code: 'x86_64'[[:space:]]*$" build/emulatore-badging.txt
+
+      - name: Conserva l'APK di debug
+        if: inputs.prova_emulatore
+        uses: actions/upload-artifact@v4
+        with:
+          name: nonnarrato-apk-emulatore
+          path: build/NonNarrato-emulatore.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Esporta l'APK
+        if: '!inputs.prova_emulatore'
         shell: bash
         env:
           CHIAVE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -168,6 +206,7 @@ jobs:
           ls -la build
 
       - name: Pubblica la versione di prova
+        if: '!inputs.prova_emulatore'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -180,7 +219,7 @@ jobs:
             --title "NonNarrato ${VERSIONE} (prova)" --notes-file build/note.md --latest 2>&1 | tee build/registro_pubblica.txt
 
       - name: Salva i registri nel ramo log-compilazione
-        if: always()
+        if: always() && !inputs.prova_emulatore
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -196,3 +235,45 @@ jobs:
           git add -A
           git commit -q -m "Registri della compilazione ${GITHUB_RUN_NUMBER}"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" log-compilazione
+
+  emulatore:
+    if: inputs.prova_emulatore
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nonnarrato-apk-emulatore
+          path: build
+
+      - name: Abilita KVM sul runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Prova del bot su Android
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
+          script: bash strumenti/controllo/prova_android.sh build/NonNarrato-emulatore.apk build/rapporti-emulatore 3600
+
+      - name: Conserva il rapporto della prova
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nonnarrato-rapporti-emulatore
+          path: build/rapporti-emulatore
+          if-no-files-found: warn
+          retention-days: 7
