@@ -102,7 +102,20 @@ class Esportazione extends EditorExportPlugin:
 				pezzo.free()
 		return true
 
-	func _get_android_manifest_application_element_contents(_piattaforma: EditorExportPlatform, _debug: bool) -> String:
+	func _get_android_manifest_application_element_contents(_piattaforma: EditorExportPlatform, debug: bool) -> String:
 		if not FileAccess.file_exists("res://addons/nonnarrato_android.jar"):
 			return ""
-		return "\n        <meta-data android:name=\"org.godotengine.plugin.v2.NonNarratoAndroid\" android:value=\"com.vincenzo.nonnarrato.NonNarratoAndroid\" />\n"
+		var elementi := "\n        <meta-data android:name=\"org.godotengine.plugin.v2.NonNarratoAndroid\" android:value=\"com.vincenzo.nonnarrato.NonNarratoAndroid\" />\n"
+		if debug:
+			elementi += """
+		<activity-alias android:name="com.vincenzo.nonnarrato.GameLoop"
+			android:targetActivity="com.godot.game.GodotApp" android:exported="true">
+			<intent-filter>
+				<action android:name="com.google.intent.action.TEST_LOOP" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<data android:scheme="content" android:mimeType="application/javascript" />
+			</intent-filter>
+		</activity-alias>
+		<meta-data android:name="com.google.test.loops" android:value="1" />
+"""
+		return elementi

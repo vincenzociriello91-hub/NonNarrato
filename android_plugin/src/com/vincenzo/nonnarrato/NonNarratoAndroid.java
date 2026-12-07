@@ -18,6 +18,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
@@ -34,6 +35,7 @@ import android.os.PowerManager;
 import android.os.StatFs;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.Display;
 import android.view.Window;
 import android.view.WindowManager;
@@ -51,7 +53,9 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashSet;
 import java.util.List;
@@ -60,6 +64,8 @@ import java.util.TreeSet;
 
 public class NonNarratoAndroid extends GodotPlugin {
 	private static final String AZIONE_STATO = "com.vincenzo.nonnarrato.STATO_INSTALLAZIONE";
+	private static final String AZIONE_GAME_LOOP = "com.google.intent.action.TEST_LOOP";
+	private Uri risultatoGameLoop;
 	private boolean ricevitoreAttivo = false;
 	private String ultimoStato = "";
 
@@ -132,9 +138,42 @@ public class NonNarratoAndroid extends GodotPlugin {
 			intento.removeExtra("nonnarrato_bot");
 			return "";
 		}
+		Uri destinazione = intento.getData();
+		if (AZIONE_GAME_LOOP.equals(intento.getAction())
+				&& (attivita.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0
+				&& intento.getIntExtra("scenario", -1) == 1
+				&& destinazione != null && "content".equals(destinazione.getScheme())) {
+			risultatoGameLoop = destinazione;
+			intento.setAction(null);
+			return "partita";
+		}
 		String valore = intento.getStringExtra("nonnarrato_bot");
 		intento.removeExtra("nonnarrato_bot");
 		return valore == null ? "" : valore;
+	}
+
+	@UsedByGodot
+	public void chiudiGameLoop(String rapporto, boolean riuscito) {
+		Activity attivita = getActivity();
+		Uri destinazione = risultatoGameLoop;
+		if (attivita == null || destinazione == null) {
+			return;
+		}
+		risultatoGameLoop = null;
+		boolean scritto = false;
+		try (OutputStream uscita = attivita.getContentResolver().openOutputStream(destinazione)) {
+			if (uscita != null) {
+				uscita.write(rapporto.getBytes(StandardCharsets.UTF_8));
+				scritto = true;
+			}
+		} catch (IOException | SecurityException errore) {
+			Log.e("NonNarratoAndroid", "Scrittura del rapporto Game Loop fallita", errore);
+		}
+		final int esito = scritto && riuscito ? Activity.RESULT_OK : Activity.RESULT_CANCELED;
+		attivita.runOnUiThread(() -> {
+			attivita.setResult(esito);
+			attivita.finish();
+		});
 	}
 
 	@UsedByGodot

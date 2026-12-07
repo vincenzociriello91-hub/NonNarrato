@@ -17,12 +17,16 @@ on:
         description: Prova il bot su un emulatore Android senza pubblicare una release
         type: boolean
         default: false
+      prepara_firebase:
+        description: Prepara un APK ARM64 di debug per Firebase Test Lab
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: compila-apk
+  group: ${{ (inputs.prova_emulatore || inputs.prepara_firebase) && 'compila-apk-prove-android' || 'compila-apk' }}
   cancel-in-progress: false
 
 jobs:
@@ -33,6 +37,12 @@ jobs:
       GODOT_VERSION: 4.7.2
       VERSIONE: 0.1.${{ github.run_number }}
     steps:
+      - name: Controlla la modalità di prova
+        if: inputs.prova_emulatore && inputs.prepara_firebase
+        run: |
+          echo "Scegli una sola modalità di prova Android." >&2
+          exit 1
+
       - name: Scarica il codice
         shell: bash
         run: |
@@ -93,6 +103,7 @@ jobs:
           godot --headless --path . --import 2>&1 | tee -a build/registro_import.txt
 
       - name: Prova automatica
+        if: '!inputs.prova_emulatore && !inputs.prepara_firebase'
         shell: bash
         run: |
           set -o pipefail
@@ -102,6 +113,7 @@ jobs:
           if grep -q "SCRIPT ERROR" build/registro_prova.txt; then echo "Errori di script nella prova"; exit 1; fi
 
       - name: Prova con lo schermo (HUD)
+        if: '!inputs.prova_emulatore && !inputs.prepara_firebase'
         shell: bash
         run: |
           set -o pipefail
@@ -128,14 +140,20 @@ jobs:
           strumenti/compila_plugin.sh "${piattaforma}/android.jar" "${RUNNER_TEMP}/godot-classes.jar" 2>&1 | tee build/registro_plugin.txt
           test -s addons/nonnarrato_android.jar
 
-      - name: Prepara l'APK di debug per l'emulatore
-        if: inputs.prova_emulatore
+      - name: Prepara l'APK di debug
+        if: inputs.prova_emulatore || inputs.prepara_firebase
         shell: bash
+        env:
+          PROVA_EMULATORE: ${{ inputs.prova_emulatore }}
         run: |
           set -euo pipefail
-          sed -i 's/^architectures\/arm64-v8a=true$/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=false$/architectures\/x86_64=true/' export_presets.cfg
-          grep -Fxq 'architectures/arm64-v8a=false' export_presets.cfg
-          grep -Fxq 'architectures/x86_64=true' export_presets.cfg
+          abi=arm64-v8a
+          if [[ "${PROVA_EMULATORE}" == true ]]; then
+            sed -i 's/^architectures\/arm64-v8a=true$/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=false$/architectures\/x86_64=true/' export_presets.cfg
+            grep -Fxq 'architectures/arm64-v8a=false' export_presets.cfg
+            grep -Fxq 'architectures/x86_64=true' export_presets.cfg
+            abi=x86_64
+          fi
           chiave="${RUNNER_TEMP}/nonnarrato-emulatore.keystore"
           keytool -genkeypair -keystore "${chiave}" -storepass android -alias androiddebugkey -keypass android \
             -dname 'CN=NonNarrato Android Debug' -keyalg RSA -keysize 2048 -validity 3650
@@ -144,25 +162,25 @@ jobs:
             echo 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey'
             echo 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android'
           } >> "${GITHUB_ENV}"
-          godot --headless --path . --install-android-build-template --export-debug Android build/NonNarrato-emulatore.apk \
+          godot --headless --path . --install-android-build-template --export-debug Android build/NonNarrato-debug.apk \
             2>&1 | tee build/registro_export.txt
-          test -s build/NonNarrato-emulatore.apk
+          test -s build/NonNarrato-debug.apk
           strumenti_sdk=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)
-          "${strumenti_sdk}/apksigner" verify build/NonNarrato-emulatore.apk
-          "${strumenti_sdk}/aapt2" dump badging build/NonNarrato-emulatore.apk > build/emulatore-badging.txt
-          grep -Eq "^native-code: 'x86_64'[[:space:]]*$" build/emulatore-badging.txt
+          "${strumenti_sdk}/apksigner" verify build/NonNarrato-debug.apk
+          "${strumenti_sdk}/aapt2" dump badging build/NonNarrato-debug.apk > build/emulatore-badging.txt
+          grep -Eq "^native-code: '${abi}'[[:space:]]*$" build/emulatore-badging.txt
 
       - name: Conserva l'APK di debug
-        if: inputs.prova_emulatore
+        if: inputs.prova_emulatore || inputs.prepara_firebase
         uses: actions/upload-artifact@v4
         with:
-          name: nonnarrato-apk-emulatore
-          path: build/NonNarrato-emulatore.apk
+          name: ${{ inputs.prova_emulatore && 'nonnarrato-apk-emulatore' || 'nonnarrato-apk-test-lab' }}
+          path: build/NonNarrato-debug.apk
           if-no-files-found: error
           retention-days: 7
 
       - name: Esporta l'APK
-        if: '!inputs.prova_emulatore'
+        if: '!inputs.prova_emulatore && !inputs.prepara_firebase'
         shell: bash
         env:
           CHIAVE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -206,7 +224,7 @@ jobs:
           ls -la build
 
       - name: Pubblica la versione di prova
-        if: '!inputs.prova_emulatore'
+        if: '!inputs.prova_emulatore && !inputs.prepara_firebase'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -219,7 +237,7 @@ jobs:
             --title "NonNarrato ${VERSIONE} (prova)" --notes-file build/note.md --latest 2>&1 | tee build/registro_pubblica.txt
 
       - name: Salva i registri nel ramo log-compilazione
-        if: always() && !inputs.prova_emulatore
+        if: always() && !inputs.prova_emulatore && !inputs.prepara_firebase
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -267,7 +285,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
-          script: bash strumenti/controllo/prova_android.sh build/NonNarrato-emulatore.apk build/rapporti-emulatore 3600
+          script: bash strumenti/controllo/prova_android.sh build/NonNarrato-debug.apk build/rapporti-emulatore 3600
 
       - name: Conserva il rapporto della prova
         if: always()

@@ -6032,8 +6032,11 @@ func _concludi(motivo: String) -> void:
 			_dica("PROVA registro: ", riga)
 	# Il rapporto definitivo contiene anche questi ultimi due controlli.
 	Rapporto.sezione("bot", _esito(motivo))
-	Rapporto.salva(motivo)
+	var rapporto_finale := Rapporto.salva(motivo)
 	in_corso = false
+	var android := Dispositivo.plugin
+	if is_instance_valid(android) and android.has_method("chiudiGameLoop"):
+		android.call("chiudiGameLoop", rapporto_finale, motivo == "bot" and falliti == 0)
 	if _etichetta != null:
 		_etichetta.text = "Bot finito: %d controlli, %d non riusciti. Rapporto salvato." % [controlli.size(), falliti]
 	finito.emit(falliti)
