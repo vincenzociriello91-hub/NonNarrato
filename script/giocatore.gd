@@ -578,6 +578,7 @@ func _inizia_attacco(numero: int, a_terra: bool, pesante: Dictionary = {}) -> vo
 	if a_terra:
 		velocity.x = verso * float(_colpo_ora["passo"])
 	_conta("attacchi")
+	Rapporto.conta("attacchi_" + String(_arma["famiglia"]))
 	Memoria.registra_arma(String(_arma["famiglia"]))
 	var evoluta := Crescita.registra_uso(String(_arma["famiglia"]))   # riga 29
 	if evoluta > 0:
@@ -1999,6 +2000,7 @@ func _inizia_colpo_in_stato() -> void:
 	var lunga := sprite.durata(anim)
 	sprite.riproduci(anim, true, lunga / float(COLPO_IN_STATO["t"]) if lunga > 0.0 else 1.0)
 	_conta("colpi_parete" if parete else "colpi_nuoto")
+	Rapporto.conta("attacchi_" + String(_arma["famiglia"]))
 	Memoria.registra_arma(String(_arma["famiglia"]))
 
 

@@ -115,6 +115,7 @@ var _invincibile_da := -1.0   # riga 48a: da quando (secondi della partita) il b
 var _sogni_completati := 0
 var _fine_partita := ""
 var _pozioni_inizio := {}
+var _armi_inizio := {}
 var _bersaglio_ora := ""          # il nemico che si sta combattendo adesso (per capire da chi arrivano i colpi, fase 11.6)
 var _vita_vista := 0
 var _colpi_visti := 0             # colpi subiti già registrati in _ferite (dal contatore del rapporto, a ogni fotogramma)
@@ -3927,6 +3928,11 @@ func _partita() -> void:
 	_vita_vista = _g().vita
 	_colpi_visti = Rapporto.contatore("colpi_subiti")
 	_tempo_inizio_partita = float(Rapporto.get("_tempo"))
+	_armi_inizio.clear()
+	for famiglia: String in Armi.FAMIGLIE:
+		_armi_inizio["attacchi_" + famiglia] = Rapporto.contatore("attacchi_" + famiglia)
+	for arma: String in Giocatore.ORDINE_ARMI:
+		_armi_inizio["tiri_" + arma] = Rapporto.contatore("tiri_" + arma)
 	_pozioni_inizio = {}
 	for tipo: String in Bottino.TIPI_POZIONE:
 		_pozioni_inizio[tipo] = Rapporto.contatore("pozioni_" + tipo)
@@ -4076,6 +4082,7 @@ func _partita() -> void:
 	_verifica("partita: usa i colpi nuovi (colpo caricato, parata a tempo o deviazione)",
 			int(colpi_partita["colpi_caricati"]) + int(colpi_partita["bot_parate_provate"]) + int(colpi_partita["bot_deviazioni_provate"]) >= 1,
 			str(colpi_partita))
+	_aggiorna_copertura_armi()
 	var copertura := _resoconto_copertura()
 	_verifica("partita completa: il sogno di chi gioca resta com'era", _leggi_file(_salvataggio_di_chi_gioca) == _salvataggio_prima,
 			_salvataggio_di_chi_gioca)
@@ -4284,6 +4291,23 @@ func _segna(gruppo: String, nome: String) -> void:
 	_copertura[gruppo][nome] = int((_copertura[gruppo] as Dictionary).get(nome, 0)) + 1
 
 
+func _aggiorna_copertura_armi() -> void:
+	# I contatori registrano l'azione quando avviene, anche fra due osservazioni del bot.
+	for famiglia: String in Armi.FAMIGLIE:
+		_conta_arma_usata("armi_da_mischia", famiglia, "attacchi_" + famiglia)
+	for arma: String in Giocatore.ORDINE_ARMI:
+		_conta_arma_usata("armi_a_distanza", arma, "tiri_" + arma)
+
+
+func _conta_arma_usata(gruppo: String, nome: String, contatore: String) -> void:
+	_atteso(gruppo, nome)
+	var usi := Rapporto.contatore(contatore) - int(_armi_inizio.get(contatore, 0))
+	if usi > 0:
+		if not _copertura.has(gruppo):
+			_copertura[gruppo] = {}
+		_copertura[gruppo][nome] = usi
+
+
 func _atteso(gruppo: String, nome: String) -> void:
 	if not _attesi.has(gruppo):
 		_attesi[gruppo] = {}
@@ -4394,14 +4418,7 @@ func _osserva_copertura() -> void:
 				_segna("colpi_finali_a_distanza", ultima)
 			else:
 				_segna("uccisi_con", g.famiglia_arma())
-	for t: Node in get_tree().get_nodes_in_group("tiri_eroe"):
-		if not _contati.has(t.get_instance_id()):
-			_contati[t.get_instance_id()] = true
-			_segna("armi_a_distanza", g.arma_distanza)
-	for famiglia: String in Armi.FAMIGLIE:
-		_atteso("armi_da_mischia", famiglia)
-	for arma: String in Giocatore.ORDINE_ARMI:
-		_atteso("armi_a_distanza", arma)
+	_aggiorna_copertura_armi()
 	for tipo: String in Bottino.TIPI_POZIONE:
 		_atteso("pozioni", tipo)
 		if Rapporto.contatore("pozioni_" + tipo) > int(_pozioni_inizio.get(tipo, 0)) and not _coperto("pozioni", tipo):
@@ -4411,8 +4428,6 @@ func _osserva_copertura() -> void:
 	var stato := String(Giocatore.Stato.keys()[g.stato])
 	if stato in MOSSE_DA_USARE and not _coperto("mosse", stato.to_lower()):
 		_segna("mosse", stato.to_lower())
-	if g.stato in [Giocatore.Stato.ATTACCO, Giocatore.Stato.CARICA] and not _coperto("armi_da_mischia", g.famiglia_arma()):
-		_segna("armi_da_mischia", g.famiglia_arma())
 	_atteso("mosse", "sott'acqua")
 	if g.respiro < Giocatore.RESPIRO_MASSIMO - 0.5 and not _coperto("mosse", "sott'acqua"):
 		_segna("mosse", "sott'acqua")
