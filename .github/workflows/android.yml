@@ -5,6 +5,8 @@ name: Compila APK
 # "log-compilazione", così si possono leggere senza entrare nella pagina delle Actions.
 #
 # La modalità manuale per emulatore produce un APK x86_64 di debug e lo passa al job di prova.
+# ReactiveCircus/android-emulator-runner è l'unica azione di terzi: si usa solo in quella prova
+# manuale e non entra nel gioco.
 
 on:
   push:
@@ -172,6 +174,13 @@ jobs:
           "${strumenti_sdk}/apksigner" verify build/NonNarrato-debug.apk
           "${strumenti_sdk}/aapt2" dump badging build/NonNarrato-debug.apk > build/emulatore-badging.txt
           grep -Eq "^native-code: '${abi}'[[:space:]]*$" build/emulatore-badging.txt
+
+      - name: Registra la dimensione dell'APK ARM64 di debug
+        if: inputs.prepara_firebase
+        run: |
+          byte=$(stat --format=%s build/NonNarrato-debug.apk)
+          echo "::notice::APK ARM64 di debug: ${byte} byte"
+          echo "APK ARM64 di debug: ${byte} byte" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Conserva l'APK di debug
         if: inputs.prova_emulatore || inputs.prepara_firebase

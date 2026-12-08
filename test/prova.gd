@@ -1,4 +1,4 @@
-extends "res://test/prove/storia.gd"
+extends "res://test/prove/android.gd"
 # Prova automatica sul computer: fa giocare il bot (script/bot.gd, lo stesso che gira sul telefono)
 # e aggiunge qualche controllo che ha senso solo qui.
 #
@@ -283,6 +283,8 @@ const PROVE := [
 	["_prova_guardia", false],
 	["_prova_ronda_senza_incastri", false],
 	["_prova_incastro_alterno", false],
+	["_prova_contatori_armi", false],
+	["_prova_chiudi_game_loop", false],
 ]
 
 # Il giro intero dopo il bot, nell'ordine in cui girano.
