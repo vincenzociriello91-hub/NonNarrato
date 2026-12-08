@@ -1,54 +1,302 @@
-name: Diagnostica Android
+name: Compila APK
+
+# A ogni modifica su main: prova automatica, APK Android firmato e nuova versione di prova
+# nelle Release del repository. I registri dell'ultima compilazione finiscono sempre nel ramo
+# "log-compilazione", così si possono leggere senza entrare nella pagina delle Actions.
+#
+# La modalità manuale per emulatore produce un APK x86_64 di debug e lo passa al job di prova.
+
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
   workflow_dispatch:
     inputs:
       prova_emulatore:
+        description: Prova il bot su un emulatore Android senza pubblicare una release
         type: boolean
         default: false
+      prepara_firebase:
+        description: Prepara un APK ARM64 di debug per Firebase Test Lab
+        type: boolean
+        default: false
+
 permissions:
-  actions: read
-  contents: read
+  contents: write
+
+concurrency:
+  group: ${{ (inputs.prova_emulatore || inputs.prepara_firebase) && 'compila-apk-prove-android' || 'compila-apk' }}
+  cancel-in-progress: false
+
 jobs:
-  diagnosi:
-    if: inputs.prova_emulatore && github.ref_name == 'codex/prova-android-20261207'
+  apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 40
+    env:
+      GODOT_VERSION: 4.7.2
+      VERSIONE: 0.1.${{ github.run_number }}
     steps:
+      - name: Controlla la modalità di prova
+        if: inputs.prova_emulatore && inputs.prepara_firebase
+        run: |
+          echo "Scegli una sola modalità di prova Android." >&2
+          exit 1
+
+      - name: Scarica il codice
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+          mkdir -p build
+
+      - name: Prepara Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          modelli="${HOME}/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "${RUNNER_TEMP}/godot" "${modelli}" "${HOME}/.config/godot"
+          cd "${RUNNER_TEMP}/godot"
+          curl -sSL --fail --retry 3 -o godot.zip "${base}/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -sSL --fail --retry 3 -o modelli.tpz "${base}/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+          unzip -q -j modelli.tpz "templates/android_release.apk" "templates/android_debug.apk" "templates/android_source.zip" "templates/version.txt" -d "${modelli}"
+          rm -f godot.zip modelli.tpz
+          echo "${RUNNER_TEMP}/godot" >> "${GITHUB_PATH}"
+          java_17="${JAVA_HOME_17_X64:-${JAVA_HOME}}"
+          {
+            echo '[gd_resource type="EditorSettings" format=3]'
+            echo ''
+            echo '[resource]'
+            echo "export/android/java_sdk_path = \"${java_17}\""
+            echo "export/android/android_sdk_path = \"${ANDROID_HOME}\""
+          } > "${HOME}/.config/godot/editor_settings-4.7.tres"
+          {
+            ./godot --version
+            echo "java: ${java_17}"
+            echo "android sdk: ${ANDROID_HOME}"
+            ls "${ANDROID_HOME}/build-tools"
+            ls "${modelli}"
+          } 2>&1 | tee "${GITHUB_WORKSPACE}/build/registro_godot.txt"
+
+      - name: Numero di versione
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
+          sed -i "s/^version\/name=.*/version\/name=\"${VERSIONE}\"/" export_presets.cfg
+          sed -i "s/^config\/version=.*/config\/version=\"${VERSIONE}\"/" project.godot
+          grep -E "^version/|^config/version" export_presets.cfg project.godot
+
+      - name: Importa le risorse
+        shell: bash
+        run: |
+          set -o pipefail
+          # Due passate: la prima crea la cache e l'elenco delle classi, la seconda la completa.
+          godot --headless --path . --import 2>&1 | tee build/registro_import.txt || true
+          godot --headless --path . --import 2>&1 | tee -a build/registro_import.txt
+
+      - name: Prova automatica
+        if: '!inputs.prova_emulatore && !inputs.prepara_firebase'
+        shell: bash
+        run: |
+          set -o pipefail
+          timeout 900 godot --headless --fixed-fps 60 --path . -- --prova 2>&1 | tee build/registro_prova.txt
+          grep -q "PROVA FINE falliti: 0" build/registro_prova.txt
+          # Revisione 62 (06 C-21): un errore di script a metà prova non deve passare in silenzio.
+          if grep -q "SCRIPT ERROR" build/registro_prova.txt; then echo "Errori di script nella prova"; exit 1; fi
+
+      - name: Prova con lo schermo (HUD)
+        if: '!inputs.prova_emulatore && !inputs.prepara_firebase'
+        shell: bash
+        run: |
+          set -o pipefail
+          # Controllo da capo (voce 1): sovrapposizioni, bordi e scritte tagliate dell'HUD si misurano solo con uno
+          # schermo vero, nel formato del Pixel. Schermo virtuale e disegno software (opengl3).
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq xvfb > /dev/null
+          xvfb-run -a -s "-screen 0 1600x900x24" timeout 300 godot --rendering-driver opengl3 --fixed-fps 60 \
+            --resolution 1496x672 --path . -- --prova --solo-prova=_prova_hud 2>&1 | tee build/registro_schermo.txt
+          grep -q "PROVA FINE falliti: 0" build/registro_schermo.txt
+          if grep -q "SCRIPT ERROR" build/registro_schermo.txt; then echo "Errori di script nella prova"; exit 1; fi
+
+      - name: Compila il plugin Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Plugin Java (aggiornamento dall'app, schermo, suono): finisce in addons/ e Gradle lo prende da solo.
+          modelli="${HOME}/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -p "${modelli}/android_source.zip" libs/release/godot-lib.template_release.aar > "${RUNNER_TEMP}/godot-lib.aar"
+          unzip -p "${RUNNER_TEMP}/godot-lib.aar" classes.jar > "${RUNNER_TEMP}/godot-classes.jar"
+          piattaforma=$(ls -d "${ANDROID_HOME}"/platforms/android-* | sort -V | tail -1)
+          echo "piattaforma: ${piattaforma}"
+          export JAVA_HOME="${JAVA_HOME_17_X64:-${JAVA_HOME}}"
+          export PATH="${JAVA_HOME}/bin:${PATH}"
+          strumenti/compila_plugin.sh "${piattaforma}/android.jar" "${RUNNER_TEMP}/godot-classes.jar" 2>&1 | tee build/registro_plugin.txt
+          test -s addons/nonnarrato_android.jar
+
+      - name: Prepara l'APK di debug
+        if: inputs.prova_emulatore || inputs.prepara_firebase
+        shell: bash
+        env:
+          PROVA_EMULATORE: ${{ inputs.prova_emulatore }}
+        run: |
+          set -euo pipefail
+          abi=arm64-v8a
+          if [[ "${PROVA_EMULATORE}" == true ]]; then
+            sed -i 's/^architectures\/arm64-v8a=true$/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=false$/architectures\/x86_64=true/' export_presets.cfg
+            grep -Fxq 'architectures/arm64-v8a=false' export_presets.cfg
+            grep -Fxq 'architectures/x86_64=true' export_presets.cfg
+            # Il runner usa grafica software. L'APK di prova usa OpenGL ES.
+            sed -i 's/^command_line\/extra_args="".*/command_line\/extra_args="--rendering-method gl_compatibility"/' export_presets.cfg
+            grep -Fxq 'command_line/extra_args="--rendering-method gl_compatibility"' export_presets.cfg
+            abi=x86_64
+          fi
+          chiave="${RUNNER_TEMP}/nonnarrato-emulatore.keystore"
+          keytool -genkeypair -keystore "${chiave}" -storepass android -alias androiddebugkey -keypass android \
+            -dname 'CN=NonNarrato Android Debug' -keyalg RSA -keysize 2048 -validity 3650
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=${chiave}"
+            echo 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey'
+            echo 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android'
+          } >> "${GITHUB_ENV}"
+          godot --headless --path . --install-android-build-template --export-debug Android build/NonNarrato-debug.apk \
+            2>&1 | tee build/registro_export.txt
+          test -s build/NonNarrato-debug.apk
+          strumenti_sdk=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)
+          "${strumenti_sdk}/apksigner" verify build/NonNarrato-debug.apk
+          "${strumenti_sdk}/aapt2" dump badging build/NonNarrato-debug.apk > build/emulatore-badging.txt
+          grep -Eq "^native-code: '${abi}'[[:space:]]*$" build/emulatore-badging.txt
+
+      - name: Conserva l'APK di debug
+        if: inputs.prova_emulatore || inputs.prepara_firebase
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.prova_emulatore && 'nonnarrato-apk-emulatore' || 'nonnarrato-apk-test-lab' }}
+          path: build/NonNarrato-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Esporta l'APK
+        if: '!inputs.prova_emulatore && !inputs.prepara_firebase'
+        shell: bash
+        env:
+          CHIAVE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          CHIAVE_ALIAS: ${{ secrets.RELEASE_KEYSTORE_ALIAS }}
+          CHIAVE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -eo pipefail
+          if [ -n "${CHIAVE_BASE64:-}" ]; then
+            echo "${CHIAVE_BASE64}" | base64 -d > "${RUNNER_TEMP}/chiave.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="${RUNNER_TEMP}/chiave.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER="${CHIAVE_ALIAS}"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${CHIAVE_PASSWORD}"
+            echo "Firma: chiave segreta"
+          else
+            # Chiave del canale di prova: pubblica per scelta (vedi README).
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="${GITHUB_WORKSPACE}/distribuzione/chiave_prova.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER="nonnarrato-prova"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="nonnarrato-prova"
+            echo "Firma: chiave di prova"
+          fi
+          # Compilazione Gradle (serve al plugin): Godot installa il modello e poi esporta.
+          # Maven a volte risponde 429 (troppe richieste): in quel caso, e solo in quel caso, si riprova (fino a 3 volte).
+          : > build/registro_export.txt
+          for tentativo in 1 2 3; do
+            godot --headless --path . --install-android-build-template --export-release "Android" build/NonNarrato.apk 2>&1 | tee -a build/registro_export.txt || true
+            [ -s build/NonNarrato.apk ] && break
+            grep -q "status code 429" build/registro_export.txt || break
+            echo "Maven ha risposto 429: nuovo tentativo ($((tentativo + 1)) di 3) fra $((tentativo * 60)) s" | tee -a build/registro_export.txt
+            sleep $((tentativo * 60))
+          done
+          test -s build/NonNarrato.apk
+          firmatore=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/apksigner
+          "${firmatore}" verify --print-certs build/NonNarrato.apk 2>&1 | tee -a build/registro_export.txt
+          aapt=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)/aapt2
+          "${aapt}" dump badging build/NonNarrato.apk 2>/dev/null | grep -E "^package|targetSdk|uses-permission" | tee -a build/registro_export.txt || true
+          # Il plugin deve essere registrato nel manifest, altrimenti l'aggiornamento chiederebbe conferme.
+          "${aapt}" dump xmltree --file AndroidManifest.xml build/NonNarrato.apk > build/manifest.txt
+          grep -E "plugin.v2|REQUEST_INSTALL|UPDATE_PACKAGES" build/manifest.txt | tee -a build/registro_export.txt
+          grep -q "NonNarratoAndroid" build/manifest.txt
+          (cd build && sha256sum NonNarrato.apk > NonNarrato.apk.sha256 && cat NonNarrato.apk.sha256)
+          ls -la build
+
+      - name: Pubblica la versione di prova
+        if: '!inputs.prova_emulatore && !inputs.prepara_firebase'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Le note sono la prima sezione di distribuzione/NOVITA.md.
+          awk '/^## /{n++} n==1' distribuzione/NOVITA.md > build/note.md
+          gh release create "prova-${VERSIONE}" build/NonNarrato.apk build/NonNarrato.apk.sha256 \
+            --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
+            --title "NonNarrato ${VERSIONE} (prova)" --notes-file build/note.md --latest 2>&1 | tee build/registro_pubblica.txt
+
+      - name: Salva i registri nel ramo log-compilazione
+        if: always() && !inputs.prova_emulatore && !inputs.prepara_firebase
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          mkdir -p "${RUNNER_TEMP}/registri"
+          cp build/*.txt "${RUNNER_TEMP}/registri/" 2>/dev/null || true
+          cd "${RUNNER_TEMP}/registri"
+          echo "compilazione ${GITHUB_RUN_NUMBER} - commit ${GITHUB_SHA} - $(date -u)" > quando.txt
+          git init -q -b log-compilazione .
+          git config user.name "compilazione"
+          git config user.email "compilazione@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Registri della compilazione ${GITHUB_RUN_NUMBER}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" log-compilazione
+
+  emulatore:
+    if: inputs.prova_emulatore
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - uses: actions/download-artifact@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 47873551994
+          name: nonnarrato-apk-emulatore
+          path: build
+
+      - name: Abilita KVM sul runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Prova del bot su Android
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb shell wm size 720x1600
+            bash strumenti/controllo/prova_android.sh build/NonNarrato-debug.apk build/rapporti-emulatore 3600
+
+      - name: Conserva il rapporto della prova
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
           name: nonnarrato-rapporti-emulatore
-          path: rapporti
-      - run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import json, re
-
-          def annota(s):
-              print("::notice::" + s[:550].replace("%", "%25").replace("\n", " ").replace("\r", " "))
-
-          for p in sorted(Path("rapporti").iterdir())[:20]:
-              annota(f"{p.name}: {p.stat().st_size} byte")
-              if p.name == "esito.txt":
-                  annota(p.read_text(errors="replace").strip())
-              if p.suffix == ".json":
-                  try:
-                      d = json.loads(p.read_text())
-                      b = d.get("bot", {})
-                      annota(str({k: d.get(k) for k in ("motivo", "durata_s", "inizio", "fine", "errori_motore")}))
-                      annota(str({k: d.get("fps", {}).get(k) for k in ("medio", "fotogrammi")}))
-                      annota(str({k: d.get("dispositivo", {}).get(k) for k in ("renderer", "installatore", "sistema")}))
-                      annota(str([e.get("tipo") for e in d.get("eventi", [])])[:500])
-                      for riga in d.get("registro_motore", [])[:10]:
-                          annota(str(riga))
-                      annota(str({k: b.get(k) for k in ("motivo", "controlli_totali", "falliti")}))
-                  except (ValueError, AttributeError):
-                      annota("Rapporto JSON non leggibile")
-              if p.name == "logcat.txt":
-                  righe = p.read_text(errors="replace").splitlines()
-                  per_gioco = [r for r in righe if re.search(r'godot|nonnarrato|FATAL EXCEPTION|SIGSEGV', r, re.I)]
-                  for r in per_gioco[-25:]:
-                      annota(r)
-                  annota(f"Righe relative al gioco: {len(per_gioco)}")
-          PY
+          path: build/rapporti-emulatore
+          if-no-files-found: warn
+          retention-days: 7
