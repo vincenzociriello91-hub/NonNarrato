@@ -28,8 +28,10 @@ def verifica(rapporto):
         "nessun errore del motore",
     ]:
         raise ValueError("Il bot non ha ancora scritto le verifiche finali")
-    if bot.get("falliti") != 0 or any(not controllo["ok"] for controllo in controlli):
-        raise ProvaFallita("Il bot ha registrato controlli falliti")
+    falliti = [str(controllo.get("nome", "")) for controllo in controlli if not controllo["ok"]]
+    if bot.get("falliti") != 0 or falliti:
+        dettaglio = ", ".join(nome.replace("\n", " ").replace("\r", " ")[:120] for nome in falliti[:5])
+        raise ProvaFallita(f"{len(falliti)} su {totale} controlli falliti. {dettaglio}".strip())
     return totale
 
 
