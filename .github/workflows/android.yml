@@ -36,6 +36,12 @@ jobs:
                   try:
                       d = json.loads(p.read_text())
                       b = d.get("bot", {})
+                      annota(str({k: d.get(k) for k in ("motivo", "durata_s", "inizio", "fine", "errori_motore")}))
+                      annota(str({k: d.get("fps", {}).get(k) for k in ("medio", "fotogrammi")}))
+                      annota(str({k: d.get("dispositivo", {}).get(k) for k in ("renderer", "installatore", "sistema")}))
+                      annota(str([e.get("tipo") for e in d.get("eventi", [])])[:500])
+                      for riga in d.get("registro_motore", [])[:10]:
+                          annota(str(riga))
                       annota(str({k: b.get(k) for k in ("motivo", "controlli_totali", "falliti")}))
                   except (ValueError, AttributeError):
                       annota("Rapporto JSON non leggibile")
