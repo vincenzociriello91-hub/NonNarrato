@@ -23,35 +23,18 @@ jobs:
       - run: |
           python3 - <<'PY'
           from pathlib import Path
-          import json, re
+          import json
 
-          def annota(s):
-              print("::notice::" + s[:550].replace("%", "%25").replace("\n", " ").replace("\r", " "))
-
-          for p in sorted(Path("rapporti").iterdir())[:20]:
-              annota(f"{p.name}: {p.stat().st_size} byte")
-              if p.name == "esito.txt":
-                  annota(p.read_text(errors="replace").strip())
-              if p.suffix == ".json":
-                  try:
-                      d = json.loads(p.read_text())
-                      b = d.get("bot", {})
-                      for prova in b.get("controlli", []):
-                          if prova.get("ok") is False:
-                              annota("FALLITO: " + str(prova.get("nome")) + " " + str(prova.get("dettaglio", "")))
-                      annota(str({k: d.get(k) for k in ("motivo", "durata_s", "inizio", "fine", "errori_motore")}))
-                      annota(str({k: d.get("fps", {}).get(k) for k in ("medio", "fotogrammi")}))
-                      annota(str({k: d.get("dispositivo", {}).get(k) for k in ("renderer", "installatore", "sistema")}))
-                      annota(str([e.get("tipo") for e in d.get("eventi", [])])[:500])
-                      for riga in d.get("registro_motore", [])[:10]:
-                          annota(str(riga))
-                      annota(str({k: b.get(k) for k in ("motivo", "controlli_totali", "falliti")}))
-                  except (ValueError, AttributeError):
-                      annota("Rapporto JSON non leggibile")
-              if p.name == "logcat.txt":
-                  righe = p.read_text(errors="replace").splitlines()
-                  per_gioco = [r for r in righe if re.search(r'godot|nonnarrato|FATAL EXCEPTION|SIGSEGV', r, re.I)]
-                  for r in per_gioco[-25:]:
-                      annota(r)
-                  annota(f"Righe relative al gioco: {len(per_gioco)}")
+          for p in Path("rapporti").glob("rapporto_*.json"):
+              d = json.loads(p.read_bytes())
+              b = d["bot"]
+              falliti = [str(c.get("nome")) for c in b.get("controlli", []) if c.get("ok") is False]
+              errori = [r for r in d.get("registro_motore", []) if any(x in r for x in ("ERROR", "ERRORE", "SCRIPT"))]
+              annotazioni = [
+                  str({"controlli": b.get("controlli_totali"), "falliti": b.get("falliti"), "fps": d.get("fps", {}).get("medio"), "errori_motore": d.get("errori_motore")}),
+                  "Controlli falliti: " + ", ".join(falliti),
+                  "Errori distinti: " + " | ".join(list(dict.fromkeys(errori))[:5]),
+              ]
+              for linea in annotazioni:
+                  print("::notice::" + linea[:700].replace("%", "%25").replace("\n", " ").replace("\r", " "))
           PY
